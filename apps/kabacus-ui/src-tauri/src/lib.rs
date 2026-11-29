@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
 use kabacus_client::{
+    deployment::{Deployment, AUTH_REQUIRED, CONNECTION_LOCKED},
     oauth::{
         self,
         app::{BrowserSignIn, UserSession},
@@ -67,12 +68,14 @@ impl NativeSession {
     }
 }
 async fn sign_in(
+    client: &KabacusClient,
     origin: &str,
-    private_ca: Option<&[u8]>,
     interactive: bool,
 ) -> Result<NativeSession, Box<dyn std::error::Error + Send + Sync>> {
-    let client = KabacusClient::connect_https(origin, private_ca)?;
     let version = client.version().await?;
+    if version.auth.mode != "oauth" {
+        return Err(AUTH_REQUIRED.into());
+    }
     let issuer = version
         .auth
         .issuer
@@ -162,12 +165,21 @@ struct NativeState {
     quitting: Mutex<Option<std::collections::HashSet<String>>>,
     workspace: Mutex<Workspace>,
     path: PathBuf,
+    deployment: Option<Deployment>,
 }
 fn trust(window: &tauri::WebviewWindow) -> Result<(), String> {
     if trusted_local_url(&window.url().map_err(|e| e.to_string())?) {
         Ok(())
     } else {
         Err("Untrusted window".into())
+    }
+}
+
+fn allow_book_selection(state: &NativeState) -> Result<(), String> {
+    if state.deployment.is_some() {
+        Err(CONNECTION_LOCKED.into())
+    } else {
+        Ok(())
     }
 }
 fn metadata(source: &Source) -> Value {
@@ -205,9 +217,11 @@ async fn install(
         }
         return Ok(json!({"focused":true}));
     }
-    window
-        .set_title(&format!("{} — Kabacus", source.name()))
-        .map_err(|e| e.to_string())?;
+    let title = state.deployment.as_ref().map_or_else(
+        || format!("{} — Kabacus", source.name()),
+        |deployment| deployment.name.clone(),
+    );
+    window.set_title(&title).map_err(|e| e.to_string())?;
     windows.insert(
         window.label().into(),
         WindowBooks {
@@ -250,6 +264,7 @@ async fn install(
 #[tauri::command]
 async fn configure_menu(
     window: tauri::WebviewWindow,
+    state: tauri::State<'_, NativeState>,
     labels: HashMap<String, String>,
 ) -> Result<(), String> {
     trust(&window)?;
@@ -268,6 +283,7 @@ async fn configure_menu(
         ];
         let items = definitions
             .iter()
+            .filter(|(id, _)| state.deployment.is_none() || matches!(*id, "close" | "quit"))
             .map(|(id, key)| {
                 MenuItem::with_id(
                     &window,
@@ -293,11 +309,18 @@ async fn configure_menu(
         let menu = Menu::with_items(&window, &[&submenu]).map_err(|e| e.to_string())?;
         window.set_menu(menu).map_err(|e| e.to_string())?;
     }
+    #[cfg(not(desktop))]
+    let _ = (state, labels);
     Ok(())
 }
 #[tauri::command]
-async fn choose_books(window: tauri::WebviewWindow, save: bool) -> Result<Option<String>, String> {
+async fn choose_books(
+    window: tauri::WebviewWindow,
+    state: tauri::State<'_, NativeState>,
+    save: bool,
+) -> Result<Option<String>, String> {
     trust(&window)?;
+    allow_book_selection(&state)?;
     #[cfg(not(desktop))]
     {
         let _ = save;
@@ -322,6 +345,7 @@ async fn open_books(
     source: Source,
 ) -> Result<Value, String> {
     trust(&window)?;
+    allow_book_selection(&state)?;
     let (source, client) = match source {
         Source::Local { path, .. } => {
             let books = LocalBooks::open(path, LocalCaller::for_app(computer_user()))
@@ -347,7 +371,7 @@ async fn open_books(
                 KabacusClient::connect_https(&origin, ca.as_deref()).map_err(|e| e.to_string())?;
             let oauth = client.version().await.is_ok_and(|v| v.auth.mode == "oauth");
             let session = if oauth {
-                sign_in(&origin, ca.as_deref(), false).await.ok()
+                sign_in(&client, &origin, false).await.ok()
             } else {
                 None
             };
@@ -384,6 +408,7 @@ async fn new_books(
     account: String,
 ) -> Result<Value, String> {
     trust(&window)?;
+    allow_book_selection(&state)?;
     let books = LocalBooks::create(
         path,
         &name,
@@ -415,6 +440,7 @@ async fn connect_server(
     private_ca: String,
 ) -> Result<Value, String> {
     trust(&window)?;
+    allow_book_selection(&state)?;
     let url = server_url(&origin)?;
     let origin = url.origin().ascii_serialization();
     let ca = crate::private_ca(&private_ca)?;
@@ -422,7 +448,7 @@ async fn connect_server(
         KabacusClient::connect_https(&origin, ca.as_deref()).map_err(|e| e.to_string())?;
     let session = if client.version().await.map_err(|e| e.to_string())?.auth.mode == "oauth" {
         Some(
-            sign_in(&origin, ca.as_deref(), true)
+            sign_in(&client, &origin, true)
                 .await
                 .map_err(|e| e.to_string())?,
         )
@@ -453,21 +479,54 @@ async fn connect_server(
     }
     Ok(metadata)
 }
+
+#[tauri::command]
+async fn open_deployment(
+    window: tauri::WebviewWindow,
+    app: tauri::AppHandle,
+    state: tauri::State<'_, NativeState>,
+    interactive: bool,
+) -> Result<Option<Value>, String> {
+    trust(&window)?;
+    let deployment = state.deployment.as_ref().ok_or("No deployment profile")?;
+    let client = deployment.connect().map_err(|error| error.to_string())?;
+    let session = match sign_in(&client, &deployment.server, interactive).await {
+        Ok(session) => session,
+        Err(_) if !interactive => return Ok(None),
+        Err(error) => return Err(error.to_string()),
+    };
+    let source = Source::Remote {
+        url: deployment.server.clone(),
+        name: deployment.name.clone(),
+        private_ca: String::new(),
+    };
+    let client = client.with_token_source(Arc::new(session.session.clone()));
+    let mut metadata = install(&window, &app, &state, source, client).await?;
+    metadata["identity"] = json!(session.session.username().await.unwrap_or_default());
+    if let Some(books) = state.windows.lock().await.get_mut(window.label()) {
+        books.session = Some(session);
+    }
+    Ok(Some(metadata))
+}
 #[tauri::command]
 async fn sign_out(
     window: tauri::WebviewWindow,
     state: tauri::State<'_, NativeState>,
 ) -> Result<(), String> {
     trust(&window)?;
-    let session = state
-        .windows
-        .lock()
-        .await
-        .get_mut(window.label())
-        .and_then(|books| {
-            books.control = None;
-            books.session.take()
-        });
+    let session = {
+        let mut windows = state.windows.lock().await;
+        if state.deployment.is_some() {
+            windows
+                .remove(window.label())
+                .and_then(|books| books.session)
+        } else {
+            windows.get_mut(window.label()).and_then(|books| {
+                books.control = None;
+                books.session.take()
+            })
+        }
+    };
     if let Some(session) = session {
         session.sign_out().await;
     }
@@ -476,10 +535,12 @@ async fn sign_out(
 #[tauri::command]
 async fn test_server(
     window: tauri::WebviewWindow,
+    state: tauri::State<'_, NativeState>,
     origin: String,
     private_ca: String,
 ) -> Result<Value, String> {
     trust(&window)?;
+    allow_book_selection(&state)?;
     let url = server_url(&origin)?;
     let ca = crate::private_ca(&private_ca)?;
     let client = KabacusClient::connect_https(url.origin().ascii_serialization(), ca.as_deref())
@@ -516,6 +577,7 @@ async fn save_copy(
     state: tauri::State<'_, NativeState>,
 ) -> Result<(), String> {
     trust(&window)?;
+    allow_book_selection(&state)?;
     let client = state
         .windows
         .lock()
@@ -666,6 +728,7 @@ async fn agent_activity(
         .unwrap_or(Value::Null))
 }
 fn make_window(app: &tauri::AppHandle, state: &WindowState) -> Result<(), String> {
+    let native = app.state::<NativeState>();
     let builder = tauri::WebviewWindowBuilder::new(
         app,
         &state.id,
@@ -675,8 +738,13 @@ fn make_window(app: &tauri::AppHandle, state: &WindowState) -> Result<(), String
     let builder = builder
         .inner_size(state.width as f64, state.height as f64)
         .min_inner_size(900.0, 600.0);
-    let window = builder.title(state.source.as_ref().map(|s|format!("{} — Kabacus",s.name())).unwrap_or_else(||"Kabacus".into()))
- .initialization_script(&format!("window.__KABACUS_LAUNCHER__=true;window.__KABACUS_NATIVE__=true;window.__KABACUS_WINDOW_ID__={};",json!(state.id)))
+    let title = match (&native.deployment, &state.source) {
+        (Some(deployment), _) => deployment.name.clone(),
+        (_, Some(source)) => format!("{} — Kabacus", source.name()),
+        _ => "Kabacus".into(),
+    };
+    let window = builder.title(title)
+ .initialization_script(&format!("window.__KABACUS_LAUNCHER__=true;window.__KABACUS_NATIVE__=true;window.__KABACUS_WINDOW_ID__={};window.__KABACUS_DEPLOYMENT__={};",json!(state.id),json!(native.deployment)))
  .on_navigation(trusted_local_url).build().map_err(|e|e.to_string())?;
     #[cfg(desktop)]
     window.on_menu_event(|window, event| {
@@ -706,6 +774,7 @@ async fn new_window(
     source: Option<Source>,
 ) -> Result<(), String> {
     trust(&window)?;
+    allow_book_selection(&state)?;
     let id = format!(
         "window-{}",
         std::time::SystemTime::now()
@@ -806,16 +875,33 @@ fn init_logging(app: &tauri::AppHandle) {
 }
 
 fn setup_desktop(app: &mut tauri::App) -> Result<(), &'static str> {
+    let deployment = Deployment::for_app().map_err(|error| {
+        log::error!("deployment profile: {error}");
+        "load deployment profile"
+    })?;
     let path = app
         .path()
         .app_data_dir()
         .map_err(|_| "locate application data")?
-        .join("windows.json");
+        .join(
+            deployment
+                .as_ref()
+                .map_or_else(|| "windows.json".into(), Deployment::workspace_filename),
+        );
     let mut workspace = Workspace::load(&path);
     let chosen = std::env::args()
         .skip(1)
         .find(|arg| arg.ends_with(".kabacus"));
-    let restored = if let Some(path) = chosen {
+    let restored = if deployment.is_some() {
+        let mut record = workspace
+            .windows
+            .iter()
+            .find(|window| window.id == "window-main")
+            .cloned()
+            .unwrap_or_else(|| WindowState::welcome("window-main"));
+        record.source = None;
+        vec![record]
+    } else if let Some(path) = chosen {
         let mut record = WindowState::welcome("window-main");
         let path = std::fs::canonicalize(path).map_err(|_| "open startup books")?;
         record.source = Some(Source::Local {
@@ -841,6 +927,7 @@ fn setup_desktop(app: &mut tauri::App) -> Result<(), &'static str> {
         quitting: Mutex::new(None),
         workspace: Mutex::new(workspace),
         path,
+        deployment,
     });
     for window in restored {
         make_window(app.handle(), &window).map_err(|_| "create window")?;
@@ -857,6 +944,7 @@ pub fn run() {
             sign_out,
             choose_books,
             open_books,
+            open_deployment,
             new_books,
             connect_server,
             test_server,

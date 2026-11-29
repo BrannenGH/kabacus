@@ -107,6 +107,11 @@ test("local no-auth mode does not create an OAuth session", async () => {
   expect(await auth.token()).toBe(null);
   expect(state.settings).toHaveLength(0);
 });
+test("a deployment requires OAuth even when the server allows anonymous requests", async () => {
+  fixture(null);
+  await expect(initializeAuth({ requireOAuth: true })).rejects.toThrow("Authentication off");
+  expect(state.settings).toHaveLength(0);
+});
 test.each([
   "https://identity.example.org/realms/household",
   "https://login.example.net",

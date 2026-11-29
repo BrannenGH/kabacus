@@ -60,6 +60,9 @@ Qt 6 and Kirigami come from the gui container, not the host;
 
     scripts/dev --gui cargo build -p kabacus-kde --features gui
 
+The [branded deployments guide](https://kabacus.hallb.me/wiki/branded-deployments)
+has the deployment profile format and launcher packaging instructions.
+
 Try it on throwaway books (never your real books):
 
     scripts/dev-server &

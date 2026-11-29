@@ -32,10 +32,20 @@ async fn hosts_assets_without_changing_api_routes() {
     std::fs::write(dir.path().join("index.html"), "<title>Kabacus</title>").unwrap();
     std::fs::write(dir.path().join("assets/app.js"), "export {};").unwrap();
     std::fs::write(dir.path().join("assets/de.json"), "{}").unwrap();
+    std::fs::write(
+        dir.path().join("manifest.webmanifest"),
+        r#"{"name":"Cedar Books"}"#,
+    )
+    .unwrap();
     std::fs::write(dir.path().join("private.kabacus"), "not an asset").unwrap();
     let app = app(Some(dir.path().to_path_buf())).await;
     for (path, status, mime) in [
         ("/app/", 200, Some("text/html; charset=utf-8")),
+        (
+            "/app/manifest.webmanifest",
+            200,
+            Some("application/manifest+json"),
+        ),
         (
             "/app/assets/app.js",
             200,

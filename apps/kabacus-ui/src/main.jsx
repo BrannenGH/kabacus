@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { t, initializeLocale } from "./i18n";
 import { Workspace } from "./workspace";
+import { DeploymentWorkspace } from "./deployment";
 import { useDialogHistory, keepsUnsavedChange } from "./phone-history";
 import { PhonePicker } from "./phone-picker";
 import { useMedia, phoneQuery, desktopQuery } from "./form-factor";
@@ -33,7 +34,7 @@ const uncategorizedAccount = "expenses:uncategorized";
 function Empty({ children }) {
   return <p className="empty">{children}</p>;
 }
-export function App({ auth, book, onFileAction }) {
+export function App({ auth, book, onFileAction, deployment }) {
   const phone = useMedia(phoneQuery);
   const [api] = useState(() => book?.api || new Api(auth.token));
   const [data, setData] = useState(null);
@@ -78,6 +79,8 @@ export function App({ auth, book, onFileAction }) {
   };
   const openRegister = (account) => navigate("Register", account, true);
   const retry = useRef();
+  const serverHost = deployment ? new URL(deployment.server).host : location.host;
+  const identity = deployment ? auth.identity : book?.location || auth.username;
   const delay = useRef(3000);
   const latestRefresh = useRef();
   async function refresh() {
@@ -241,7 +244,9 @@ export function App({ auth, book, onFileAction }) {
       {phone && <header className="phone-appbar">
         {registerOpen || ["Loans", "People", "Reports", "Activity", "Settings"].includes(page)
           ? <><button className="quiet" aria-label={t("Back")} onClick={() => history.back()}><Icon name="Back" /></button><strong>{registerOpen ? registerTitle : t(pageLabels[page])}</strong></>
-          : <button className="quiet phone-books-name" aria-haspopup="dialog" onClick={() => setBookMenu(true)}><span>{book?.name || "Kabacus"}</span><Icon name="Chevron" /></button>}
+          : deployment
+            ? <span className="phone-books-name deployment-brand"><img className="brand-icon" src={deployment.logo || icon} alt="" /><span>{deployment.name}</span></span>
+            : <button className="quiet phone-books-name" aria-haspopup="dialog" onClick={() => setBookMenu(true)}><span>{book?.name || "Kabacus"}</span><Icon name="Chevron" /></button>}
         <button className="quiet" aria-label={t("Search")} onClick={() => { if (page !== "Register") navigate("Register"); setPhoneSearch(!phoneSearch); }}><Icon name="Search" /></button>
         {/* A native popover closes on Esc, a tap outside or a choice. */}
         <button className="quiet overflow-button" aria-label={t("More")} popoverTarget="phone-overflow"><Icon name="Overflow" /></button>
@@ -250,16 +255,18 @@ export function App({ auth, book, onFileAction }) {
           {registerOpen && data?.accounts.some(item => item.account === openedAccount && !item.synthetic && ["money", "revolving-debt"].includes(item.kind)) && <button className="quiet" disabled={!!error || loading} onClick={() => setOperationForm({kind: "statement-import", account: openedAccount})}>{t("Import statement…")}</button>}
           {bankStatus && registerOpen && data?.accounts.some(item => item.account === openedAccount && item.simplefin_linked) && <button className="quiet" onClick={openBankSync}>{bankStatus.connected ? t("Sync") : t("Connect")}</button>}
           {registerOpen && <button className="quiet" onClick={() => setOperationForm({kind: "reconcile", account: openedAccount})}>{t("Reconcile…")}</button>}
-          <button className="quiet" onClick={() => setBookMenu(true)}>{t("Books")}</button>
+          {!deployment && <button className="quiet" onClick={() => setBookMenu(true)}>{t("Books")}</button>}
         </div>
       </header>}
       {phone && phoneSearch && <div className="phone-search"><input type="search" name="search" autoComplete="off" spellCheck={false} aria-label={t("Search")} placeholder={t("Search payee, memo, account")} value={registerQuery} onChange={e => setRegisterQuery(e.target.value)} autoFocus /></div>}
       {phone && bookMenu && <BooksSheet book={book} onClose={() => setBookMenu(false)} onAction={id => {setBookMenu(false); onFileAction?.(id);}} />}
       {!phone && <>
       <aside>
-        <button className="brand quiet" aria-haspopup="menu" aria-expanded={bookMenu} onClick={() => setBookMenu(!bookMenu)}>
+        {deployment ? <div className="brand deployment-brand">
+          <img className="brand-icon" src={deployment.logo || icon} alt="" /><span>{deployment.name}<small>{serverHost}</small></span>
+        </div> : <button className="brand quiet" aria-haspopup="menu" aria-expanded={bookMenu} onClick={() => setBookMenu(!bookMenu)}>
           <img className="brand-icon" src={icon} alt="" /><span>{book?.name || "Kabacus"}<small>{book?.filename || location.host}</small></span><Icon name="Chevron" />
-        </button>
+        </button>}
         {bookMenu && <div className="book-menu" role="menu">{[
           ["new-window", "New Window", "Ctrl+Shift+N"], ["new", "New Books…", ""], ["open", "Open Books…", "Ctrl+O"], ["recent", "Open Recent", ""], ["save-copy", "Save a Copy As…", "Ctrl+Shift+S"], ["close", "Close Window", "Ctrl+Shift+W"], ["connect", "Connect to a Server…", ""], ["quit", "Quit", "Ctrl+Q"]
         ].map(([id, label, key]) => <button role="menuitem" key={id} onClick={() => { setBookMenu(false); onFileAction?.(id); }}>{t(label)}{key && <Key>{key}</Key>}</button>)}</div>}
@@ -281,7 +288,7 @@ export function App({ auth, book, onFileAction }) {
         </nav>
         <div className="sidebar-bottom">
           <button className="quiet settings-action" aria-label={t("Settings")} title={t("Settings")} onClick={() => go("Settings")}><Icon name="Settings" />{t("Settings")}<Key>Ctrl+,</Key></button>
-          <div className="location"><span className="status-dot" /> <strong>{book?.local ? t("On this computer") : location.host}</strong><small>{book?.location || auth.username ? t("%1 · %2", book?.location || auth.username, t("All changes saved")) : t("All changes saved")}</small></div>
+          <div className="location"><span className="status-dot" /> <strong>{book?.local ? t("On this computer") : serverHost}</strong><small>{identity ? t("%1 · %2", identity, t("All changes saved")) : t("All changes saved")}</small></div>
           {book?.activity?.agent && <p role="status">{t("%1 is working in these books", book.activity.agent)}</p>}
           {auth.signOut && <button className="quiet" onClick={auth.signOut}>{t("Sign out")}</button>}
         </div>
@@ -319,15 +326,15 @@ export function App({ auth, book, onFileAction }) {
           )}
           {phone && page === "More" && <section className="phone-more">
             {["Loans", "People", "Reports", "Activity", "Settings"].map(item => <button key={item} data-destination={item} className={item === "Settings" ? "quiet settings-action" : "quiet"} onClick={() => go(item)}><Icon name={item} />{t(pageLabels[item])}<Icon name="Forward" /></button>)}
-            <h2>{t("Books")}</h2><div className="location"><strong>{book?.name || "Kabacus"}</strong><small>{book?.local ? t("On this computer") : location.host} · {book?.location || auth.username || ""}</small></div>
+            {!deployment && <><h2>{t("Books")}</h2><div className="location"><strong>{book?.name || "Kabacus"}</strong><small>{book?.local ? t("On this computer") : location.host} · {book?.location || auth.username || ""}</small></div>
             <button className="quiet" onClick={() => setBookMenu(true)}>{t("Switch Books…")}</button>
-            <button className="quiet" onClick={() => onFileAction?.("connect")}>{t("Connect to a Server…")}</button>
+            <button className="quiet" onClick={() => onFileAction?.("connect")}>{t("Connect to a Server…")}</button></>}
           </section>}
           {page === "Settings" && (
             <Settings
               data={data}
               api={api}
-              auth={auth} book={book} bankStatus={bankStatus} bankSyncProblem={bankSyncProblem} onBankChanged={() => { reloadBankStatus(); refresh(); }} onBankSync={openBankSync}
+              auth={auth} book={book} deployment={deployment} bankStatus={bankStatus} bankSyncProblem={bankSyncProblem} onBankChanged={() => { reloadBankStatus(); refresh(); }} onBankSync={openBankSync}
             />
           )}
           {!data ? (
@@ -1250,6 +1257,12 @@ const nativeLauncher =
     (location.protocol === "tauri:" ||
       location.hostname === "tauri.localhost"));
 initializeLocale().then(async () => {
+  const deployment = nativeLauncher ? window.__KABACUS_DEPLOYMENT__ : __WEB_DEPLOYMENT__;
+  const root = createRoot(document.getElementById("root"));
+  if (deployment) {
+    root.render(<DeploymentWorkspace Application={App} deployment={deployment} native={nativeLauncher} />);
+    return;
+  }
   const query=new URLSearchParams(location.search);
   if(query.has("connect"))sessionStorage.setItem("kabacus.connect","1");
   if(query.has("returnTo")){try{const back=new URL(query.get("returnTo"));if(back.protocol==="https:"||back.origin===location.origin)sessionStorage.setItem("kabacus.return",back.href);}catch{}}
@@ -1258,6 +1271,6 @@ initializeLocale().then(async () => {
     // The sign-in library loads only for books served from a server.
     try { auth=await (await import("./auth")).initializeAuth(); } catch { /* Local books remain available offline. */ }
   }
-  createRoot(document.getElementById("root")).render(<Workspace Application={App} hosted={auth}/>);
+  root.render(<Workspace Application={App} hosted={auth}/>);
   if("serviceWorker" in navigator && !nativeLauncher)navigator.serviceWorker.register(new URL("./sw.js",document.baseURI)).catch(()=>{});
 });

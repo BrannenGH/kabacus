@@ -12,7 +12,9 @@ use kabacus_client::KabacusClient;
 use kabacus_kde::{model, views};
 use kabacus_store::BookStore;
 use kabacus_testkit::provider::{FakeProvider, ProviderOptions};
-use kabacus_testkit::{spawn_oauth_server, spawn_server, spawn_server_with_journal};
+use kabacus_testkit::{
+    spawn_oauth_server, spawn_remote_server, spawn_server, spawn_server_with_journal,
+};
 use std::path::PathBuf;
 use std::process::{Child, Command};
 
@@ -296,6 +298,36 @@ async fn signing_in_through_the_browser_is_remembered_across_restarts() {
     drive(&["resume"]).await;
     assert_eq!(provider.tokens_issued(), 2, "one refresh, no new sign-in");
     let _ = std::fs::remove_dir_all(&config);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
+async fn branded_windows_sign_in_to_the_pinned_backend_at_both_sizes() {
+    let remote = spawn_remote_server().await;
+    let config = config_dir("deployment");
+    let (path, browser) = fake_browser(&config);
+    let ca = config.join("cedar-ca.pem");
+    std::fs::write(&ca, &remote.pki.ca_pem).unwrap();
+    let profile_path = config.join("cedar.json");
+    let mut profile: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../apps/kabacus-ui/tests/fixtures/deployment.json"
+    ))
+    .unwrap();
+    profile["server"] = remote.url.clone().into();
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+
+    for size in [DESKTOP, "390x844"] {
+        let _app = App(app_command(&remote.server.socket_path, &config, size)
+            .arg(config.join("Unrelated Household.kabacus"))
+            .env("KABACUS_DEPLOYMENT_FILE", &profile_path)
+            .env("SSL_CERT_FILE", &ca)
+            .env("PATH", &path)
+            .env("BROWSER", &browser)
+            .spawn()
+            .unwrap());
+        drive(&["deployment", "Cedar Books", size]).await;
+    }
+    assert_eq!(remote.provider.tokens_issued(), 2);
 }
 
 /// The real Secret Service (KWallet, as on Plasma) keeps the refresh token

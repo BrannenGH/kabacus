@@ -79,6 +79,15 @@ with tempfile.TemporaryDirectory(prefix="kabacus-native-smoke-") as folder:
     assert "[DEBUG]" in logs and "starting desktop" in logs, logs
     assert "Household" not in logs, logs
 
+    profile = Path(__file__).resolve().parent / "fixtures" / "deployment.json"
+    process = subprocess.Popen([binary, str(books)], env=dict(env, KABACUS_DEPLOYMENT_FILE=str(profile)))
+    try:
+        require_window(process, {"Cedar Books", "Sign in to Cedar Books", "Sign in"})
+        names = {name.strip() for name, _ in walk(pyatspi.Registry.getDesktop(0))}
+        assert not names.intersection({"New Books…", "Open Books…", "Connect to a Server…", "Cedar Household"}), names
+    finally:
+        stop(process)
+
     # Fail startup with a synthetic book path while the file log is unavailable.
     desktop_log.unlink()
     desktop_log.parent.rmdir()

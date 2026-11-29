@@ -621,7 +621,7 @@ msgctxt "the other destinations"
 msgid "More"
 msgstr "Бештар"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Authentication off (local mode)"
 msgstr "Тасдиқи ҳаққоният хомӯш аст (реҷаи маҳаллӣ)"
@@ -648,7 +648,7 @@ msgstr "Барои дидани баҳисобгирии худ бо %1 вори
 msgid "Sign in again"
 msgstr "Аз нав ворид шудан"
 
-#: crates/kabacus-kde/qml/Main.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/WelcomePage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Sign in"
 msgstr "Ворид шудан"
@@ -1813,6 +1813,11 @@ msgstr "Хуш омадед ба Kabacus"
 msgid "Your books, on this computer. Every change is saved."
 msgstr "Дафтарҳои шумо дар ин компютер. Ҳар тағйирот сабт мешавад."
 
+#: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Sign in to %1"
+msgstr "Ворид шудан ба %1"
+
 #: packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
 msgid "Open a book in Kabacus."
@@ -2468,11 +2473,6 @@ msgstr "Нархи умумӣ"
 #, kde-format
 msgid "More"
 msgstr "Бештар"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Sign in to %1"
-msgstr "Ворид шудан ба %1"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

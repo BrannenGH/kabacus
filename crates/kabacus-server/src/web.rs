@@ -32,7 +32,11 @@ async fn serve(state: &AppState, path: &str) -> Response {
         return StatusCode::NOT_FOUND.into_response();
     };
     // Serve the build's entry point and assets, never arbitrary files in web_dir.
-    if path != "index.html" && !path.starts_with("assets/") {
+    if !matches!(
+        path,
+        "index.html" | "manifest.webmanifest" | "icon.svg" | "apple-touch-icon.png"
+    ) && !path.starts_with("assets/")
+    {
         return StatusCode::NOT_FOUND.into_response();
     }
     if path
@@ -43,6 +47,7 @@ async fn serve(state: &AppState, path: &str) -> Response {
     }
     let mime = match path.rsplit('.').next() {
         Some("html") if path == "index.html" => "text/html; charset=utf-8",
+        Some("webmanifest") if path == "manifest.webmanifest" => "application/manifest+json",
         Some("json") => "application/json; charset=utf-8",
         Some("js") => "text/javascript; charset=utf-8",
         Some("css") => "text/css; charset=utf-8",

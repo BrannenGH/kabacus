@@ -9,8 +9,9 @@ import org.kde.kirigami as Kirigami
 Kirigami.Page {
     id: page
     required property var app
-    title: i18n("Welcome to Kabacus")
+    title: app.deployment ? "" : i18n("Welcome to Kabacus")
     ColumnLayout {
+        visible: !page.app.deployment
         anchors.centerIn: parent
         width: Math.min(parent.width - Kirigami.Units.gridUnit * 4, Kirigami.Units.gridUnit * 32)
         spacing: Kirigami.Units.largeSpacing
@@ -30,6 +31,55 @@ Kirigami.Page {
                 Controls.Button { text: recentDelegate.modelData.name; flat: true; Layout.fillWidth: true; onClicked: page.app.openSource(recentDelegate.modelData) }
                 Controls.ToolButton { text: i18n("New Window"); icon.name: "window-new"; display: Controls.AbstractButton.IconOnly; onClicked: page.app.newWindow(recentDelegate.modelData) }
             }
+        }
+    }
+    ColumnLayout {
+        visible: !!page.app.deployment
+        anchors.centerIn: parent
+        width: Math.min(parent.width - Kirigami.Units.gridUnit * 4, Kirigami.Units.gridUnit * 32)
+        spacing: Kirigami.Units.largeSpacing
+        Item {
+            Layout.preferredWidth: 72
+            Layout.preferredHeight: 72
+            Layout.alignment: Qt.AlignHCenter
+            Image {
+                id: welcomePng
+                anchors.fill: parent
+                source: page.app.deployment?.logo || ""
+                fillMode: Image.PreserveAspectFit
+                visible: status === Image.Ready
+            }
+            Kirigami.Icon { anchors.fill: parent; source: "me.hallb.kabacus"; visible: welcomePng.status !== Image.Ready }
+        }
+        Rectangle {
+            visible: !!page.app.deployment?.accent
+            color: page.app.deployment?.accent || "transparent"
+            Layout.preferredWidth: 36
+            Layout.preferredHeight: 3
+            Layout.alignment: Qt.AlignHCenter
+        }
+        Kirigami.Heading {
+            text: i18n("Sign in to %1", page.app.deployment?.name || "")
+            textFormat: Text.PlainText
+            level: 1
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+        }
+        Controls.Button {
+            text: i18n("Sign in")
+            enabled: !page.app.ledger.refreshing && !page.app.auth.signing_in
+            Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
+            Layout.alignment: Qt.AlignHCenter
+            onClicked: page.app.signIn()
+        }
+        Controls.Label {
+            visible: text !== ""
+            text: page.app.auth.error || page.app.auth.warning || (page.app.auth.status === "off" ? i18n("Authentication off (local mode)") : "")
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            horizontalAlignment: Text.AlignHCenter
+            Layout.fillWidth: true
         }
     }
 }

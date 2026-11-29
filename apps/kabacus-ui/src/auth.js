@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { t } from "./i18n";
 import { UserManager, WebStorageStateStore } from "oidc-client-ts";
-export async function initializeAuth() {
+export async function initializeAuth({ requireOAuth = false } = {}) {
   if (window.__KABACUS_NATIVE__) {
     if (!sessionStorage.getItem("kabacus.native-token")) {
       await new Promise((resolve, reject) => {
@@ -37,9 +37,12 @@ export async function initializeAuth() {
     signal: AbortSignal.timeout(30000),
     cache: "no-store",
     credentials: "omit",
+    redirect: requireOAuth ? "error" : "follow",
   });
   if (!response.ok) throw new Error(t("Can't reach kabacus-server"));
   const version = await response.json();
+  if (requireOAuth && version.auth.mode !== "oauth")
+    throw new Error(t("Authentication off (local mode)"));
   if (version.auth.mode === "none")
     return {
       token: async () => null,

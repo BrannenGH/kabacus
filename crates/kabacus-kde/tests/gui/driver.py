@@ -77,13 +77,16 @@ def wait_for(what, find, timeout=20):
     fail(f"timed out waiting for {what}")
 
 
+APP_TITLE = "Kabacus"
+
+
 def app():
     for a in pyatspi.Registry.getDesktop(0):
         # The application is "kabacus" (its binary); the window is titled
         # with its display name, "Kabacus".
-        if a is not None and a.name.lower() == "kabacus":
+        if a is not None and a.name.lower() in ("kabacus", APP_TITLE.lower()):
             for frame in a:
-                if frame is not None and (frame.name.lower() == "kabacus" or frame.name.endswith("— Kabacus")):
+                if frame is not None and (frame.name.lower() == APP_TITLE.lower() or frame.name.endswith("— " + APP_TITLE)):
                     return frame
     return None
 
@@ -311,8 +314,29 @@ def fill_fields(**fields):
 
 
 def main():
+    global APP_TITLE
     command, args = sys.argv[1], sys.argv[2:]
+    if command == "deployment":
+        APP_TITLE = args[0]
     wait_for("the Kabacus window", app)
+    if command == "deployment":
+        brand, size = args
+        wait_for("the branded sign-in heading", lambda: find(app(), "Sign in to " + brand))
+        for action in ["Welcome to Kabacus", "New Books…", "Open Books…", "Connect to a Server…"]:
+            if find(app(), action):
+                fail(f"deployment offered {action}")
+        button = wait_for("the Sign in button", lambda: find(app(), "Sign in", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
+        press(button)
+        wait_for("the Overview", lambda: find(app(), "Available to spend", pyatspi.ROLE_HEADING))
+        if size == "390x844":
+            goto("More")
+            if find(app(), "Switch Books…") or find(app(), "Connect to a Server…"):
+                fail("deployment offered a different book source after sign-in")
+        goto("Settings")
+        press(wait_for("Sign out", lambda: find(app(), "Sign out", pyatspi.ROLE_PUSH_BUTTON)))
+        wait_for("the branded sign-in after sign-out", lambda: find(app(), "Sign in to " + brand))
+        print("ok")
+        return
     if command == "sidebar":
         books_loaded()
         status = find(app(), "All changes saved")

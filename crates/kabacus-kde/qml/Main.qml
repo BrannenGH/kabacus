@@ -19,7 +19,7 @@ import me.hallb.kabacus
 Kirigami.ApplicationWindow {
     id: root
     // The name people see; the binary and the application are "kabacus".
-    title: bookSource ? bookSource.name + " — Kabacus" : "Kabacus"
+    title: deployment ? deployment.name : bookSource ? bookSource.name + " — Kabacus" : "Kabacus"
     property var initialState: null
     property string windowId: initialState ? initialState.id : "window-" + Date.now() + "-" + Math.floor(Math.random() * 100000)
     property var bookSource: null
@@ -31,17 +31,31 @@ Kirigami.ApplicationWindow {
     property var recentBooks: []
     property var agent: ({})
     readonly property var connection: JSON.parse(ledger.settingsJson())
-    readonly property bool hasBooks: bookSource !== null || connection.socket_path !== ""
+    readonly property var deployment: JSON.parse(ledger.deploymentJson())
+    readonly property bool hasBooks: deployment ? auth.status === "signed_in" : bookSource !== null || connection.socket_path !== ""
+    onHasBooksChanged: {
+        if (!ready || !deployment) return
+        while (pageStack.layers.depth > 1) pageStack.layers.pop()
+        current = "Overview"
+        pageStack.clear()
+        pageStack.push(hasBooks ? overviewPage : welcomePage)
+        if (hasBooks) {
+            const workspace = JSON.parse(ledger.workspaceJson())
+            startControl(workspace, workspace.windows.find(w => w.id === windowId))
+        }
+    }
     function remember() {
         if (!ready || !bookSource) return
         ledger.rememberWindow(JSON.stringify({ id: windowId, source: bookSource, page: current, account: selectedAccount, selected: selectedRow, width: Math.round(width), height: Math.round(height) }))
-        recentBooks = JSON.parse(ledger.workspaceJson()).recent || []
+        if (!deployment) recentBooks = JSON.parse(ledger.workspaceJson()).recent || []
     }
     function newWindow(source) {
+        if (deployment) return
         if (source && WindowManager.focus(source, root)) return
         WindowManager.create({ id: "window-" + Date.now(), source: source || null, page: "Overview", account: "", selected: "", width: 1280, height: 800 })
     }
     function openSource(source) {
+        if (deployment) return
         source = Object.assign({}, source)
         if (source.kind === "local") source.path = ledger.canonicalBooksPath(source.path)
         if (WindowManager.focus(source, root)) return
@@ -56,11 +70,11 @@ Kirigami.ApplicationWindow {
         pageStack.clear(); pageStack.push(overviewPage)
         remember()
     }
-    function newBooks() { saveDialog.mode = "new"; saveDialog.open() }
-    function openBooks() { openDialog.open() }
-    function saveCopy() { saveDialog.mode = "copy"; saveDialog.open() }
-    function openBooksSheet() { booksSheet.open() }
-    function connectServer() { connectDialog.open() }
+    function newBooks() { if (!deployment) { saveDialog.mode = "new"; saveDialog.open() } }
+    function openBooks() { if (!deployment) openDialog.open() }
+    function saveCopy() { if (!deployment) { saveDialog.mode = "copy"; saveDialog.open() } }
+    function openBooksSheet() { if (!deployment) booksSheet.open() }
+    function connectServer() { if (!deployment) connectDialog.open() }
     function closeWindow() { runFileAction(function() { explicitClose = true; ledger.forgetWindow(windowId); root.close() }) }
     function runFileAction(action) {
         if (unsavedForm() !== null) { discardDialog.pendingAction = action; discardDialog.open() }
@@ -127,6 +141,14 @@ Kirigami.ApplicationWindow {
     Component.onCompleted: Qt.callLater(initialize)
     function initialize() {
         WindowManager.add(root)
+        if (deployment) {
+            windowId = "deployment"
+            bookSource = { kind: "remote", url: deployment.server, name: deployment.name }
+            ready = true
+            remember()
+            ledger.refresh()
+            return
+        }
         const workspace = JSON.parse(ledger.workspaceJson())
         recentBooks = workspace.recent || []
         let state = initialState
@@ -149,12 +171,15 @@ Kirigami.ApplicationWindow {
             showPassiveNotification(i18n("Reopened where you left off"))
         } else if (hasBooks) { pageStack.clear(); pageStack.push(overviewPage) }
         ready = true; remember()
+        startControl(workspace, state)
+        if (hasBooks) ledger.refresh()
+    }
+    function startControl(workspace, state) {
         const control = Qt.application.arguments.findIndex(a => a === "--control")
         if (hasBooks && ((state && state.automation) || control >= 0)) {
             const error = ledger.savePreferences(workspace.reopen, true, control >= 0 ? Number(Qt.application.arguments[control + 1]) : (state ? state.control_port : 7979))
             if (error) showPassiveNotification(error)
         }
-        if (hasBooks) ledger.refresh()
     }
 
     // Sign in through the system browser.
@@ -296,7 +321,7 @@ Kirigami.ApplicationWindow {
     }
 
     function openSettings() {
-        if (settingsOpen) return
+        if (settingsOpen || (deployment && !hasBooks)) return
         const open = () => {
             while (pageStack.layers.depth > 1) pageStack.layers.pop()
             pageStack.layers.push(settingsPage)
@@ -375,7 +400,9 @@ Kirigami.ApplicationWindow {
     globalDrawer: Kirigami.GlobalDrawer {
         id: drawer
         title: ""
-        topContent: Controls.ToolButton { text: root.bookSource ? root.bookSource.name : "Kabacus"; icon.name: "me.hallb.kabacus"; onClicked: filePopup.open() }
+        topContent: Loader {
+            sourceComponent: root.deployment ? deployedDrawerBrand : fileButton
+        }
         visible: root.hasBooks && !root.narrow
         modal: root.narrow
         drawerOpen: !root.narrow
@@ -429,13 +456,51 @@ Kirigami.ApplicationWindow {
             Kirigami.Action { id: settingsAction; text: i18n("Settings"); icon.name: "configure"; checkable: true; checked: root.settingsOpen; shortcut: StandardKey.Preferences; onTriggered: root.openSettings() }
         ]
     }
+    Component {
+        id: fileButton
+        Controls.ToolButton { text: root.bookSource ? root.bookSource.name : "Kabacus"; icon.name: "me.hallb.kabacus"; onClicked: filePopup.open() }
+    }
+    Component {
+        id: deployedDrawerBrand
+        DeploymentBrand { showName: !drawer.collapsed }
+    }
+    component DeploymentBrand: RowLayout {
+        id: brandRow
+        property bool showName: true
+        Item {
+            Layout.preferredWidth: 32
+            Layout.preferredHeight: 32
+            Image {
+                id: brandPng
+                anchors.fill: parent
+                source: root.deployment?.logo || ""
+                fillMode: Image.PreserveAspectFit
+                visible: status === Image.Ready
+            }
+            Kirigami.Icon { anchors.fill: parent; source: "me.hallb.kabacus"; visible: brandPng.status !== Image.Ready }
+        }
+        Controls.Label {
+            visible: brandRow.showName
+            text: root.deployment?.name || ""
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            font.bold: true
+            Layout.fillWidth: true
+        }
+        Rectangle {
+            visible: !!root.deployment?.accent
+            color: root.deployment?.accent || "transparent"
+            Layout.preferredWidth: Kirigami.Units.smallSpacing
+            Layout.preferredHeight: 24
+        }
+    }
 
     // KDE's menu bar, desktop only: everything in it is also in the drawer
     // or a toolbar. Only Quit has a shortcut here, since the pages' own
     // (Ctrl+N, F5) would be ambiguous if the menu bar had them too.
     // With a global menu (Plasma's applet or panel menu) it is exported
     // there, as a native menu bar; otherwise it's drawn in the window.
-    readonly property bool desktopMenus: !root.narrow && !Kirigami.Settings.isMobile && !Kirigami.Settings.tabletMode
+    readonly property bool desktopMenus: !root.deployment && !root.narrow && !Kirigami.Settings.isMobile && !Kirigami.Settings.tabletMode
     readonly property bool globalMenu: desktopMenus && WindowManager.globalMenuAvailable && Kirigami.Settings.hasPlatformMenuBar
 
     // Only hide the local menu when Qt can provide a native menu bar.
@@ -577,12 +642,17 @@ Kirigami.ApplicationWindow {
                     })
                 }
                 Controls.ToolButton {
-                    visible: !parent.pushed
+                    visible: !parent.pushed && !root.deployment
                     text: root.bookSource ? root.bookSource.name : "Kabacus"
                     icon.name: "arrow-down"
                     Layout.fillWidth: true
                     implicitHeight: 48
                     onClicked: root.openBooksSheet()
+                }
+                DeploymentBrand {
+                    visible: !parent.pushed && !!root.deployment
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.smallSpacing
                 }
                 Controls.Label {
                     visible: parent.pushed
@@ -630,7 +700,7 @@ Kirigami.ApplicationWindow {
         StatusBanner {
             id: signInBanner
             objectName: "signInBanner"
-            visible: root.needsSignIn && !root.auth.signing_in
+            visible: !root.deployment && root.needsSignIn && !root.auth.signing_in
             text: {
                 if (root.auth.error) return i18nc("%1 is why sign-in failed", "Sign-in didn't finish: %1", root.auth.error)
                 return root.auth.status === "expired"
@@ -649,7 +719,7 @@ Kirigami.ApplicationWindow {
         StatusBanner {
             id: authWarning
             objectName: "authWarning"
-            visible: root.auth.warning !== undefined && root.auth.warning !== ""
+            visible: (!root.deployment || root.hasBooks) && root.auth.warning !== undefined && root.auth.warning !== ""
             text: root.auth.warning || ""
             kind: "warning"
         }
@@ -672,7 +742,7 @@ Kirigami.ApplicationWindow {
             actions: [
                 Kirigami.Action { text: i18n("Retry"); icon.name: "view-refresh"; onTriggered: root.ledger.refresh() },
                 Kirigami.Action { text: i18n("Details"); icon.name: "documentinfo"; onTriggered: errorDetails.open() },
-                Kirigami.Action { text: i18n("Connection settings"); icon.name: "configure"; onTriggered: root.openSettings() }
+                Kirigami.Action { text: i18n("Connection settings"); icon.name: "configure"; visible: !root.deployment; onTriggered: root.openSettings() }
             ]
         }
     }
@@ -884,9 +954,9 @@ Kirigami.ApplicationWindow {
         ]
     }
 
-    Shortcut { sequence: "Ctrl+Shift+N"; enabled: !root.globalMenu; onActivated: root.newWindow() }
-    Shortcut { sequence: "Ctrl+O"; enabled: !root.globalMenu; onActivated: root.runFileAction(root.openBooks) }
-    Shortcut { sequence: "Ctrl+Shift+S"; enabled: root.hasBooks && !root.globalMenu; onActivated: root.saveCopy() }
+    Shortcut { sequence: "Ctrl+Shift+N"; enabled: !root.deployment && !root.globalMenu; onActivated: root.newWindow() }
+    Shortcut { sequence: "Ctrl+O"; enabled: !root.deployment && !root.globalMenu; onActivated: root.runFileAction(root.openBooks) }
+    Shortcut { sequence: "Ctrl+Shift+S"; enabled: !root.deployment && root.hasBooks && !root.globalMenu; onActivated: root.saveCopy() }
     Shortcut { sequence: "Ctrl+Shift+W"; enabled: !root.globalMenu; onActivated: root.closeWindow() }
     Shortcut { sequence: "Ctrl+Q"; enabled: !root.globalMenu; onActivated: WindowManager.quit() }
     Instantiator {
