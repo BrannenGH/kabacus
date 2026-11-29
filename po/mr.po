@@ -621,7 +621,7 @@ msgctxt "the other destinations"
 msgid "More"
 msgstr "अधिक"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Authentication off (local mode)"
 msgstr "प्रमाणीकरण बंद (स्थानिक मोड)"
@@ -648,7 +648,7 @@ msgstr "तुमच्या वह्या पाहण्यासाठी 
 msgid "Sign in again"
 msgstr "पुन्हा साइन इन करा"
 
-#: crates/kabacus-kde/qml/Main.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/WelcomePage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Sign in"
 msgstr "साइन इन करा"
@@ -1813,6 +1813,11 @@ msgstr "Kabacus मध्ये स्वागत आहे"
 msgid "Your books, on this computer. Every change is saved."
 msgstr "तुमच्या वह्या या संगणकावर. प्रत्येक बदल जतन केला जातो."
 
+#: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Sign in to %1"
+msgstr "%1 मध्ये प्रवेश करा"
+
 #: packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
 msgid "Open a book in Kabacus."
@@ -2468,11 +2473,6 @@ msgstr "एकूण किंमत"
 #, kde-format
 msgid "More"
 msgstr "अधिक"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Sign in to %1"
-msgstr "%1 मध्ये प्रवेश करा"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

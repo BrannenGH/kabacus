@@ -620,7 +620,7 @@ msgctxt "the other destinations"
 msgid "More"
 msgstr "더 보기"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Authentication off (local mode)"
 msgstr "인증 꺼짐(로컬 모드)"
@@ -647,7 +647,7 @@ msgstr "장부를 보려면 %1(으)로 로그인하세요."
 msgid "Sign in again"
 msgstr "다시 로그인"
 
-#: crates/kabacus-kde/qml/Main.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/WelcomePage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Sign in"
 msgstr "로그인"
@@ -1811,6 +1811,11 @@ msgstr "Kabacus에 오신 것을 환영합니다"
 msgid "Your books, on this computer. Every change is saved."
 msgstr "이 컴퓨터에 있는 장부입니다. 모든 변경 사항이 저장됩니다."
 
+#: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Sign in to %1"
+msgstr "%1에 로그인"
+
 #: packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
 msgid "Open a book in Kabacus."
@@ -2461,11 +2466,6 @@ msgstr "총 가격"
 #, kde-format
 msgid "More"
 msgstr "더 보기"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Sign in to %1"
-msgstr "%1에 로그인"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

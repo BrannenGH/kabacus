@@ -6,6 +6,7 @@
 
 pub mod books;
 pub mod control;
+pub mod deployment;
 pub mod workspace;
 pub use books::{Books, LocalBooks};
 pub use kabacus_service::dispatch::{Request as BooksRequest, Response as BooksResponse};
@@ -65,6 +66,7 @@ pub struct KabacusClient {
     local: Option<Arc<books::LocalFile>>,
     http: reqwest::Client,
     base_url: String,
+    require_sign_in: bool,
     auth: Option<Arc<dyn oauth::TokenSource>>,
     /// Sent as `Kabacus-Client-Hint`, identifying this caller (`"app"`),
     /// for no-auth-mode attribution. In OAuth mode the token's
@@ -96,6 +98,7 @@ impl KabacusClient {
             })),
             http: builder().build().expect("client builds"),
             base_url: String::new(),
+            require_sign_in: false,
             auth: None,
             client_hint: None,
         }
@@ -111,6 +114,7 @@ impl KabacusClient {
             })),
             http: builder().build().expect("client builds"),
             base_url: String::new(),
+            require_sign_in: false,
             auth: None,
             client_hint: None,
         }
@@ -136,6 +140,7 @@ impl KabacusClient {
                 .build()
                 .expect("a unix-socket client builds"),
             base_url: "http://localhost".to_string(),
+            require_sign_in: false,
             local: None,
             auth: None,
             client_hint: None,
@@ -150,7 +155,15 @@ impl KabacusClient {
         base_url: impl Into<String>,
         private_ca: Option<&[u8]>,
     ) -> Result<Self, ClientError> {
-        let base_url = base_url.into().trim_end_matches('/').to_string();
+        Self::connect_https_inner(base_url.into(), private_ca, false)
+    }
+
+    fn connect_https_inner(
+        base_url: String,
+        private_ca: Option<&[u8]>,
+        require_sign_in: bool,
+    ) -> Result<Self, ClientError> {
+        let base_url = base_url.trim_end_matches('/').to_string();
         if !base_url.starts_with("https://") {
             return Err(ClientError::Request(format!(
                 "remote server address must be https://, got {base_url}"
@@ -158,6 +171,9 @@ impl KabacusClient {
         }
         // System trust store (rustls-tls-native-roots) plus the private CA.
         let mut builder = builder().https_only(true);
+        if require_sign_in {
+            builder = builder.redirect(reqwest::redirect::Policy::none());
+        }
         if let Some(pem) = private_ca {
             for cert in reqwest::Certificate::from_pem_bundle(pem)
                 .map_err(|e| ClientError::Request(format!("private CA: {e}")))?
@@ -171,6 +187,7 @@ impl KabacusClient {
         Ok(KabacusClient {
             http,
             base_url,
+            require_sign_in,
             local: None,
             auth: None,
             client_hint: None,
@@ -228,6 +245,12 @@ impl KabacusClient {
             return Ok((response.status, response.body, headers));
         }
         let read = method == Method::GET;
+        if !path.starts_with('/') {
+            return Err(ClientError::Request("Expected an absolute API path".into()));
+        }
+        if self.require_sign_in && self.auth.is_none() && !(read && path == "/version") {
+            return Err(ClientError::SessionExpired("Not signed in".into()));
+        }
         let started = std::time::Instant::now();
         let mut builder = self
             .http

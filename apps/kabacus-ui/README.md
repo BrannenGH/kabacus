@@ -27,6 +27,9 @@ browsers keep the SQLite images there. Native windows keep sources and view
 state in the shell's app-data directory. Refresh tokens stay in the native
 keyring rather than the workspace file.
 
+For the profile format and web and desktop packaging commands, see the
+[branded deployments guide](https://kabacus.hallb.me/wiki/branded-deployments).
+
 Register `https://<server>:<port>/app/` as an allowed redirect URI for the
 public OAuth client configured in `auth.clients.app`. Enable Authorization
 Code + PKCE and CORS from that origin on the provider's discovery and

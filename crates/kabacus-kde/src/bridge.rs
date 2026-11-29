@@ -24,6 +24,7 @@ use crate::settings::{self, ConnectionKind, Settings};
 use crate::views;
 use crate::writes;
 use base64::{engine::general_purpose::STANDARD, Engine};
+use kabacus_client::deployment::{Deployment, CONNECTION_LOCKED};
 use kabacus_client::KabacusClient;
 use kabacus_client::{Books, BooksRequest};
 use std::pin::Pin;
@@ -58,6 +59,9 @@ pub mod qobject {
         #[qproperty(bool, saving)]
         type Ledger = super::LedgerRust;
 
+        #[qinvokable]
+        #[cxx_name = "deploymentJson"]
+        fn deployment_json(self: &Ledger) -> QString;
         #[qinvokable]
         #[cxx_name = "canonicalBooksPath"]
         fn canonical_books_path(self: &Ledger, path: &QString) -> QString;
@@ -256,7 +260,27 @@ fn runtime() -> &'static tokio::runtime::Runtime {
     RT.get_or_init(|| tokio::runtime::Runtime::new().expect("tokio runtime"))
 }
 
+fn deployment_connection() -> Result<Option<&'static (Deployment, KabacusClient)>, &'static str> {
+    static APP: OnceLock<Result<Option<(Deployment, KabacusClient)>, String>> = OnceLock::new();
+    APP.get_or_init(|| {
+        Deployment::for_app()?
+            .map(|profile| {
+                let client = profile.connect().map_err(|error| error.to_string())?;
+                Ok((profile, client.with_client_hint("app")))
+            })
+            .transpose()
+    })
+    .as_ref()
+    .map(Option::as_ref)
+    .map_err(String::as_str)
+}
+
+pub fn app_deployment() -> Result<Option<&'static Deployment>, &'static str> {
+    Ok(deployment_connection()?.map(|(profile, _)| profile))
+}
+
 pub struct LedgerRust {
+    deployment: Option<&'static Deployment>,
     settings: Settings,
     control: Option<kabacus_client::control::ControlChannel>,
     window_id: OnceLock<String>,
@@ -291,6 +315,9 @@ pub struct LedgerRust {
 /// CA file is gone), the default local socket, so the app still opens and
 /// the settings page can fix them.
 fn connect(settings: &Settings) -> (KabacusClient, Option<String>) {
+    if let Some((_, client)) = deployment_connection().expect("checked at startup") {
+        return (client.clone(), None);
+    }
     match settings.connect() {
         Ok(client) => (client, None),
         Err(e) => (
@@ -360,18 +387,24 @@ impl LedgerRust {
 
 impl Default for LedgerRust {
     fn default() -> Self {
-        let settings = Settings::for_app();
+        let deployment = app_deployment().expect("checked at startup");
+        let settings = deployment.map_or_else(Settings::for_app, |profile| Settings {
+            kind: ConnectionKind::Remote,
+            server_url: profile.server.clone(),
+            ..Settings::default()
+        });
         let (base, problem) = connect(&settings);
         let store: Arc<dyn SecretStore> = Arc::new(SecretServiceStore);
         let has_books = settings.kind == ConnectionKind::Remote
             || !settings.books_path.is_empty()
             || !settings.socket_path.is_empty();
-        let auth = if problem.is_none() && has_books {
+        let auth = if deployment.is_none() && problem.is_none() && has_books {
             connect_auth(&settings, &base, &store)
         } else {
             None
         };
         let mut this = LedgerRust {
+            deployment,
             settings,
             control: None,
             window_id: OnceLock::new(),
@@ -459,6 +492,11 @@ impl qobject::Ledger {
         self.as_mut().set_refreshing(true);
         let this = self.rust();
         let needs_auth = this.auth.is_none();
+        let locked = this.deployment.is_some();
+        let signed_in = this
+            .auth
+            .as_ref()
+            .is_some_and(|auth| auth.view().status == AuthStatus::SignedIn);
         let (settings, store, client) = (
             this.settings.clone(),
             this.store.clone(),
@@ -474,27 +512,36 @@ impl qobject::Ledger {
                 },
                 false => None,
             };
-            let client = match &auth {
-                Some(auth) => auth.client(connect(&settings).0),
-                None => client,
+            let signed_in = auth
+                .as_ref()
+                .map_or(signed_in, |auth| auth.view().status == AuthStatus::SignedIn);
+            let snapshot = if !locked || signed_in {
+                let client = match &auth {
+                    Some(auth) => auth.client(connect(&settings).0),
+                    None => client,
+                };
+                // Read the version before the views so the next check sees any intervening change.
+                let books = client.version().await.ok().and_then(|v| v.books);
+                let (a, b, c, d, e) = tokio::join!(
+                    views::load(&client, "overview", PRELOAD_ARGS),
+                    views::load(&client, "accounts", PRELOAD_ARGS),
+                    views::load(&client, "funds", PRELOAD_ARGS),
+                    views::load(&client, "cards", PRELOAD_ARGS),
+                    views::load(&client, "picker", PRELOAD_ARGS),
+                );
+                Some((
+                    [
+                        ("overview", a),
+                        ("accounts", b),
+                        ("funds", c),
+                        ("cards", d),
+                        ("picker", e),
+                    ],
+                    books,
+                ))
+            } else {
+                None
             };
-            // Before the views, so a change landing during them shows up
-            // as a later `books` and `check` refreshes again.
-            let books = client.version().await.ok().and_then(|v| v.books);
-            let (a, b, c, d, e) = tokio::join!(
-                views::load(&client, "overview", PRELOAD_ARGS),
-                views::load(&client, "accounts", PRELOAD_ARGS),
-                views::load(&client, "funds", PRELOAD_ARGS),
-                views::load(&client, "cards", PRELOAD_ARGS),
-                views::load(&client, "picker", PRELOAD_ARGS),
-            );
-            let results = [
-                ("overview", a),
-                ("accounts", b),
-                ("funds", c),
-                ("cards", d),
-                ("picker", e),
-            ];
             let _ = thread.queue(move |mut ledger: Pin<&mut qobject::Ledger>| {
                 ledger.as_mut().set_refreshing(false);
                 // Otherwise the server or sign-in changed meanwhile: this
@@ -508,7 +555,9 @@ impl qobject::Ledger {
                         }
                         ledger.as_mut().publish_auth(None);
                     }
-                    ledger.as_mut().refreshed(results, books);
+                    if let Some((results, books)) = snapshot {
+                        ledger.as_mut().refreshed(results, books);
+                    }
                 }
                 // A write, a pull or a server change asked meanwhile: its
                 // answer must come from after it.
@@ -697,6 +746,10 @@ impl qobject::Ledger {
         json(&value)
     }
 
+    fn deployment_json(&self) -> QString {
+        json(&self.rust().deployment)
+    }
+
     fn about_json(&self) -> QString {
         if self.rust().settings.books_path.is_empty()
             && self.rust().settings.socket_path.is_empty()
@@ -724,6 +777,9 @@ impl qobject::Ledger {
         server_url: &QString,
         private_ca: &QString,
     ) -> QString {
+        if self.rust().deployment.is_some() {
+            return json(&serde_json::json!({ "error": CONNECTION_LOCKED }));
+        }
         let candidate = settings_from(kind, socket_path, server_url, private_ca);
         match runtime().block_on(settings::test_connection(&candidate)) {
             Ok(report) => json(&report),
@@ -738,6 +794,9 @@ impl qobject::Ledger {
         server_url: &QString,
         private_ca: &QString,
     ) -> QString {
+        if self.rust().deployment.is_some() {
+            return QString::from(CONNECTION_LOCKED);
+        }
         let new = settings_from(kind, socket_path, server_url, private_ca);
         if let Err(e) = new.connect() {
             return QString::from(e.to_string().as_str());
@@ -833,6 +892,9 @@ impl qobject::Ledger {
 
     fn sign_out(mut self: Pin<&mut Self>) -> QString {
         self.as_mut().cancel_sign_in();
+        if self.rust().deployment.is_some() {
+            self.as_mut().rust_mut().control = None;
+        }
         let result = match self.as_mut().rust_mut().auth.as_mut() {
             Some(auth) => runtime().block_on(auth.sign_out()),
             None => Ok(()),
@@ -1015,7 +1077,11 @@ fn json<T: serde::Serialize>(value: &T) -> QString {
 }
 
 fn workspace_path() -> std::path::PathBuf {
-    settings::config_path().with_file_name("kabacus-windows.json")
+    let filename = match app_deployment().expect("checked at startup") {
+        Some(profile) => profile.workspace_filename(),
+        None => "kabacus-windows.json".into(),
+    };
+    settings::config_path().with_file_name(filename)
 }
 fn workspace_lock() -> &'static std::sync::Mutex<()> {
     static LOCK: OnceLock<std::sync::Mutex<()>> = OnceLock::new();
@@ -1038,6 +1104,9 @@ impl qobject::Ledger {
         json(&result.unwrap_or(serde_json::Value::Null))
     }
     fn open_books(mut self: Pin<&mut Self>, path: &QString) -> QString {
+        if self.rust().deployment.is_some() {
+            return QString::from(CONNECTION_LOCKED);
+        }
         match runtime().block_on(kabacus_client::LocalBooks::open(
             path.to_string(),
             kabacus_service::local::LocalCaller::for_app(kabacus_client::books::computer_user()),
@@ -1073,6 +1142,9 @@ impl qobject::Ledger {
         currency: &QString,
         account: &QString,
     ) -> QString {
+        if self.rust().deployment.is_some() {
+            return QString::from(CONNECTION_LOCKED);
+        }
         match runtime().block_on(kabacus_client::LocalBooks::create(
             path.to_string(),
             &name.to_string(),
@@ -1088,6 +1160,9 @@ impl qobject::Ledger {
         }
     }
     fn save_copy(&self, path: &QString) -> QString {
+        if self.rust().deployment.is_some() {
+            return QString::from(CONNECTION_LOCKED);
+        }
         let result = runtime().block_on(async {
             let client = &self.rust().client;
             if let Some(books) = client.local_books().await? {

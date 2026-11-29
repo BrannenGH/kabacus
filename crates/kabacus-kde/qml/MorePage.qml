@@ -28,6 +28,7 @@ Kirigami.ScrollablePage {
         ]
         spacing: 8
         footer: ColumnLayout {
+            visible: !page.app.deployment
             width: ListView.view.width
             spacing: 8
             Kirigami.Heading { text: i18n("Books"); topPadding: 24 }

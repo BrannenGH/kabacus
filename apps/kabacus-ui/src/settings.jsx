@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { t } from "./i18n";
 import { BankConnections } from "./bank-connections";
 
-export function Settings({ data, auth, book, api, bankStatus, bankSyncProblem, onBankChanged, onBankSync }) {
+export function Settings({ data, auth, book, api, deployment, bankStatus, bankSyncProblem, onBankChanged, onBankSync }) {
   const [error, setError] = useState("");
   const settings = book?.settings || { reopen: true, automation: false, control_port: 7979 };
   async function change(values) {
@@ -17,11 +17,11 @@ export function Settings({ data, auth, book, api, bankStatus, bankSyncProblem, o
   }
 
   return <div className="panel settings-panel">
-    <section>
+    {!deployment && <section>
       <h2>{t("When Kabacus starts")}</h2>
       <label className="checkbox"><input type="checkbox" checked={settings.reopen} onChange={e => change({ reopen: e.target.checked })}/>{t("Reopen my windows")}</label>
       <p className="muted">{t("Show Welcome when this is off.")}</p>
-    </section>
+    </section>}
     {window.__TAURI_INTERNALS__ && <section>
       <h2>{t("Automation")}</h2>
       <label className="checkbox"><input type="checkbox" checked={settings.automation} onChange={e => change({ automation: e.target.checked })}/>{t("Let agents drive this window")}</label>

@@ -620,7 +620,7 @@ msgctxt "the other destinations"
 msgid "More"
 msgstr "その他"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Authentication off (local mode)"
 msgstr "認証オフ (ローカルモード)"
@@ -647,7 +647,7 @@ msgstr "帳簿を表示するには %1 でサインインしてください。"
 msgid "Sign in again"
 msgstr "もう一度サインイン"
 
-#: crates/kabacus-kde/qml/Main.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/WelcomePage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Sign in"
 msgstr "サインイン"
@@ -1811,6 +1811,11 @@ msgstr "Kabacus へようこそ"
 msgid "Your books, on this computer. Every change is saved."
 msgstr "このコンピューター上の帳簿です。すべての変更が保存されます。"
 
+#: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Sign in to %1"
+msgstr "%1 にサインイン"
+
 #: packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
 msgid "Open a book in Kabacus."
@@ -2461,11 +2466,6 @@ msgstr "合計価格"
 #, kde-format
 msgid "More"
 msgstr "その他"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Sign in to %1"
-msgstr "%1 にサインイン"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

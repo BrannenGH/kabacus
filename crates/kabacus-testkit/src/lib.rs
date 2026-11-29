@@ -212,6 +212,7 @@ pub async fn spawn_remote_server() -> RemoteServer {
             ..Default::default()
         };
         cfg.remote = Some(remote_for_config);
+        cfg.auth.clients.app = Some("kabacus-app".into());
     })
     .await;
 

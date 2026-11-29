@@ -36,14 +36,26 @@ fn main() {
     cxx_qt::init_crate!(kabacus_kde);
     kabacus_kde::logging::init();
     log::debug!("starting desktop");
+    let deployment = kabacus_kde::bridge::app_deployment().unwrap_or_else(|error| {
+        log::error!("desktop startup failed: load deployment profile ({error})");
+        std::process::exit(1);
+    });
     let mut app = kabacus_kde::translation::application();
     if let Some(mut app) = app.as_mut() {
         // Matches the desktop entry's StartupWMClass; the binary, the
         // package and the settings file are lowercase, the name people
         // see is capitalized, as KDE apps' are.
         app.as_mut().set_application_name(&QString::from("kabacus"));
-        app.as_mut()
-            .set_application_display_name(&QString::from("Kabacus"));
+        app.as_mut().set_application_display_name(&QString::from(
+            deployment.map_or("Kabacus", |profile| profile.name.as_str()),
+        ));
+        if deployment.is_some() {
+            if let Ok(executable) = std::env::current_exe() {
+                if let Some(name) = executable.file_name().and_then(|name| name.to_str()) {
+                    cxx_qt_lib::QGuiApplication::set_desktop_file_name(&QString::from(name));
+                }
+            }
+        }
         app.set_organization_domain(&QString::from("hallb.me"));
     }
     kabacus_kde::translation::init();

@@ -621,7 +621,7 @@ msgctxt "the other destinations"
 msgid "More"
 msgstr "მეტი"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Authentication off (local mode)"
 msgstr "ავთენტიკაცია გამორთულია (ლოკალური რეჟიმი)"
@@ -648,7 +648,7 @@ msgstr "შედით %1-ით, რომ ნახოთ თქვენი 
 msgid "Sign in again"
 msgstr "თავიდან შესვლა"
 
-#: crates/kabacus-kde/qml/Main.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/WelcomePage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Sign in"
 msgstr "შესვლა"
@@ -1813,6 +1813,11 @@ msgstr "მოგესალმებით Kabacus-ში"
 msgid "Your books, on this computer. Every change is saved."
 msgstr "თქვენი წიგნები ამ კომპიუტერში. ყოველი ცვლილება ინახება."
 
+#: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Sign in to %1"
+msgstr "%1-ში შესვლა"
+
 #: packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
 msgid "Open a book in Kabacus."
@@ -2468,11 +2473,6 @@ msgstr "სრული ფასი"
 #, kde-format
 msgid "More"
 msgstr "მეტი"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Sign in to %1"
-msgstr "%1-ში შესვლა"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

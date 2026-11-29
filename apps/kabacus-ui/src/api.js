@@ -14,8 +14,9 @@ export class ApiError extends Error {
   }
 }
 export class Api {
-  constructor(token = async () => null) {
+  constructor(token = async () => null, { locked = false } = {}) {
     this.token = token;
+    this.network = locked ? { mode: "same-origin", redirect: "error" } : {};
   }
   async request(path, { method = "GET", body, head, signal } = {}) {
     const token = await this.token();
@@ -35,6 +36,7 @@ export class Api {
     let response;
     try {
       response = await fetch(path, {
+        ...this.network,
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -91,6 +93,7 @@ export class Api {
   async text(path, { signal } = {}) {
     const token = await this.token();
     const response = await fetch(path, {
+      ...this.network,
       signal: signal
         ? AbortSignal.any([signal, AbortSignal.timeout(30000)])
         : AbortSignal.timeout(30000),
@@ -105,6 +108,7 @@ export class Api {
   async download(path, filename) {
     const token = await this.token();
     const response = await fetch(path, {
+      ...this.network,
       signal: AbortSignal.timeout(30000),
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       credentials: "omit",
