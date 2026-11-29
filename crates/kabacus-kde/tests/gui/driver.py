@@ -86,7 +86,7 @@ def app():
         # with its display name, "Kabacus".
         if a is not None and a.name.lower() in ("kabacus", APP_TITLE.lower()):
             for frame in a:
-                if frame is not None and (frame.name == APP_TITLE or frame.name.endswith("— " + APP_TITLE)):
+                if frame is not None and (frame.name.lower() == APP_TITLE.lower() or frame.name.endswith("— " + APP_TITLE)):
                     return frame
     return None
 
@@ -327,8 +327,7 @@ def main():
                 fail(f"deployment offered {action}")
         button = wait_for("the Sign in button", lambda: find(app(), "Sign in", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
         press(button)
-        wait_for("the Transactions destination", lambda: find_any("Transactions", {pyatspi.ROLE_PAGE_TAB, pyatspi.ROLE_LIST_ITEM}))
-        books_loaded()
+        wait_for("the Overview", lambda: find(app(), "Available to spend", pyatspi.ROLE_HEADING))
         if size == "390x844":
             goto("More")
             if find(app(), "Switch Books…") or find(app(), "Connect to a Server…"):

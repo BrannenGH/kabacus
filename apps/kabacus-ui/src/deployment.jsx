@@ -30,6 +30,7 @@ export function DeploymentWorkspace({ Application, deployment, native }) {
     await run(async () => {
       await invoke("sign_out");
       setBook(null);
+      setActivity(null);
     });
   }
 
