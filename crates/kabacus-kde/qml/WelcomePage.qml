@@ -38,12 +38,18 @@ Kirigami.Page {
         anchors.centerIn: parent
         width: Math.min(parent.width - Kirigami.Units.gridUnit * 4, Kirigami.Units.gridUnit * 32)
         spacing: Kirigami.Units.largeSpacing
-        Kirigami.Icon {
-            readonly property string logo: page.app.deployment?.logo || ""
-            source: logo === "" ? "me.hallb.kabacus" : logo
+        Item {
             Layout.preferredWidth: 72
             Layout.preferredHeight: 72
             Layout.alignment: Qt.AlignHCenter
+            Image {
+                id: welcomePng
+                anchors.fill: parent
+                source: page.app.deployment?.logo || ""
+                fillMode: Image.PreserveAspectFit
+                visible: status === Image.Ready
+            }
+            Kirigami.Icon { anchors.fill: parent; source: "me.hallb.kabacus"; visible: welcomePng.status !== Image.Ready }
         }
         Rectangle {
             visible: !!page.app.deployment?.accent

@@ -467,11 +467,17 @@ Kirigami.ApplicationWindow {
     component DeploymentBrand: RowLayout {
         id: brandRow
         property bool showName: true
-        Kirigami.Icon {
-            readonly property string logo: root.deployment?.logo || ""
-            source: logo === "" ? "me.hallb.kabacus" : logo
+        Item {
             Layout.preferredWidth: 32
             Layout.preferredHeight: 32
+            Image {
+                id: brandPng
+                anchors.fill: parent
+                source: root.deployment?.logo || ""
+                fillMode: Image.PreserveAspectFit
+                visible: status === Image.Ready
+            }
+            Kirigami.Icon { anchors.fill: parent; source: "me.hallb.kabacus"; visible: brandPng.status !== Image.Ready }
         }
         Controls.Label {
             visible: brandRow.showName
