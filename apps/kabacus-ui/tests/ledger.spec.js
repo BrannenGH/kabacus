@@ -107,6 +107,8 @@ async function setup(page, conflict = false, shownTransaction = transaction, sup
       path.startsWith("/src/")
     )
       return route.continue();
+    if (path === "/reserves" && route.request().method() === "GET")
+      return route.fulfill({ json: { head: currentVersion.head, commodity: "USD", schedules: [], bills: [] } });
     if (simplefin && path === "/simplefin/connection") {
       if (route.request().method() === "GET") return route.fulfill({ json: { connected: bankConnected, automatic_sync: bankConnected, host: bank.host, remaining: 19, pending_count: bankPending } });
       const body = route.request().postDataJSON();

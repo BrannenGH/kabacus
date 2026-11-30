@@ -55,7 +55,7 @@ pub enum Action {
         id: String,
         date: NaiveDate,
         amount: String,
-        category: String,
+        category: Option<String>,
         card: Option<String>,
         transaction: Option<u64>,
     },
@@ -491,7 +491,7 @@ pub(crate) fn apply(wc: &mut WorkingCopy, action: Action) -> Result<Applied, OpE
             &id,
             date,
             amount(&value)?,
-            &category,
+            category.as_deref(),
             card.as_deref(),
             transaction,
         ),
@@ -510,11 +510,14 @@ fn pay(
     id: &str,
     date: NaiveDate,
     value: Money,
-    category: &str,
+    category: Option<&str>,
     card: Option<&str>,
     existing: Option<u64>,
 ) -> Result<Applied, OpError> {
     let (account, bill) = materialize(wc, id)?;
+    let category = category
+        .or(bill.plan.category.as_deref())
+        .ok_or_else(|| invalid("Select an expense category"))?;
     category_account(wc, category)?;
     if payment(&wc.book, id).is_some() {
         return Err(invalid("This bill has already been paid"));
@@ -530,7 +533,7 @@ fn pay(
     let tag = (PAYMENT.into(), id.into());
     let chart = wc.chart();
     let paying = card.map_or_else(|| home.clone(), AccountName::new);
-    let description = bill.plan.name;
+    let description = bill.plan.name.clone();
     let mut plan = if let Some(card) = card {
         let reserve = chart.reserve_for(&paying);
         if chart
@@ -577,10 +580,23 @@ fn pay(
                     && posting.amount.money == -value.clone()
             })
             || original.postings.len() != if card.is_some() { 4 } else { 2 }
-            || original
-                .postings
-                .iter()
-                .any(|posting| posting.cost.is_some() || posting.balance_assertion.is_some())
+            || !original.postings.iter().any(|posting| {
+                chart.kind_of(&posting.account) == kabacus_core::AccountKind::Expense
+                    && posting.amount.money == value
+            })
+            || original.postings.iter().any(|posting| {
+                posting.cost.is_some()
+                    || posting.balance_assertion.is_some()
+                    || posting.kind != kabacus_core::PostingKind::Real
+                    || posting.amount.commodity != commodity
+            })
+            || (card.is_some()
+                && original.postings.iter().any(|posting| {
+                    chart.kind_of(&posting.account) != kabacus_core::AccountKind::Expense
+                        && !plan.postings.iter().any(|(account, amount)| {
+                            *account == posting.account && *amount == posting.amount.money
+                        })
+                }))
         {
             return Err(invalid(
                 "Select a simple payment with the same date, amount, and payment account",

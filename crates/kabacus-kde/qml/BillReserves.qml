@@ -170,7 +170,7 @@ ColumnLayout {
                     Controls.Button {
                         text: i18n("Edit")
                         enabled: root.app.canWrite
-                        onClicked: root.open("update", { ...schedule.modelData[1], home: schedule.modelData[0] })
+                        onClicked: root.open("update", { id: schedule.modelData[1].id, plan: schedule.modelData[1].plan, home: schedule.modelData[0] })
                     }
                     Controls.Button {
                         text: root.titles.delete

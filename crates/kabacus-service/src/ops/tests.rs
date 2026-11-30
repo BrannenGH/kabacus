@@ -1024,7 +1024,7 @@ async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
             id: bill.clone(),
             date: now,
             amount: "47.00".into(),
-            category: "expenses:utilities".into(),
+            category: None,
             card: None,
             transaction: None,
         },

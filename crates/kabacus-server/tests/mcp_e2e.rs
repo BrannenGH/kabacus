@@ -1053,3 +1053,62 @@ async fn statement_import_commits_once_with_postgres() {
     assert_eq!(result["counts"]["new"], 2);
     assert_eq!(state.store.revision(ledger).await.unwrap(), head + 1);
 }
+
+#[tokio::test]
+async fn recurring_reserves_can_be_managed_and_freed_through_mcp() {
+    let server = spawn_server_with_journal(
+        "commodity USD1.00\naccount assets:bank:checking\naccount expenses:utilities\naccount equity:opening\n\n2026-01-01 Opening\n    assets:bank:checking  1000.00 USD\n    equity:opening\n",
+        |_| {},
+    )
+    .await;
+    let client = connect(&server).await;
+    let head = store_head(&server).await;
+    let today = chrono::Local::now().date_naive().to_string();
+    let created = call(&client, "manage_reserve", json!({
+        "head": head, "dry_run": false,
+        "operation": {"action": "create", "home": "assets:bank:checking",
+            "plan": {"name": "Electric bill", "category": "expenses:utilities", "monthly": true}}
+    })).await;
+    let schedule = created["details"]["reserve"].clone();
+    let listed = call(&client, "list_reserves", json!({})).await;
+    let bill = listed["bills"][0]["id"].clone();
+    let changed = call(&client, "manage_reserve", json!({
+        "head": created["head"], "dry_run": false,
+        "operation": {"action": "update", "id": schedule,
+            "plan": {"name": "Electric bill", "category": "expenses:utilities", "monthly": true, "target": "50.00"}}
+    })).await;
+    let funded = call(
+        &client,
+        "manage_reserve",
+        json!({
+            "head": changed["head"], "dry_run": false,
+            "operation": {"action": "fund", "id": bill, "amount": "50.00", "date": today}
+        }),
+    )
+    .await;
+    let stopped = call(&client, "manage_reserve", json!({
+        "head": funded["head"], "dry_run": false, "operation": {"action": "delete", "id": schedule}
+    })).await;
+    let listed = call(&client, "list_reserves", json!({})).await;
+    assert_eq!(listed["schedules"], json!([]));
+    assert_eq!(listed["bills"][0]["funded"], "50.00");
+    let preview = call(
+        &client,
+        "free_reserve",
+        json!({
+            "head": stopped["head"], "id": bill, "date": today
+        }),
+    )
+    .await;
+    assert_eq!(preview["dry_run"], true);
+    call(
+        &client,
+        "free_reserve",
+        json!({
+            "head": preview["head"], "id": bill, "date": today, "dry_run": false
+        }),
+    )
+    .await;
+    let listed = call(&client, "list_reserves", json!({})).await;
+    assert_eq!(listed["bills"][0]["funded"], "0.00");
+}
