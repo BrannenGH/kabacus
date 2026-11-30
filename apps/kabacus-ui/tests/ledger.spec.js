@@ -2302,7 +2302,7 @@ test("reserve lifecycle preserves month, payment and release context", async ({ 
   let reviewReply;
   const reviewGate = new Promise(resolve => { reviewReply = resolve; });
   const attempts = [];
-  await page.route("**/reserves", route => {
+  await page.route("**/reserves", async route => {
     if (route.request().method() === "GET") return route.fulfill({ json: {
       head, commodity: "USD", schedules: [], bills: [
         { ...august, id: "repairs", month: null, plan: { ...august.plan, name: "Repairs", due: null, monthly: false } },
