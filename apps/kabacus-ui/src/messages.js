@@ -3,7 +3,7 @@
 export const messages = [
   "New reserve", "Edit reserve", "Stop recurring reserve", "Record payment",
   "Free Reserve", "No bills to fund.", "%1 of %2 set aside", "%1 set aside",
-  "Paid", "Due %1", "Manage reserves", "History", "Monthly",
+  "Paid", "Overdue", "Due %1", "Manage reserves", "History", "Monthly",
   "Target amount (optional)", "Due date (optional)", "Repeat monthly",
   "Link existing payment", "Return %1 to free money.", "None",
 

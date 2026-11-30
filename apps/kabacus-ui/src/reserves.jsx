@@ -8,12 +8,37 @@ function localDate() {
   return new Date().toLocaleDateString("sv-SE");
 }
 
+function monthLabel(month) {
+  return month ? new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(month + "T00:00:00Z")) : "";
+}
+
+function withoutTrailingZeros(exact) {
+  return exact.includes(".") ? exact.replace(/0+$/, "").replace(/\.$/, "") : exact;
+}
+
+function paymentOptions(transactions, accounts, bills, home) {
+  const linked = new Set(bills.map(bill => String(bill.payment)));
+  const kinds = new Map(accounts.map(account => [account.account, account.kind]));
+  return transactions.flatMap(tx => {
+    if (linked.has(String(tx.id)) || tx.tags?.some(([key]) => key === "kabacus-reserve-payment")) return [];
+    const debit = tx.postings.find(p => p.amount.exact.startsWith("-")
+      && (p.account === home || kinds.get(p.account) === "revolving-debt"));
+    if (!debit) return [];
+    const expense = tx.postings.find(p => kinds.get(p.account) === "expense"
+      && p.amount.commodity === debit.amount.commodity
+      && withoutTrailingZeros(p.amount.exact) === withoutTrailingZeros(debit.amount.exact.slice(1)));
+    if (!expense || tx.postings.length !== (debit.account === home ? 2 : 4)) return [];
+    return [{ tx, debit }];
+  }).sort((a, b) => b.tx.date.localeCompare(a.tx.date));
+}
+
 const titles = {
   create: "New reserve", update: "Edit reserve", delete: "Stop recurring reserve",
   fund: "Set aside", pay: "Record payment", free: "Free Reserve",
 };
 
-export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPayment, onAllocate }) {
+export function Reserves({ api, accounts, transactions, legacyFunds, revision, onSaved, onPayment, onAllocate }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [editor, setEditor] = useState(null);
@@ -31,17 +56,12 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
   useEffect(() => {
     if (editor) dialog.current.showModal();
   }, [editor]);
-  const [transactions, setTransactions] = useState([]);
   const requested = useRef(null);
-  useEffect(() => {
-    if (editor?.action !== "pay") return;
-    const controller = new AbortController();
-    api.request("/transactions", { signal: controller.signal }).then(setTransactions).catch(() => {});
-    return () => controller.abort();
-  }, [api, editor]);
+  const [transaction, setTransaction] = useState("");
   const open = (action, entry = null) => {
     setError("");
     setPreview(null);
+    setTransaction("");
     setEditor({ action, entry });
   };
   const close = () => {
@@ -53,9 +73,15 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
   const categoryOptions = accounts.filter(a => a.kind === "expense");
   const format = amount => data?.commodity ? `${amount} ${data.commodity}` : amount;
   const { action, entry } = editor || {};
+  const options = action === "pay" ? paymentOptions(transactions, accounts, data.bills, entry.home) : [];
+  const linked = options.find(option => String(option.tx.id) === transaction);
   const editingPlan = action === "create" || action === "update";
   async function submit(event) {
     event.preventDefault();
+    if (transaction && !linked) {
+      setError(t("The books changed while you were editing. Review again."));
+      return;
+    }
     const fields = Object.fromEntries(new FormData(event.currentTarget));
     const operation = { action, id: entry?.id };
     if (editingPlan) {
@@ -66,11 +92,12 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
         due: fields.due || null, monthly: Boolean(fields.monthly) || Boolean(entry?.plan?.monthly),
       };
     } else if (action !== "delete") {
-      operation.date = fields.date || localDate();
-      operation.amount = fields.amount;
+      operation.date = linked?.tx.date || fields.date || localDate();
+      operation.amount = linked?.debit.amount.exact.slice(1) || fields.amount;
       operation.category = fields.category;
-      operation.card = fields.card || null;
-      operation.transaction = fields.transaction ? Number(fields.transaction) : null;
+      const source = linked?.debit.account || fields.card;
+      operation.card = source && source !== entry?.home ? source : null;
+      operation.transaction = linked?.tx.id ?? null;
     }
     requested.current = JSON.stringify(operation);
     setError("");
@@ -87,23 +114,38 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
         onSaved();
       } else setPreview(result);
     } catch (error) {
+      if (submitted !== requested.current) return;
       setPreview(null);
       setError(error.message);
+      if (error.status === 409) {
+        try {
+          const latest = await api.request("/reserves");
+          setData(latest);
+        } catch (refreshError) {
+          setError(refreshError.message);
+        }
+      }
     } finally {
       setBusy(false);
     }
   }
-  const active = data?.bills.filter(bill => !bill.payment || Number(bill.funded) !== 0) || [];
-  const history = data?.bills.filter(bill => bill.payment && Number(bill.funded) === 0) || [];
+  const active = (data?.bills.filter(bill => !bill.payment || Number(bill.funded) !== 0) || [])
+    .sort((a, b) => {
+      const aDate = a.plan.due || a.month;
+      const bDate = b.plan.due || b.month;
+      return Number(!aDate) - Number(!bDate) || (aDate || "").localeCompare(bDate || "");
+    });
+  const history = (data?.bills.filter(bill => bill.payment && Number(bill.funded) === 0) || [])
+    .sort((a, b) => (b.month || b.plan.due || "").localeCompare(a.month || a.plan.due || ""));
   function billRow(bill) {
     const overdue = !bill.payment && bill.plan.due && bill.plan.due < localDate();
     return <article className="list-row bill-reserve" key={bill.id}>
       <div>
         <h3>{bill.plan.name}</h3>
-        <small>{[bill.month?.slice(0, 7), label(bill.home), bill.plan.category && label(bill.plan.category)].filter(Boolean).join(" · ")}</small>
+        <small>{[monthLabel(bill.month), label(bill.home), bill.plan.category && label(bill.plan.category)].filter(Boolean).join(" · ")}</small>
         <div className={overdue ? "attention" : ""}>{bill.payment
-          ? <button type="button" className="quiet" onClick={() => onPayment(bill)}>{t("Paid")}</button>
-          : bill.plan.due ? t("Due %1", bill.plan.due) : ""}</div>
+          ? <>{t("Paid")} · <button type="button" className="quiet" onClick={() => onPayment(bill.payment)}>{t("Open transaction")}</button></>
+          : bill.plan.due ? <>{overdue && <strong>{t("Overdue")} · </strong>}{t("Due %1", bill.plan.due)}</> : ""}</div>
       </div>
       <div className="bill-reserve-amount">
         <strong>{bill.plan.target && !bill.payment
@@ -158,10 +200,14 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
       <summary>{t("History")}</summary>
       {showHistory && history.map(billRow)}
     </details>}
-    {editor && <dialog ref={dialog} className="bookkeeping-dialog" onCancel={close}>
+    {editor && <dialog ref={dialog} className="bookkeeping-dialog" aria-labelledby="reserve-dialog-title" onCancel={event => {
+      if (busy) event.preventDefault();
+      else close();
+    }}>
       <form className="bill-reserve-form" onSubmit={submit} onChange={() => { requested.current = null; setPreview(null); }}>
-        <h2>{t(titles[action])}</h2>
-        {entry && <p>{entry.plan.name}</p>}
+        <h2 id="reserve-dialog-title">{t(titles[action])}</h2>
+        {entry && <p>{[entry.plan.name, monthLabel(entry.month)].filter(Boolean).join(" · ")}</p>}
+        <fieldset className="bill-reserve-fields" disabled={busy}>
         {editingPlan && <>
           <label>{t("Name")}<input name="name" required defaultValue={entry?.plan?.name} autoFocus /></label>
           {action === "create" && <label>{t("Account")}<select name="home" required defaultValue={entry?.home} disabled={Boolean(entry?.adopt)}>
@@ -175,36 +221,35 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
           <label>{t("Due date (optional)")}<input name="due" type="date" defaultValue={entry?.plan?.due || ""} /></label>
           {action === "create" && !entry?.adopt && <label><input type="checkbox" name="monthly" /> {t("Repeat monthly")}</label>}
         </>}
-        {["fund", "pay", "free"].includes(action) && <label>{t("Date")}<input name="date" type="date" required defaultValue={localDate()} /></label>}
-        {["fund", "pay"].includes(action) && <label>{t("Amount")}<input name="amount" required inputMode="decimal" autoFocus /></label>}
-        {action === "free" && <p>{t("Return %1 to free money.", format(entry.funded))}</p>}
+        {["fund", "pay", "free"].includes(action) && <label>{t("Date")}{linked
+          ? <input name="date" type="date" value={linked.tx.date} readOnly />
+          : <input name="date" type="date" required defaultValue={localDate()} />}</label>}
+        {["fund", "pay"].includes(action) && <label>{t("Amount")}{linked
+          ? <input name="amount" value={linked.debit.amount.exact.slice(1)} readOnly />
+          : <input name="amount" required inputMode="decimal" autoFocus />}</label>}
+        {action === "free" && preview?.details?.released && <p>{t("Return %1 to free money.", preview.details.released.formatted)}</p>}
         {action === "pay" && <>
           <label>{t("Category")}<select name="category" required defaultValue={entry.plan.category || ""}>
             <option value="">{t("Category")}</option>
             {categoryOptions.map(a => <option key={a.account} value={a.account}>{label(a.account)}</option>)}
           </select></label>
-          <label>{t("Paid with")}<select name="card"><option value="">{label(entry.home)}</option>
+          <label>{t("Paid with")}<select name="card" disabled={!!linked} key={linked?.tx.id || "manual"}
+            defaultValue={linked?.debit.account === entry.home ? "" : linked?.debit.account || ""}><option value="">{label(entry.home)}</option>
             {accounts.filter(a => a.kind === "revolving-debt").map(a => <option key={a.account} value={a.account}>{label(a.account)}</option>)}
           </select></label>
-          <label>{t("Link existing payment")}<select name="transaction" onChange={event => {
-            const form = event.currentTarget.form;
-            const tx = transactions.find(tx => String(tx.id) === event.target.value);
-            const posting = tx?.postings.find(p => p.account === entry.home || accounts.some(a => a.account === p.account && a.kind === "revolving-debt"));
-            if (posting) {
-              form.elements.date.value = tx.date;
-              form.elements.amount.value = posting.amount.exact.replace(/^-/, "");
-              form.elements.card.value = posting.account === entry.home ? "" : posting.account;
-            }
-          }}>
+          <label>{t("Link existing payment")}<select name="transaction" value={transaction}
+            onChange={event => setTransaction(event.target.value)}>
             <option value="">{t("None")}</option>
-            {transactions.filter(tx => tx.postings.some(p => p.amount.exact.startsWith("-") && (p.account === entry.home || accounts.some(a => a.account === p.account && a.kind === "revolving-debt")))).map(tx =>
-              <option key={tx.id} value={tx.id}>{tx.date} · {tx.description}</option>)}
+            {options.map(({ tx }) => <option key={tx.id} value={tx.id}>
+              {tx.date} · {tx.payee} {tx.memo}
+            </option>)}
           </select></label>
         </>}
+        </fieldset>
         {preview?.cash_on_hand && <p role="status">{t("Cash on Hand")} <strong>{preview.cash_on_hand.before.formatted} → {preview.cash_on_hand.after.formatted}</strong></p>}
         {error && <p role="alert">{error}</p>}
         <div className="dialog-actions">
-          <button type="button" className="secondary" onClick={close}>{t("Cancel")}</button>
+          <button type="button" className="secondary" disabled={busy} onClick={close}>{t("Cancel")}</button>
           <button disabled={busy}>{t(preview ? "Save" : "Review")}</button>
         </div>
       </form>

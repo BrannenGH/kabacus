@@ -163,6 +163,8 @@ pub struct WriteResultView {
     pub missing_reserve: Vec<MissingReserveView>,
     #[serde(default)]
     pub warnings: Vec<serde_json::Value>,
+    #[serde(default)]
+    pub details: serde_json::Value,
 }
 
 /// One transaction's change in a write's preview.

@@ -370,8 +370,18 @@ msgstr "Pagita"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Overdue"
+msgstr "Pasinta"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Due %1"
 msgstr "Pago ŝuldata %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open transaction"
+msgstr "Malfermi transakcion"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -437,11 +447,6 @@ msgstr "Pagita per"
 #, kde-format
 msgid "Link existing payment"
 msgstr "Ligi ekzistantan pagon"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Return %1 to free money."
-msgstr "Revenu %1 al la disponebla mono por elspezi."
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -534,11 +539,6 @@ msgstr "Aldoni rezervajn liniojn"
 #, kde-format
 msgid "What the reserve holds"
 msgstr "Kion la rezervo enhavas"
-
-#: crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Open transaction"
-msgstr "Malfermi transakcion"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -2548,6 +2548,11 @@ msgstr "%1 restas kovrita de sia rezervo"
 #, kde-format
 msgid "A card is missing its reserve lines; it will be flagged"
 msgstr "Al karto mankas siaj rezervaj linioj; ĝi estos markita"
+
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Return %1 to free money."
+msgstr "Revenu %1 al la disponebla mono por elspezi."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

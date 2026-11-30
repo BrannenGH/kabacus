@@ -370,8 +370,18 @@ msgstr "पैसे दिले"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Overdue"
+msgstr "मागील देय"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Due %1"
 msgstr "देय देय %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open transaction"
+msgstr "व्यवहार उघडा"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -437,11 +447,6 @@ msgstr "यातून भरले"
 #, kde-format
 msgid "Link existing payment"
 msgstr "विद्यमान पेमेंट लिंक करा"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Return %1 to free money."
-msgstr "खर्च करण्यासाठी उपलब्ध असलेल्या पैशावर %1 परत करा."
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -534,11 +539,6 @@ msgstr "राखीव रकमेच्या ओळी जोडा"
 #, kde-format
 msgid "What the reserve holds"
 msgstr "राखीव रकमेत काय आहे"
-
-#: crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Open transaction"
-msgstr "व्यवहार उघडा"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -2548,6 +2548,11 @@ msgstr "%1 त्याच्या राखीव रकमेने भरू
 #, kde-format
 msgid "A card is missing its reserve lines; it will be flagged"
 msgstr "एका कार्डच्या राखीव रकमेच्या ओळी नाहीत; ते चिन्हांकित केले जाईल"
+
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Return %1 to free money."
+msgstr "खर्च करण्यासाठी उपलब्ध असलेल्या पैशावर %1 परत करा."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

@@ -1458,6 +1458,7 @@ fn batch_result(v: serde_json::Value, head: &str) -> WriteResultView {
         unreserved: false,
         missing_reserve: vec![],
         warnings: vec![],
+        details: serde_json::Value::Null,
     }
 }
 
@@ -1701,7 +1702,10 @@ pub async fn preview(client: &KabacusClient, draft: &Draft) -> Result<Preview, W
         }
     }
     Ok(Preview {
-        summary: summary(draft, &books),
+        summary: match result.details["released"]["formatted"].as_str() {
+            Some(amount) => i18n!("Return %1 to free money.", amount),
+            None => summary(draft, &books),
+        },
         changes: result
             .balances
             .iter()

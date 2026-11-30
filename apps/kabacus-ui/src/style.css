@@ -1339,3 +1339,12 @@ tr.agent-changed { outline:2px solid var(--gold);outline-offset:-2px; }
   .bill-reserve { grid-template-columns: minmax(0, 1fr) auto; }
   .bill-reserve-actions { grid-column: 1 / -1; }
 }
+
+.bill-reserve-fields {
+  display: grid;
+  gap: .85rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}

@@ -370,8 +370,18 @@ msgstr "Пардохтшуда"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Overdue"
+msgstr "Муддати гузашта"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Due %1"
 msgstr "Муддати пардохт %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open transaction"
+msgstr "Кушодани амалиёт"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -437,11 +447,6 @@ msgstr "Пардохт бо"
 #, kde-format
 msgid "Link existing payment"
 msgstr "Пайванди пардохти мавҷуда"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Return %1 to free money."
-msgstr "%1-ро ба пули барои харҷ дастрас баргардонед."
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -534,11 +539,6 @@ msgstr "Илова кардани сатрҳои захира"
 #, kde-format
 msgid "What the reserve holds"
 msgstr "Захира аз чӣ иборат аст"
-
-#: crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Open transaction"
-msgstr "Кушодани амалиёт"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -2548,6 +2548,11 @@ msgstr "%1 бо захираи худ пӯшонида мемонад"
 #, kde-format
 msgid "A card is missing its reserve lines; it will be flagged"
 msgstr "Ба корт сатрҳои захира намерасад; он қайд карда мешавад"
+
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Return %1 to free money."
+msgstr "%1-ро ба пули барои харҷ дастрас баргардонед."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

@@ -370,8 +370,18 @@ msgstr "გადახდილი"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Overdue"
+msgstr "ვადაგადაცილებული"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Due %1"
 msgstr "გადახდა %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open transaction"
+msgstr "ტრანზაქციის გახსნა"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -437,11 +447,6 @@ msgstr "გადახდილია"
 #, kde-format
 msgid "Link existing payment"
 msgstr "არსებული გადახდის დაკავშირება"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Return %1 to free money."
-msgstr "დააბრუნეთ %1 დასახარჯად ხელმისაწვდომ ფულზე."
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -534,11 +539,6 @@ msgstr "რეზერვის ხაზების დამატება"
 #, kde-format
 msgid "What the reserve holds"
 msgstr "რისგან შედგება რეზერვი"
-
-#: crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Open transaction"
-msgstr "ტრანზაქციის გახსნა"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -2548,6 +2548,11 @@ msgstr "%1 რჩება მისი რეზერვით დაფარ
 #, kde-format
 msgid "A card is missing its reserve lines; it will be flagged"
 msgstr "ბარათს რეზერვის ხაზები აკლია; მოინიშნება"
+
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Return %1 to free money."
+msgstr "დააბრუნეთ %1 დასახარჯად ხელმისაწვდომ ფულზე."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

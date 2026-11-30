@@ -477,7 +477,10 @@ pub(crate) fn apply(wc: &mut WorkingCopy, action: Action) -> Result<Applied, OpE
             if !value.is_positive() {
                 return Err(invalid("This reserve has no money to free"));
             }
-            allocate(wc, &account, parent(&account), value, date)
+            let released = service::AmountDto::from(&Amount::new(&wc.commodity(), value.clone()));
+            let mut applied = allocate(wc, &account, parent(&account), value, date)?;
+            applied.details = serde_json::json!({ "released": released });
+            Ok(applied)
         }
         Action::Pay {
             id,

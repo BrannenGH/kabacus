@@ -370,8 +370,18 @@ msgstr "Плаћено"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Overdue"
+msgstr "Касни рок"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Due %1"
 msgstr "Плаћање %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open transaction"
+msgstr "Отвори трансакцију"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -437,11 +447,6 @@ msgstr "Плаћено са"
 #, kde-format
 msgid "Link existing payment"
 msgstr "Повежите постојећу уплату"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Return %1 to free money."
-msgstr "Вратите %1 новца који је доступан за трошење."
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -536,11 +541,6 @@ msgstr "Додај редове резерве"
 #, kde-format
 msgid "What the reserve holds"
 msgstr "Од чега се састоји резерва"
-
-#: crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Open transaction"
-msgstr "Отвори трансакцију"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -2562,6 +2562,11 @@ msgstr "%1 остаје покривена резервом"
 #, kde-format
 msgid "A card is missing its reserve lines; it will be flagged"
 msgstr "Картици недостају редови резерве; биће означена"
+
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Return %1 to free money."
+msgstr "Вратите %1 новца који је доступан за трошење."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

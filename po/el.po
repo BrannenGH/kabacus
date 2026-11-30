@@ -370,8 +370,18 @@ msgstr "Εμμισθος"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Overdue"
+msgstr "Παρελθούσα"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Due %1"
 msgstr "Οφειλόμενη πληρωμή %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open transaction"
+msgstr "Άνοιγμα συναλλαγής"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -437,11 +447,6 @@ msgstr "Πληρώθηκε με"
 #, kde-format
 msgid "Link existing payment"
 msgstr "Συνδέστε μια υπάρχουσα πληρωμή"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Return %1 to free money."
-msgstr "Επιστρέψτε το %1 στα χρήματα που είναι διαθέσιμα για δαπάνη."
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -534,11 +539,6 @@ msgstr "Προσθήκη γραμμών αποθέματος"
 #, kde-format
 msgid "What the reserve holds"
 msgstr "Τι περιέχει το απόθεμα"
-
-#: crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Open transaction"
-msgstr "Άνοιγμα συναλλαγής"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -2548,6 +2548,11 @@ msgstr "Η %1 παραμένει καλυμμένη από το απόθεμά �
 #, kde-format
 msgid "A card is missing its reserve lines; it will be flagged"
 msgstr "Σε μια κάρτα λείπουν οι γραμμές αποθέματος· θα επισημανθεί"
+
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Return %1 to free money."
+msgstr "Επιστρέψτε το %1 στα χρήματα που είναι διαθέσιμα για δαπάνη."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

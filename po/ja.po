@@ -370,8 +370,18 @@ msgstr "有料"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Overdue"
+msgstr "期限を過ぎた"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Due %1"
 msgstr "支払い期日 %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open transaction"
+msgstr "取引を開く"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -437,11 +447,6 @@ msgstr "支払方法"
 #, kde-format
 msgid "Link existing payment"
 msgstr "既存の支払いをリンクする"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Return %1 to free money."
-msgstr "%1 を使用可能な金額に戻します。"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -533,11 +538,6 @@ msgstr "引当の行を追加"
 #, kde-format
 msgid "What the reserve holds"
 msgstr "引当の内訳"
-
-#: crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Open transaction"
-msgstr "取引を開く"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -2541,6 +2541,11 @@ msgstr "%1 は引当で賄えています"
 #, kde-format
 msgid "A card is missing its reserve lines; it will be flagged"
 msgstr "カードの引当の行がありません。印が付きます"
+
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Return %1 to free money."
+msgstr "%1 を使用可能な金額に戻します。"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

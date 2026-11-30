@@ -33,6 +33,7 @@ ColumnLayout {
     function accountName(account) {
         return (reserveData?.accounts || []).find(a => a.account === account)?.display_name || account
     }
+    function monthLabel(month) { return month ? Qt.formatDate(new Date(month + "T12:00:00"), "MMMM yyyy") : "" }
     function money(amount) { return amount + " " + (reserveData?.commodity || "") }
     function open(action, entry) {
         editor.action = action
@@ -71,6 +72,7 @@ ColumnLayout {
 
     Repeater {
         model: root.bills.filter(bill => history.checked || !bill.payment || Number(bill.funded) !== 0)
+            .sort((a, b) => (a.plan.due || a.month || "9999").localeCompare(b.plan.due || b.month || "9999"))
         delegate: Kirigami.AbstractCard {
             id: billCard
             required property var modelData
@@ -97,9 +99,9 @@ ColumnLayout {
                 Controls.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
-                    text: [billCard.bill.month?.slice(0, 7), root.accountName(billCard.bill.home),
+                    text: [root.monthLabel(billCard.bill.month), root.accountName(billCard.bill.home),
                         billCard.bill.plan.category ? root.accountName(billCard.bill.plan.category) : "",
-                        billCard.bill.payment ? i18n("Paid") : billCard.bill.plan.due ? i18n("Due %1", billCard.bill.plan.due) : ""]
+                        billCard.bill.payment ? i18n("Paid") : billCard.bill.plan.due ? (billCard.bill.plan.due < root.today ? i18n("Overdue") + " · " : "") + i18n("Due %1", billCard.bill.plan.due) : ""]
                         .filter(Boolean).join(" · ")
                 }
                 Controls.ProgressBar {
@@ -124,6 +126,12 @@ ColumnLayout {
                         visible: !billCard.bill.payment
                         enabled: root.app.canWrite
                         onClicked: root.open("pay", billCard.bill)
+                    }
+                    Controls.Button {
+                        text: i18n("Open transaction")
+                        visible: !!billCard.bill.payment
+                        enabled: root.app.canWrite
+                        onClicked: root.app.openEdit(String(billCard.bill.payment), "edit")
                     }
                     Controls.Button {
                         text: root.titles.free
@@ -240,7 +248,7 @@ ColumnLayout {
                 width: editor.availableWidth
                 Controls.Label {
                     visible: !!editor.entry
-                    text: editor.entry?.plan?.name || ""
+                    text: [editor.entry?.plan?.name, root.monthLabel(editor.entry?.month)].filter(Boolean).join(" · ")
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -316,8 +324,8 @@ ColumnLayout {
                     }
                 }
                 Controls.Label {
-                    Layout.fillWidth: true; visible: editor.action === "free"; wrapMode: Text.Wrap
-                    text: i18n("Return %1 to free money.", root.money(editor.entry?.funded || "0"))
+                    Layout.fillWidth: true; visible: editor.action === "free" && !!editor.preview; wrapMode: Text.Wrap
+                    text: editor.preview?.summary || ""
                 }
                 Controls.Label {
                     Layout.fillWidth: true; wrapMode: Text.Wrap
