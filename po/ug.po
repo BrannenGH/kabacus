@@ -151,7 +151,7 @@ msgstr "يۆتكەش"
 msgid "Between two bank accounts"
 msgstr "ئىككى بانكا ھېساباتى ئارىسىدا"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "ئايرىپ قويۇش"
@@ -273,7 +273,7 @@ msgstr "بۇ ھۆججەتكە ئىگە ھەرقانداق كىشى سىزنىڭ 
 msgid "This replaces your current bank connection."
 msgstr "بۇ سىزنىڭ ھازىرقى بانكا ئۇلىنىشىڭىزنىڭ ئورنىنى ئالىدۇ."
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cancel"
 msgstr "ۋاز كېچىش"
@@ -303,7 +303,7 @@ msgstr "يېڭى بانكا ھېسابى…"
 msgid "New credit card…"
 msgstr "يېڭى ئىناۋەت كارتىسى…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "ئاتى"
@@ -312,6 +312,156 @@ msgstr "ئاتى"
 #, kde-format
 msgid "Linked through another member’s connection"
 msgstr "باشقا بىر ئەزانىڭ ئۇلىنىشى ئارقىلىق باغلانغان"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "None"
+msgstr "ياق"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "New reserve"
+msgstr "يېڭى خامچوت زاپىسى قۇرۇش"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Edit reserve"
+msgstr "خامچوت زاپىسىنى تەھرىرلەڭ"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Stop recurring reserve"
+msgstr "تەكرار خامچوت زاپىسىنى توختىتىڭ"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Record payment"
+msgstr "پۇل تۆلەشنى خاتىرىلەڭ"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Free Reserve"
+msgstr "زاپاس مەبلەغنى قويۇپ بېرىڭ"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Reserves"
+msgstr "زاپاسلار"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No bills to fund."
+msgstr "پۇلنى بىر چەتكە قايرىپ قويۇش ھەققى يوق."
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "%2 نىڭ%1 تالون ئۈچۈن ئايرىلدى"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 ئايرىلدى"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid"
+msgstr "ھەقلىق"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Overdue"
+msgstr "ئۆتمۈش ۋاقتى"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Due %1"
+msgstr "تاپشۇرۇش نىسبىتى%1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open transaction"
+msgstr "سودىنى ئېچىش"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Manage reserves"
+msgstr "خامچوت زاپىسىنى باشقۇرۇش"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "History"
+msgstr "تارىخ"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Monthly"
+msgstr "ئايلىق"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/ReconcilePage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Edit"
+msgstr "تەھرىرلەش"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Account"
+msgstr "ھېسابات"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Category"
+msgstr "تۈر"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Target amount (optional)"
+msgstr "نىشان سوممىسى (ئىختىيارى)"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Due date (optional)"
+msgstr "قەرەلى توشقان (ئىختىيارىي)"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Repeat monthly"
+msgstr "ھەر ئايدا تەكرارلاڭ"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Date"
+msgstr "چېسلا"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Amount"
+msgstr "سومما"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "تۆلەش ۋاستىسى"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Link existing payment"
+msgstr "مەۋجۇت ھەقنى ئۇلاڭ"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Cash on Hand"
+msgstr "خەجلىگىلى بولىدىغان پۇل"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Save"
+msgstr "ساقلاش"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Review"
+msgstr "تەكشۈرۈش"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -388,11 +538,6 @@ msgstr "زاپاس قۇرلىرىنى قوشۇش"
 #, kde-format
 msgid "What the reserve holds"
 msgstr "زاپاس نېمىلەردىن تەركىب تاپقان"
-
-#: crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Open transaction"
-msgstr "سودىنى ئېچىش"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -805,11 +950,6 @@ msgstr "خەجلەشكە بولىدىغان پۇل"
 msgid "About Cash on Hand"
 msgstr "خەجلىگىلى بولىدىغان پۇل ھەققىدە"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Cash on Hand"
-msgstr "خەجلىگىلى بولىدىغان پۇل"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Free money you can spend right now, after reserves and card reserves."
@@ -1017,11 +1157,6 @@ msgstr "سېلىشتۇرۇش"
 #, kde-format
 msgid "Likely explanations"
 msgstr "مۇمكىن بولغان چۈشەندۈرۈشلەر"
-
-#: crates/kabacus-kde/qml/ReconcilePage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Edit"
-msgstr "تەھرىرلەش"
 
 #: crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1248,11 +1383,6 @@ msgstr "تەھرىرلەشكە قايتىش"
 msgid "Saving…"
 msgstr "ساقلاۋاتىدۇ…"
 
-#: crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Save"
-msgstr "ساقلاش"
-
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
@@ -1299,11 +1429,6 @@ msgstr "باشقۇرۇش ئېغىزى"
 msgid "SimpleFIN is unavailable."
 msgstr "SimpleFIN نى ئىشلەتكىلى بولمايدۇ."
 
-#: crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Account"
-msgstr "ھېسابات"
-
 #: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Sign out"
@@ -1323,11 +1448,6 @@ msgstr "مەنبە كودىنى ئېچىش"
 #, kde-format
 msgid "Import complete"
 msgstr "ئەكىرىش تامام"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Review"
-msgstr "تەكشۈرۈش"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1375,16 +1495,6 @@ msgstr "CSV ئىستونلىرىنى تەقسىم قىلىڭ"
 msgid "Separate debit and credit columns"
 msgstr "قەرز ۋە كرېدىت تۈرىنى ئايرىڭ"
 
-#: crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Date"
-msgstr "چېسلا"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Amount"
-msgstr "سومما"
-
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Debit"
@@ -1404,11 +1514,6 @@ msgstr "سودا كىملىكى"
 #, kde-format
 msgid "Balance"
 msgstr "ھېسابات قالدۇقى"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "None"
-msgstr "ياق"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1641,11 +1746,6 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — ئادەتتە %2، ئاخىرقى قېتىم %3"
 
-#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "تۆلەش ۋاستىسى"
-
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -1656,11 +1756,6 @@ msgstr "قەيەردىن"
 #, kde-format
 msgid "That's a card: record a card purchase so its reserve stays covered."
 msgstr "بۇ كارتا: زاپىسى قاپلانغان ھالەتتە تۇرۇشى ئۈچۈن كارتا بىلەن سېتىۋېلىش قىلىپ خاتىرىلەڭ."
-
-#: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Category"
-msgstr "تۈر"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2447,6 +2542,11 @@ msgstr "%1 ئۇنىڭ زاپىسى بىلەن قاپلانغان پېتى تۇر
 msgid "A card is missing its reserve lines; it will be flagged"
 msgstr "بىر كارتىنىڭ زاپاس قۇرلىرى كەم؛ ئۇ بەلگە قويۇلىدۇ"
 
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Return %1 to free money."
+msgstr "خەجلەشكە بولىدىغان پۇلغا%1 نى قايتۇرۇڭ."
+
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "%1 since %2"
@@ -2606,11 +2706,6 @@ msgstr "پۇل"
 #, kde-format
 msgid "Go"
 msgstr "يۆتكەل"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "زاپاسلار"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

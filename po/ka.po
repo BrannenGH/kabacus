@@ -151,7 +151,7 @@ msgstr "გადარიცხვა"
 msgid "Between two bank accounts"
 msgstr "ორ საბანკო ანგარიშს შორის"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "გადადება"
@@ -273,7 +273,7 @@ msgstr "ნებისმიერს, ვისაც აქვს ეს ფ�
 msgid "This replaces your current bank connection."
 msgstr "ეს ჩაანაცვლებს თქვენს ამჟამინდელ საბანკო კავშირს."
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cancel"
 msgstr "გაუქმება"
@@ -303,7 +303,7 @@ msgstr "ახალი საბანკო ანგარიში…"
 msgid "New credit card…"
 msgstr "ახალი საკრედიტო ბარათი…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "სახელი"
@@ -312,6 +312,156 @@ msgstr "სახელი"
 #, kde-format
 msgid "Linked through another member’s connection"
 msgstr "დაკავშირებულია სხვა წევრის კავშირით"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "None"
+msgstr "არცერთი"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "New reserve"
+msgstr "შექმენით ახალი ბიუჯეტის რეზერვი"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Edit reserve"
+msgstr "ბიუჯეტის რეზერვის რედაქტირება"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Stop recurring reserve"
+msgstr "შეაჩერე განმეორებადი ბიუჯეტის რეზერვი"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Record payment"
+msgstr "ჩაწერეთ გადახდა"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Free Reserve"
+msgstr "გაათავისუფლეთ რეზერვირებული სახსრები"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Reserves"
+msgstr "რეზერვები"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No bills to fund."
+msgstr "არ არსებობს გადასახადები ფულის გამოყოფისთვის."
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "%1 %2-დან გამოყოფილია კანონპროექტისთვის"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 განზე"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid"
+msgstr "გადახდილი"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Overdue"
+msgstr "ვადაგადაცილებული"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Due %1"
+msgstr "გადახდა %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open transaction"
+msgstr "ტრანზაქციის გახსნა"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Manage reserves"
+msgstr "მართეთ ბიუჯეტის რეზერვები"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "History"
+msgstr "ისტორია"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Monthly"
+msgstr "ყოველთვიური"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/ReconcilePage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Edit"
+msgstr "რედაქტირება"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Account"
+msgstr "ანგარიში"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Category"
+msgstr "კატეგორია"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Target amount (optional)"
+msgstr "სამიზნე თანხა (სურვილისამებრ)"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Due date (optional)"
+msgstr "ვადა (არასავალდებულო)"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Repeat monthly"
+msgstr "გაიმეორეთ ყოველთვიურად"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Date"
+msgstr "თარიღი"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Amount"
+msgstr "თანხა"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "გადახდილია"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Link existing payment"
+msgstr "არსებული გადახდის დაკავშირება"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Cash on Hand"
+msgstr "ხარჯვადი ფული"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Save"
+msgstr "შენახვა"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Review"
+msgstr "შემოწმება"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -389,11 +539,6 @@ msgstr "რეზერვის ხაზების დამატება"
 #, kde-format
 msgid "What the reserve holds"
 msgstr "რისგან შედგება რეზერვი"
-
-#: crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Open transaction"
-msgstr "ტრანზაქციის გახსნა"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -806,11 +951,6 @@ msgstr "დასახარჯად ხელმისაწვდომი"
 msgid "About Cash on Hand"
 msgstr "ხარჯვადი ფულის შესახებ"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Cash on Hand"
-msgstr "ხარჯვადი ფული"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Free money you can spend right now, after reserves and card reserves."
@@ -1018,11 +1158,6 @@ msgstr "შეჯერება"
 #, kde-format
 msgid "Likely explanations"
 msgstr "სავარაუდო ახსნები"
-
-#: crates/kabacus-kde/qml/ReconcilePage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Edit"
-msgstr "რედაქტირება"
 
 #: crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1249,11 +1384,6 @@ msgstr "რედაქტირებაზე დაბრუნება"
 msgid "Saving…"
 msgstr "ინახება…"
 
-#: crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Save"
-msgstr "შენახვა"
-
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
@@ -1300,11 +1430,6 @@ msgstr "მართვის პორტი"
 msgid "SimpleFIN is unavailable."
 msgstr "SimpleFIN ხელმისაწვდომი არ არის."
 
-#: crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Account"
-msgstr "ანგარიში"
-
 #: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Sign out"
@@ -1324,11 +1449,6 @@ msgstr "საწყისი კოდის გახსნა"
 #, kde-format
 msgid "Import complete"
 msgstr "იმპორტი დასრულდა"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Review"
-msgstr "შემოწმება"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1376,16 +1496,6 @@ msgstr "მიანიჭეთ CSV სვეტები"
 msgid "Separate debit and credit columns"
 msgstr "ცალკე სადებეტო და საკრედიტო სვეტები"
 
-#: crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Date"
-msgstr "თარიღი"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Amount"
-msgstr "თანხა"
-
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Debit"
@@ -1405,11 +1515,6 @@ msgstr "ტრანზაქციის ID"
 #, kde-format
 msgid "Balance"
 msgstr "ანგარიშის ბალანსი"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "None"
-msgstr "არცერთი"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1642,11 +1747,6 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — ჩვეულებრივ %2, ბოლოს %3"
 
-#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "გადახდილია"
-
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -1657,11 +1757,6 @@ msgstr "საიდან"
 #, kde-format
 msgid "That's a card: record a card purchase so its reserve stays covered."
 msgstr "ეს ბარათია: ჩაწერეთ ბარათით ყიდვა, რომ მისი რეზერვი დაფარული დარჩეს."
-
-#: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Category"
-msgstr "კატეგორია"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2454,6 +2549,11 @@ msgstr "%1 რჩება მისი რეზერვით დაფარ
 msgid "A card is missing its reserve lines; it will be flagged"
 msgstr "ბარათს რეზერვის ხაზები აკლია; მოინიშნება"
 
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Return %1 to free money."
+msgstr "დააბრუნეთ %1 დასახარჯად ხელმისაწვდომ ფულზე."
+
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "%1 since %2"
@@ -2613,11 +2713,6 @@ msgstr "ფული"
 #, kde-format
 msgid "Go"
 msgstr "გადასვლა"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "რეზერვები"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

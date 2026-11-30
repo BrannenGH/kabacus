@@ -28,6 +28,7 @@ test("all static React messages reuse the translated catalog vocabulary", () => 
     "auth.js",
     "api.js",
     "reports.jsx",
+    "reserves.jsx",
     "operation-dialog.jsx",
     "operations.js",
     "accounts.jsx",

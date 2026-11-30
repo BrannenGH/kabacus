@@ -77,6 +77,7 @@ fn main() {
             "qml/AccountsPage.qml",
             "qml/RegisterPage.qml",
             "qml/FundsPage.qml",
+            "qml/BillReserves.qml",
             "qml/LoansPage.qml",
             "qml/CardsPage.qml",
             "qml/PeoplePage.qml",

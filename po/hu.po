@@ -151,7 +151,7 @@ msgstr "Átvezetés"
 msgid "Between two bank accounts"
 msgstr "Két bankszámla között"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "Félretesz"
@@ -273,7 +273,7 @@ msgstr "A fájl birtokában bárki elolvashatja a csatlakoztatott banki tranzakc
 msgid "This replaces your current bank connection."
 msgstr "Ez felváltja a jelenlegi banki kapcsolatát."
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cancel"
 msgstr "Mégse"
@@ -303,7 +303,7 @@ msgstr "Új bankszámla…"
 msgid "New credit card…"
 msgstr "Új hitelkártya…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "Név"
@@ -312,6 +312,156 @@ msgstr "Név"
 #, kde-format
 msgid "Linked through another member’s connection"
 msgstr "Egy másik tag kapcsolatán keresztül kapcsolódik"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "None"
+msgstr "Egyik sem"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "New reserve"
+msgstr "Hozzon létre új költségvetési tartalékot"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Edit reserve"
+msgstr "Szerkessze a költségvetési tartalékot"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Stop recurring reserve"
+msgstr "Állítsa le az ismétlődő költségvetési tartalékot"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Record payment"
+msgstr "Rögzítse a fizetést"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Free Reserve"
+msgstr "Szabadítsa fel a lefoglalt összeget"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Reserves"
+msgstr "Tartalékok"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No bills to fund."
+msgstr "Nincsenek számlák, amelyekre pénzt kellene félretenni."
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "%1/%2 félretéve a számlához"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 félretéve"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid"
+msgstr "Fizetett"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Overdue"
+msgstr "Lejárt"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Due %1"
+msgstr "Fizetési esedékesség %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open transaction"
+msgstr "Tranzakció megnyitása"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Manage reserves"
+msgstr "Költségvetési tartalékok kezelése"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "History"
+msgstr "Történelem"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Monthly"
+msgstr "Havi"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/ReconcilePage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Edit"
+msgstr "Szerkesztés"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Account"
+msgstr "Számla"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Category"
+msgstr "Kategória"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Target amount (optional)"
+msgstr "Célösszeg (nem kötelező)"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Due date (optional)"
+msgstr "Határidő (nem kötelező)"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Repeat monthly"
+msgstr "Ismételje meg havonta"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Date"
+msgstr "Dátum"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Amount"
+msgstr "Összeg"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "Fizetve ezzel"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Link existing payment"
+msgstr "Kapcsoljon össze egy meglévő fizetést"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Cash on Hand"
+msgstr "Elkölthető pénz"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Save"
+msgstr "Mentés"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Review"
+msgstr "Ellenőrzés"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -389,11 +539,6 @@ msgstr "Tartaléksorok hozzáadása"
 #, kde-format
 msgid "What the reserve holds"
 msgstr "Miből áll a tartalék"
-
-#: crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Open transaction"
-msgstr "Tranzakció megnyitása"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -806,11 +951,6 @@ msgstr "Elkölthető összeg"
 msgid "About Cash on Hand"
 msgstr "Az elkölthető pénzről"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Cash on Hand"
-msgstr "Elkölthető pénz"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Free money you can spend right now, after reserves and card reserves."
@@ -1018,11 +1158,6 @@ msgstr "Egyeztetés"
 #, kde-format
 msgid "Likely explanations"
 msgstr "Valószínű magyarázatok"
-
-#: crates/kabacus-kde/qml/ReconcilePage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Edit"
-msgstr "Szerkesztés"
 
 #: crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1249,11 +1384,6 @@ msgstr "Vissza a szerkesztéshez"
 msgid "Saving…"
 msgstr "Mentés…"
 
-#: crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Save"
-msgstr "Mentés"
-
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
@@ -1300,11 +1430,6 @@ msgstr "Vezérlési port"
 msgid "SimpleFIN is unavailable."
 msgstr "A SimpleFIN nem érhető el."
 
-#: crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Account"
-msgstr "Számla"
-
 #: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Sign out"
@@ -1324,11 +1449,6 @@ msgstr "Forráskód megnyitása"
 #, kde-format
 msgid "Import complete"
 msgstr "Az importálás befejeződött"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Review"
-msgstr "Ellenőrzés"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1376,16 +1496,6 @@ msgstr "Rendelje hozzá a CSV-oszlopokat"
 msgid "Separate debit and credit columns"
 msgstr "Külön terhelési és jóváírási oszlopok"
 
-#: crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Date"
-msgstr "Dátum"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Amount"
-msgstr "Összeg"
-
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Debit"
@@ -1405,11 +1515,6 @@ msgstr "Tranzakcióazonosító"
 #, kde-format
 msgid "Balance"
 msgstr "Számlaegyenleg"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "None"
-msgstr "Egyik sem"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1642,11 +1747,6 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — általában %2, legutóbb %3"
 
-#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "Fizetve ezzel"
-
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -1657,11 +1757,6 @@ msgstr "Honnan"
 #, kde-format
 msgid "That's a card: record a card purchase so its reserve stays covered."
 msgstr "Ez egy kártya: rögzítsen kártyás vásárlást, hogy a tartaléka fedezett maradjon."
-
-#: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Category"
-msgstr "Kategória"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2454,6 +2549,11 @@ msgstr "%1 továbbra is fedezve van a tartalékával"
 msgid "A card is missing its reserve lines; it will be flagged"
 msgstr "Egy kártyáról hiányoznak a tartaléksorai; meg lesz jelölve"
 
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Return %1 to free money."
+msgstr "%1 visszatérítés a rendelkezésre álló pénzhez."
+
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "%1 since %2"
@@ -2613,11 +2713,6 @@ msgstr "Pénz"
 #, kde-format
 msgid "Go"
 msgstr "Ugrás"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "Tartalékok"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

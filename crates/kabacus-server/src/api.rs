@@ -69,6 +69,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/history/{rev}", get(get_history_rev))
         .route("/history/{rev}/transactions", get(get_history_transactions))
         .route("/cash-on-hand", get(get_cash_on_hand))
+        .route("/reserves", get(list_reserves).post(write_reserve))
         .route("/allocations", post(allocate))
         .route("/cards/reserves", get(get_card_reserves))
         .route("/cards/purchases", post(record_card_purchase))
@@ -549,6 +550,26 @@ async fn get_card_reserves(
 ) -> Result<Response, ApiError> {
     let principal = authenticate(&state, &headers).await?;
     Ok(Json(service::card_reserves(&state, &principal, q.card.as_deref()).await?).into_response())
+}
+
+async fn list_reserves(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> Result<Response, ApiError> {
+    let caller = authenticate(&state, &headers).await?;
+    Ok(Json(kabacus_service::reserves::list(&state, &caller).await?).into_response())
+}
+
+async fn write_reserve(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<kabacus_service::reserves::WriteBody>,
+) -> Result<Response, ApiError> {
+    let caller = authenticate(&state, &headers).await?;
+    let head = if_match_header(&headers)?;
+    let status = created_unless_dry_run(body.dry_run);
+    let result = kabacus_service::reserves::write(&state, &caller, body, &head).await?;
+    Ok((status, Json(result)).into_response())
 }
 
 async fn allocate(

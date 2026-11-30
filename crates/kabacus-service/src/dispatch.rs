@@ -166,6 +166,10 @@ pub async fn dispatch_with_transport(
         ("PATCH", ["transactions", id, "status"]) => {
             result!(s::set_status(state, caller, id, parse(body)?, head))
         }
+        ("GET", ["reserves"]) => result!(crate::reserves::list(state, caller)),
+        ("POST", ["reserves"]) => {
+            result!(crate::reserves::write(state, caller, parse(body)?, head))
+        }
         ("POST", ["allocations"]) => result!(s::allocate(state, caller, parse(body)?, head)),
         ("POST", ["cards", "purchases"]) => {
             result!(s::record_card_purchase(state, caller, parse(body)?, head))

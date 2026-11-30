@@ -32,6 +32,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::Arc;
 
+use kabacus_service::reserves::{FreeReserveParams, ManageReserveParams};
+
 type Parts = http::request::Parts;
 
 /// The rewrite tools, listed only when the rewrite gates are open for the caller.
@@ -788,6 +790,68 @@ impl KabacusMcp {
         let commodity = self.commodity().await?;
         self.write(&parts, p.op(&commodity), &head, dry_run, diff)
             .await
+    }
+
+    #[tool(
+        description = "List reserve schedules, their bill occurrences, funded amounts and linked payments.",
+        annotations(read_only_hint = true)
+    )]
+    async fn list_reserves(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(_): Parameters<NoParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let result = kabacus_service::reserves::list(&self.state, principal(&parts)?)
+            .await
+            .map_err(to_mcp_error)?;
+        structured(&result)
+    }
+
+    #[tool(
+        description = "Create, update or stop a reserve schedule, fund a bill occurrence, or record or link its payment. Targets and due dates are optional. To stop recurrence use delete. Defaults to preview.",
+        annotations(read_only_hint = false, destructive_hint = false)
+    )]
+    async fn manage_reserve(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(p): Parameters<ManageReserveParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let result = kabacus_service::reserves::write(
+            &self.state,
+            principal(&parts)?,
+            kabacus_service::reserves::WriteBody {
+                action: p.operation,
+                dry_run: p.dry_run.unwrap_or(true),
+            },
+            &p.head,
+        )
+        .await
+        .map_err(to_mcp_error)?;
+        write_result(result)
+    }
+
+    #[tool(
+        description = "Release the money still held by a bill reserve back to its funding account. Defaults to preview.",
+        annotations(read_only_hint = false, destructive_hint = false)
+    )]
+    async fn free_reserve(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(p): Parameters<FreeReserveParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let date = service::parse_date(&p.date).map_err(to_mcp_error)?;
+        let result = kabacus_service::reserves::write(
+            &self.state,
+            principal(&parts)?,
+            kabacus_service::reserves::WriteBody {
+                action: kabacus_service::reserves::Action::Free { id: p.id, date },
+                dry_run: p.dry_run.unwrap_or(true),
+            },
+            &p.head,
+        )
+        .await
+        .map_err(to_mcp_error)?;
+        write_result(result)
     }
 
     #[tool(

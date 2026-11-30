@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { Reserves } from "./reserves";
 import { t, initializeLocale } from "./i18n";
 import { Workspace } from "./workspace";
 import { DeploymentWorkspace } from "./deployment";
@@ -380,47 +381,11 @@ export function App({ auth, book, onFileAction, deployment }) {
                   }
                 />}</div>
               )}
-              {page === "Funds" && (
-                <section className="panel">
-                  <div className="panel-heading">
-                    <div>
-                      <h2>{t("Reserves")}</h2>
-                      <p>{t("Into a reserve, out, or between reserves")}</p>
-                    </div>
-                    <button
-                      onClick={() => setForm("allocation")}
-                      disabled={loading || !!error}
-                    >
-                      {t("Set money aside")}
-                    </button>
-                  </div>
-                  {data.cash.funds.map((fund) => (
-                    <div className="list-row" key={fund.account}>
-                      <div>
-                        <h3>
-                          <button
-                            className="quiet"
-                            onClick={() =>
-                              setForm({
-                                kind: "allocation",
-                                from: fund.home,
-                                to: fund.account,
-                              })
-                            }
-                          >
-                            {fund.display_name || fund.account}
-                          </button>
-                        </h3>
-                        <small>{data.accounts.find((a) => a.account === fund.home)?.display_name || fund.home}</small>
-                      </div>
-                      <Amount value={fund.balance} />
-                    </div>
-                  ))}
-                  {!data.cash.funds.length && (
-                    <Empty>{t("Nothing is set aside in a reserve.")}</Empty>
-                  )}
-                </section>
-              )}
+              {page === "Funds" && <Reserves api={api} accounts={data.accounts} transactions={data.transactions} legacyFunds={data.cash.funds} revision={data.version?.head}
+                onSaved={saved} onAllocate={fund => setForm(fund ? { kind: "allocation", from: fund.home, to: fund.account } : "allocation")} onPayment={id => {
+                  const tx = data.transactions.find(item => String(item.id) === String(id));
+                  if (tx) setOperationForm({ kind: "edit", tx });
+                }} />}
               {page === "Cards" && (
                 <section className="panel">
                   <div className="panel-heading card-actions">

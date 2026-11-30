@@ -157,6 +157,13 @@ pub fn friendly_names(book: &kabacus_ledger::Book) -> HashMap<String, String> {
             };
             declaration
                 .friendly_name()
+                .or_else(|| {
+                    declaration
+                        .tags
+                        .iter()
+                        .find(|(key, _)| key == "kabacus-reserve-name")
+                        .map(|(_, name)| name.as_str())
+                })
                 .map(|f| (a.name.as_str().to_string(), f.to_string()))
         })
         .collect()

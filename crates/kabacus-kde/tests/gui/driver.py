@@ -299,6 +299,17 @@ def save():
     wait_for("the form to close after saving", lambda: find(app(), "Save", pyatspi.ROLE_PUSH_BUTTON) is None, 90)
 
 
+def recurring_reserve():
+    wait_for("loaded books", lambda: label_starting("Available to spend"))
+    goto("Reserves")
+    press(wait_for("New reserve", lambda: find(app(), "New reserve", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
+    fill_fields(Name="Electric bill")
+    press(wait_for("Repeat monthly", lambda: find(app(), "Repeat monthly", pyatspi.ROLE_CHECK_BOX)))
+    press(wait_for("Review", lambda: find(app(), "Review", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
+    press(wait_for("Save", lambda: find(app(), "Save", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
+    wait_for("the recurring bill", lambda: find(app(), "Electric bill") and find(app(), "Record payment", pyatspi.ROLE_PUSH_BUTTON))
+
+
 def open_row(account, payee, date):
     """Open one transaction in the edit form from its account's register."""
     goto("Transactions")
@@ -447,6 +458,10 @@ def main():
         wait_for(f"the {account!r} account", lambda: find(app(), account, pyatspi.ROLE_LIST_ITEM))
         if find(app(), "Money"):
             fail("'Money' isn't translated")
+        print("ok")
+        return
+    if command == "recurring-reserve":
+        recurring_reserve()
         print("ok")
         return
     books_loaded()

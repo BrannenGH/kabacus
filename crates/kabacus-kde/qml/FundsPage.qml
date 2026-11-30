@@ -28,6 +28,8 @@ Kirigami.ScrollablePage {
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
+        BillReserves { id: bills; app: page.app; Layout.fillWidth: true }
+
         Kirigami.ActionToolBar {
             Layout.fillWidth: true
             alignment: page.app.narrow ? Qt.AlignHCenter : Qt.AlignRight
@@ -93,7 +95,7 @@ Kirigami.ScrollablePage {
                     }
                     Kirigami.ListSectionHeader { text: page.app.labels.Funds; Layout.fillWidth: true; visible: card.modelData.funds.length > 0 }
                     Repeater {
-                        model: card.modelData.funds
+                        model: card.modelData.funds.filter(fund => !bills.managedAccounts.includes(fund.account))
                         delegate: Controls.ItemDelegate { Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight;
                             id: fundDelegate
                             required property var modelData
@@ -111,6 +113,14 @@ Kirigami.ScrollablePage {
                                     enabled: page.app.canWrite
                                     Accessible.name: i18nc("%1 is a fund", "Set aside for %1", fundDelegate.modelData.name)
                                     onClicked: page.app.openForm("set_aside", { from: card.modelData.home.account, to: fundDelegate.modelData.account })
+                                }
+                                Controls.ToolButton {
+                                    icon.name: "document-edit"
+                                    text: bills.titles.update
+                                    enabled: page.app.canWrite
+                                    Accessible.name: text
+                                    onClicked: bills.open("create", { home: fundDelegate.modelData.home,
+                                        adopt: fundDelegate.modelData.account, plan: { name: fundDelegate.modelData.name } })
                                 }
                             }
                         }

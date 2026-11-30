@@ -1,6 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
 export const messages = [
+  "New reserve", "Edit reserve", "Stop recurring reserve", "Record payment",
+  "Free Reserve", "No bills to fund.", "%1 of %2 set aside", "%1 set aside",
+  "Paid", "Overdue", "Due %1", "Manage reserves", "History", "Monthly",
+  "Target amount (optional)", "Due date (optional)", "Repeat monthly",
+  "Link existing payment", "Return %1 to free money.", "None",
+
   "Transactions to import (%1)",
   "Available to spend",
   "Available by account",

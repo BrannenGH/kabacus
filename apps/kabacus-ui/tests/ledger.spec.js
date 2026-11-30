@@ -107,6 +107,8 @@ async function setup(page, conflict = false, shownTransaction = transaction, sup
       path.startsWith("/src/")
     )
       return route.continue();
+    if (path === "/reserves" && route.request().method() === "GET")
+      return route.fulfill({ json: { head: currentVersion.head, commodity: "USD", schedules: [], bills: [] } });
     if (simplefin && path === "/simplefin/connection") {
       if (route.request().method() === "GET") return route.fulfill({ json: { connected: bankConnected, automatic_sync: bankConnected, host: bank.host, remaining: 19, pending_count: bankPending } });
       const body = route.request().postDataJSON();
@@ -198,7 +200,7 @@ async function setup(page, conflict = false, shownTransaction = transaction, sup
         ],
       },
       "/accounts": currentAccounts,
-      "/transactions": [shownTransaction],
+      "/transactions": Array.isArray(shownTransaction) ? shownTransaction : [shownTransaction],
       "/counterparties": [
         { name: "jordan", net: amount("42.08"), label: "Owes you" },
       ],
@@ -2242,3 +2244,116 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     expect(sync[1].headers["if-match"]).toBe('"43"');
   });
 }
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test.describe(`bill reserves at ${viewport.width}px`, () => {
+    test.use({ viewport });
+
+    test("a paid bill offers explicit release of the remaining cash", async ({ page }) => {
+      await setup(page);
+      const calls = [];
+      const bill = {
+        id: "r1-2026-11", month: "2026-11-01", payment: 12, funded: "3.00",
+        account: "assets:bank:checking:reserve-r1-2026-11", home: accounts[0].account,
+        plan: { name: "Electric bill", category: null, target: "50.00", due: null, monthly: true },
+      };
+      await page.route("**/reserves", async route => {
+        if (route.request().method() === "GET") {
+          return route.fulfill({ json: { head: "42", commodity: "USD", bills: [bill], schedules: [] } });
+        }
+        const body = route.request().postDataJSON();
+        calls.push({ body, head: route.request().headers()["if-match"] });
+        if (!body.dry_run) bill.funded = "0.00";
+        return route.fulfill({ json: {
+          head: "42",
+          cash_on_hand: { before: amount("950.00"), after: amount("953.00") },
+        } });
+      });
+      await page.locator('[data-destination="Funds"]:visible').click();
+      const row = page.locator(".bill-reserve").filter({ hasText: "Electric bill" });
+      await expect(row.getByText("3.00 USD set aside")).toBeVisible();
+      await row.getByRole("button", { name: "Free Reserve" }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("button", { name: "Review" }).click();
+      await expect(dialog.getByRole("status")).toContainText("$950.00 → $953.00");
+      await dialog.getByRole("button", { name: "Save" }).click();
+      await expect(dialog).toHaveCount(0);
+      expect(calls.map(call => [call.body.action, call.body.id, call.body.dry_run, call.head]))
+        .toEqual([["free", bill.id, true, '"42"'], ["free", bill.id, false, '"42"']]);
+    });
+  });
+}
+
+test.describe("reserve time zone", () => {
+  test.use({ timezoneId: "America/Chicago", locale: "en-US" });
+
+  test("reserve lifecycle preserves month, payment and release context", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-09-02T04:30:00Z"));
+    const home = accounts[0].account;
+    const category = accounts[2].account;
+    const payment = { ...transaction, id: 83, date: "2026-08-28", payee: "Cedar Electric", memo: "July service",
+      postings: [{ account: category, amount: amount("47.00") }, { account: home, amount: amount("-47.00") }] };
+    const transfer = { ...payment, id: 84, payee: "Travel transfer",
+      postings: [{ account: accounts[1].account, amount: amount("47.00") }, payment.postings[1]] };
+    const unlinked = { ...payment, id: 85, payee: "Cedar Power", postings: [
+      { account: category, amount: amount("47") }, payment.postings[1],
+    ] };
+    await setup(page, false, [payment, transfer, unlinked]);
+    const august = { id: "august", home, funded: "50.00", month: "2026-08-01", payment: null,
+      plan: { name: "Electric bill", category, due: "2026-08-31", target: null, monthly: true } };
+    let head = "42";
+    let reviewReply;
+    const reviewGate = new Promise(resolve => { reviewReply = resolve; });
+    const attempts = [];
+    await page.route("**/reserves", async route => {
+      if (route.request().method() === "GET") return route.fulfill({ json: {
+        head, commodity: "USD", schedules: [], bills: [
+          { ...august, id: "repairs", month: null, plan: { ...august.plan, name: "Repairs", due: null, monthly: false } },
+          august, { ...august, id: "july", month: "2026-07-01", funded: "0", payment: 83 },
+        ],
+      } });
+      const given = route.request().headers()["if-match"];
+      attempts.push(given);
+      if (attempts.length === 1) await reviewGate;
+      if (given !== `"${head}"`) return route.fulfill({ status: 409, json: { code: "head_conflict" } });
+      return route.fulfill({ json: { head, details: { released: amount("20.00") },
+        cash_on_hand: { before: amount("950.00"), after: amount("970.00") } } });
+    });
+    await page.locator('[data-destination="Funds"]:visible').click();
+    const first = page.locator(".bill-reserve").first();
+    await expect(first).toContainText("Overdue");
+    await expect(first).toContainText("August 2026");
+    await expect(first).toContainText("Due Aug 31, 2026");
+    await first.getByRole("button", { name: "Record payment" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toHaveAccessibleName("Record payment");
+    await expect(dialog).toContainText("August 2026");
+    await expect(dialog.getByLabel("Date")).toHaveValue("2026-09-01");
+    const links = dialog.getByLabel("Link existing payment");
+    await expect(links.locator('option[value="85"]')).toContainText("Cedar Power");
+    await expect(links.locator('option[value="84"], option[value="83"]')).toHaveCount(0);
+    await links.selectOption("85");
+    await expect(dialog.getByLabel("Amount")).toHaveValue("47.00");
+    await expect(dialog.getByLabel("Amount")).not.toBeEditable();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await first.getByRole("button", { name: "Free Reserve" }).click();
+    await dialog.getByLabel("Date").fill("2026-08-20");
+    await expect(dialog).not.toContainText("Return 50.00 USD");
+    await dialog.getByRole("button", { name: "Review" }).click();
+    await expect(dialog.getByLabel("Date")).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeVisible();
+    reviewReply();
+    await expect(dialog).toContainText("Return $20.00 to free money.");
+    head = "43";
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await dialog.getByRole("button", { name: "Review" }).click();
+    await expect(dialog.getByRole("button", { name: "Save" })).toBeVisible();
+    expect(attempts).toEqual(['"42"', '"42"', '"43"']);
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await page.getByText("History", { exact: true }).click();
+    await page.getByRole("button", { name: "Open transaction" }).click();
+    await expect(page.getByRole("dialog").getByLabel("Payee")).toHaveValue("Cedar Electric | July service");
+  });
+});
