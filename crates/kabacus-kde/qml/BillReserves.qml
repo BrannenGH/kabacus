@@ -189,7 +189,7 @@ ColumnLayout {
         }
     }
 
-    Controls.Dialog {
+    property Controls.Dialog reserveEditor: Controls.Dialog {
         id: editor
         parent: Controls.Overlay.overlay
         anchors.centerIn: parent
