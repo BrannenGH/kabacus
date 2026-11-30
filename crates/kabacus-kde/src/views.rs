@@ -1573,6 +1573,17 @@ pub async fn load(
             value(register(client, &s("account"), &filter).await)
         }
         "funds" => value(funds(client).await),
+        "reserves" => {
+            let (reserves, accounts, transactions) = tokio::join!(
+                client.reserves(),
+                client.list_accounts(None),
+                client.list_transactions()
+            );
+            let mut reserves = reserves?;
+            reserves["accounts"] = serde_json::to_value(accounts?).unwrap_or_default();
+            reserves["transactions"] = serde_json::to_value(transactions?).unwrap_or_default();
+            Ok(reserves)
+        }
         "cards" => value(cards(client).await),
         "people" => value(people(client).await),
         "statement" => value(statement(client, &s("person"), b("openItems")).await),

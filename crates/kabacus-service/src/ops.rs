@@ -157,6 +157,7 @@ pub struct ReconcileWrite {
 /// One write operation, as the API, the MCP tools and `batch` name them.
 pub enum WriteOp {
     Add(AddRequest),
+    Reserve(crate::reserves::Action),
     Edit(EditRequest),
     Correct {
         id: u64,
@@ -381,7 +382,7 @@ fn add_one(wc: &mut WorkingCopy, req: AddRequest, kind: &'static str) -> Result<
     Ok(applied)
 }
 
-fn add_planned(
+pub(crate) fn add_planned(
     wc: &mut WorkingCopy,
     plan: kabacus_core::PlannedTransaction,
     date: NaiveDate,
@@ -603,7 +604,7 @@ fn shortfall(
 /// An allocation may take only what its source holds from its date on:
 /// the source's lowest balance at the end of that day or any later one
 /// must cover it, so a later spend isn't left overdrawn.
-fn check_allocation_covered(
+pub(crate) fn check_allocation_covered(
     wc: &WorkingCopy,
     from: &str,
     amount: &Money,
@@ -943,6 +944,7 @@ pub fn apply(wc: &mut WorkingCopy, op: WriteOp) -> Result<Applied, OpError> {
 
 fn apply_unchecked(wc: &mut WorkingCopy, op: WriteOp) -> Result<Applied, OpError> {
     match op {
+        WriteOp::Reserve(action) => crate::reserves::apply(wc, action),
         WriteOp::Add(req) => add_one(wc, req, "add"),
         WriteOp::Edit(req) => edit(wc, req, "edit"),
         WriteOp::Rewrite(req) => edit(wc, req, "rewrite"),

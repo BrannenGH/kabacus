@@ -1515,3 +1515,19 @@ async fn plasma_panel_reads_the_open_books() {
         drop(app);
     }
 }
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
+async fn reserves_creates_a_monthly_bill_on_desktop_and_phone() {
+    for (i, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
+        let name = format!("bill-reserve{i}");
+        let socket = socket_path(&name);
+        let server = spawn_server_with_journal(
+            "commodity USD1.00\naccount assets:bank:checking\naccount equity:opening\n\n2026-01-01 Opening\n    assets:bank:checking  1000.00 USD\n    equity:opening\n",
+            |config| config.socket_path = socket.clone(),
+        )
+        .await;
+        let _app = launch_sized(&server.socket_path, &config_dir(&name), size);
+        drive(&["recurring-reserve"]).await;
+    }
+}

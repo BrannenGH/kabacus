@@ -2242,3 +2242,42 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     expect(sync[1].headers["if-match"]).toBe('"43"');
   });
 }
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test.describe(`bill reserves at ${viewport.width}px`, () => {
+    test.use({ viewport });
+
+    test("a paid bill offers explicit release of the remaining cash", async ({ page }) => {
+      await setup(page);
+      const calls = [];
+      const bill = {
+        id: "r1-2026-11", month: "2026-11-01", payment: 12, funded: "3.00",
+        account: "assets:bank:checking:reserve-r1-2026-11", home: accounts[0].account,
+        plan: { name: "Electric bill", category: null, target: "50.00", due: null, monthly: true },
+      };
+      await page.route("**/reserves", async route => {
+        if (route.request().method() === "GET") {
+          return route.fulfill({ json: { head: "42", commodity: "USD", bills: [bill], schedules: [] } });
+        }
+        const body = route.request().postDataJSON();
+        calls.push({ body, head: route.request().headers()["if-match"] });
+        if (!body.dry_run) bill.funded = "0.00";
+        return route.fulfill({ json: {
+          head: "42",
+          cash_on_hand: { before: amount("950.00"), after: amount("953.00") },
+        } });
+      });
+      await page.locator('[data-destination="Funds"]:visible').click();
+      const row = page.locator(".bill-reserve").filter({ hasText: "Electric bill" });
+      await expect(row.getByText("3.00 USD set aside")).toBeVisible();
+      await row.getByRole("button", { name: "Free Reserve" }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("button", { name: "Review" }).click();
+      await expect(dialog.getByRole("status")).toContainText("$950.00 → $953.00");
+      await dialog.getByRole("button", { name: "Save" }).click();
+      await expect(dialog).toHaveCount(0);
+      expect(calls.map(call => [call.body.action, call.body.id, call.body.dry_run, call.head]))
+        .toEqual([["free", bill.id, true, '"42"'], ["free", bill.id, false, '"42"']]);
+    });
+  });
+}

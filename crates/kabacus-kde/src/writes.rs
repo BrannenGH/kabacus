@@ -21,6 +21,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Draft {
+    Reserve {
+        operation: serde_json::Value,
+    },
     AccountType {
         account: String,
         synthetic: bool,
@@ -534,6 +537,7 @@ async fn head(client: &KabacusClient) -> Result<String, WriteError> {
 fn summary(draft: &Draft, books: &Books) -> String {
     let n = |a: &str| books.name(a);
     match draft {
+        Draft::Reserve { .. } => i18n!("Reserves"),
         Draft::AccountType { account, synthetic } => format!(
             "{} — {}",
             n(account),
@@ -692,6 +696,7 @@ fn summary(draft: &Draft, books: &Books) -> String {
 /// Check a draft locally, in the order a form shows it.
 fn validate(draft: &Draft, books: &Books) -> Result<(), WriteError> {
     match draft {
+        Draft::Reserve { .. } => {}
         Draft::AccountType { account, .. } => books.known("account", account)?,
         Draft::Simple {
             date,
@@ -1094,6 +1099,7 @@ async fn send(
     dry_run: bool,
 ) -> Result<WriteResultView, WriteError> {
     let result = match draft {
+        Draft::Reserve { operation } => client.write_reserve(operation, head, dry_run).await,
         Draft::AccountType { account, synthetic } => {
             client
                 .set_account_type(

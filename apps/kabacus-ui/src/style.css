@@ -1317,3 +1317,25 @@ tr.agent-changed { outline:2px solid var(--gold);outline-offset:-2px; }
   max-inline-size: 26rem;
 }
 .bank-controls button { min-block-size: 44px; white-space: normal; }
+
+.bill-reserve {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, auto) auto;
+  align-items: center;
+  gap: .85rem;
+}
+.bill-reserve-amount {
+  display: grid;
+  gap: .35rem;
+}
+.bill-reserve-amount progress { width: 100%; }
+.bill-reserve-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bill-reserve-form { display: grid; gap: .85rem; }
+.bill-reserve-form label { display: grid; gap: .3rem; }
+.bill-reserve-form label:has(input[type="checkbox"]) { display: flex; align-items: center; }
+.bill-reserves details { margin-block-start: 1rem; }
+.bill-reserves summary { cursor: pointer; }
+@media (max-width: 680px) {
+  .bill-reserve { grid-template-columns: minmax(0, 1fr) auto; }
+  .bill-reserve-actions { grid-column: 1 / -1; }
+}

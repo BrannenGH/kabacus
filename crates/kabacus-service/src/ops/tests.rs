@@ -971,3 +971,88 @@ async fn statement_import_matches_in_the_reported_currency() {
     assert_eq!(tx.postings[1].account.as_str(), "expenses:household");
     assert_eq!(tx.tag("import-id"), Some("ofx:HF0271"));
 }
+
+#[tokio::test]
+async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
+    use crate::reserves::{list, Action, Plan};
+
+    let state = state("account assets:bank:checking\naccount expenses:utilities\n\n2026-01-01 Opening\n    assets:bank:checking  1000.00 USD\n    equity:opening\n").await;
+    let now = chrono::Local::now().date_naive();
+    let caller = local();
+    let apply_reserve = |action, head: String| {
+        let state = &state;
+        let caller = &caller;
+        async move {
+            write(state, caller, WriteOp::Reserve(action), &head, false)
+                .await
+                .unwrap()
+        }
+    };
+    let created = apply_reserve(
+        Action::Create {
+            home: "assets:bank:checking".into(),
+            plan: Plan {
+                name: "Electric bill".into(),
+                category: Some("expenses:utilities".into()),
+                target: None,
+                due: None,
+                monthly: true,
+            },
+            adopt: None,
+        },
+        head(&state).await,
+    )
+    .await;
+    let data = list(&state, &caller).await.unwrap();
+    let bills = data["bills"].as_array().unwrap();
+    assert_eq!(bills.len(), 2);
+    assert_eq!(bills[0]["plan"]["due"], serde_json::Value::Null);
+    assert_eq!(bills[0]["plan"]["target"], serde_json::Value::Null);
+    let bill = bills[0]["id"].as_str().unwrap().to_string();
+    let funded = apply_reserve(
+        Action::Fund {
+            id: bill.clone(),
+            amount: "50.00".into(),
+            date: now,
+        },
+        created.head,
+    )
+    .await;
+    assert_eq!(funded.cash_on_hand.1.money, "950".parse().unwrap());
+    let paid = apply_reserve(
+        Action::Pay {
+            id: bill.clone(),
+            date: now,
+            amount: "47.00".into(),
+            category: "expenses:utilities".into(),
+            card: None,
+            transaction: None,
+        },
+        funded.head,
+    )
+    .await;
+    assert_eq!(paid.cash_on_hand.1.money, "950".parse().unwrap());
+    assert_eq!(paid.details, serde_json::Value::Null);
+    let data = list(&state, &caller).await.unwrap();
+    assert_eq!(data["bills"][0]["funded"], "3.00");
+    assert_eq!(data["bills"][0]["payment"], paid.id.unwrap());
+    assert_eq!(data["bills"][1]["funded"], "0");
+    let freed = apply_reserve(
+        Action::Free {
+            id: bill,
+            date: now,
+        },
+        paid.head,
+    )
+    .await;
+    assert_eq!(freed.cash_on_hand.1.money, "953".parse().unwrap());
+    let book = books(&state).await;
+    let ledger_spending: Money = book
+        .transactions
+        .iter()
+        .flat_map(|tx| &tx.postings)
+        .filter(|posting| posting.account.as_str() == "expenses:utilities")
+        .map(|posting| posting.amount.money.clone())
+        .sum();
+    assert_eq!(ledger_spending, "47".parse().unwrap());
+}

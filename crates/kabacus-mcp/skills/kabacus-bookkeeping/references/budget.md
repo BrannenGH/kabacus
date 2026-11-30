@@ -1,7 +1,7 @@
 # Funds, card reserves and Cash on Hand
 
 There are no monthly budgets here: no Assigned, Activity or Available, no
-goals or targets. `expenses:*` and `income:*` show what came in and where
+category spending limits. Bill reserves can have an optional target and due date. `expenses:*` and `income:*` show what came in and where
 it went. On top of that, money is set aside in **funds** and **card
 reserves**, and **Cash on Hand** says how much can be spent right now.
 
@@ -115,6 +115,18 @@ money is no longer free. Moving between funds doesn't change it.
 `allocate` takes only what `from` holds: its balance on `date` and on
 every later day must cover `amount`, or the write is refused with the
 shortfall.
+
+## Bill reserves
+
+Use `list_reserves` to read recurring schedules, bill occurrences and the
+cash each bill still holds. Use `manage_reserve` to create or edit a
+schedule, stop it, fund a bill, record its payment or link a payment
+already in the register. The target amount and due date are optional.
+The monthly schedule creates a separate occurrence and balance each month.
+
+Payment posts the actual amount to the chosen expense category. An unused
+balance stays reserved after payment. Preview and confirm `free_reserve`
+to release that balance to the funding account.
 
 ## Card reserves
 
