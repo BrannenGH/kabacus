@@ -8,6 +8,10 @@ const issuer = "https://login.cedar.example";
 const clientId = "cedar-books-web";
 const vite = "http://127.0.0.1:5174";
 
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "wait" });
+});
+
 async function serveDeployment(page, authMode = "oauth") {
   await page.route(`${deployment.server}/**`, async route => {
     const url = new URL(route.request().url());

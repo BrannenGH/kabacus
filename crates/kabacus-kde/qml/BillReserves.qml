@@ -22,6 +22,7 @@ Item {
     readonly property var cards: (reserveData?.accounts || []).filter(a => a.kind === "revolving-debt")
     readonly property var optionalCategories: [{ account: "", display_name: i18n("None") }].concat(categories)
     readonly property string today: Qt.formatDate(new Date(), "yyyy-MM-dd")
+    readonly property string shortDateFormat: Qt.locale().dateFormat(Locale.ShortFormat).replace(/\byy\b/g, "yyyy")
     readonly property var titles: ({
         create: i18n("New reserve"),
         update: i18n("Edit reserve"),
@@ -34,6 +35,17 @@ Item {
     function accountName(account) {
         return (reserveData?.accounts || []).find(a => a.account === account)?.display_name || account
     }
+    function displayDate(isoDate) {
+        return isoDate ? new Date(isoDate + "T12:00:00").toLocaleDateString(Qt.locale(), shortDateFormat) : ""
+    }
+    function inputDate(text) {
+        if (!text.trim()) return null
+        try {
+            return Qt.formatDate(Date.fromLocaleDateString(Qt.locale(), text, shortDateFormat), "yyyy-MM-dd") || text
+        } catch (error) {
+            return text
+        }
+    }
     function monthLabel(month) { return month ? Qt.formatDate(new Date(month + "T12:00:00"), "MMMM yyyy") : "" }
     function money(amount) { return amount + " " + (reserveData?.commodity || "") }
     function open(action, entry) {
@@ -44,9 +56,9 @@ Item {
         editor.error = ""
         name.text = entry?.plan?.name || ""
         target.text = entry?.plan?.target || ""
-        due.text = entry?.plan?.due || ""
+        due.text = displayDate(entry?.plan?.due)
         monthly.checked = entry?.plan?.monthly || false
-        date.text = today
+        date.text = displayDate(today)
         amount.text = ""
         home.currentIndex = Math.max(0, homes.findIndex(a => a.account === entry?.home))
         const options = action === "pay" ? categories : optionalCategories
@@ -106,7 +118,7 @@ Item {
                         wrapMode: Text.Wrap
                         text: [root.monthLabel(billCard.bill.month), root.accountName(billCard.bill.home),
                             billCard.bill.plan.category ? root.accountName(billCard.bill.plan.category) : "",
-                            billCard.bill.payment ? i18n("Paid") : billCard.bill.plan.due ? (billCard.bill.plan.due < root.today ? i18n("Overdue") + " · " : "") + i18n("Due %1", billCard.bill.plan.due) : ""]
+                            billCard.bill.payment ? i18n("Paid") : billCard.bill.plan.due ? (billCard.bill.plan.due < root.today ? i18n("Overdue") + " · " : "") + i18n("Due %1", root.displayDate(billCard.bill.plan.due)) : ""]
                             .filter(Boolean).join(" · ")
                     }
                     Controls.ProgressBar {
@@ -220,9 +232,9 @@ Item {
                 op.home = home.currentValue
                 op.adopt = entry?.adopt || null
                 op.plan = { name: name.text, monthly: monthly.checked, target: target.text || null,
-                    due: due.text || null, category: category.currentValue || null }
+                    due: root.inputDate(due.text), category: category.currentValue || null }
             } else if (transaction) {
-                op.date = date.text
+                op.date = root.inputDate(date.text)
                 op.amount = amount.text
                 op.category = category.currentValue
                 op.card = paidWith.currentValue || null
@@ -286,7 +298,7 @@ Item {
                 Controls.Label { visible: editor.plan; text: i18n("Due date (optional)") }
                 Controls.TextField {
                     id: due; visible: editor.plan; Layout.fillWidth: true
-                    placeholderText: "YYYY-MM-DD"; onTextEdited: editor.preview = null
+                    placeholderText: root.shortDateFormat; onTextEdited: editor.preview = null
                     Accessible.name: i18n("Due date (optional)")
                 }
                 Controls.CheckBox {
@@ -316,13 +328,13 @@ Item {
                     model: [{ id: "", label: i18n("None") }].concat((root.reserveData?.transactions || []).map(tx => {
                         const posting = tx.postings.find(p => p.amount.exact.startsWith("-")
                             && (p.account === editor.entry?.home || root.cards.some(card => card.account === p.account)))
-                        return posting ? { id: tx.id, label: tx.date + " · " + tx.payee, date: tx.date, posting: posting } : null
+                        return posting ? { id: tx.id, label: root.displayDate(tx.date) + " · " + tx.payee, date: tx.date, posting: posting } : null
                     }).filter(Boolean))
                     onActivated: {
                         editor.preview = null
                         if (currentIndex === 0) return
                         const tx = model[currentIndex]
-                        date.text = tx.date
+                        date.text = root.displayDate(tx.date)
                         amount.text = tx.posting.amount.exact.slice(1)
                         paidWith.currentIndex = tx.posting.account === editor.entry.home ? 0
                             : 1 + root.cards.findIndex(card => card.account === tx.posting.account)

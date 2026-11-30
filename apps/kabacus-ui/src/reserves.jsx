@@ -5,12 +5,20 @@ import React, { useEffect, useRef, useState } from "react";
 import { t } from "./i18n";
 
 function localDate() {
-  return new Date().toLocaleDateString("sv-SE");
+  const date = new Date();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function formatReserveDate(date, options = { dateStyle: "medium" }) {
+  if (!date) return "";
+  return new Intl.DateTimeFormat(document.documentElement.lang || undefined, { ...options, timeZone: "UTC" })
+    .format(new Date(date + "T00:00:00Z"));
 }
 
 function monthLabel(month) {
-  return month ? new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric", timeZone: "UTC" })
-    .format(new Date(month + "T00:00:00Z")) : "";
+  return formatReserveDate(month, { month: "long", year: "numeric" });
 }
 
 function withoutTrailingZeros(exact) {
@@ -145,7 +153,7 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
         <small>{[monthLabel(bill.month), label(bill.home), bill.plan.category && label(bill.plan.category)].filter(Boolean).join(" · ")}</small>
         <div className={overdue ? "attention" : ""}>{bill.payment
           ? <>{t("Paid")} · <button type="button" className="quiet" onClick={() => onPayment(bill.payment)}>{t("Open transaction")}</button></>
-          : bill.plan.due ? <>{overdue && <strong>{t("Overdue")} · </strong>}{t("Due %1", bill.plan.due)}</> : ""}</div>
+          : bill.plan.due ? <>{overdue && <strong>{t("Overdue")} · </strong>}{t("Due %1", formatReserveDate(bill.plan.due))}</> : ""}</div>
       </div>
       <div className="bill-reserve-amount">
         <strong>{bill.plan.target && !bill.payment
@@ -241,7 +249,7 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
             onChange={event => setTransaction(event.target.value)}>
             <option value="">{t("None")}</option>
             {options.map(({ tx }) => <option key={tx.id} value={tx.id}>
-              {tx.date} · {tx.payee} {tx.memo}
+              {formatReserveDate(tx.date)} · {tx.payee} {tx.memo}
             </option>)}
           </select></label>
         </>}
