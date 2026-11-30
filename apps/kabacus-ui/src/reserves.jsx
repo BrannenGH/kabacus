@@ -126,7 +126,10 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
   return <section className="panel bill-reserves">
     <div className="panel-heading">
       <h2>{t("Reserves")}</h2>
-      <button disabled={!data} onClick={() => open("create")}>{t("New reserve")}</button>
+      <div className="bill-reserve-actions">
+        <button className="secondary" onClick={() => onAllocate()}>{t("Set money aside")}</button>
+        <button disabled={!data} onClick={() => open("create")}>{t("New reserve")}</button>
+      </div>
     </div>
     {error && !editor && <p role="alert">{error}</p>}
     {active.map(billRow)}

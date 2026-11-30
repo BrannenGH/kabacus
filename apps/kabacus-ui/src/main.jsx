@@ -382,7 +382,7 @@ export function App({ auth, book, onFileAction, deployment }) {
                 />}</div>
               )}
               {page === "Funds" && <Reserves api={api} accounts={data.accounts} legacyFunds={data.cash.funds} revision={data.version?.head}
-                onSaved={saved} onAllocate={fund => setForm({ kind: "allocation", from: fund.home, to: fund.account })} onPayment={(bill) => openRegister(bill.home)} />}
+                onSaved={saved} onAllocate={fund => setForm(fund ? { kind: "allocation", from: fund.home, to: fund.account } : "allocation")} onPayment={(bill) => openRegister(bill.home)} />}
               {page === "Cards" && (
                 <section className="panel">
                   <div className="panel-heading card-actions">

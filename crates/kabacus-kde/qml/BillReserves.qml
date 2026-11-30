@@ -13,12 +13,12 @@ ColumnLayout {
     required property var app
     readonly property var ledger: app.ledger
     property Fetch fetch: Fetch { ledger: root.ledger; view: "reserves" }
-    readonly property var data: fetch.value
-    readonly property var bills: data?.bills || []
+    readonly property var reserveData: fetch.value
+    readonly property var bills: reserveData?.bills || []
     readonly property var managedAccounts: bills.map(bill => bill.account)
-    readonly property var categories: (data?.accounts || []).filter(a => a.kind === "expense")
-    readonly property var homes: (data?.accounts || []).filter(a => a.kind === "money")
-    readonly property var cards: (data?.accounts || []).filter(a => a.kind === "revolving-debt")
+    readonly property var categories: (reserveData?.accounts || []).filter(a => a.kind === "expense")
+    readonly property var homes: (reserveData?.accounts || []).filter(a => a.kind === "money")
+    readonly property var cards: (reserveData?.accounts || []).filter(a => a.kind === "revolving-debt")
     readonly property var optionalCategories: [{ account: "", display_name: i18n("None") }].concat(categories)
     readonly property string today: Qt.formatDate(new Date(), "yyyy-MM-dd")
     readonly property var titles: ({
@@ -31,9 +31,9 @@ ColumnLayout {
     })
 
     function accountName(account) {
-        return (data?.accounts || []).find(a => a.account === account)?.display_name || account
+        return (reserveData?.accounts || []).find(a => a.account === account)?.display_name || account
     }
-    function money(amount) { return amount + " " + (data?.commodity || "") }
+    function money(amount) { return amount + " " + (reserveData?.commodity || "") }
     function open(action, entry) {
         editor.action = action
         editor.entry = entry
@@ -61,13 +61,13 @@ ColumnLayout {
         Controls.Button {
             text: root.titles.create
             icon.name: "list-add"
-            enabled: root.app.canWrite && root.data !== null && root.homes.length > 0
+            enabled: root.app.canWrite && root.reserveData !== null && root.homes.length > 0
             onClicked: root.open("create", null)
         }
     }
 
     Controls.Label { text: root.fetch.problem; visible: text !== ""; wrapMode: Text.Wrap; Layout.fillWidth: true }
-    Controls.Label { text: i18n("No bills to fund."); visible: root.data !== null && root.bills.length === 0 }
+    Controls.Label { text: i18n("No bills to fund."); visible: root.reserveData !== null && root.bills.length === 0 }
 
     Repeater {
         model: root.bills.filter(bill => history.checked || !bill.payment || Number(bill.funded) !== 0)
@@ -141,7 +141,7 @@ ColumnLayout {
             id: manage
             text: i18n("Manage reserves")
             checkable: true
-            visible: (root.data?.schedules || []).length > 0
+            visible: (root.reserveData?.schedules || []).length > 0
         }
         Controls.Button {
             id: history
@@ -152,7 +152,7 @@ ColumnLayout {
     }
 
     Repeater {
-        model: manage.checked ? root.data?.schedules || [] : []
+        model: manage.checked ? root.reserveData?.schedules || [] : []
         delegate: Kirigami.AbstractCard {
             id: schedule
             required property var modelData
@@ -300,7 +300,7 @@ ColumnLayout {
                     id: existing
                     visible: editor.paying; Layout.fillWidth: true
                     textRole: "label"; valueRole: "id"; Accessible.name: i18n("Link existing payment")
-                    model: [{ id: "", label: i18n("None") }].concat((root.data?.transactions || []).flatMap(tx => {
+                    model: [{ id: "", label: i18n("None") }].concat((root.reserveData?.transactions || []).flatMap(tx => {
                         const posting = tx.postings.find(p => p.amount.exact.startsWith("-")
                             && (p.account === editor.entry?.home || root.cards.some(card => card.account === p.account)))
                         return posting ? [{ id: tx.id, label: tx.date + " · " + tx.description, date: tx.date, posting: posting }] : []
