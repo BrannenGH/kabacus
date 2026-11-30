@@ -8,8 +8,9 @@ import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 
-ColumnLayout {
+Item {
     id: root
+    implicitHeight: content.implicitHeight
     required property var app
     readonly property var ledger: app.ledger
     property Fetch fetch: Fetch { ledger: root.ledger; view: "reserves" }
@@ -56,145 +57,151 @@ ColumnLayout {
         editor.open()
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        Kirigami.Heading { level: 2; text: i18n("Reserves"); Layout.fillWidth: true }
-        Controls.Button {
-            text: root.titles.create
-            icon.name: "list-add"
-            enabled: root.app.canWrite && root.reserveData !== null && root.homes.length > 0
-            onClicked: root.open("create", null)
-        }
-    }
+    ColumnLayout {
+        id: content
+        width: root.width
 
-    Controls.Label { text: root.fetch.problem; visible: text !== ""; wrapMode: Text.Wrap; Layout.fillWidth: true }
-    Controls.Label { text: i18n("No bills to fund."); visible: root.reserveData !== null && root.bills.length === 0 }
-
-    Repeater {
-        model: root.bills.filter(bill => history.checked || !bill.payment || Number(bill.funded) !== 0)
-            .sort((a, b) => (a.plan.due || a.month || "9999").localeCompare(b.plan.due || b.month || "9999"))
-        delegate: Kirigami.AbstractCard {
-            id: billCard
-            required property var modelData
-            readonly property var bill: modelData
+        RowLayout {
             Layout.fillWidth: true
-            contentItem: ColumnLayout {
-                spacing: Kirigami.Units.smallSpacing
-                RowLayout {
-                    Layout.fillWidth: true
-                    Kirigami.Heading {
+            Kirigami.Heading { level: 2; text: i18n("Reserves"); Layout.fillWidth: true }
+            Controls.Button {
+                text: root.titles.create
+                icon.name: "list-add"
+                enabled: root.app.canWrite && root.reserveData !== null && root.homes.length > 0
+                onClicked: root.open("create", null)
+            }
+        }
+
+        Controls.Label { text: root.fetch.problem; visible: text !== ""; wrapMode: Text.Wrap; Layout.fillWidth: true }
+        Controls.Label { text: i18n("No bills to fund."); visible: root.reserveData !== null && root.bills.length === 0 }
+
+        Repeater {
+            model: root.bills.filter(bill => history.checked || !bill.payment || Number(bill.funded) !== 0)
+                .sort((a, b) => (a.plan.due || a.month || "9999").localeCompare(b.plan.due || b.month || "9999"))
+            delegate: Kirigami.AbstractCard {
+                id: billCard
+                required property var modelData
+                readonly property var bill: modelData
+                Layout.fillWidth: true
+                contentItem: ColumnLayout {
+                    spacing: Kirigami.Units.smallSpacing
+                    RowLayout {
                         Layout.fillWidth: true
-                        level: 3
-                        wrapMode: Text.Wrap
-                        text: billCard.bill.plan.name
+                        Kirigami.Heading {
+                            Layout.fillWidth: true
+                            level: 3
+                            wrapMode: Text.Wrap
+                            text: billCard.bill.plan.name
+                        }
+                        Controls.Label {
+                            font.bold: true
+                            wrapMode: Text.Wrap
+                            text: billCard.bill.plan.target && !billCard.bill.payment
+                                ? i18n("%1 of %2 set aside", root.money(billCard.bill.funded), root.money(billCard.bill.plan.target))
+                                : i18n("%1 set aside", root.money(billCard.bill.funded))
+                        }
                     }
                     Controls.Label {
-                        font.bold: true
+                        Layout.fillWidth: true
                         wrapMode: Text.Wrap
-                        text: billCard.bill.plan.target && !billCard.bill.payment
-                            ? i18n("%1 of %2 set aside", root.money(billCard.bill.funded), root.money(billCard.bill.plan.target))
-                            : i18n("%1 set aside", root.money(billCard.bill.funded))
+                        text: [root.monthLabel(billCard.bill.month), root.accountName(billCard.bill.home),
+                            billCard.bill.plan.category ? root.accountName(billCard.bill.plan.category) : "",
+                            billCard.bill.payment ? i18n("Paid") : billCard.bill.plan.due ? (billCard.bill.plan.due < root.today ? i18n("Overdue") + " · " : "") + i18n("Due %1", billCard.bill.plan.due) : ""]
+                            .filter(Boolean).join(" · ")
+                    }
+                    Controls.ProgressBar {
+                        Layout.fillWidth: true
+                        visible: !!billCard.bill.plan.target && !billCard.bill.payment
+                        to: Number(billCard.bill.plan.target) || 1
+                        value: Math.max(0, Math.min(to, Number(billCard.bill.funded)))
+                        Accessible.name: i18n("Set aside")
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: Kirigami.Units.smallSpacing
+                        Controls.Button {
+                            text: root.titles.fund
+                            visible: !billCard.bill.payment
+                            enabled: root.app.canWrite
+                            onClicked: root.open("fund", billCard.bill)
+                        }
+                        Controls.Button {
+                            text: root.titles.pay
+                            visible: !billCard.bill.payment
+                            enabled: root.app.canWrite
+                            onClicked: root.open("pay", billCard.bill)
+                        }
+                        Controls.Button {
+                            text: i18n("Open transaction")
+                            visible: !!billCard.bill.payment
+                            enabled: root.app.canWrite
+                            onClicked: root.app.openEdit(String(billCard.bill.payment), "edit")
+                        }
+                        Controls.Button {
+                            text: root.titles.free
+                            visible: Number(billCard.bill.funded) > 0
+                            enabled: root.app.canWrite
+                            onClicked: root.open("free", billCard.bill)
+                        }
                     }
                 }
-                Controls.Label {
-                    Layout.fillWidth: true
-                    wrapMode: Text.Wrap
-                    text: [root.monthLabel(billCard.bill.month), root.accountName(billCard.bill.home),
-                        billCard.bill.plan.category ? root.accountName(billCard.bill.plan.category) : "",
-                        billCard.bill.payment ? i18n("Paid") : billCard.bill.plan.due ? (billCard.bill.plan.due < root.today ? i18n("Overdue") + " · " : "") + i18n("Due %1", billCard.bill.plan.due) : ""]
-                        .filter(Boolean).join(" · ")
-                }
-                Controls.ProgressBar {
-                    Layout.fillWidth: true
-                    visible: !!billCard.bill.plan.target && !billCard.bill.payment
-                    to: Number(billCard.bill.plan.target) || 1
-                    value: Math.max(0, Math.min(to, Number(billCard.bill.funded)))
-                    Accessible.name: i18n("Set aside")
-                }
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: Kirigami.Units.smallSpacing
-                    Controls.Button {
-                        text: root.titles.fund
-                        visible: !billCard.bill.payment
-                        enabled: root.app.canWrite
-                        onClicked: root.open("fund", billCard.bill)
+            }
+        }
+
+        RowLayout {
+            Controls.Button {
+                id: manage
+                text: i18n("Manage reserves")
+                checkable: true
+                visible: (root.reserveData?.schedules || []).length > 0
+            }
+            Controls.Button {
+                id: history
+                text: i18n("History")
+                checkable: true
+                visible: root.bills.some(bill => bill.payment && Number(bill.funded) === 0)
+            }
+        }
+
+        Repeater {
+            model: manage.checked ? root.reserveData?.schedules || [] : []
+            delegate: Kirigami.AbstractCard {
+                id: schedule
+                required property var modelData
+                Layout.fillWidth: true
+                contentItem: ColumnLayout {
+                    Kirigami.Heading { level: 3; text: schedule.modelData[1].plan.name }
+                    Controls.Label {
+                        text: root.accountName(schedule.modelData[0])
+                            + (schedule.modelData[1].plan.monthly ? " · " + i18n("Monthly") : "")
                     }
-                    Controls.Button {
-                        text: root.titles.pay
-                        visible: !billCard.bill.payment
-                        enabled: root.app.canWrite
-                        onClicked: root.open("pay", billCard.bill)
-                    }
-                    Controls.Button {
-                        text: i18n("Open transaction")
-                        visible: !!billCard.bill.payment
-                        enabled: root.app.canWrite
-                        onClicked: root.app.openEdit(String(billCard.bill.payment), "edit")
-                    }
-                    Controls.Button {
-                        text: root.titles.free
-                        visible: Number(billCard.bill.funded) > 0
-                        enabled: root.app.canWrite
-                        onClicked: root.open("free", billCard.bill)
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: Kirigami.Units.smallSpacing
+                        Controls.Button {
+                            text: i18n("Edit")
+                            enabled: root.app.canWrite
+                            onClicked: root.open("update", { id: schedule.modelData[1].id, plan: schedule.modelData[1].plan, home: schedule.modelData[0] })
+                        }
+                        Controls.Button {
+                            text: root.titles.delete
+                            visible: schedule.modelData[1].plan.monthly
+                            enabled: root.app.canWrite
+                            onClicked: root.open("delete", schedule.modelData[1])
+                        }
                     }
                 }
             }
         }
     }
 
-    RowLayout {
-        Controls.Button {
-            id: manage
-            text: i18n("Manage reserves")
-            checkable: true
-            visible: (root.reserveData?.schedules || []).length > 0
-        }
-        Controls.Button {
-            id: history
-            text: i18n("History")
-            checkable: true
-            visible: root.bills.some(bill => bill.payment && Number(bill.funded) === 0)
-        }
-    }
-
-    Repeater {
-        model: manage.checked ? root.reserveData?.schedules || [] : []
-        delegate: Kirigami.AbstractCard {
-            id: schedule
-            required property var modelData
-            Layout.fillWidth: true
-            contentItem: ColumnLayout {
-                Kirigami.Heading { level: 3; text: schedule.modelData[1].plan.name }
-                Controls.Label {
-                    text: root.accountName(schedule.modelData[0])
-                        + (schedule.modelData[1].plan.monthly ? " · " + i18n("Monthly") : "")
-                }
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: Kirigami.Units.smallSpacing
-                    Controls.Button {
-                        text: i18n("Edit")
-                        enabled: root.app.canWrite
-                        onClicked: root.open("update", { id: schedule.modelData[1].id, plan: schedule.modelData[1].plan, home: schedule.modelData[0] })
-                    }
-                    Controls.Button {
-                        text: root.titles.delete
-                        visible: schedule.modelData[1].plan.monthly
-                        enabled: root.app.canWrite
-                        onClicked: root.open("delete", schedule.modelData[1])
-                    }
-                }
-            }
-        }
-    }
-
-    property Controls.Dialog reserveEditor: Controls.Dialog {
+    Controls.Dialog {
         id: editor
         parent: Controls.Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(parent.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 28)
-        height: Math.min(Kirigami.Units.gridUnit * 29, parent.height - Kirigami.Units.largeSpacing * 2)
+        x: parent ? Math.round((parent.width - width) / 2) : 0
+        y: parent ? Math.round((parent.height - height) / 2) : 0
+        implicitWidth: parent ? Math.min(parent.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 28) : 0
+        implicitHeight: parent ? Math.min(Kirigami.Units.gridUnit * 29, parent.height - Kirigami.Units.largeSpacing * 2) : 0
         modal: true
         title: root.titles[action] || ""
         property string action: ""
