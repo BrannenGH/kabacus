@@ -113,7 +113,6 @@ ColumnLayout {
                 }
                 Flow {
                     Layout.fillWidth: true
-                    implicitHeight: childrenRect.height
                     spacing: Kirigami.Units.smallSpacing
                     Controls.Button {
                         text: root.titles.fund
@@ -173,7 +172,6 @@ ColumnLayout {
                 }
                 Flow {
                     Layout.fillWidth: true
-                    implicitHeight: childrenRect.height
                     spacing: Kirigami.Units.smallSpacing
                     Controls.Button {
                         text: i18n("Edit")
@@ -308,11 +306,11 @@ ColumnLayout {
                     id: existing
                     visible: editor.paying; Layout.fillWidth: true
                     textRole: "label"; valueRole: "id"; Accessible.name: i18n("Link existing payment")
-                    model: [{ id: "", label: i18n("None") }].concat((root.reserveData?.transactions || []).flatMap(tx => {
+                    model: [{ id: "", label: i18n("None") }].concat((root.reserveData?.transactions || []).map(tx => {
                         const posting = tx.postings.find(p => p.amount.exact.startsWith("-")
                             && (p.account === editor.entry?.home || root.cards.some(card => card.account === p.account)))
-                        return posting ? [{ id: tx.id, label: tx.date + " · " + tx.description, date: tx.date, posting: posting }] : []
-                    }))
+                        return posting ? { id: tx.id, label: tx.date + " · " + tx.payee, date: tx.date, posting: posting } : null
+                    }).filter(Boolean))
                     onActivated: {
                         editor.preview = null
                         if (currentIndex === 0) return
