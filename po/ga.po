@@ -273,7 +273,7 @@ msgstr "Is féidir le haon duine a bhfuil an comhad seo aige d’idirbhearta bai
 msgid "This replaces your current bank connection."
 msgstr "Tagann sé seo in ionad do cheangal bainc reatha."
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cancel"
 msgstr "Cealaigh"
@@ -303,7 +303,7 @@ msgstr "Cuntas bainc nua…"
 msgid "New credit card…"
 msgstr "Cárta creidmheasa nua…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "Ainm"
@@ -313,7 +313,7 @@ msgstr "Ainm"
 msgid "Linked through another member’s connection"
 msgstr "Nasctha trí nasc ball eile"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "None"
 msgstr "Dada"
@@ -327,11 +327,6 @@ msgstr "Cruthaigh cúlchiste buiséid nua"
 #, kde-format
 msgid "Edit reserve"
 msgstr "Cuir an cúlchiste buiséid in eagar"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Stop recurring reserve"
-msgstr "Stop an cúlchiste buiséid athfhillteach"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -385,35 +380,20 @@ msgstr "Oscail an t-idirbheart"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Manage reserves"
-msgstr "Bainistigh cúlchistí buiséid"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "History"
 msgstr "Stair"
 
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Monthly"
-msgstr "go míosúil"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/ReconcilePage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Edit"
-msgstr "Cuir in eagar"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Account"
 msgstr "Cuntas"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Category"
 msgstr "Catagóir"
 
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Target amount (optional)"
 msgstr "Méid sprice (roghnach)"
@@ -422,11 +402,6 @@ msgstr "Méid sprice (roghnach)"
 #, kde-format
 msgid "Due date (optional)"
 msgstr "Dáta dlite (roghnach)"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Repeat monthly"
-msgstr "Déan go míosúil"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -453,12 +428,12 @@ msgstr "Nasc íocaíocht atá ann cheana féin"
 msgid "Cash on Hand"
 msgstr "Airgead le caitheamh"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Save"
 msgstr "Sábháil"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Review"
 msgstr "Athbhreithnigh"
@@ -657,6 +632,11 @@ msgstr "Forbhreathnú"
 msgctxt "destination: the accounts and their transactions"
 msgid "Transactions"
 msgstr "Idirbhearta"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Recurring"
+msgstr "Athfhillteach"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1161,6 +1141,226 @@ msgstr "Réitigh"
 #, kde-format
 msgid "Likely explanations"
 msgstr "Mínithe dóchúla"
+
+#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Edit"
+msgstr "Cuir in eagar"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Monday"
+msgstr "Dé Luain"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Tuesday"
+msgstr "Dé Máirt"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Wednesday"
+msgstr "Dé Céadaoin"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Thursday"
+msgstr "Déardaoin"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Friday"
+msgstr "Dé hAoine"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Saturday"
+msgstr "Dé Sathairn"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Sunday"
+msgstr "Domhnach"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Every %1 days"
+msgstr "Gach %1 lá"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Every %1 weeks on %2"
+msgstr "Gach %1 seachtain ar %2"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Every %1 years on %2"
+msgstr "Gach %1 bliain ar %2"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Last day"
+msgstr "Lá deiridh"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Week %1, %2"
+msgstr "Seachtain %1, %2"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Day %1"
+msgstr "Lá %1"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Every %1 months on %2"
+msgstr "Gach %1 mí ar %2"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "New schedule"
+msgstr "Sceideal nua"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Next creation %1"
+msgstr "An chéad chruthú eile %1"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Ended"
+msgstr "dar críoch"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Creation paused"
+msgstr "Cruthú ar sos"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Active"
+msgstr "Gníomhach"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Resume schedule"
+msgstr "Sceideal atosú"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Pause schedule"
+msgstr "Sos sceideal"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Edit schedule"
+msgstr "Cuir sceideal in eagar"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Reserve name"
+msgstr "Ainm an áirithinte"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "First due date"
+msgstr "An chéad dáta dlite"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Repeat rule"
+msgstr "An riail arís"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Daily"
+msgstr "laethúil"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Weekly"
+msgstr "Seachtainiúil"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Monthly"
+msgstr "go míosúil"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Yearly"
+msgstr "Bliantúil"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Specific dates"
+msgstr "Dátaí sonracha"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Interval"
+msgstr "Eatramh"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Weekdays"
+msgstr "Laethanta na seachtaine"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Day"
+msgstr "Lá"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Numbered day"
+msgstr "Lá uimhrithe"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Ordinal weekday"
+msgstr "Gnáthlá seachtaine"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Week"
+msgstr "Seachtain"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Weekday"
+msgstr "Lá na seachtaine"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Month"
+msgstr "Mí"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Specific dates (YYYY-MM-DD)"
+msgstr "Dátaí sonracha (BBBB-MM-DD)"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "End condition"
+msgstr "Coinníoll deiridh"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "End date"
+msgstr "Dáta deiridh"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Occurrences"
+msgstr "Tarluithe"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Upcoming due dates %1"
+msgstr "Dátaí dlite %1 le teacht"
 
 #: crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2899,6 +3099,18 @@ msgstr "Meaitseáil leis an idirbheart %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Iarratais fágtha inniu: %1"
+
+#, kde-format
+#~ msgid "Stop recurring reserve"
+#~ msgstr "Stop an cúlchiste buiséid athfhillteach"
+
+#, kde-format
+#~ msgid "Manage reserves"
+#~ msgstr "Bainistigh cúlchistí buiséid"
+
+#, kde-format
+#~ msgid "Repeat monthly"
+#~ msgstr "Déan go míosúil"
 
 #, kde-format
 #~ msgid "This account uses a different currency from your books."

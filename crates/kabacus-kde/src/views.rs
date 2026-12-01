@@ -1573,6 +1573,13 @@ pub async fn load(
             value(register(client, &s("account"), &filter).await)
         }
         "funds" => value(funds(client).await),
+        "recurring" => {
+            let (schedules, accounts) =
+                tokio::join!(client.schedules(), client.list_accounts(None));
+            let mut schedules = schedules?;
+            schedules["accounts"] = serde_json::to_value(accounts?).unwrap_or_default();
+            Ok(schedules)
+        }
         "reserves" => {
             let (reserves, accounts, transactions) = tokio::join!(
                 client.reserves(),

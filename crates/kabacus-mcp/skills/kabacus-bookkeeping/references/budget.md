@@ -116,17 +116,31 @@ money is no longer free. Moving between funds doesn't change it.
 every later day must cover `amount`, or the write is refused with the
 shortfall.
 
-## Bill reserves
+## Reserves
 
-Use `list_reserves` to read recurring schedules, bill occurrences and the
-cash each bill still holds. Use `manage_reserve` to create or edit a
-schedule, stop it, fund a bill, record its payment or link a payment
-already in the register. The target amount and due date are optional.
-The monthly schedule creates a separate occurrence and balance each month.
+Use `list_reserves` for the individual reserve IDs, balances, due dates,
+and linked payment IDs. Use `manage_reserve` to create a reserve, edit its
+details, set cash aside, record a payment, or link a payment in the
+register. The due date, target, and default expense category are optional.
 
-Payment posts the actual amount to the chosen expense category. An unused
-balance stays reserved after payment. Preview and confirm `free_reserve`
-to release that balance to the funding account.
+Payment uses the reserve balance first and the funding account's free cash
+for any shortfall. Cash left after payment stays in the reserve. Use
+`free_reserve` with the individual reserve ID to release the balance.
+Preview each write and use its current head to save.
+
+## Recurring schedules
+
+Use `list_schedules` for schedule IDs, repeat rules, status, and next
+creation dates. Use `manage_schedule` to create a schedule, edit its
+future defaults or rule, or switch it between active and paused. The
+preview shows upcoming due dates. An active schedule creates its first
+reserve immediately. After a pause, activation skips elapsed due dates.
+
+Schedules support daily intervals, weekly intervals with selected
+weekdays, monthly intervals with a numbered day, last day or ordinal
+weekday, yearly intervals with a month and day, and lists of specific
+dates. A schedule can end on a due date or after a number of creations.
+Manage each resulting reserve by its own reserve ID.
 
 ## Card reserves
 

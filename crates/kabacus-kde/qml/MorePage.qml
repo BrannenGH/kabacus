@@ -20,6 +20,7 @@ Kirigami.ScrollablePage {
         model: [
             // `name` is the destination's key (Main.qml's `pages`), `label`
             // what's shown for it.
+            { name: "Recurring", label: page.app.labels.Recurring, icon: "view-refresh" },
             { name: "Loans", label: page.app.labels.Loans, icon: "view-bank" },
             { name: "People", label: page.app.labels.People, icon: "system-users" },
             { name: "Reports", label: page.app.labels.Reports, icon: "office-chart-bar" },

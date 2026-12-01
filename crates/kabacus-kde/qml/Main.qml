@@ -195,7 +195,7 @@ Kirigami.ApplicationWindow {
     }
 
     readonly property var pages: ({
-        "Overview": overviewPage, "Accounts": accountsPage, "Funds": fundsPage,
+        "Overview": overviewPage, "Accounts": accountsPage, "Funds": fundsPage, "Recurring": recurringPage,
         "Loans": loansPage, "Cards": cardsPage, "People": peoplePage, "Reports": reportsPage,
         "Activity": activityPage, "More": morePage,
     })
@@ -207,6 +207,7 @@ Kirigami.ApplicationWindow {
     readonly property var labels: ({
         "Overview": i18n("Overview"),
         "Accounts": i18nc("destination: the accounts and their transactions", "Transactions"),
+        "Recurring": i18n("Recurring"),
         "Funds": i18nc("destination: money set aside for later", "Reserves"),
         "Loans": i18nc("destination: loans and mortgages", "Loans"),
         "Cards": i18nc("destination: credit cards", "Credit"),
@@ -238,7 +239,7 @@ Kirigami.ApplicationWindow {
     }
 
     function leaveFor(name, props) {
-        const fromMore = narrow && current === "More" && ["Loans", "People", "Reports", "Activity"].includes(name)
+        const fromMore = narrow && current === "More" && ["Loans", "People", "Reports", "Activity", "Recurring"].includes(name)
         current = name
         ledger.check()
         while (pageStack.layers.depth > 1) pageStack.layers.pop()
@@ -452,6 +453,7 @@ Kirigami.ApplicationWindow {
             Kirigami.Action { text: root.labels.People; icon.name: "system-users"; checked: !root.settingsOpen && root.current === "People"; onTriggered: root.go("People") },
             Kirigami.Action { text: root.labels.Reports; icon.name: "office-chart-bar"; checked: !root.settingsOpen && root.current === "Reports"; onTriggered: root.go("Reports") },
             Kirigami.Action { text: root.labels.Activity; icon.name: "view-history"; checked: !root.settingsOpen && root.current === "Activity"; onTriggered: root.go("Activity") },
+            Kirigami.Action { text: root.labels.Recurring; icon.name: "view-refresh"; checked: !root.settingsOpen && root.current === "Recurring"; onTriggered: root.go("Recurring") },
             Kirigami.Action { separator: true },
             Kirigami.Action { id: settingsAction; text: i18n("Settings"); icon.name: "configure"; checkable: true; checked: root.settingsOpen; shortcut: StandardKey.Preferences; onTriggered: root.openSettings() }
         ]
@@ -535,6 +537,7 @@ Kirigami.ApplicationWindow {
                 Labs.MenuItem { text: root.labels.Overview; icon.name: "go-home"; onTriggered: root.go("Overview") }
                 Labs.MenuItem { text: root.labels.Accounts; icon.name: "wallet-open"; onTriggered: root.go("Accounts") }
                 Labs.MenuItem { text: root.labels.Funds; icon.name: "folder-text"; onTriggered: root.go("Funds") }
+                Labs.MenuItem { text: root.labels.Recurring; icon.name: "view-refresh"; onTriggered: root.go("Recurring") }
                 Labs.MenuItem { text: root.labels.Cards; icon.name: "view-credit-card"; onTriggered: root.go("Cards") }
                 Labs.MenuItem { text: root.labels.Loans; icon.name: "view-bank"; onTriggered: root.go("Loans") }
                 Labs.MenuItem { text: root.labels.People; icon.name: "system-users"; onTriggered: root.go("People") }
@@ -579,6 +582,7 @@ Kirigami.ApplicationWindow {
                 Controls.MenuItem { text: root.labels.Overview; icon.name: "go-home"; onTriggered: root.go("Overview") }
                 Controls.MenuItem { text: root.labels.Accounts; icon.name: "wallet-open"; onTriggered: root.go("Accounts") }
                 Controls.MenuItem { text: root.labels.Funds; icon.name: "folder-text"; onTriggered: root.go("Funds") }
+                Controls.MenuItem { text: root.labels.Recurring; icon.name: "view-refresh"; onTriggered: root.go("Recurring") }
                 Controls.MenuItem { text: root.labels.Cards; icon.name: "view-credit-card"; onTriggered: root.go("Cards") }
                 Controls.MenuItem { text: root.labels.Loans; icon.name: "view-bank"; onTriggered: root.go("Loans") }
                 Controls.MenuItem { text: root.labels.People; icon.name: "system-users"; onTriggered: root.go("People") }
@@ -605,7 +609,7 @@ Kirigami.ApplicationWindow {
             Kirigami.Action { text: root.labels.Cards; icon.name: "view-credit-card"; checked: root.current === "Cards"; onTriggered: root.go("Cards") },
             Kirigami.Action {
                 text: i18nc("the other destinations", "More"); icon.name: "overflow-menu"
-                checked: ["More", "People", "Loans", "Reports", "Activity"].includes(root.current) && !(root.phonePage && root.phonePage.objectName === "register")
+                checked: ["More", "People", "Loans", "Reports", "Activity", "Recurring"].includes(root.current) && !(root.phonePage && root.phonePage.objectName === "register")
                 onTriggered: root.go("More")
             }
         ]
@@ -629,7 +633,7 @@ Kirigami.ApplicationWindow {
             RowLayout {
                 anchors.fill: parent
                 spacing: 8
-                readonly property bool pushed: root.pageStack.layers.depth > 1 || root.pageStack.depth > 1 || ["Loans", "People", "Reports", "Activity"].includes(root.current)
+                readonly property bool pushed: root.pageStack.layers.depth > 1 || root.pageStack.depth > 1 || ["Loans", "People", "Reports", "Activity", "Recurring"].includes(root.current)
                 Controls.ToolButton {
                     visible: parent.pushed
                     text: i18n("Back")
@@ -830,7 +834,7 @@ Kirigami.ApplicationWindow {
     // The floating Add button on a phone.
     Controls.RoundButton {
         objectName: "fab"
-        visible: root.narrow && root.canWrite && root.pageStack.layers.depth === 1 && !["More", "Reports", "Activity"].includes(root.current)
+        visible: root.narrow && root.canWrite && root.pageStack.layers.depth === 1 && !["More", "Reports", "Activity", "Recurring"].includes(root.current)
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: Kirigami.Units.gridUnit
@@ -862,6 +866,7 @@ Kirigami.ApplicationWindow {
     Component { id: overviewPage; OverviewPage { app: root } }
     Component { id: accountsPage; AccountsPage { app: root } }
     Component { id: registerPage; RegisterPage { app: root } }
+    Component { id: recurringPage; RecurringPage { app: root } }
     Component { id: fundsPage; FundsPage { app: root } }
     Component { id: loansPage; LoansPage { app: root } }
     Component { id: cardsPage; CardsPage { app: root } }
@@ -960,7 +965,7 @@ Kirigami.ApplicationWindow {
     Shortcut { sequence: "Ctrl+Shift+W"; enabled: !root.globalMenu; onActivated: root.closeWindow() }
     Shortcut { sequence: "Ctrl+Q"; enabled: !root.globalMenu; onActivated: WindowManager.quit() }
     Instantiator {
-        model: ["Overview", "Accounts", "Funds", "Cards", "Loans", "People", "Reports", "Activity"]
+        model: ["Overview", "Accounts", "Funds", "Cards", "Loans", "People", "Reports", "Activity", "Recurring"]
         delegate: Shortcut { required property int index; required property string modelData; sequence: "Ctrl+" + (index + 1); enabled: root.hasBooks; onActivated: root.go(modelData) }
     }
     Kirigami.OverlayDrawer {

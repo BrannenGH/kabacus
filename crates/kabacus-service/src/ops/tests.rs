@@ -973,7 +973,7 @@ async fn statement_import_matches_in_the_reported_currency() {
 }
 
 #[tokio::test]
-async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
+async fn reserve_keeps_unspent_cash_until_explicitly_freed() {
     use crate::reserves::{list, Action, Plan};
 
     let state = state("account assets:bank:checking\naccount expenses:utilities\n\n2026-01-01 Opening\n    assets:bank:checking  1000.00 USD\n    equity:opening\n").await;
@@ -996,7 +996,6 @@ async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
                 category: Some("expenses:utilities".into()),
                 target: None,
                 due: None,
-                monthly: true,
             },
             adopt: None,
         },
@@ -1005,7 +1004,7 @@ async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
     .await;
     let data = list(&state, &caller).await.unwrap();
     let bills = data["bills"].as_array().unwrap();
-    assert_eq!(bills.len(), 2);
+    assert_eq!(bills.len(), 1);
     assert_eq!(bills[0]["plan"]["due"], serde_json::Value::Null);
     assert_eq!(bills[0]["plan"]["target"], serde_json::Value::Null);
     let bill = bills[0]["id"].as_str().unwrap().to_string();
@@ -1036,7 +1035,6 @@ async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
     let data = list(&state, &caller).await.unwrap();
     assert_eq!(data["bills"][0]["funded"], "3.00");
     assert_eq!(data["bills"][0]["payment"], paid.id.unwrap());
-    assert_eq!(data["bills"][1]["funded"], "0");
     let freed = apply_reserve(
         Action::Free {
             id: bill,
@@ -1055,4 +1053,261 @@ async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
         .map(|posting| posting.amount.money.clone())
         .sum();
     assert_eq!(ledger_spending, "47".parse().unwrap());
+}
+
+#[tokio::test]
+async fn schedules_keep_independent_reserves_and_skip_only_when_paused() {
+    use crate::recurring::{self, Action, Definition, End, Rule};
+    use crate::reserves;
+    use chrono::Datelike;
+
+    let state = state("account assets:bank:checking\naccount expenses:utilities\n\n2026-01-01 Opening\n    assets:bank:checking  1000.00 USD\n    equity:opening\n").await;
+    let caller = local();
+    let date = |value: &str| value.parse::<NaiveDate>().unwrap();
+    let schedule = |action, today, head: String| {
+        let state = &state;
+        let caller = &caller;
+        async move {
+            write(
+                state,
+                caller,
+                WriteOp::Schedule { action, today },
+                &head,
+                false,
+            )
+            .await
+            .unwrap()
+        }
+    };
+    let first = date("2093-06-05");
+    let created = schedule(
+        Action::Create {
+            active: true,
+            definition: Definition {
+                name: "Water bills".into(),
+                home: "assets:bank:checking".into(),
+                reserve_name: "Water bill".into(),
+                category: Some("expenses:utilities".into()),
+                target: None,
+                first_due: first,
+                rule: Rule::Weekly {
+                    interval: 2,
+                    weekdays: vec![first.weekday().num_days_from_monday()],
+                },
+                end: Some(End::Count { occurrences: 4 }),
+            },
+        },
+        date("2093-06-01"),
+        head(&state).await,
+    )
+    .await;
+    let id = created.details["schedule"]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let bill = reserves::list(&state, &caller).await.unwrap()["bills"][0]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let funded = write(
+        &state,
+        &caller,
+        WriteOp::Reserve(reserves::Action::Fund {
+            id: bill.clone(),
+            amount: "50.00".into(),
+            date: date("2026-02-01"),
+        }),
+        &created.head,
+        false,
+    )
+    .await
+    .unwrap();
+    let (a, b) = tokio::join!(
+        recurring::reconcile(&state, date("2093-06-06")),
+        recurring::reconcile(&state, date("2093-06-06"))
+    );
+    a.unwrap();
+    b.unwrap();
+    let data = reserves::list(&state, &caller).await.unwrap();
+    assert_eq!(
+        data["head"].as_str().unwrap().parse::<u64>().unwrap(),
+        funded.head.parse::<u64>().unwrap() + 1
+    );
+    assert_eq!(data["bills"].as_array().unwrap().len(), 2);
+    assert_eq!(data["bills"][0]["id"], bill);
+    assert_eq!(data["bills"][0]["funded"], "50.00");
+    assert_eq!(data["bills"][1]["funded"], "0");
+    assert_eq!(data["bills"][1]["plan"]["due"], "2093-06-19");
+    let before_payment = recurring::list(&state, &caller).await.unwrap();
+    let paid = write(
+        &state,
+        &caller,
+        WriteOp::Reserve(reserves::Action::Pay {
+            id: bill.clone(),
+            amount: "47.00".into(),
+            date: date("2026-02-02"),
+            category: None,
+            card: None,
+            transaction: None,
+        }),
+        data["head"].as_str().unwrap(),
+        false,
+    )
+    .await
+    .unwrap();
+    let edited = write(
+        &state,
+        &caller,
+        WriteOp::Reserve(reserves::Action::Update {
+            id: bill,
+            plan: reserves::Plan {
+                name: "Water bill".into(),
+                due: Some(date("2093-05-31")),
+                target: None,
+                category: Some("expenses:utilities".into()),
+            },
+        }),
+        &paid.head,
+        false,
+    )
+    .await
+    .unwrap();
+    let after_payment = recurring::list(&state, &caller).await.unwrap();
+    assert_eq!(before_payment["schedules"], after_payment["schedules"]);
+    let changed_reserves = reserves::list(&state, &caller).await.unwrap();
+    assert_eq!(changed_reserves["bills"][0]["funded"], "3.00");
+    assert_eq!(changed_reserves["bills"][0]["plan"]["due"], "2093-05-31");
+    let paused = schedule(
+        Action::SetActive {
+            id: id.clone(),
+            active: false,
+        },
+        date("2093-06-20"),
+        edited.head,
+    )
+    .await;
+    recurring::reconcile(&state, date("2093-07-15"))
+        .await
+        .unwrap();
+    assert_eq!(head(&state).await, paused.head);
+    let resumed = schedule(
+        Action::SetActive { id, active: true },
+        date("2093-07-15"),
+        paused.head,
+    )
+    .await;
+    assert_eq!(resumed.details["due_dates"][0], "2093-07-17");
+    recurring::reconcile(&state, date("2093-08-20"))
+        .await
+        .unwrap();
+    let data = reserves::list(&state, &caller).await.unwrap();
+    let dates: Vec<_> = data["bills"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|bill| bill["plan"]["due"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        dates,
+        ["2093-05-31", "2093-06-19", "2093-07-17", "2093-07-31"]
+    );
+    let schedules = recurring::list(&state, &caller).await.unwrap();
+    assert_eq!(schedules["schedules"][0]["status"], "ended");
+    assert!(schedules["schedules"][0]["next_creation"].is_null());
+}
+
+#[tokio::test]
+async fn inactive_schedule_creates_only_eligible_dates_and_can_be_extended() {
+    use crate::recurring::{self, Action, Definition, End, Rule};
+
+    let state = state("account assets:bank:checking\naccount assets:bank:savings\n").await;
+    let caller = local();
+    let day = |value: &str| value.parse::<NaiveDate>().unwrap();
+    let apply = |action, today, head: String| {
+        let state = &state;
+        let caller = &caller;
+        async move {
+            write(
+                state,
+                caller,
+                WriteOp::Schedule { action, today },
+                &head,
+                false,
+            )
+            .await
+            .unwrap()
+        }
+    };
+    let first = day("2093-06-05");
+    let second = day("2093-06-19");
+    let third = day("2093-07-03");
+    let mut definition = Definition {
+        name: "Property insurance".into(),
+        home: "assets:bank:checking".into(),
+        reserve_name: "Insurance premium".into(),
+        category: None,
+        target: Some("150.00".into()),
+        first_due: first,
+        rule: Rule::SpecificDates {
+            dates: vec![second, first, second, third],
+        },
+        end: Some(End::Date { due: second }),
+    };
+    let inactive = apply(
+        Action::Create {
+            definition: definition.clone(),
+            active: false,
+        },
+        first,
+        head(&state).await,
+    )
+    .await;
+    let schedules = recurring::list(&state, &caller).await.unwrap();
+    assert_eq!(
+        schedules["schedules"][0]["definition"]["rule"]["dates"],
+        serde_json::json!([first, second, third])
+    );
+    assert_eq!(schedules["schedules"][0]["status"], "paused");
+    assert_eq!(
+        crate::reserves::list(&state, &caller).await.unwrap()["bills"],
+        serde_json::json!([])
+    );
+    let id = schedules["schedules"][0]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    let activated = apply(
+        Action::SetActive {
+            id: id.clone(),
+            active: true,
+        },
+        second,
+        inactive.head,
+    )
+    .await;
+    assert_eq!(activated.details["due_dates"], serde_json::json!([second]));
+    assert_eq!(activated.details["schedule"]["status"], "ended");
+    definition.home = "assets:bank:savings".into();
+    definition.target = None;
+    definition.end = None;
+    let updated = apply(
+        Action::Update {
+            id: id.clone(),
+            definition,
+        },
+        second,
+        activated.head,
+    )
+    .await;
+    assert_eq!(updated.details["schedule"]["status"], "paused");
+    let resumed = apply(Action::SetActive { id, active: true }, second, updated.head).await;
+    assert_eq!(resumed.details["due_dates"], serde_json::json!([third]));
+
+    let data = crate::reserves::list(&state, &caller).await.unwrap();
+    assert_eq!(data["bills"].as_array().unwrap().len(), 2);
+    assert_eq!(data["bills"][0]["home"], "assets:bank:checking");
+    assert_eq!(data["bills"][0]["plan"]["target"], "150.00");
+    assert_eq!(data["bills"][1]["home"], "assets:bank:savings");
+    assert!(data["bills"][1]["plan"]["target"].is_null());
 }

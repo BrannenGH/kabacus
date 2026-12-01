@@ -68,13 +68,11 @@ fn source_url() -> String {
 }
 
 pub async fn version(state: &AppState) -> VersionDto {
-    use kabacus_store::BookStore;
     let revision = state
-        .store
-        .revision(state.ledger)
+        .books_snapshot()
         .await
         .ok()
-        .map(|r| r.to_string());
+        .map(|snapshot| snapshot.key.clone());
     let mode = match state.auth.mode() {
         crate::config::AuthMode::Oauth => "oauth",
         crate::config::AuthMode::None => "none",

@@ -1518,7 +1518,7 @@ async fn plasma_panel_reads_the_open_books() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn reserves_creates_a_monthly_bill_on_desktop_and_phone() {
+async fn recurring_creates_a_reserve_on_desktop_and_phone() {
     for (i, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
         let name = format!("bill-reserve{i}");
         let socket = socket_path(&name);

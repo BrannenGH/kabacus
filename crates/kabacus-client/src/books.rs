@@ -79,6 +79,8 @@ impl LocalBooks {
         let store = SqliteStore::open(&path).map_err(failure)?;
         let mut books = Self::from_store(AnyStore::Sqlite(store), caller).await?;
         books.path = Some(path);
+        books.service.books_snapshot().await.map_err(failure)?;
+        kabacus_service::recurring::track_open_book(&books.service);
         Ok(books)
     }
 

@@ -58,20 +58,22 @@ impl AppState {
             rules: config.account_kinds.clone(),
             reserve_template: config.card_reserve_account.clone(),
         };
+        let service = std::sync::Arc::new(kabacus_service::state::Service::new(
+            store,
+            ledger,
+            kabacus_service::state::Settings {
+                allow_rewrite: config.allow_rewrite,
+                import_max_bytes: config.import_max_bytes,
+                statement_limits: config.import.limits,
+                simplefin: Some(config.import.simplefin.clone()),
+                simplefin_per_member: config.auth.mode != crate::config::AuthMode::None,
+                app_client_id: config.auth.clients.app.clone(),
+            },
+            kinds,
+        ));
+        kabacus_service::recurring::track_open_book(&service);
         Ok(AppState {
-            service: std::sync::Arc::new(kabacus_service::state::Service::new(
-                store,
-                ledger,
-                kabacus_service::state::Settings {
-                    allow_rewrite: config.allow_rewrite,
-                    import_max_bytes: config.import_max_bytes,
-                    statement_limits: config.import.limits,
-                    simplefin: Some(config.import.simplefin.clone()),
-                    simplefin_per_member: config.auth.mode != crate::config::AuthMode::None,
-                    app_client_id: config.auth.clients.app.clone(),
-                },
-                kinds,
-            )),
+            service,
             simplefin_transport: std::sync::Arc::new(kabacus_service::simplefin::Http),
             tool_lists: std::sync::Arc::new(crate::mcp::ToolLists::new()),
             config,

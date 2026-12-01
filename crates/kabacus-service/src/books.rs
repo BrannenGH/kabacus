@@ -106,7 +106,7 @@ impl WorkingCopy {
     /// The books at `expected_head`; books that have moved on are a
     /// conflict, for a dry run as for a commit.
     pub async fn load(state: &Service, expected_head: &str) -> Result<WorkingCopy, BooksError> {
-        let base = state.books_snapshot().await?;
+        let base = state.books_at(None).await?;
         if parse_head(expected_head) != Some(base.revision) {
             return Err(BooksError::Conflict {
                 expected: expected_head.to_string(),

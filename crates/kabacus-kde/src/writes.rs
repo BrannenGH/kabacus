@@ -21,6 +21,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Draft {
+    Schedule {
+        operation: serde_json::Value,
+    },
     Reserve {
         operation: serde_json::Value,
     },
@@ -207,6 +210,7 @@ impl From<crate::model::ModelError> for WriteError {
 /// What a draft will change, before anything is written.
 #[derive(Debug, Clone, Serialize)]
 pub struct Preview {
+    pub details: serde_json::Value,
     /// The head the dry run was checked against: commit with it.
     pub head: String,
     pub summary: String,
@@ -537,6 +541,7 @@ async fn head(client: &KabacusClient) -> Result<String, WriteError> {
 fn summary(draft: &Draft, books: &Books) -> String {
     let n = |a: &str| books.name(a);
     match draft {
+        Draft::Schedule { .. } => i18n!("Recurring"),
         Draft::Reserve { .. } => i18n!("Reserves"),
         Draft::AccountType { account, synthetic } => format!(
             "{} — {}",
@@ -696,7 +701,7 @@ fn summary(draft: &Draft, books: &Books) -> String {
 /// Check a draft locally, in the order a form shows it.
 fn validate(draft: &Draft, books: &Books) -> Result<(), WriteError> {
     match draft {
-        Draft::Reserve { .. } => {}
+        Draft::Reserve { .. } | Draft::Schedule { .. } => {}
         Draft::AccountType { account, .. } => books.known("account", account)?,
         Draft::Simple {
             date,
@@ -1099,6 +1104,7 @@ async fn send(
     dry_run: bool,
 ) -> Result<WriteResultView, WriteError> {
     let result = match draft {
+        Draft::Schedule { operation } => client.write_schedule(operation, head, dry_run).await,
         Draft::Reserve { operation } => client.write_reserve(operation, head, dry_run).await,
         Draft::AccountType { account, synthetic } => {
             client
@@ -1664,6 +1670,7 @@ pub async fn preview(client: &KabacusClient, draft: &Draft) -> Result<Preview, W
         .any(|w| w["code"].as_str() == Some("unchanged"));
     if unchanged {
         return Ok(Preview {
+            details: result.details.clone(),
             summary: i18n!("Nothing to save: the books already say this."),
             changes: vec![],
             cash_on_hand: None,
@@ -1702,6 +1709,7 @@ pub async fn preview(client: &KabacusClient, draft: &Draft) -> Result<Preview, W
         }
     }
     Ok(Preview {
+        details: result.details.clone(),
         summary: match result.details["released"]["formatted"].as_str() {
             Some(amount) => i18n!("Return %1 to free money.", amount),
             None => summary(draft, &books),

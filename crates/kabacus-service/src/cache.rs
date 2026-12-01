@@ -108,6 +108,7 @@ impl Service {
 
     /// The books as they are now.
     pub async fn books_snapshot(&self) -> anyhow::Result<Arc<Snapshot>> {
+        crate::recurring::reconcile(self, crate::reserves::today()).await?;
         self.books_at(None).await
     }
 }

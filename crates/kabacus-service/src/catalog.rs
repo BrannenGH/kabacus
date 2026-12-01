@@ -16,6 +16,16 @@ pub struct Endpoint {
 pub const ENDPOINTS: &[Endpoint] = &[
     Endpoint {
         method: "GET",
+        path: "/recurring",
+        mcp_tools: &["list_schedules"],
+    },
+    Endpoint {
+        method: "POST",
+        path: "/recurring",
+        mcp_tools: &["manage_schedule"],
+    },
+    Endpoint {
+        method: "GET",
         path: "/reserves",
         mcp_tools: &["list_reserves"],
     },
@@ -431,6 +441,7 @@ fn parameters(tool: &str) -> serde_json::Value {
         "correct_transaction" => schema!(CorrectTransactionParams),
         "void_transaction" => schema!(VoidTransactionParams),
         "allocate" => schema!(AllocateParams),
+        "manage_schedule" => schema!(crate::recurring::ManageScheduleParams),
         "manage_reserve" => schema!(crate::reserves::ManageReserveParams),
         "free_reserve" => schema!(crate::reserves::FreeReserveParams),
         "record_card_purchase" => schema!(RecordCardPurchaseParams),
