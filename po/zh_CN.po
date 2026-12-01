@@ -22,7 +22,7 @@ msgstr "%1："
 msgid "Back"
 msgstr "返回"
 
-#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Search"
 msgstr "搜索"
@@ -44,10 +44,10 @@ msgstr "使用 %1"
 msgid "All transactions"
 msgstr "所有交易"
 
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Add"
-msgstr "添加"
+msgid "Add transaction"
+msgstr "添加交易"
 
 #: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -119,6 +119,11 @@ msgstr "无法加载历史记录"
 msgid "No changes"
 msgstr "没有更改"
 
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add"
+msgstr "添加"
+
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action what happened"
@@ -151,7 +156,7 @@ msgstr "转账"
 msgid "Between two bank accounts"
 msgstr "在两个银行账户之间"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "预留"
@@ -332,11 +337,6 @@ msgstr "编辑预算储备金"
 #, kde-format
 msgid "Free Reserve"
 msgstr "释放预留资金"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "准备金"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -529,6 +529,11 @@ msgctxt "@action money between funds"
 msgid "Move"
 msgstr "移动"
 
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Accounts"
+msgstr "账户"
+
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
 msgid "Can't load reserves"
@@ -588,6 +593,11 @@ msgctxt "Which way this language is written: translate as RTL if right to left, 
 msgid "LTR"
 msgstr "LTR"
 
+#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Refresh"
+msgstr "刷新"
+
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Overview"
@@ -599,7 +609,7 @@ msgctxt "destination: the accounts and their transactions"
 msgid "Transactions"
 msgstr "交易"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Recurring"
 msgstr "重复出现"
@@ -634,6 +644,11 @@ msgstr "报表"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Settings"
+msgstr "设置"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "On this computer"
 msgstr "在这台电脑上"
 
@@ -646,11 +661,6 @@ msgstr "所有更改均已保存"
 #, kde-format
 msgid "%1 is working in these books"
 msgstr "%1 正在处理这些账簿"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Settings"
-msgstr "设置"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -708,6 +718,12 @@ msgstr "转到"
 #, kde-format
 msgid "Configure Kabacus…"
 msgstr "配置 Kabacus…"
+
+#: crates/kabacus-kde/qml/Main.qml
+#, kde-format
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "帮助"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml
 #, kde-format
@@ -869,11 +885,6 @@ msgstr "测试连接"
 #, kde-format
 msgid "Switch Books…"
 msgstr "切换账簿…"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Refresh"
-msgstr "刷新"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1344,11 +1355,6 @@ msgstr "无准备金"
 msgctxt "money moved between an account and its funds"
 msgid "within account"
 msgstr "账户内"
-
-#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add transaction"
-msgstr "添加交易"
 
 #: crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2553,6 +2559,11 @@ msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "没有名为 %1 的账户"
 
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Reserves"
+msgstr "准备金"
+
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee, %2 an amount, %3 and %4 accounts, %5 a date"
@@ -2946,11 +2957,6 @@ msgstr "%1 · %2"
 #, kde-format
 msgid "%1 unreserved"
 msgstr "%1 无准备金"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Accounts"
-msgstr "账户"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

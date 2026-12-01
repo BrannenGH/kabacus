@@ -22,7 +22,7 @@ msgstr "%1:"
 msgid "Back"
 msgstr "பின்செல்"
 
-#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Search"
 msgstr "தேடு"
@@ -44,10 +44,10 @@ msgstr "%1 ஐப் பயன்படுத்து"
 msgid "All transactions"
 msgstr "அனைத்துப் பரிவர்த்தனைகளும்"
 
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Add"
-msgstr "சேர்"
+msgid "Add transaction"
+msgstr "பரிவர்த்தனையைச் சேர்"
 
 #: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -119,6 +119,11 @@ msgstr "வரலாற்றை ஏற்ற முடியவில்லை"
 msgid "No changes"
 msgstr "மாற்றங்கள் இல்லை"
 
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add"
+msgstr "சேர்"
+
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action what happened"
@@ -151,7 +156,7 @@ msgstr "பரிமாற்றம்"
 msgid "Between two bank accounts"
 msgstr "இரண்டு வங்கிக் கணக்குகளுக்கு இடையே"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "ஒதுக்கி வை"
@@ -332,11 +337,6 @@ msgstr "பட்ஜெட் இருப்பைத் திருத்த�
 #, kde-format
 msgid "Free Reserve"
 msgstr "ஒதுக்கப்பட்ட நிதியை விடுவிக்கவும்"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "ஒதுக்கீடுகள்"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -530,6 +530,11 @@ msgctxt "@action money between funds"
 msgid "Move"
 msgstr "நகர்த்து"
 
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Accounts"
+msgstr "கணக்குகள்"
+
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
 msgid "Can't load reserves"
@@ -589,6 +594,11 @@ msgctxt "Which way this language is written: translate as RTL if right to left, 
 msgid "LTR"
 msgstr "LTR"
 
+#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Refresh"
+msgstr "புதுப்பி"
+
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Overview"
@@ -600,7 +610,7 @@ msgctxt "destination: the accounts and their transactions"
 msgid "Transactions"
 msgstr "பரிவர்த்தனைகள்"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Recurring"
 msgstr "மீண்டும் மீண்டும்"
@@ -635,6 +645,11 @@ msgstr "அறிக்கைகள்"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Settings"
+msgstr "அமைப்புகள்"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "On this computer"
 msgstr "இந்தக் கணினியில்"
 
@@ -647,11 +662,6 @@ msgstr "எல்லா மாற்றங்களும் சேமிக்�
 #, kde-format
 msgid "%1 is working in these books"
 msgstr "%1 இந்தப் புத்தகங்களில் பணிபுரிகிறார்"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Settings"
-msgstr "அமைப்புகள்"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -709,6 +719,12 @@ msgstr "செல்"
 #, kde-format
 msgid "Configure Kabacus…"
 msgstr "Kabacus-ஐ அமை…"
+
+#: crates/kabacus-kde/qml/Main.qml
+#, kde-format
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "உதவி"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml
 #, kde-format
@@ -870,11 +886,6 @@ msgstr "இணைப்பைச் சோதி"
 #, kde-format
 msgid "Switch Books…"
 msgstr "கணக்குப் புத்தகங்களை மாற்று…"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Refresh"
-msgstr "புதுப்பி"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1345,11 +1356,6 @@ msgstr "ஒதுக்கீடு இல்லாமல்"
 msgctxt "money moved between an account and its funds"
 msgid "within account"
 msgstr "கணக்கிற்குள்"
-
-#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add transaction"
-msgstr "பரிவர்த்தனையைச் சேர்"
 
 #: crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2559,6 +2565,11 @@ msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "%1 என்ற பெயரில் கணக்கு இல்லை"
 
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Reserves"
+msgstr "ஒதுக்கீடுகள்"
+
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee, %2 an amount, %3 and %4 accounts, %5 a date"
@@ -2953,11 +2964,6 @@ msgstr "%1 · %2"
 #, kde-format
 msgid "%1 unreserved"
 msgstr "%1 ஒதுக்கீடு இல்லாமல்"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Accounts"
-msgstr "கணக்குகள்"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

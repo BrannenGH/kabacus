@@ -341,6 +341,49 @@ def main():
     if command == "deployment":
         APP_TITLE = args[0]
     wait_for("the Kabacus window", app)
+    if command == "window-toolbar":
+        desktop = args[0] == "1280x800"
+        goto("Overview")
+        add = wait_for("Add", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
+        if desktop:
+            refresh = wait_for("Refresh", lambda: find(app(), "Refresh", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
+            nav = wait_for("sidebar Overview", lambda: find(app(), "Overview", pyatspi.ROLE_LIST_ITEM))
+            _, add_y, _, add_height = add.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+            _, refresh_y, _, _ = refresh.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+            nav_x, nav_y, nav_width, _ = nav.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+            if add_y != refresh_y or add_y + add_height > nav_y:
+                fail("Add and Refresh must share the header above the sidebar")
+            books = wait_for("the book switcher", lambda: find(app(), "Kabacus", pyatspi.ROLE_PUSH_BUTTON))
+            books_x, books_y, books_width, _ = books.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+            if not nav_x <= books_x + books_width / 2 <= nav_x + nav_width or books_y >= nav_y:
+                fail("the book switcher must be visible directly above the sidebar")
+            click(books)
+            wait_for("the file menu", lambda: find(app(), "New Books…", pyatspi.ROLE_MENU_ITEM))
+            key(0xFF1B)  # Escape
+            wait_for("the file menu to close", lambda: not find(app(), "New Books…", pyatspi.ROLE_MENU_ITEM))
+            add = wait_for("Add", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
+        click(add)
+        spent = wait_for("Spent", lambda: find(app(), "Spent"))
+        if desktop:
+            key(ord("1"))
+        else:
+            click(spent)
+        wait_for("the Spent form", lambda: find(app(), "Amount", pyatspi.ROLE_TEXT))
+        if desktop:
+            wait_for("sidebar during the form", lambda: find(app(), "Overview", pyatspi.ROLE_LIST_ITEM))
+            dismiss = wait_for("Cancel", lambda: find(app(), "Cancel", pyatspi.ROLE_PUSH_BUTTON))
+        else:
+            dismiss = wait_for("Back", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON))
+        click(dismiss)
+        wait_for("Add restored", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
+        for destination, action in [("Reserves", "New reserve"), ("Recurring", "New schedule")]:
+            goto(destination)
+            click(wait_for("the Checking account", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM)))
+            wait_for(action, lambda: find(app(), action, pyatspi.ROLE_PUSH_BUTTON, enabled=True))
+            if not desktop:
+                click(wait_for("Back to accounts", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON)))
+                wait_for("the account list to return", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM))
+        return
     if command == "deployment":
         brand, size = args
         wait_for("the branded sign-in heading", lambda: find(app(), "Sign in to " + brand))
@@ -892,7 +935,7 @@ def main():
         account, path = args
         goto("Transactions")
         open_list_item(f"the {account} account", lambda: find(app(), account, pyatspi.ROLE_LIST_ITEM),
-                       lambda: find_any(account, {pyatspi.ROLE_PAGE_TAB, pyatspi.ROLE_PANEL}))
+                       lambda: find_any(account, {pyatspi.ROLE_HEADING, pyatspi.ROLE_LABEL, pyatspi.ROLE_PAGE_TAB, pyatspi.ROLE_PANEL}))
         if not find(app(), "Import statement…"):
             click(wait_for("register actions", lambda: find(app(), "More Actions") or find(app(), "More", pyatspi.ROLE_PUSH_BUTTON)))
         click(wait_for("Import statement…", lambda: find(app(), "Import statement…")))
@@ -934,8 +977,9 @@ def main():
         account, target = args
         goto("Transactions")
         open_list_item(f"the {account} account", lambda: find(app(), account, pyatspi.ROLE_LIST_ITEM),
-                       lambda: find(app(), "Account type", pyatspi.ROLE_PUSH_BUTTON))
-        press(find(app(), "Account type", pyatspi.ROLE_PUSH_BUTTON))
+                       lambda: find(app(), "More Actions"))
+        click(wait_for("register actions", lambda: find(app(), "More Actions")))
+        click(wait_for("Account type", lambda: find(app(), "Account type", pyatspi.ROLE_MENU_ITEM)))
         combo = wait_for("the account type selector", lambda: find(app(), "Account type", pyatspi.ROLE_COMBO_BOX, enabled=True))
         combo.queryComponent().grabFocus()
         wait_for("the account type selector to have focus", lambda: combo.getState().contains(pyatspi.STATE_FOCUSED))

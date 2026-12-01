@@ -12,12 +12,22 @@ Kirigami.ScrollablePage {
     id: page
     objectName: "recurring"
     required property var app
+    property string account: ""
     readonly property var ledger: app.ledger
-    title: i18n("Recurring")
+    title: app.narrow && account !== "" ? homes.find(home => home.account === account)?.display_name ?? app.labels.Recurring : app.labels.Recurring
 
     property Fetch fetch: Fetch { ledger: page.ledger; view: "recurring"; owner: page }
     readonly property var accounts: fetch.value?.accounts || []
     readonly property var homes: accounts.filter(account => account.kind === "money")
+    readonly property var schedules: fetch.value?.schedules || []
+    property string selectedHome: account
+    readonly property bool splitView: !app.narrow && width >= Kirigami.Units.gridUnit * 38 && homes.length > 0
+    readonly property bool pickingAccount: app.narrow && account === "" && homes.length > 0
+    readonly property string homeFilter: app.narrow ? account : !splitView ? "" : homes.some(home => home.account === selectedHome)
+        ? selectedHome : schedules[0]?.definition.home || homes[0]?.account || ""
+    readonly property var shownSchedules: schedules.filter(entry =>
+        (!homeFilter || entry.definition.home === homeFilter)
+        && (!search.text || entry.definition.name.toLocaleLowerCase().includes(search.text.trim().toLocaleLowerCase())))
     readonly property var categories: [{account: "", display_name: i18n("None")}]
         .concat(accounts.filter(account => account.kind === "expense"))
     readonly property var weekdays: [i18n("Monday"), i18n("Tuesday"), i18n("Wednesday"),
@@ -33,7 +43,7 @@ Kirigami.ScrollablePage {
         const current = entry?.definition
         scheduleName.text = current?.name || ""
         reserveName.text = current?.reserve_name || ""
-        home.currentIndex = Math.max(0, homes.findIndex(account => account.account === current?.home))
+        home.currentIndex = Math.max(0, homes.findIndex(account => account.account === (current?.home || homeFilter)))
         category.currentIndex = Math.max(0, categories.findIndex(account => account.account === current?.category))
         target.text = current?.target || ""
         firstDue.text = current?.first_due || Qt.formatDate(new Date(), "yyyy-MM-dd")
@@ -71,42 +81,106 @@ Kirigami.ScrollablePage {
         return ""
     }
 
-    ColumnLayout {
-        Controls.Button {
-            text: i18n("New schedule")
-            enabled: page.app.canWrite && page.homes.length > 0
-            onClicked: page.setUp("create", null, true)
-        }
-        Controls.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: page.fetch.problem; visible: text !== "" }
-        Repeater {
-            model: page.fetch.value?.schedules || []
-            delegate: Kirigami.AbstractCard {
-                id: row
-                required property var modelData
-                Layout.fillWidth: true
-                contentItem: ColumnLayout {
-                    Kirigami.Heading { level: 3; Layout.fillWidth: true; wrapMode: Text.Wrap; text: row.modelData.definition.name }
-                    Controls.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: page.summary(row.modelData.definition.rule) }
-                    Controls.Label {
-                        Layout.fillWidth: true; wrapMode: Text.Wrap
-                        text: row.modelData.next_creation ? i18n("Next creation %1", row.modelData.next_creation)
-                            : row.modelData.status === "ended" ? i18n("Ended") : i18n("Creation paused")
+    actions: [newSchedule, page.app.refreshAction]
+    Kirigami.Action {
+        id: newSchedule
+        text: i18n("New schedule")
+        icon.name: "list-add"
+        displayHint: Kirigami.DisplayHint.KeepVisible
+        enabled: page.app.canWrite && page.homes.length > 0
+        onTriggered: page.setUp("create", null, true)
+    }
+
+    GridLayout {
+        columns: page.splitView ? 2 : 1
+        columnSpacing: Kirigami.Units.largeSpacing
+        rowSpacing: Kirigami.Units.largeSpacing
+
+        Kirigami.AbstractCard {
+            visible: page.splitView || page.pickingAccount
+            Layout.fillWidth: page.pickingAccount
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 14
+            Layout.maximumWidth: page.pickingAccount ? Infinity : Kirigami.Units.gridUnit * 14
+            Layout.alignment: Qt.AlignTop
+            contentItem: ColumnLayout {
+                spacing: 0
+                Kirigami.ListSectionHeader { text: i18n("Accounts"); Layout.fillWidth: true }
+                Repeater {
+                    model: page.homes
+                    delegate: Controls.ItemDelegate {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Layout.minimumHeight: page.pickingAccount ? 48 : implicitHeight
+                        text: modelData.display_name
+                        highlighted: page.homeFilter === modelData.account
+                        onClicked: {
+                            if (page.pickingAccount) page.app.showAccountPage("Recurring", modelData.account)
+                            else page.selectedHome = modelData.account
+                        }
                     }
-                    RowLayout {
-                        Controls.Switch {
-                            text: i18n("Active")
-                            checked: row.modelData.active
-                            enabled: page.app.canWrite && row.modelData.status !== "ended"
-                            onToggled: {
-                                const active = checked
-                                checked = Qt.binding(() => row.modelData.active)
-                                page.setUp("set_active", row.modelData, active)
+                }
+            }
+        }
+        ColumnLayout {
+            visible: !page.pickingAccount
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
+            spacing: Kirigami.Units.largeSpacing
+            Kirigami.Heading {
+                visible: page.splitView
+                Layout.fillWidth: true
+                level: 2
+                text: page.homes.find(account => account.account === page.homeFilter)?.display_name ?? ""
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+            }
+            Controls.Button {
+                visible: page.app.narrow
+                action: newSchedule
+            }
+            Controls.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: page.fetch.problem; visible: text !== "" }
+            Kirigami.SearchField {
+                id: search
+                Layout.fillWidth: true
+                visible: page.schedules.length > 0
+                Accessible.name: i18n("Search")
+            }
+            Repeater {
+                model: page.shownSchedules
+                delegate: Kirigami.AbstractCard {
+                    id: row
+                    required property var modelData
+                    Layout.fillWidth: true
+                    contentItem: GridLayout {
+                        columns: page.app.narrow ? 1 : 2
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: Kirigami.Units.smallSpacing
+                            Kirigami.Heading { level: 3; Layout.fillWidth: true; wrapMode: Text.Wrap; text: row.modelData.definition.name }
+                            Controls.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: page.summary(row.modelData.definition.rule) }
+                            Controls.Label {
+                                Layout.fillWidth: true; wrapMode: Text.Wrap
+                                text: row.modelData.next_creation ? i18n("Next creation %1", row.modelData.next_creation)
+                                    : row.modelData.status === "ended" ? i18n("Ended") : i18n("Creation paused")
                             }
                         }
-                        Controls.Button {
-                            text: i18n("Edit")
-                            enabled: page.app.canWrite
-                            onClicked: page.setUp("update", row.modelData, row.modelData.active)
+                        RowLayout {
+                            Controls.Switch {
+                                text: i18n("Active")
+                                checked: row.modelData.active
+                                enabled: page.app.canWrite && row.modelData.status !== "ended"
+                                onToggled: {
+                                    const active = checked
+                                    checked = Qt.binding(() => row.modelData.active)
+                                    page.setUp("set_active", row.modelData, active)
+                                }
+                            }
+                            Controls.ToolButton {
+                                text: i18n("Edit")
+                                icon.name: "document-edit"
+                                enabled: page.app.canWrite
+                                onClicked: page.setUp("update", row.modelData, row.modelData.active)
+                            }
                         }
                     }
                 }

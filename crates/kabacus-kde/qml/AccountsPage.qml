@@ -56,9 +56,15 @@ Kirigami.ScrollablePage {
         }
     }
 
-    actions: [
-        Kirigami.Action { text: i18n("Add"); icon.name: "list-add"; enabled: page.app.canWrite; onTriggered: page.app.openChooser() }
-    ]
+    actions: [addAction, page.app.refreshAction]
+    Kirigami.Action {
+        id: addAction
+        text: i18n("Add transaction")
+        icon.name: "list-add"
+        displayHint: Kirigami.DisplayHint.KeepVisible
+        enabled: page.app.canWrite
+        onTriggered: page.app.openChooser()
+    }
 
     ListView {
         id: list

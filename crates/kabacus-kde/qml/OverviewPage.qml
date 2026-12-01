@@ -35,19 +35,23 @@ Kirigami.ScrollablePage {
         else if (w.target === "settings") app.openSettings()
     }
 
+    actions: [addAction, page.app.refreshAction]
+    Kirigami.Action {
+        id: addAction
+        text: i18n("Add")
+        icon.name: "list-add"
+        displayHint: Kirigami.DisplayHint.KeepVisible
+        enabled: page.app.canWrite
+        onTriggered: page.app.openChooser()
+    }
+
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
-        // The page's actions, labelled.
-        Kirigami.ActionToolBar {
-            visible: !page.app.narrow
-            Layout.fillWidth: true
-            alignment: page.app.narrow ? Qt.AlignHCenter : Qt.AlignRight
-            actions: [
-                Kirigami.Action { text: i18n("Add"); icon.name: "list-add"; displayHint: Kirigami.DisplayHint.KeepVisible; enabled: page.app.canWrite; shortcut: StandardKey.New; onTriggered: page.app.openChooser() },
-                Kirigami.Action { text: i18n("Set aside"); icon.name: "folder-text"; enabled: page.app.canWrite; onTriggered: page.app.openForm("set_aside") },
-                Kirigami.Action { text: i18n("Refresh"); icon.name: "view-refresh"; shortcut: StandardKey.Refresh; onTriggered: page.ledger.refresh() }
-            ]
+        Kirigami.Heading {
+            visible: page.app.narrow
+            level: 1
+            text: page.title
         }
 
         Controls.Button {
@@ -100,7 +104,8 @@ Kirigami.ScrollablePage {
 
             // Cash on Hand, and the sum it comes from behind Money on Hand.
             Kirigami.AbstractCard {
-                Layout.row: page.app.narrow ? 0 : -1
+                Layout.row: page.app.narrow ? 0 : page.warningCount
+                Layout.column: 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.alignment: Qt.AlignTop
@@ -119,7 +124,7 @@ Kirigami.ScrollablePage {
                         amount: page.overview ? page.overview.cash_on_hand : null
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2.6
                         font.weight: Font.Medium
-                        colored: false
+                        outlined: false
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
                         horizontalAlignment: Text.AlignLeft
@@ -173,7 +178,8 @@ Kirigami.ScrollablePage {
             // Only accounts with free money (views.rs leaves the rest
             // off); each opens its register.
             Kirigami.AbstractCard {
-                Layout.row: page.app.narrow ? page.warningCount + 1 : -1
+                Layout.row: page.warningCount + (grid.columns === 1 ? 1 : 0)
+                Layout.column: grid.columns - 1
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.alignment: Qt.AlignTop
@@ -210,7 +216,8 @@ Kirigami.ScrollablePage {
                 delegate: Kirigami.InlineMessage {
                     id: warningDelegate
                     required property int index
-                    Layout.row: page.app.narrow ? index + 1 : -1
+                    Layout.row: index + (page.app.narrow ? 1 : 0)
+                    Layout.column: 0
                     required property var modelData
                     Layout.fillWidth: true
                     Layout.columnSpan: grid.columns
@@ -233,7 +240,8 @@ Kirigami.ScrollablePage {
             // opens the set-aside form for it, where it can be topped up,
             // released or moved.
             Kirigami.AbstractCard {
-                Layout.row: page.app.narrow ? page.warningCount + 3 : -1
+                Layout.row: page.warningCount + (grid.columns === 1 ? 3 : 1)
+                Layout.column: 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.alignment: Qt.AlignTop
@@ -278,7 +286,8 @@ Kirigami.ScrollablePage {
 
             // Each card opens on the Cards page.
             Kirigami.AbstractCard {
-                Layout.row: page.app.narrow ? page.warningCount + 2 : -1
+                Layout.row: page.warningCount + (grid.columns === 1 ? 2 : 1)
+                Layout.column: grid.columns - 1
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.alignment: Qt.AlignTop
