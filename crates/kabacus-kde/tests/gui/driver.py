@@ -301,13 +301,15 @@ def save():
 
 def recurring_reserve():
     wait_for("loaded books", lambda: label_starting("Available to spend"))
-    goto("Reserves")
-    press(wait_for("New reserve", lambda: find(app(), "New reserve", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
-    fill_fields(Name="Electric bill")
-    press(wait_for("Repeat monthly", lambda: find(app(), "Repeat monthly", pyatspi.ROLE_CHECK_BOX)))
+    goto("Recurring")
+    press(wait_for("New schedule", lambda: find(app(), "New schedule", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
+    fill_fields(Name="Electric bills", **{"Reserve name": "Electric bill", "First due date": "2093-06-01"})
     press(wait_for("Review", lambda: find(app(), "Review", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
+    wait_for("due date preview", lambda: label_starting("Upcoming due dates"))
     press(wait_for("Save", lambda: find(app(), "Save", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
-    wait_for("the recurring bill", lambda: find(app(), "Electric bill") and find(app(), "Record payment", pyatspi.ROLE_PUSH_BUTTON))
+    wait_for("the active schedule", lambda: label_starting("Next creation 2093-06-02"))
+    goto("Reserves")
+    wait_for("the created reserve", lambda: find(app(), "Electric bill") and find(app(), "Record payment", pyatspi.ROLE_PUSH_BUTTON))
 
 
 def open_row(account, payee, date):

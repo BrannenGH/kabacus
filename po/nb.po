@@ -273,7 +273,7 @@ msgstr "Alle som har denne filen kan lese de tilkoblede banktransaksjonene dine 
 msgid "This replaces your current bank connection."
 msgstr "Dette erstatter din nåværende bankforbindelse."
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cancel"
 msgstr "Avbryt"
@@ -303,7 +303,7 @@ msgstr "Ny bankkonto…"
 msgid "New credit card…"
 msgstr "Nytt kredittkort…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "Navn"
@@ -313,7 +313,7 @@ msgstr "Navn"
 msgid "Linked through another member’s connection"
 msgstr "Koblet gjennom et annet medlems tilkobling"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "None"
 msgstr "Ingen"
@@ -327,11 +327,6 @@ msgstr "Opprett en ny budsjettreserve"
 #, kde-format
 msgid "Edit reserve"
 msgstr "Rediger budsjettreserven"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Stop recurring reserve"
-msgstr "Stopp den tilbakevendende budsjettreserven"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -385,35 +380,20 @@ msgstr "Åpne transaksjon"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Manage reserves"
-msgstr "Administrer budsjettreserver"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "History"
 msgstr "Historie"
 
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Monthly"
-msgstr "Månedlig"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/ReconcilePage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Edit"
-msgstr "Rediger"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Account"
 msgstr "Konto"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Category"
 msgstr "Kategori"
 
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Target amount (optional)"
 msgstr "Målbeløp (valgfritt)"
@@ -422,11 +402,6 @@ msgstr "Målbeløp (valgfritt)"
 #, kde-format
 msgid "Due date (optional)"
 msgstr "Forfallsdato (valgfritt)"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Repeat monthly"
-msgstr "Gjenta månedlig"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -453,12 +428,12 @@ msgstr "Koble til en eksisterende betaling"
 msgid "Cash on Hand"
 msgstr "Disponible penger"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Save"
 msgstr "Lagre"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Review"
 msgstr "Se gjennom"
@@ -654,6 +629,11 @@ msgstr "Oversikt"
 msgctxt "destination: the accounts and their transactions"
 msgid "Transactions"
 msgstr "Transaksjoner"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Recurring"
+msgstr "Tilbakevendende"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1158,6 +1138,226 @@ msgstr "Avstem"
 #, kde-format
 msgid "Likely explanations"
 msgstr "Sannsynlige forklaringer"
+
+#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Edit"
+msgstr "Rediger"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Monday"
+msgstr "mandag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Tuesday"
+msgstr "tirsdag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Wednesday"
+msgstr "onsdag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Thursday"
+msgstr "torsdag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Friday"
+msgstr "fredag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Saturday"
+msgstr "lørdag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Sunday"
+msgstr "søndag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Every %1 days"
+msgstr "Hver %1 dag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Every %1 weeks on %2"
+msgstr "Hver %1 uke på %2"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Every %1 years on %2"
+msgstr "Hvert %1 år på %2"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Last day"
+msgstr "Siste dag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Week %1, %2"
+msgstr "Uke %1, %2"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Day %1"
+msgstr "Dag %1"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Every %1 months on %2"
+msgstr "Hver %1 måned på %2"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "New schedule"
+msgstr "Ny timeplan"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Next creation %1"
+msgstr "Neste opprettelse %1"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Ended"
+msgstr "Avsluttet"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Creation paused"
+msgstr "Opprettelsen er satt på pause"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Active"
+msgstr "Aktiv"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Resume schedule"
+msgstr "Gjenoppta tidsplanen"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Pause schedule"
+msgstr "Sett tidsplanen på pause"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Edit schedule"
+msgstr "Rediger tidsplan"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Reserve name"
+msgstr "Reservasjonsnavn"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "First due date"
+msgstr "Første forfallsdato"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Repeat rule"
+msgstr "Gjenta regelen"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Daily"
+msgstr "Daglig"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Weekly"
+msgstr "Ukentlig"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Monthly"
+msgstr "Månedlig"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Yearly"
+msgstr "Årlig"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Specific dates"
+msgstr "Spesifikke datoer"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Interval"
+msgstr "Intervall"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Weekdays"
+msgstr "Hverdager"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Day"
+msgstr "dag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Numbered day"
+msgstr "Nummerert dag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Ordinal weekday"
+msgstr "Ordinær ukedag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Week"
+msgstr "Uke"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Weekday"
+msgstr "Ukedag"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Month"
+msgstr "Måned"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Specific dates (YYYY-MM-DD)"
+msgstr "Spesifikke datoer (ÅÅÅÅ-MM-DD)"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "End condition"
+msgstr "Slutttilstand"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "End date"
+msgstr "Sluttdato"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Occurrences"
+msgstr "Forekomster"
+
+#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Upcoming due dates %1"
+msgstr "Kommende forfallsdatoer %1"
 
 #: crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2878,6 +3078,18 @@ msgstr "Match med transaksjonen %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Gjenstående forespørsler i dag: %1"
+
+#, kde-format
+#~ msgid "Stop recurring reserve"
+#~ msgstr "Stopp den tilbakevendende budsjettreserven"
+
+#, kde-format
+#~ msgid "Manage reserves"
+#~ msgstr "Administrer budsjettreserver"
+
+#, kde-format
+#~ msgid "Repeat monthly"
+#~ msgstr "Gjenta månedlig"
 
 #, kde-format
 #~ msgid "This account uses a different currency from your books."

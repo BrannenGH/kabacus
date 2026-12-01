@@ -973,7 +973,7 @@ async fn statement_import_matches_in_the_reported_currency() {
 }
 
 #[tokio::test]
-async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
+async fn reserve_keeps_unspent_cash_until_explicitly_freed() {
     use crate::reserves::{list, Action, Plan};
 
     let state = state("account assets:bank:checking\naccount expenses:utilities\n\n2026-01-01 Opening\n    assets:bank:checking  1000.00 USD\n    equity:opening\n").await;
@@ -996,7 +996,6 @@ async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
                 category: Some("expenses:utilities".into()),
                 target: None,
                 due: None,
-                monthly: true,
             },
             adopt: None,
         },
@@ -1005,7 +1004,7 @@ async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
     .await;
     let data = list(&state, &caller).await.unwrap();
     let bills = data["bills"].as_array().unwrap();
-    assert_eq!(bills.len(), 2);
+    assert_eq!(bills.len(), 1);
     assert_eq!(bills[0]["plan"]["due"], serde_json::Value::Null);
     assert_eq!(bills[0]["plan"]["target"], serde_json::Value::Null);
     let bill = bills[0]["id"].as_str().unwrap().to_string();
@@ -1036,7 +1035,6 @@ async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
     let data = list(&state, &caller).await.unwrap();
     assert_eq!(data["bills"][0]["funded"], "3.00");
     assert_eq!(data["bills"][0]["payment"], paid.id.unwrap());
-    assert_eq!(data["bills"][1]["funded"], "0");
     let freed = apply_reserve(
         Action::Free {
             id: bill,
@@ -1055,4 +1053,126 @@ async fn recurring_bill_keeps_unspent_cash_until_explicitly_freed() {
         .map(|posting| posting.amount.money.clone())
         .sum();
     assert_eq!(ledger_spending, "47".parse().unwrap());
+}
+
+#[tokio::test]
+async fn schedules_keep_independent_reserves_and_skip_only_when_paused() {
+    use crate::recurring::{self, Action, Definition, End, Rule};
+    use crate::reserves;
+    use chrono::Datelike;
+
+    let state = state("account assets:bank:checking\naccount expenses:utilities\n\n2026-01-01 Opening\n    assets:bank:checking  1000.00 USD\n    equity:opening\n").await;
+    let caller = local();
+    let date = |value: &str| value.parse::<NaiveDate>().unwrap();
+    let schedule = |action, today, head: String| {
+        let state = &state;
+        let caller = &caller;
+        async move {
+            write(
+                state,
+                caller,
+                WriteOp::Schedule { action, today },
+                &head,
+                false,
+            )
+            .await
+            .unwrap()
+        }
+    };
+    let first = date("2093-06-05");
+    let created = schedule(
+        Action::Create {
+            active: true,
+            definition: Definition {
+                name: "Water bills".into(),
+                home: "assets:bank:checking".into(),
+                reserve_name: "Water bill".into(),
+                category: Some("expenses:utilities".into()),
+                target: None,
+                first_due: first,
+                rule: Rule::Weekly {
+                    interval: 2,
+                    weekdays: vec![first.weekday().num_days_from_monday()],
+                },
+                end: Some(End::Count { occurrences: 4 }),
+            },
+        },
+        date("2093-06-01"),
+        head(&state).await,
+    )
+    .await;
+    let id = created.details["schedule"]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let bill = reserves::list(&state, &caller).await.unwrap()["bills"][0]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let funded = write(
+        &state,
+        &caller,
+        WriteOp::Reserve(reserves::Action::Fund {
+            id: bill.clone(),
+            amount: "50.00".into(),
+            date: date("2026-02-01"),
+        }),
+        &created.head,
+        false,
+    )
+    .await
+    .unwrap();
+    let (a, b) = tokio::join!(
+        recurring::reconcile(&state, date("2093-06-06")),
+        recurring::reconcile(&state, date("2093-06-06"))
+    );
+    a.unwrap();
+    b.unwrap();
+    let data = reserves::list(&state, &caller).await.unwrap();
+    assert_eq!(
+        data["head"].as_str().unwrap().parse::<u64>().unwrap(),
+        funded.head.parse::<u64>().unwrap() + 1
+    );
+    assert_eq!(data["bills"].as_array().unwrap().len(), 2);
+    assert_eq!(data["bills"][0]["id"], bill);
+    assert_eq!(data["bills"][0]["funded"], "50.00");
+    assert_eq!(data["bills"][1]["funded"], "0");
+    assert_eq!(data["bills"][1]["plan"]["due"], "2093-06-19");
+    let paused = schedule(
+        Action::SetActive {
+            id: id.clone(),
+            active: false,
+        },
+        date("2093-06-20"),
+        data["head"].as_str().unwrap().into(),
+    )
+    .await;
+    recurring::reconcile(&state, date("2093-07-15"))
+        .await
+        .unwrap();
+    assert_eq!(head(&state).await, paused.head);
+    let resumed = schedule(
+        Action::SetActive { id, active: true },
+        date("2093-07-15"),
+        paused.head,
+    )
+    .await;
+    assert_eq!(resumed.details["due_dates"][0], "2093-07-17");
+    recurring::reconcile(&state, date("2093-08-20"))
+        .await
+        .unwrap();
+    let data = reserves::list(&state, &caller).await.unwrap();
+    let dates: Vec<_> = data["bills"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|bill| bill["plan"]["due"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        dates,
+        ["2093-06-05", "2093-06-19", "2093-07-17", "2093-07-31"]
+    );
+    let schedules = recurring::list(&state, &caller).await.unwrap();
+    assert_eq!(schedules["schedules"][0]["status"], "ended");
+    assert!(schedules["schedules"][0]["next_creation"].is_null());
 }

@@ -21,12 +21,11 @@ Item {
     readonly property var homes: (reserveData?.accounts || []).filter(a => a.kind === "money")
     readonly property var cards: (reserveData?.accounts || []).filter(a => a.kind === "revolving-debt")
     readonly property var optionalCategories: [{ account: "", display_name: i18n("None") }].concat(categories)
-    readonly property string today: Qt.formatDate(new Date(), "yyyy-MM-dd")
+    readonly property string today: reserveData?.today || Qt.formatDate(new Date(), "yyyy-MM-dd")
     readonly property string shortDateFormat: Qt.locale().dateFormat(Locale.ShortFormat).replace(/\byy\b/g, "yyyy")
     readonly property var titles: ({
         create: i18n("New reserve"),
         update: i18n("Edit reserve"),
-        delete: i18n("Stop recurring reserve"),
         fund: i18n("Set aside"),
         pay: i18n("Record payment"),
         free: i18n("Free Reserve")
@@ -57,7 +56,6 @@ Item {
         name.text = entry?.plan?.name || ""
         target.text = entry?.plan?.target || ""
         due.text = displayDate(entry?.plan?.due)
-        monthly.checked = entry?.plan?.monthly || false
         date.text = displayDate(today)
         amount.text = ""
         home.currentIndex = Math.max(0, homes.findIndex(a => a.account === entry?.home))
@@ -132,14 +130,17 @@ Item {
                         Layout.fillWidth: true
                         spacing: Kirigami.Units.smallSpacing
                         Controls.Button {
+                            text: root.titles.update
+                            enabled: root.app.canWrite
+                            onClicked: root.open("update", billCard.bill)
+                        }
+                        Controls.Button {
                             text: root.titles.fund
-                            visible: !billCard.bill.payment
                             enabled: root.app.canWrite
                             onClicked: root.open("fund", billCard.bill)
                         }
                         Controls.Button {
                             text: root.titles.pay
-                            visible: !billCard.bill.payment
                             enabled: root.app.canWrite
                             onClicked: root.open("pay", billCard.bill)
                         }
@@ -148,6 +149,15 @@ Item {
                             visible: !!billCard.bill.payment
                             enabled: root.app.canWrite
                             onClicked: root.app.openEdit(String(billCard.bill.payment), "edit")
+                        }
+                        Repeater {
+                            model: (billCard.bill.payments || []).slice(1)
+                            delegate: Controls.Button {
+                                required property int modelData
+                                text: i18n("Open transaction") + " #" + modelData
+                                enabled: root.app.canWrite
+                                onClicked: root.app.openEdit(String(modelData), "edit")
+                            }
                         }
                         Controls.Button {
                             text: root.titles.free
@@ -162,12 +172,6 @@ Item {
 
         RowLayout {
             Controls.Button {
-                id: manage
-                text: i18n("Manage reserves")
-                checkable: true
-                visible: (root.reserveData?.schedules || []).length > 0
-            }
-            Controls.Button {
                 id: history
                 text: i18n("History")
                 checkable: true
@@ -175,36 +179,7 @@ Item {
             }
         }
 
-        Repeater {
-            model: manage.checked ? root.reserveData?.schedules || [] : []
-            delegate: Kirigami.AbstractCard {
-                id: schedule
-                required property var modelData
-                Layout.fillWidth: true
-                contentItem: ColumnLayout {
-                    Kirigami.Heading { level: 3; text: schedule.modelData[1].plan.name }
-                    Controls.Label {
-                        text: root.accountName(schedule.modelData[0])
-                            + (schedule.modelData[1].plan.monthly ? " · " + i18n("Monthly") : "")
-                    }
-                    Flow {
-                        Layout.fillWidth: true
-                        spacing: Kirigami.Units.smallSpacing
-                        Controls.Button {
-                            text: i18n("Edit")
-                            enabled: root.app.canWrite
-                            onClicked: root.open("update", { id: schedule.modelData[1].id, plan: schedule.modelData[1].plan, home: schedule.modelData[0] })
-                        }
-                        Controls.Button {
-                            text: root.titles.delete
-                            visible: schedule.modelData[1].plan.monthly
-                            enabled: root.app.canWrite
-                            onClicked: root.open("delete", schedule.modelData[1])
-                        }
-                    }
-                }
-            }
-        }
+
     }
 
     Controls.Dialog {
@@ -231,7 +206,7 @@ Item {
             if (plan) {
                 op.home = home.currentValue
                 op.adopt = entry?.adopt || null
-                op.plan = { name: name.text, monthly: monthly.checked, target: target.text || null,
+                op.plan = { name: name.text, target: target.text || null,
                     due: root.inputDate(due.text), category: category.currentValue || null }
             } else if (transaction) {
                 op.date = root.inputDate(date.text)
@@ -300,10 +275,6 @@ Item {
                     id: due; visible: editor.plan; Layout.fillWidth: true
                     placeholderText: root.shortDateFormat; onTextEdited: editor.preview = null
                     Accessible.name: i18n("Due date (optional)")
-                }
-                Controls.CheckBox {
-                    id: monthly; visible: editor.action === "create" && !editor.entry?.adopt
-                    text: i18n("Repeat monthly"); onToggled: editor.preview = null
                 }
                 Controls.Label { visible: editor.transaction; text: i18n("Date") }
                 Controls.TextField { id: date; visible: editor.transaction; Layout.fillWidth: true; onTextEdited: editor.preview = null; Accessible.name: i18n("Date") }

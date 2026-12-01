@@ -37,4 +37,5 @@ pub mod script;
 
 pub mod setup;
 
+pub mod recurring;
 pub mod reserves;

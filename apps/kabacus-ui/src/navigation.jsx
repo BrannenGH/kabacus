@@ -4,12 +4,13 @@ import React, { useEffect, useRef } from "react";
 import { t } from "./i18n";
 import { useDialogHistory } from "./phone-history";
 
-export const destinations = ["Overview", "Register", "Funds", "Cards", "Loans", "People", "Reports", "Activity"];
-export const pageLabels = { Overview: "Overview", Register: "Transactions", Funds: "Reserves", Cards: "Credit", Loans: "Loans", People: "People", Reports: "Reports", Activity: "Activity", Settings: "Settings" };
+export const destinations = ["Overview", "Register", "Funds", "Cards", "Loans", "People", "Reports", "Activity", "Recurring"];
+export const pageLabels = { Overview: "Overview", Register: "Transactions", Funds: "Reserves", Recurring: "Recurring", Cards: "Credit", Loans: "Loans", People: "People", Reports: "Reports", Activity: "Activity", Settings: "Settings" };
 const paths = {
   Overview: "M3 10l9-7 9 7M5 9v12h14V9M9 21v-8h6v8",
   Register: "M4 4h16v16H4zM8 8h8M8 12h8M8 16h5",
   Funds: "M3 7h7l2 2h9v11H3zM3 7V4h7l2 3",
+  Recurring: "M4 11a8 8 0 0 1 14-5l2 2m0-5v5h-5m5 5a8 8 0 0 1-14 5l-2-2m0 5v-5h5",
   Cards: "M3 5h18v14H3zM3 10h18M7 15h3",
   Loans: "M3 9l9-6 9 6M4 10h16M6 11v7M12 11v7M18 11v7M3 21h18",
   People: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M15 4a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-4M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0",

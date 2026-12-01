@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { Recurring } from "./recurring";
 import { Reserves } from "./reserves";
 import { t, initializeLocale } from "./i18n";
 import { Workspace } from "./workspace";
@@ -110,6 +111,28 @@ export function App({ auth, book, onFileAction, deployment }) {
     }
   }
   latestRefresh.current = refresh;
+  useEffect(() => {
+    let day = new Date().toDateString();
+    const tick = () => {
+      const now = new Date().toDateString();
+      if (day !== now) {
+        day = now;
+        latestRefresh.current();
+      }
+    };
+    const resume = () => {
+      if (document.visibilityState === "visible") {
+        day = new Date().toDateString();
+        latestRefresh.current();
+      }
+    };
+    const timer = setInterval(tick, 30000);
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [api]);
   useEffect(()=>{if(book?.activity?.expires_at)latestRefresh.current();},[book?.activity?.expires_at]);
   const go = (destination) => {
     if (keepsUnsavedChange()) return;
@@ -243,7 +266,7 @@ export function App({ auth, book, onFileAction, deployment }) {
   return (
     <div className="shell">
       {phone && <header className="phone-appbar">
-        {registerOpen || ["Loans", "People", "Reports", "Activity", "Settings"].includes(page)
+        {registerOpen || ["Loans", "People", "Reports", "Activity", "Recurring", "Settings"].includes(page)
           ? <><button className="quiet" aria-label={t("Back")} onClick={() => history.back()}><Icon name="Back" /></button><strong>{registerOpen ? registerTitle : t(pageLabels[page])}</strong></>
           : deployment
             ? <span className="phone-books-name deployment-brand"><img className="brand-icon" src={deployment.logo || icon} alt="" /><span>{deployment.name}</span></span>
@@ -326,7 +349,7 @@ export function App({ auth, book, onFileAction, deployment }) {
             </div>
           )}
           {phone && page === "More" && <section className="phone-more">
-            {["Loans", "People", "Reports", "Activity", "Settings"].map(item => <button key={item} data-destination={item} className={item === "Settings" ? "quiet settings-action" : "quiet"} onClick={() => go(item)}><Icon name={item} />{t(pageLabels[item])}<Icon name="Forward" /></button>)}
+            {["Recurring", "Loans", "People", "Reports", "Activity", "Settings"].map(item => <button key={item} data-destination={item} className={item === "Settings" ? "quiet settings-action" : "quiet"} onClick={() => go(item)}><Icon name={item} />{t(pageLabels[item])}<Icon name="Forward" /></button>)}
             {!deployment && <><h2>{t("Books")}</h2><div className="location"><strong>{book?.name || "Kabacus"}</strong><small>{book?.local ? t("On this computer") : location.host} · {book?.location || auth.username || ""}</small></div>
             <button className="quiet" onClick={() => setBookMenu(true)}>{t("Switch Books…")}</button>
             <button className="quiet" onClick={() => onFileAction?.("connect")}>{t("Connect to a Server…")}</button></>}
@@ -381,6 +404,7 @@ export function App({ auth, book, onFileAction, deployment }) {
                   }
                 />}</div>
               )}
+              {page === "Recurring" && <Recurring api={api} accounts={data.accounts} revision={data.version?.head} onSaved={saved} />}
               {page === "Funds" && <Reserves api={api} accounts={data.accounts} transactions={data.transactions} legacyFunds={data.cash.funds} revision={data.version?.head}
                 onSaved={saved} onAllocate={fund => setForm(fund ? { kind: "allocation", from: fund.home, to: fund.account } : "allocation")} onPayment={id => {
                   const tx = data.transactions.find(item => String(item.id) === String(id));
@@ -476,8 +500,8 @@ export function App({ auth, book, onFileAction, deployment }) {
         </main>
       </div>
       {phone && <>
-        <nav className="phone-tabs" aria-label={t("Go")}>{["Overview", "Register", "Funds", "Cards", "More"].map(item => <button key={item} data-destination={item} aria-label={t(item === "More" ? "More" : pageLabels[item])} aria-current={(item === page || (item === "More" && ["Loans", "People", "Reports", "Activity", "Settings"].includes(page))) ? "page" : undefined} onClick={() => go(item)}><Icon name={item} /><span>{t(item === "More" ? "More" : pageLabels[item])}</span></button>)}</nav>
-        {!["More", "Reports", "Activity", "Settings"].includes(page) && <button className="phone-fab" aria-label={t("Add")} disabled={!data || loading || !!error} onClick={beginAdd}><Icon name="Add" /></button>}
+        <nav className="phone-tabs" aria-label={t("Go")}>{["Overview", "Register", "Funds", "Cards", "More"].map(item => <button key={item} data-destination={item} aria-label={t(item === "More" ? "More" : pageLabels[item])} aria-current={(item === page || (item === "More" && ["Loans", "People", "Reports", "Activity", "Recurring", "Settings"].includes(page))) ? "page" : undefined} onClick={() => go(item)}><Icon name={item} /><span>{t(item === "More" ? "More" : pageLabels[item])}</span></button>)}</nav>
+        {!["More", "Reports", "Activity", "Recurring", "Settings"].includes(page) && <button className="phone-fab" aria-label={t("Add")} disabled={!data || loading || !!error} onClick={beginAdd}><Icon name="Add" /></button>}
       </>}
       {chooser && data?.commands?.add && <AddChooser commands={data.commands.add} onChoose={choose} onClose={() => setChooser(false)} />}
       {operationForm && (

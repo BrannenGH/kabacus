@@ -793,7 +793,45 @@ impl KabacusMcp {
     }
 
     #[tool(
-        description = "List reserve schedules, their bill occurrences, funded amounts and linked payments.",
+        description = "List recurring schedules with schedule IDs, repeat rules, active/paused/ended status, next creation dates, and upcoming due dates.",
+        annotations(read_only_hint = true)
+    )]
+    async fn list_schedules(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(_): Parameters<NoParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let result = kabacus_service::recurring::list(&self.state, principal(&parts)?)
+            .await
+            .map_err(to_mcp_error)?;
+        structured(&result)
+    }
+
+    #[tool(
+        description = "Create a schedule, edit future occurrences, or set Active using a schedule ID. Rules are daily, weekly on selected weekdays, monthly on a numbered day, last day or ordinal weekday, yearly on a month/day, or specific dates. End on an inclusive due date, after a positive occurrence count, or run indefinitely. Active creation saves the first reserve immediately. Defaults to preview and returns upcoming due dates.",
+        annotations(read_only_hint = false, destructive_hint = false)
+    )]
+    async fn manage_schedule(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(p): Parameters<kabacus_service::recurring::ManageScheduleParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let result = kabacus_service::recurring::write(
+            &self.state,
+            principal(&parts)?,
+            kabacus_service::recurring::WriteBody {
+                action: p.operation,
+                dry_run: p.dry_run.unwrap_or(true),
+            },
+            &p.head,
+        )
+        .await
+        .map_err(to_mcp_error)?;
+        write_result(result)
+    }
+
+    #[tool(
+        description = "List individual reserves with reserve IDs, funding accounts, due dates, balances and payment history.",
         annotations(read_only_hint = true)
     )]
     async fn list_reserves(
@@ -808,7 +846,7 @@ impl KabacusMcp {
     }
 
     #[tool(
-        description = "Create, update or stop a reserve schedule, fund a bill occurrence, or record or link its payment. Targets and due dates are optional. To stop recurrence use delete. Defaults to preview.",
+        description = "Create or edit a reserve, set money aside, or record or link a payment. Updates, funding and payments use an individual reserve ID. Targets and due dates are optional. Defaults to preview.",
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn manage_reserve(

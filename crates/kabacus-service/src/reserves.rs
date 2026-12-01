@@ -8,13 +8,13 @@ use crate::ops::{self, Applied, OpError, WriteOp};
 use crate::service::{self, WriteResultDto};
 use crate::{error::Error, Service};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-use chrono::{Datelike, Months, NaiveDate};
+use chrono::NaiveDate;
 use kabacus_core::{AccountName, Amount, Money, Transaction};
 use kabacus_ledger::Book;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-const PLAN: &str = "kabacus-reserve";
+const LEGACY_PLAN: &str = "kabacus-reserve";
 const BILL: &str = "kabacus-reserve-occurrence";
 const PAYMENT: &str = "kabacus-reserve-payment";
 
@@ -24,7 +24,6 @@ pub struct Plan {
     pub category: Option<String>,
     pub target: Option<String>,
     pub due: Option<NaiveDate>,
-    pub monthly: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
@@ -38,9 +37,6 @@ pub enum Action {
     Update {
         id: String,
         plan: Plan,
-    },
-    Delete {
-        id: String,
     },
     Fund {
         id: String,
@@ -70,6 +66,7 @@ pub struct ManageReserveParams {
 
 #[derive(Deserialize, JsonSchema)]
 pub struct FreeReserveParams {
+    /// The individual reserve ID.
     pub id: String,
     pub date: String,
     pub head: String,
@@ -85,32 +82,30 @@ pub struct WriteBody {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-struct Schedule {
+struct Reserve {
     id: String,
     plan: Plan,
-    first_month: NaiveDate,
-    deleted: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-struct Occurrence {
+#[derive(Deserialize)]
+struct LegacyPlan {
     id: String,
-    schedule: String,
-    month: Option<NaiveDate>,
     plan: Plan,
+    deleted: bool,
 }
 
 #[derive(Debug, Serialize)]
 struct BillView {
     #[serde(flatten)]
-    bill: Occurrence,
+    bill: Reserve,
     home: String,
     account: String,
     funded: String,
     payment: Option<u64>,
+    payments: Vec<u64>,
 }
 
-fn read_tags<T: serde::de::DeserializeOwned>(comment: &str, key: &str) -> Vec<T> {
+pub(crate) fn read_tags<T: serde::de::DeserializeOwned>(comment: &str, key: &str) -> Vec<T> {
     kabacus_core::declared_tags(comment)
         .into_iter()
         .filter(|(tag, _)| tag == key)
@@ -119,74 +114,52 @@ fn read_tags<T: serde::de::DeserializeOwned>(comment: &str, key: &str) -> Vec<T>
         .collect()
 }
 
-fn encode<T: Serialize>(data: &T) -> Result<String, OpError> {
+pub(crate) fn encode<T: Serialize>(data: &T) -> Result<String, OpError> {
     serde_json::to_vec(data)
         .map(|bytes| URL_SAFE_NO_PAD.encode(bytes))
         .map_err(|error| OpError::Other(error.into()))
 }
 
-fn month(date: NaiveDate) -> NaiveDate {
-    date.with_day(1).expect("every month has a first day")
-}
-
-fn due_in(month: NaiveDate, day: u32) -> Option<NaiveDate> {
-    (1..=day).rev().find_map(|day| month.with_day(day))
-}
-
-fn today() -> NaiveDate {
+pub(crate) fn today() -> NaiveDate {
     chrono::Local::now().date_naive()
 }
 
-fn schedules(book: &Book) -> impl Iterator<Item = (&str, Schedule)> {
+fn reserves(book: &Book) -> impl Iterator<Item = (&str, Reserve)> {
     book.accounts.values().flat_map(|account| {
-        read_tags::<Schedule>(&account.tags, PLAN)
+        let mut entries = read_tags::<Reserve>(&account.tags, BILL);
+        for (key, value) in kabacus_core::declared_tags(&account.tags) {
+            if key != LEGACY_PLAN {
+                continue;
+            }
+            let Some(raw) = URL_SAFE_NO_PAD
+                .decode(value)
+                .ok()
+                .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+            else {
+                continue;
+            };
+            if raw["plan"]["monthly"].as_bool() != Some(false) {
+                continue;
+            }
+            if let Ok(entry) = serde_json::from_value::<LegacyPlan>(raw) {
+                if !entry.deleted
+                    && !book.accounts.values().any(|other| {
+                        read_tags::<Reserve>(&other.tags, BILL)
+                            .iter()
+                            .any(|bill| bill.id == entry.id)
+                    })
+                {
+                    entries.push(Reserve {
+                        id: entry.id,
+                        plan: entry.plan,
+                    });
+                }
+            }
+        }
+        entries
             .into_iter()
             .map(|entry| (account.name.as_str(), entry))
     })
-}
-
-fn occurrences(book: &Book) -> impl Iterator<Item = (&str, Occurrence)> {
-    book.accounts.values().flat_map(|account| {
-        read_tags::<Occurrence>(&account.tags, BILL)
-            .into_iter()
-            .map(|entry| (account.name.as_str(), entry))
-    })
-}
-
-fn projected(schedule: &Schedule, period: Option<NaiveDate>) -> Occurrence {
-    let mut plan = schedule.plan.clone();
-    if let Some(period) = period {
-        plan.due = plan.due.and_then(|date| due_in(period, date.day()));
-    }
-    let id = match period {
-        Some(date) => format!("{}-{}", schedule.id, date.format("%Y-%m")),
-        None => schedule.id.clone(),
-    };
-    Occurrence {
-        id,
-        schedule: schedule.id.clone(),
-        month: period,
-        plan,
-    }
-}
-
-fn projections(schedule: &Schedule, as_of: NaiveDate) -> Vec<Occurrence> {
-    if schedule.deleted {
-        return vec![];
-    }
-    if !schedule.plan.monthly {
-        return vec![projected(schedule, None)];
-    }
-    let current = month(as_of).max(schedule.first_month);
-    let last = current
-        .checked_add_months(Months::new(1))
-        .unwrap_or(current);
-    std::iter::successors(Some(schedule.first_month), |date| {
-        date.checked_add_months(Months::new(1))
-    })
-    .take_while(|date| *date <= last)
-    .map(|date| projected(schedule, Some(date)))
-    .collect()
 }
 
 fn fund_path(home: &str, id: &str) -> String {
@@ -197,8 +170,8 @@ fn parent(account: &str) -> &str {
     account.rsplit_once(':').map_or(account, |(home, _)| home)
 }
 
-fn payment(book: &Book, id: &str) -> Option<u64> {
-    book.transactions.iter().rev().find_map(|tx| {
+fn payments<'a>(book: &'a Book, id: &'a str) -> impl Iterator<Item = u64> + 'a {
+    book.transactions.iter().rev().filter_map(move |tx| {
         let linked = tx
             .tags
             .iter()
@@ -229,32 +202,30 @@ pub async fn list(state: &Service, caller: &dyn Caller) -> Result<serde_json::Va
     let book = &snapshot.book;
     let commodity = crate::books::primary_commodity(book, &state.kind_rules_chart());
     let today = today();
-    let schedules: Vec<_> = schedules(book)
-        .filter(|(_, entry)| !entry.deleted)
-        .collect();
-    let mut bills: Vec<_> = occurrences(book)
-        .map(|(account, bill)| (account.to_string(), bill))
-        .collect();
-    for (home, schedule) in &schedules {
-        for bill in projections(schedule, today) {
-            if !bills.iter().any(|(_, old)| old.id == bill.id) {
-                bills.push((fund_path(home, &bill.id), bill));
+    let mut bills: Vec<_> = reserves(book)
+        .map(|(location, bill)| {
+            let account = if read_tags::<Reserve>(&book.accounts[location].tags, BILL)
+                .iter()
+                .any(|entry| entry.id == bill.id)
+            {
+                location.to_string()
+            } else {
+                fund_path(location, &bill.id)
+            };
+            let payments: Vec<_> = payments(book, &bill.id).collect();
+            BillView {
+                funded: balance(book, &account, &commodity, today).to_string(),
+                payment: payments.first().copied(),
+                payments,
+                home: parent(&account).to_string(),
+                account,
+                bill,
             }
-        }
-    }
-    let mut bills: Vec<_> = bills
-        .into_iter()
-        .map(|(account, bill)| BillView {
-            funded: balance(book, &account, &commodity, today).to_string(),
-            payment: payment(book, &bill.id),
-            home: parent(&account).to_string(),
-            account,
-            bill,
         })
         .collect();
-    bills.sort_by_key(|bill| (bill.bill.plan.due, bill.bill.month, bill.bill.id.clone()));
+    bills.sort_by_key(|bill| (bill.bill.plan.due, bill.bill.id.clone()));
     Ok(
-        serde_json::json!({ "head": snapshot.key, "commodity": commodity, "schedules": schedules, "bills": bills }),
+        serde_json::json!({ "head": snapshot.key, "commodity": commodity, "today": today, "bills": bills }),
     )
 }
 
@@ -276,7 +247,7 @@ pub async fn write(
     .await
 }
 
-fn invalid(message: impl Into<String>) -> OpError {
+pub(crate) fn invalid(message: impl Into<String>) -> OpError {
     OpError::invalid("reserve", message)
 }
 
@@ -290,7 +261,7 @@ fn amount(text: &str) -> Result<Money, OpError> {
     Ok(value)
 }
 
-fn validate(wc: &WorkingCopy, plan: &Plan) -> Result<(), OpError> {
+pub(crate) fn validate(wc: &WorkingCopy, plan: &Plan) -> Result<(), OpError> {
     if plan.name.trim().is_empty() || plan.name.len() > 160 || plan.name.contains(['\r', '\n']) {
         return Err(invalid("Enter a reserve name"));
     }
@@ -312,53 +283,100 @@ fn category_account(wc: &WorkingCopy, category: &str) -> Result<(), OpError> {
     Ok(())
 }
 
-fn save_schedule(wc: &mut WorkingCopy, home: &str, entry: &Schedule) -> Result<Applied, OpError> {
-    let comment = &wc
-        .book
-        .accounts
-        .get(home)
-        .ok_or_else(|| OpError::NotFound(home.into()))?
-        .tags;
-    let mut tags = kabacus_core::declared_tags(comment);
-    if let Some(old) = read_tags::<Schedule>(comment, PLAN)
-        .into_iter()
-        .find(|item| item.id == entry.id)
+pub(crate) fn validate_home(wc: &WorkingCopy, home: &str) -> Result<(), OpError> {
+    if !wc.is_declared(home)
+        || wc.chart().kind_of(&AccountName::new(home)) != kabacus_core::AccountKind::Money
     {
-        let old = encode(&old)?;
-        tags.retain(|(key, value)| key != PLAN || value != &old);
+        return Err(invalid("Select the account that holds the money"));
     }
-    tags.push((PLAN.into(), encode(entry)?));
-    let comment = with_tags(comment, &tags);
-    let mut applied = Applied::new(None, "reserve", entry.plan.name.clone());
-    applied.changes.push(wc.declare(home, &comment));
-    applied.details = serde_json::json!({ "reserve": entry.id });
-    Ok(applied)
+    Ok(())
 }
 
-fn materialize(wc: &mut WorkingCopy, id: &str) -> Result<(String, Occurrence), OpError> {
-    if let Some((account, bill)) = occurrences(&wc.book).find(|(_, bill)| bill.id == id) {
-        return Ok((account.to_string(), bill));
-    }
-    let (home, bill) = schedules(&wc.book)
-        .find_map(|(home, schedule)| {
-            projections(&schedule, today())
-                .into_iter()
-                .find(|bill| bill.id == id)
-                .map(|bill| (home.to_string(), bill))
-        })
-        .ok_or_else(|| OpError::NotFound(id.into()))?;
-    let account = fund_path(&home, id);
-    kabacus_core::check_new_fund(&wc.chart(), &home, &account)
-        .map_err(|error| invalid(error.to_string()))?;
-    let display = match bill.month {
-        Some(month) => format!("{} ({})", bill.plan.name, month.format("%Y-%m")),
-        None => bill.plan.name.clone(),
-    };
-    let name = display.replace([',', ';'], " ");
-    wc.declare(
-        &account,
-        &format!("kabacus-reserve-name:{name}, {BILL}:{}", encode(&bill)?),
+fn save_reserve(wc: &mut WorkingCopy, account: &str, reserve: &Reserve) -> Result<(), OpError> {
+    let comment = wc
+        .book
+        .accounts
+        .get(account)
+        .map_or("", |entry| entry.tags.as_str());
+    let mut tags = kabacus_core::declared_tags(comment);
+    tags.retain(|(key, _)| key != BILL && key != "kabacus-reserve-name");
+    tags.push((
+        "kabacus-reserve-name".into(),
+        reserve.plan.name.replace([',', ';', ':'], " "),
+    ));
+    tags.push((BILL.into(), encode(reserve)?));
+    wc.declare(account, &with_tags(comment, &tags));
+    Ok(())
+}
+
+pub(crate) fn create(
+    wc: &mut WorkingCopy,
+    home: &str,
+    plan: Plan,
+    adopt: Option<String>,
+) -> Result<String, OpError> {
+    validate(wc, &plan)?;
+    validate_home(wc, home)?;
+    let account_ids = wc.book.accounts.keys().filter_map(|path| {
+        path.rsplit(':')
+            .next()?
+            .strip_prefix("reserve-r")?
+            .parse::<u64>()
+            .ok()
+    });
+    let last_id = reserves(&wc.book)
+        .filter_map(|(_, entry)| entry.id.strip_prefix('r')?.parse::<u64>().ok())
+        .chain(account_ids)
+        .max()
+        .unwrap_or(0);
+    let id = format!(
+        "r{}",
+        last_id
+            .checked_add(1)
+            .ok_or_else(|| invalid("Reserve ID limit reached"))?
     );
+    let account = if let Some(account) = adopt {
+        if parent(&account) != home
+            || !wc.is_declared(&account)
+            || wc.chart().kind_of(&AccountName::new(&account))
+                != kabacus_core::AccountKind::PreAllocation
+            || reserves(&wc.book).any(|(existing, _)| existing == account)
+        {
+            return Err(invalid("Select an unlinked fund in this account"));
+        }
+        account
+    } else {
+        let account = fund_path(home, &id);
+        kabacus_core::check_new_fund(&wc.chart(), home, &account)
+            .map_err(|error| invalid(error.to_string()))?;
+        account
+    };
+    save_reserve(
+        wc,
+        &account,
+        &Reserve {
+            id: id.clone(),
+            plan,
+        },
+    )?;
+    Ok(id)
+}
+
+fn materialize(wc: &mut WorkingCopy, id: &str) -> Result<(String, Reserve), OpError> {
+    let (location, bill) = reserves(&wc.book)
+        .find(|(_, bill)| bill.id == id)
+        .map(|(account, bill)| (account.to_string(), bill))
+        .ok_or_else(|| OpError::NotFound(id.into()))?;
+    if read_tags::<Reserve>(&wc.book.accounts[&location].tags, BILL)
+        .iter()
+        .any(|entry| entry.id == id)
+    {
+        return Ok((location, bill));
+    }
+    let account = fund_path(&location, id);
+    kabacus_core::check_new_fund(&wc.chart(), &location, &account)
+        .map_err(|error| invalid(error.to_string()))?;
+    save_reserve(wc, &account, &bill)?;
     Ok((account, bill))
 }
 
@@ -385,80 +403,17 @@ fn allocate(
 pub(crate) fn apply(wc: &mut WorkingCopy, action: Action) -> Result<Applied, OpError> {
     match action {
         Action::Create { home, plan, adopt } => {
-            validate(wc, &plan)?;
-            let chart = wc.chart();
-            if !wc.is_declared(&home)
-                || chart.kind_of(&AccountName::new(&home)) != kabacus_core::AccountKind::Money
-            {
-                return Err(invalid("Select the account that holds the money"));
-            }
-            let last_id = schedules(&wc.book)
-                .filter_map(|(_, entry)| entry.id.strip_prefix('r')?.parse::<u64>().ok())
-                .max()
-                .unwrap_or(0);
-            let id = format!("r{}", last_id + 1);
-            let entry = Schedule {
-                id,
-                plan,
-                first_month: month(today()),
-                deleted: false,
-            };
-            let mut applied = save_schedule(wc, &home, &entry)?;
-            if let Some(account) = adopt {
-                if entry.plan.monthly
-                    || parent(&account) != home
-                    || chart.kind_of(&AccountName::new(&account))
-                        != kabacus_core::AccountKind::PreAllocation
-                {
-                    return Err(invalid(
-                        "Select a fund in this account for a one-time reserve",
-                    ));
-                }
-                let comment = &wc
-                    .book
-                    .accounts
-                    .get(&account)
-                    .ok_or_else(|| OpError::NotFound(account.clone()))?
-                    .tags;
-                if !read_tags::<Occurrence>(comment, BILL).is_empty() {
-                    return Err(invalid("That fund is already linked to a reserve"));
-                }
-                let mut tags = kabacus_core::declared_tags(comment);
-                tags.push((BILL.into(), encode(&projected(&entry, None))?));
-                let comment = with_tags(comment, &tags);
-                applied.changes.push(wc.declare(&account, &comment));
-            }
+            let mut applied = Applied::new(None, "reserve", plan.name.clone());
+            let id = create(wc, &home, plan, adopt)?;
+            applied.details = serde_json::json!({ "reserve": id });
             Ok(applied)
         }
         Action::Update { id, plan } => {
             validate(wc, &plan)?;
-            let (home, mut entry) = find_schedule(&wc.book, &id)?;
-            if plan.monthly != entry.plan.monthly {
-                return Err(invalid(
-                    "The recurrence of an existing reserve cannot be changed",
-                ));
-            }
-            entry.plan = plan;
-            let mut applied = save_schedule(wc, &home, &entry)?;
-            if !entry.plan.monthly {
-                let account = occurrences(&wc.book)
-                    .find(|(_, bill)| bill.id == id)
-                    .map(|(account, _)| account.to_string());
-                if let Some(account) = account {
-                    let comment = &wc.book.accounts[&account].tags;
-                    let mut tags = kabacus_core::declared_tags(comment);
-                    tags.retain(|(key, _)| key != BILL);
-                    tags.push((BILL.into(), encode(&projected(&entry, None))?));
-                    let comment = with_tags(comment, &tags);
-                    applied.changes.push(wc.declare(&account, &comment));
-                }
-            }
+            let (account, _) = materialize(wc, &id)?;
+            let applied = Applied::new(None, "reserve", plan.name.clone());
+            save_reserve(wc, &account, &Reserve { id, plan })?;
             Ok(applied)
-        }
-        Action::Delete { id } => {
-            let (home, mut entry) = find_schedule(&wc.book, &id)?;
-            entry.deleted = true;
-            save_schedule(wc, &home, &entry)
         }
         Action::Fund {
             id,
@@ -466,9 +421,6 @@ pub(crate) fn apply(wc: &mut WorkingCopy, action: Action) -> Result<Applied, OpE
             date,
         } => {
             let (account, _) = materialize(wc, &id)?;
-            if payment(&wc.book, &id).is_some() {
-                return Err(invalid("This bill has already been paid"));
-            }
             allocate(wc, parent(&account), &account, amount(&value)?, date)
         }
         Action::Free { id, date } => {
@@ -501,13 +453,6 @@ pub(crate) fn apply(wc: &mut WorkingCopy, action: Action) -> Result<Applied, OpE
     }
 }
 
-fn find_schedule(book: &Book, id: &str) -> Result<(String, Schedule), OpError> {
-    schedules(book)
-        .find(|(_, entry)| entry.id == id && !entry.deleted)
-        .map(|(home, entry)| (home.to_string(), entry))
-        .ok_or_else(|| OpError::NotFound(id.into()))
-}
-
 fn pay(
     wc: &mut WorkingCopy,
     id: &str,
@@ -518,13 +463,20 @@ fn pay(
     existing: Option<u64>,
 ) -> Result<Applied, OpError> {
     let (account, bill) = materialize(wc, id)?;
-    let category = category
+    let linked_category = existing
+        .and_then(|id| wc.find(id))
+        .and_then(|index| {
+            wc.tx(index).postings.iter().find(|posting| {
+                wc.chart().kind_of(&posting.account) == kabacus_core::AccountKind::Expense
+            })
+        })
+        .map(|posting| posting.account.to_string());
+    let category = linked_category
+        .as_deref()
+        .or(category)
         .or(bill.plan.category.as_deref())
         .ok_or_else(|| invalid("Select an expense category"))?;
     category_account(wc, category)?;
-    if payment(&wc.book, id).is_some() {
-        return Err(invalid("This bill has already been paid"));
-    }
     let commodity = wc.commodity();
     let home = AccountName::new(parent(&account));
     let held = balance(&wc.book, &account, &commodity, date)
@@ -532,6 +484,10 @@ fn pay(
         .min(value.clone());
     if held.is_positive() {
         ops::check_allocation_covered(wc, &account, &held, date)?;
+    }
+    let shortfall = value.clone() - held.clone();
+    if existing.is_none() && shortfall.is_positive() {
+        ops::check_allocation_covered(wc, home.as_str(), &shortfall, date)?;
     }
     let tag = (PAYMENT.into(), id.into());
     let chart = wc.chart();
@@ -637,18 +593,5 @@ fn pay(
         Ok(applied)
     } else {
         ops::add_planned(wc, plan, date, vec![tag])
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn monthly_dates_clamp_without_changing_the_next_month() {
-        let february = NaiveDate::from_ymd_opt(2026, 2, 1).unwrap();
-        let march = february.checked_add_months(Months::new(1)).unwrap();
-        assert_eq!(due_in(february, 31).unwrap().day(), 28);
-        assert_eq!(due_in(march, 31).unwrap().day(), 31);
     }
 }

@@ -1064,33 +1064,34 @@ async fn recurring_reserves_can_be_managed_and_freed_through_mcp() {
     let client = connect(&server).await;
     let head = store_head(&server).await;
     let today = chrono::Local::now().date_naive().to_string();
-    let created = call(&client, "manage_reserve", json!({
+    let created = call(&client, "manage_schedule", json!({
         "head": head, "dry_run": false,
-        "operation": {"action": "create", "home": "assets:bank:checking",
-            "plan": {"name": "Electric bill", "category": "expenses:utilities", "monthly": true}}
+        "operation": {"action": "create", "active": true, "definition": {
+            "name": "Electric bills", "reserve_name": "Electric bill", "home": "assets:bank:checking",
+            "category": "expenses:utilities", "first_due": today, "rule": {"type": "daily", "interval": 14}
+        }}
     })).await;
-    let schedule = created["details"]["reserve"].clone();
+    let schedule = created["details"]["schedule"]["id"].clone();
     let listed = call(&client, "list_reserves", json!({})).await;
     let bill = listed["bills"][0]["id"].clone();
-    let changed = call(&client, "manage_reserve", json!({
-        "head": created["head"], "dry_run": false,
-        "operation": {"action": "update", "id": schedule,
-            "plan": {"name": "Electric bill", "category": "expenses:utilities", "monthly": true, "target": "50.00"}}
-    })).await;
+    assert_ne!(schedule, bill);
+    let schedules = call(&client, "list_schedules", json!({})).await;
+    assert_eq!(schedules["schedules"][0]["status"], "active");
     let funded = call(
         &client,
         "manage_reserve",
         json!({
-            "head": changed["head"], "dry_run": false,
+            "head": created["head"], "dry_run": false,
             "operation": {"action": "fund", "id": bill, "amount": "50.00", "date": today}
         }),
     )
     .await;
-    let stopped = call(&client, "manage_reserve", json!({
-        "head": funded["head"], "dry_run": false, "operation": {"action": "delete", "id": schedule}
+    let stopped = call(&client, "manage_schedule", json!({
+        "head": funded["head"], "dry_run": false, "operation": {"action": "set_active", "id": schedule, "active": false}
     })).await;
     let listed = call(&client, "list_reserves", json!({})).await;
-    assert_eq!(listed["schedules"], json!([]));
+    let schedules = call(&client, "list_schedules", json!({})).await;
+    assert_eq!(schedules["schedules"][0]["status"], "paused");
     assert_eq!(listed["bills"][0]["funded"], "50.00");
     let preview = call(
         &client,

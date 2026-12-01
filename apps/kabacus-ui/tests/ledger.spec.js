@@ -2357,3 +2357,47 @@ test.describe("reserve time zone", () => {
     await expect(page.getByRole("dialog").getByLabel("Payee")).toHaveValue("Cedar Electric | July service");
   });
 });
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test.describe(`recurring schedules at ${viewport.width}px`, () => {
+    test.use({ viewport });
+    test("reviews a weekly rule and pauses using the schedule ID", async ({ page }) => {
+      await setup(page);
+      const calls = [];
+      const schedules = [];
+      await page.route("**/recurring", async route => {
+        if (route.request().method() === "GET") return route.fulfill({ json: { head: "42", schedules } });
+        const body = route.request().postDataJSON();
+        calls.push(body);
+        const item = { id: "s1", definition: body.definition || schedules[0].definition,
+          active: body.active, status: body.active ? "active" : "paused",
+          next_creation: body.active ? "2093-06-06" : null };
+        if (!body.dry_run) schedules.splice(0, schedules.length, item);
+        return route.fulfill({ json: { head: "42", details: { schedule: item, due_dates: ["2093-06-05", "2093-06-19"] } } });
+      });
+      if (viewport.width < 600) await page.getByRole("button", { name: "More", exact: true }).last().click();
+      await page.locator('[data-destination="Recurring"]:visible').click();
+      await page.getByRole("button", { name: "New schedule" }).click();
+      const editor = page.getByRole("dialog");
+      await editor.getByLabel("Name", { exact: true }).fill("Electric bills");
+      await editor.getByLabel("Reserve name").fill("Electric bill");
+      await editor.getByLabel("First due date").fill("2093-06-05");
+      await editor.getByLabel("Repeat rule").selectOption("weekly");
+      await editor.getByLabel("Interval").fill("2");
+      await editor.getByLabel("Friday").check();
+      await editor.getByRole("button", { name: "Review" }).click();
+      await expect(editor.getByRole("status")).toContainText("2093-06-05, 2093-06-19");
+      await editor.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByText("Next creation 2093-06-06")).toBeVisible();
+      await page.getByRole("switch", { name: "Active" }).click();
+      await editor.getByRole("button", { name: "Review" }).click();
+      await editor.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByText("Creation paused")).toBeVisible();
+      expect(calls[0].definition.rule).toEqual({ type: "weekly", interval: 2, weekdays: [4] });
+      expect(calls.slice(-2)).toEqual([
+        { action: "set_active", id: "s1", active: false, dry_run: true },
+        { action: "set_active", id: "s1", active: false, dry_run: false },
+      ]);
+    });
+  });
+}

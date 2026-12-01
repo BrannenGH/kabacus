@@ -37,12 +37,12 @@ function paymentOptions(transactions, accounts, bills, home) {
       && p.amount.commodity === debit.amount.commodity
       && withoutTrailingZeros(p.amount.exact) === withoutTrailingZeros(debit.amount.exact.slice(1)));
     if (!expense || tx.postings.length !== (debit.account === home ? 2 : 4)) return [];
-    return [{ tx, debit }];
+    return [{ tx, debit, expense }];
   }).sort((a, b) => b.tx.date.localeCompare(a.tx.date));
 }
 
 const titles = {
-  create: "New reserve", update: "Edit reserve", delete: "Stop recurring reserve",
+  create: "New reserve", update: "Edit reserve",
   fund: "Set aside", pay: "Record payment", free: "Free Reserve",
 };
 
@@ -97,12 +97,12 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
       operation.adopt = entry?.adopt || null;
       operation.plan = {
         name: fields.name, category: fields.category || null, target: fields.target || null,
-        due: fields.due || null, monthly: Boolean(fields.monthly) || Boolean(entry?.plan?.monthly),
+        due: fields.due || null,
       };
-    } else if (action !== "delete") {
+    } else {
       operation.date = linked?.tx.date || fields.date || localDate();
       operation.amount = linked?.debit.amount.exact.slice(1) || fields.amount;
-      operation.category = fields.category;
+      operation.category = linked?.expense.account || fields.category;
       const source = linked?.debit.account || fields.card;
       operation.card = source && source !== entry?.home ? source : null;
       operation.transaction = linked?.tx.id ?? null;
@@ -146,13 +146,13 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
   const history = (data?.bills.filter(bill => bill.payment && Number(bill.funded) === 0) || [])
     .sort((a, b) => (b.month || b.plan.due || "").localeCompare(a.month || a.plan.due || ""));
   function billRow(bill) {
-    const overdue = !bill.payment && bill.plan.due && bill.plan.due < localDate();
+    const overdue = !bill.payment && bill.plan.due && bill.plan.due < (data?.today || localDate());
     return <article className="list-row bill-reserve" key={bill.id}>
       <div>
         <h3>{bill.plan.name}</h3>
         <small>{[monthLabel(bill.month), label(bill.home), bill.plan.category && label(bill.plan.category)].filter(Boolean).join(" · ")}</small>
         <div className={overdue ? "attention" : ""}>{bill.payment
-          ? <>{t("Paid")} · <button type="button" className="quiet" onClick={() => onPayment(bill.payment)}>{t("Open transaction")}</button></>
+          ? <>{t("Paid")} · <button type="button" className="quiet" onClick={() => onPayment(bill.payment)}>{t("Open transaction")}</button>{bill.payments?.slice(1).map(id => <button key={id} type="button" className="quiet" onClick={() => onPayment(id)}>{t("Open transaction")} #{id}</button>)}</>
           : bill.plan.due ? <>{overdue && <strong>{t("Overdue")} · </strong>}{t("Due %1", formatReserveDate(bill.plan.due))}</> : ""}</div>
       </div>
       <div className="bill-reserve-amount">
@@ -165,10 +165,11 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
           max={Number(bill.plan.target)} />}
       </div>
       <div className="bill-reserve-actions">
-        {!bill.payment && <>
+        <button className="secondary" onClick={() => open("update", bill)}>{t("Edit reserve")}</button>
+        <>
           <button className="secondary" onClick={() => open("fund", bill)}>{t("Set aside")}</button>
           <button onClick={() => open("pay", bill)}>{t("Record payment")}</button>
-        </>}
+        </>
         {Number(bill.funded) > 0 && <button className="secondary" onClick={() => open("free", bill)}>{t("Free Reserve")}</button>}
       </div>
     </article>;
@@ -194,16 +195,6 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
         })}>{t("Edit reserve")}</button>
       </div>
     </div>)}
-    {data?.schedules.length > 0 && <details>
-      <summary>{t("Manage reserves")}</summary>
-      {data.schedules.map(([home, schedule]) => <div className="list-row" key={schedule.id}>
-        <div><h3>{schedule.plan.name}</h3><small>{label(home)}{schedule.plan.monthly && ` · ${t("Monthly")}`}</small></div>
-        <div className="bill-reserve-actions">
-          <button className="secondary" onClick={() => open("update", { ...schedule, home })}>{t("Edit")}</button>
-          {schedule.plan.monthly && <button className="secondary" onClick={() => open("delete", schedule)}>{t("Stop recurring reserve")}</button>}
-        </div>
-      </div>)}
-    </details>}
     {history.length > 0 && <details onToggle={event => setShowHistory(event.currentTarget.open)}>
       <summary>{t("History")}</summary>
       {showHistory && history.map(billRow)}
@@ -227,7 +218,6 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
           </select></label>
           <label>{t("Target amount (optional)")}<input name="target" inputMode="decimal" defaultValue={entry?.plan?.target || ""} /></label>
           <label>{t("Due date (optional)")}<input name="due" type="date" defaultValue={entry?.plan?.due || ""} /></label>
-          {action === "create" && !entry?.adopt && <label><input type="checkbox" name="monthly" /> {t("Repeat monthly")}</label>}
         </>}
         {["fund", "pay", "free"].includes(action) && <label>{t("Date")}{linked
           ? <input name="date" type="date" value={linked.tx.date} readOnly />
@@ -237,7 +227,7 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
           : <input name="amount" required inputMode="decimal" autoFocus />}</label>}
         {action === "free" && preview?.details?.released && <p>{t("Return %1 to free money.", preview.details.released.formatted)}</p>}
         {action === "pay" && <>
-          <label>{t("Category")}<select name="category" required defaultValue={entry.plan.category || ""}>
+          <label>{t("Category")}<select name="category" required disabled={!!linked} key={linked?.tx.id || "manual"} defaultValue={linked?.expense.account || entry.plan.category || ""}>
             <option value="">{t("Category")}</option>
             {categoryOptions.map(a => <option key={a.account} value={a.account}>{label(a.account)}</option>)}
           </select></label>

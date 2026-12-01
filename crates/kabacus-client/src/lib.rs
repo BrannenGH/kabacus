@@ -414,6 +414,22 @@ impl KabacusClient {
         self.get_json("/commodity").await
     }
 
+    pub async fn schedules(&self) -> Result<serde_json::Value, ClientError> {
+        self.get_json("/recurring").await
+    }
+
+    pub async fn write_schedule(
+        &self,
+        operation: &serde_json::Value,
+        head: &str,
+        dry_run: bool,
+    ) -> Result<WriteResultView, ClientError> {
+        let mut body = operation.clone();
+        body["dry_run"] = dry_run.into();
+        self.write_json(Method::POST, "/recurring", head, &body)
+            .await
+    }
+
     pub async fn reserves(&self) -> Result<serde_json::Value, ClientError> {
         self.get_json("/reserves").await
     }

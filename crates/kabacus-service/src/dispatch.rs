@@ -5,7 +5,6 @@
 //! In-process request adapter used by local books, native windows and WebAssembly.
 
 use crate::{caller::Caller, error::Error, reports, search, service as s, Service};
-use kabacus_store::BookStore;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -64,11 +63,11 @@ fn query<T: DeserializeOwned>(text: &str) -> Result<T, Error> {
 
 pub async fn version(state: &Service) -> Result<Value, Error> {
     let head = state
-        .store
-        .revision(state.ledger)
+        .books_snapshot()
         .await
-        .map_err(|e| Error::Internal(e.into()))?
-        .to_string();
+        .map_err(Error::Internal)?
+        .key
+        .clone();
     Ok(
         json!({"server_version": kabacus_ledger::VERSION, "engine_version": kabacus_ledger::VERSION,
         "head": head, "books": head, "schema_version": kabacus_store::sqlite::schema::latest_version(), "ledger":state.ledger, "store": "sqlite", "commit": "",
@@ -165,6 +164,10 @@ pub async fn dispatch_with_transport(
         }
         ("PATCH", ["transactions", id, "status"]) => {
             result!(s::set_status(state, caller, id, parse(body)?, head))
+        }
+        ("GET", ["recurring"]) => result!(crate::recurring::list(state, caller)),
+        ("POST", ["recurring"]) => {
+            result!(crate::recurring::write(state, caller, parse(body)?, head))
         }
         ("GET", ["reserves"]) => result!(crate::reserves::list(state, caller)),
         ("POST", ["reserves"]) => {

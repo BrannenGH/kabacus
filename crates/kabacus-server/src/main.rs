@@ -117,6 +117,17 @@ async fn run(args: Args) -> Result<(), &'static str> {
             }
         }
     });
+    let recurring = state.clone();
+    tokio::spawn(async move {
+        let mut interval = tokio::time::interval(std::time::Duration::from_secs(30));
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        loop {
+            interval.tick().await;
+            if recurring.books_snapshot().await.is_err() {
+                tracing::warn!("recurring reserve reconciliation failed");
+            }
+        }
+    });
     let app = kabacus_server::api::router(state);
 
     // Off by default; when configured, the same API is also

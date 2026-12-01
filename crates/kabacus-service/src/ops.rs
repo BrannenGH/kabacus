@@ -158,6 +158,14 @@ pub struct ReconcileWrite {
 pub enum WriteOp {
     Add(AddRequest),
     Reserve(crate::reserves::Action),
+    Schedule {
+        action: crate::recurring::Action,
+        today: NaiveDate,
+    },
+    AdvanceSchedule {
+        id: String,
+        today: NaiveDate,
+    },
     Edit(EditRequest),
     Correct {
         id: u64,
@@ -945,6 +953,8 @@ pub fn apply(wc: &mut WorkingCopy, op: WriteOp) -> Result<Applied, OpError> {
 fn apply_unchecked(wc: &mut WorkingCopy, op: WriteOp) -> Result<Applied, OpError> {
     match op {
         WriteOp::Reserve(action) => crate::reserves::apply(wc, action),
+        WriteOp::Schedule { action, today } => crate::recurring::apply(wc, action, today),
+        WriteOp::AdvanceSchedule { id, today } => crate::recurring::advance(wc, &id, today),
         WriteOp::Add(req) => add_one(wc, req, "add"),
         WriteOp::Edit(req) => edit(wc, req, "edit"),
         WriteOp::Rewrite(req) => edit(wc, req, "rewrite"),
