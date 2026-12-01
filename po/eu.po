@@ -22,7 +22,7 @@ msgstr "%1:"
 msgid "Back"
 msgstr "Atzera"
 
-#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Search"
 msgstr "Bilatu"
@@ -44,10 +44,10 @@ msgstr "Erabili %1"
 msgid "All transactions"
 msgstr "Eragiketa guztiak"
 
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Add"
-msgstr "Gehitu"
+msgid "Add transaction"
+msgstr "Gehitu eragiketa"
 
 #: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -119,6 +119,11 @@ msgstr "Ezin da historia zamatu"
 msgid "No changes"
 msgstr "Ez dago aldaketarik"
 
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add"
+msgstr "Gehitu"
+
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action what happened"
@@ -151,7 +156,7 @@ msgstr "Transferentzia"
 msgid "Between two bank accounts"
 msgstr "Bi banku-kontuen artean"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "Alde batera utzi"
@@ -332,11 +337,6 @@ msgstr "Editatu aurrekontu-erreserba"
 #, kde-format
 msgid "Free Reserve"
 msgstr "Askatu erreserbatutako funtsak"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "Erreserbak"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -530,6 +530,11 @@ msgctxt "@action money between funds"
 msgid "Move"
 msgstr "Mugitu"
 
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Accounts"
+msgstr "Kontuak"
+
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
 msgid "Can't load reserves"
@@ -589,6 +594,11 @@ msgctxt "Which way this language is written: translate as RTL if right to left, 
 msgid "LTR"
 msgstr "LTR"
 
+#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Refresh"
+msgstr "Freskatu"
+
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Overview"
@@ -600,7 +610,7 @@ msgctxt "destination: the accounts and their transactions"
 msgid "Transactions"
 msgstr "Transakzioak"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Recurring"
 msgstr "Errepikatzen"
@@ -635,6 +645,11 @@ msgstr "Txostenak"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Settings"
+msgstr "Ezarpenak"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "On this computer"
 msgstr "Ordenagailu honetan"
 
@@ -647,11 +662,6 @@ msgstr "Aldaketa guztiak gordeta"
 #, kde-format
 msgid "%1 is working in these books"
 msgstr "%1 liburu hauetan lanean ari da"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Settings"
-msgstr "Ezarpenak"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -709,6 +719,12 @@ msgstr "Joan"
 #, kde-format
 msgid "Configure Kabacus…"
 msgstr "Konfiguratu Kabacus…"
+
+#: crates/kabacus-kde/qml/Main.qml
+#, kde-format
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "Laguntza"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml
 #, kde-format
@@ -870,11 +886,6 @@ msgstr "Probatu konexioa"
 #, kde-format
 msgid "Switch Books…"
 msgstr "Aldatu liburuak…"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Refresh"
-msgstr "Freskatu"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1345,11 +1356,6 @@ msgstr "erreserbarik gabe"
 msgctxt "money moved between an account and its funds"
 msgid "within account"
 msgstr "kontuaren barruan"
-
-#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add transaction"
-msgstr "Gehitu eragiketa"
 
 #: crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2559,6 +2565,11 @@ msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "Ez dago %1 izeneko konturik"
 
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Reserves"
+msgstr "Erreserbak"
+
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee, %2 an amount, %3 and %4 accounts, %5 a date"
@@ -2953,11 +2964,6 @@ msgstr "%1 · %2"
 #, kde-format
 msgid "%1 unreserved"
 msgstr "%1 erreserbarik gabe"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Accounts"
-msgstr "Kontuak"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

@@ -12,6 +12,7 @@ Item {
     id: root
     implicitHeight: content.implicitHeight
     required property var app
+    property string homeFilter: ""
     readonly property var ledger: app.ledger
     property Fetch fetch: Fetch { ledger: root.ledger; view: "reserves" }
     readonly property var reserveData: fetch.value
@@ -22,8 +23,9 @@ Item {
     readonly property var optionalCategories: [{ account: "", display_name: i18n("None") }].concat(categories)
     readonly property string today: reserveData?.today || Qt.formatDate(new Date(), "yyyy-MM-dd")
     readonly property string query: search.text.trim().toLocaleLowerCase()
-    readonly property var shown: bills.filter(bill => !query || [bill.plan.name, accountName(bill.home),
-        bill.plan.category ? accountName(bill.plan.category) : ""].some(text => text.toLocaleLowerCase().includes(query)))
+    readonly property var shown: bills.filter(bill => (!homeFilter || bill.home === homeFilter)
+        && (!query || [bill.plan.name, accountName(bill.home),
+            bill.plan.category ? accountName(bill.plan.category) : ""].some(text => text.toLocaleLowerCase().includes(query))))
     // Reserves still in use by due date (undated last); empty ones that are
     // paid or past their due date go to History, newest first.
     readonly property var active: shown.filter(bill => !isPast(bill)).sort((a, b) =>
@@ -36,6 +38,13 @@ Item {
         fund: i18n("Set aside"),
         free: i18n("Free Reserve")
     })
+    readonly property Kirigami.Action createAction: Kirigami.Action {
+        text: root.titles.create
+        icon.name: "list-add"
+        displayHint: Kirigami.DisplayHint.KeepVisible
+        enabled: root.app.canWrite && root.reserveData !== null && root.homes.length > 0
+        onTriggered: root.open("create", { home: root.homeFilter })
+    }
 
     function dateOf(bill) { return bill.plan.due || bill.month || "" }
     function isPast(bill) { return Number(bill.funded) === 0 && !!(bill.payment || (bill.plan.due && bill.plan.due < today)) }
@@ -76,15 +85,13 @@ Item {
         id: content
         width: root.width
 
-        RowLayout {
+        Kirigami.Heading {
+            visible: !root.app.narrow && root.homeFilter !== ""
             Layout.fillWidth: true
-            Kirigami.Heading { level: 2; text: i18n("Reserves"); Layout.fillWidth: true }
-            Controls.Button {
-                text: root.titles.create
-                icon.name: "list-add"
-                enabled: root.app.canWrite && root.reserveData !== null && root.homes.length > 0
-                onClicked: root.open("create", null)
-            }
+            level: 2
+            text: root.accountName(root.homeFilter)
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
         }
 
         Controls.Label { text: root.fetch.problem; visible: text !== ""; wrapMode: Text.Wrap; Layout.fillWidth: true }

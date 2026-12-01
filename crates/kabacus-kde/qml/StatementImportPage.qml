@@ -21,7 +21,7 @@ Kirigami.ScrollablePage {
     function targetName(account) {
         return (targets.value?.accounts || []).find(item => item.account === account)?.name || account
     }
-    globalToolBarStyle: app.narrow ? Kirigami.ApplicationHeaderStyle.None : Kirigami.ApplicationHeaderStyle.ToolBar
+    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
 
     property bool syncMode: false
     property bool pendingMode: false

@@ -21,7 +21,7 @@ Item {
         title: i18n("Add")
         standardButtons: Kirigami.Dialog.NoButton
         preferredWidth: Kirigami.Units.gridUnit * 26
-        Loader { sourceComponent: choices }
+        Loader { active: !chooser.app.narrow; sourceComponent: choices }
     }
     Kirigami.OverlayDrawer {
         id: sheet
@@ -30,7 +30,7 @@ Item {
         handleVisible: false
         width: chooser.app.width
         height: Math.min(chooser.app.height * 0.9, sheetLoader.implicitHeight + 32)
-        contentItem: Loader { id: sheetLoader; sourceComponent: choices }
+        contentItem: Loader { id: sheetLoader; active: chooser.app.narrow; sourceComponent: choices }
     }
 
     required property var app

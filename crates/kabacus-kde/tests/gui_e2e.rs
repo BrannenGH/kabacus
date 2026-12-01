@@ -124,6 +124,17 @@ impl Drop for App {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
+async fn window_toolbar_and_sidebar_follow_the_active_page() {
+    for (index, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
+        let name = format!("window-toolbar{index}");
+        let server = books(&name).await;
+        let _app = launch_sized(&server.socket_path, &config_dir(&name), size);
+        drive(&["window-toolbar", size]).await;
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
 async fn account_type_can_be_changed_from_the_desktop_register() {
     let server = spawn_server(|cfg| {
         cfg.auth.no_auth_roles = vec![

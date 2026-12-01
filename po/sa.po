@@ -22,7 +22,7 @@ msgstr "%1:"
 msgid "Back"
 msgstr "प्रतिनिवर्तताम्"
 
-#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Search"
 msgstr "अन्विष्यताम्"
@@ -44,10 +44,10 @@ msgstr "%1 उपयुज्यताम्"
 msgid "All transactions"
 msgstr "सर्वे व्यवहाराः"
 
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Add"
-msgstr "योजयतु"
+msgid "Add transaction"
+msgstr "व्यवहारं योजयतु"
 
 #: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -119,6 +119,11 @@ msgstr "इतिहासः आरोपयितुं न शक्यते
 msgid "No changes"
 msgstr "परिवर्तनानि न सन्ति"
 
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add"
+msgstr "योजयतु"
+
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action what happened"
@@ -151,7 +156,7 @@ msgstr "स्थानान्तरणम्"
 msgid "Between two bank accounts"
 msgstr "द्वयोः वित्तकोशलेखयोः मध्ये"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "पृथक् स्थापयतु"
@@ -332,11 +337,6 @@ msgstr "बजट आरक्षितं सम्पादयन्तु"
 #, kde-format
 msgid "Free Reserve"
 msgstr "आरक्षितनिधिं विमोचयन्तु"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "आरक्षितधनानि"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -530,6 +530,11 @@ msgctxt "@action money between funds"
 msgid "Move"
 msgstr "चालयतु"
 
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Accounts"
+msgstr "लेखाः"
+
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
 msgid "Can't load reserves"
@@ -589,6 +594,11 @@ msgctxt "Which way this language is written: translate as RTL if right to left, 
 msgid "LTR"
 msgstr "LTR"
 
+#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Refresh"
+msgstr "नवीकरोतु"
+
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Overview"
@@ -600,7 +610,7 @@ msgctxt "destination: the accounts and their transactions"
 msgid "Transactions"
 msgstr "व्यवहाराः"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Recurring"
 msgstr "पुनरावृत्तिः"
@@ -635,6 +645,11 @@ msgstr "प्रतिवेदनानि"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Settings"
+msgstr "विन्यासाः"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "On this computer"
 msgstr "अस्मिन् सङ्गणके"
 
@@ -647,11 +662,6 @@ msgstr "सर्वे परिवर्तनाः रक्षिताः"
 #, kde-format
 msgid "%1 is working in these books"
 msgstr "%1 एतेषु लेखापुस्तकेषु कार्यं करोति"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Settings"
-msgstr "विन्यासाः"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -709,6 +719,12 @@ msgstr "गच्छतु"
 #, kde-format
 msgid "Configure Kabacus…"
 msgstr "Kabacus विन्यस्यतु…"
+
+#: crates/kabacus-kde/qml/Main.qml
+#, kde-format
+msgctxt "@title:menu"
+msgid "Help"
+msgstr "साहाय्यम्"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml
 #, kde-format
@@ -870,11 +886,6 @@ msgstr "संयोजनं परीक्षताम्"
 #, kde-format
 msgid "Switch Books…"
 msgstr "लेखापुस्तकानि परिवर्तयतु…"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Refresh"
-msgstr "नवीकरोतु"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1345,11 +1356,6 @@ msgstr "आरक्षितधनं विना"
 msgctxt "money moved between an account and its funds"
 msgid "within account"
 msgstr "लेखस्य अन्तः"
-
-#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add transaction"
-msgstr "व्यवहारं योजयतु"
 
 #: crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2559,6 +2565,11 @@ msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "%1 इति नाम्ना लेखः नास्ति"
 
+#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Reserves"
+msgstr "आरक्षितधनानि"
+
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee, %2 an amount, %3 and %4 accounts, %5 a date"
@@ -2953,11 +2964,6 @@ msgstr "%1 · %2"
 #, kde-format
 msgid "%1 unreserved"
 msgstr "%1 आरक्षितधनं विना"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Accounts"
-msgstr "लेखाः"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

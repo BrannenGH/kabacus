@@ -25,7 +25,7 @@ Kirigami.ScrollablePage {
     readonly property var lines: fetch.value || []
     readonly property string problem: fetch.problem
 
-    globalToolBarStyle: app.narrow ? Kirigami.ApplicationHeaderStyle.None : Kirigami.ApplicationHeaderStyle.ToolBar
+    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
 
     required property var app
     readonly property var ledger: app.ledger

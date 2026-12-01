@@ -24,7 +24,7 @@ Kirigami.ScrollablePage {
     property string phase: ""
     property int ticket: 0
     property bool replacing: false
-    globalToolBarStyle: app.narrow ? Kirigami.ApplicationHeaderStyle.None : Kirigami.ApplicationHeaderStyle.ToolBar
+    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
 
     property Fetch accounts: Fetch { ledger: page.ledger; view: "picker" }
 

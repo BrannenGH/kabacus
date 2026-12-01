@@ -115,11 +115,18 @@ Kirigami.ApplicationWindow {
     Ledger {
         id: ledgerObject
     }
+    readonly property Kirigami.Action refreshAction: Kirigami.Action {
+        text: i18n("Refresh")
+        icon.name: "view-refresh"
+        enabled: root.hasBooks
+        shortcut: StandardKey.Refresh
+        onTriggered: root.ledger.refresh()
+    }
 
     readonly property bool wide: width >= Theme.desktopBreakpoint
     readonly property bool narrow: width < Theme.phoneBreakpoint
-    readonly property Kirigami.Page phonePage: (pageStack.layers.depth > 1 ? pageStack.layers.currentItem : pageStack.currentItem) as Kirigami.Page
-    onPhonePageChanged: if (narrow && phonePage && phonePage.objectName === "more") current = "More"
+    readonly property Kirigami.Page activePage: (pageStack.layers.depth > 1 ? pageStack.layers.currentItem : pageStack.currentItem) as Kirigami.Page
+    onActivePageChanged: if (narrow && activePage && activePage.objectName === "more") current = "More"
     // {status, username, issuer, signing_in, error?}.
     readonly property var auth: JSON.parse(ledger.authJson)
     readonly property bool needsSignIn: auth.status === "signed_out" || auth.status === "expired"
@@ -252,7 +259,10 @@ Kirigami.ApplicationWindow {
     function showRegister(account, name) {
         selectedAccount = account
         ledger.check()
-        while (pageStack.depth > 1) pageStack.pop()
+        const reserves = pageStack.currentItem as FundsPage
+        if (!narrow || !reserves?.account) {
+            while (pageStack.depth > 1) pageStack.pop()
+        }
         return pageStack.push(registerPage, { account: account, accountName: name })
     }
 
@@ -260,6 +270,23 @@ Kirigami.ApplicationWindow {
     // account's register rather than being a destination of its own.
     function openReconcile(account, name) {
         pageStack.layers.push(reconcilePage, { account: account, accountName: name })
+    }
+
+    function showAccountPage(destination, account) {
+        pageStack.push(pages[destination], { account: account })
+    }
+
+    function goBack() {
+        const review = activePage as ReviewPage
+        if (review) {
+            if (!review.saving) pageStack.layers.pop()
+            return
+        }
+        runFileAction(function() {
+            if (pageStack.layers.depth > 1) pageStack.layers.pop()
+            else if (pageStack.depth > 1) pageStack.pop()
+            else if (narrow) go("More")
+        })
     }
 
     function loadBankStatus() {
@@ -408,29 +435,32 @@ Kirigami.ApplicationWindow {
 
     component DesktopDrawer: Kirigami.GlobalDrawer {
         id: drawer
-        property alias settings: settingsAction
         title: ""
-        topContent: Loader {
-            sourceComponent: root.deployment ? deployedDrawerBrand : fileButton
-        }
-        Component {
-            id: deployedDrawerBrand
-            DeploymentBrand { showName: !drawer.collapsed }
-        }
         modal: false
         handleVisible: false
         collapsible: true
         collapsed: !root.wide
-        showHeaderWhenCollapsed: true
+        preferredSize: Kirigami.Units.gridUnit * 13
         footer: Controls.Pane {
-            visible: !drawer.collapsed
             // Long server URLs and paths must not widen the drawer.
             implicitWidth: 0
             padding: Kirigami.Units.smallSpacing
             background: null
             contentItem: ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
+                Controls.ItemDelegate {
+                    Layout.fillWidth: true
+                    text: i18n("Settings")
+                    icon.name: "configure"
+                    display: drawer.collapsed ? Controls.AbstractButton.IconOnly : Controls.AbstractButton.TextBesideIcon
+                    highlighted: root.settingsOpen
+                    onClicked: root.openSettings()
+                    Controls.ToolTip.text: text
+                    Controls.ToolTip.visible: drawer.collapsed && (hovered || visualFocus)
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
                 Controls.Label {
+                    visible: !drawer.collapsed
                     text: root.bookSource && root.bookSource.kind === "remote" ? root.bookSource.url : i18n("On this computer")
                     textFormat: Text.PlainText
                     font.bold: true
@@ -443,7 +473,7 @@ Kirigami.ApplicationWindow {
                 Controls.Label {
                     text: root.bookSource && root.bookSource.kind === "local" ? root.bookSource.path.substring(0, root.bookSource.path.lastIndexOf("/")) : root.auth.username || ""
                     textFormat: Text.PlainText
-                    visible: text !== ""
+                    visible: !drawer.collapsed && text !== ""
                     elide: Text.ElideMiddle
                     Layout.fillWidth: true
                     font: Kirigami.Theme.smallFont
@@ -451,8 +481,8 @@ Kirigami.ApplicationWindow {
                     Controls.ToolTip.visible: identityHover.hovered && truncated
                     Controls.ToolTip.text: text
                 }
-                Controls.Label { text: i18n("All changes saved"); elide: Text.ElideRight; Layout.fillWidth: true; font: Kirigami.Theme.smallFont }
-                Controls.Label { text: root.agent.agent ? i18n("%1 is working in these books", root.agent.agent) : ""; visible: text !== ""; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                Controls.Label { text: i18n("All changes saved"); visible: !drawer.collapsed; elide: Text.ElideRight; Layout.fillWidth: true; font: Kirigami.Theme.smallFont }
+                Controls.Label { text: root.agent.agent ? i18n("%1 is working in these books", root.agent.agent) : ""; visible: !drawer.collapsed && text !== ""; wrapMode: Text.Wrap; Layout.fillWidth: true }
             }
         }
         actions: [
@@ -464,14 +494,8 @@ Kirigami.ApplicationWindow {
             Kirigami.Action { text: root.labels.People; icon.name: "system-users"; checked: !root.settingsOpen && root.current === "People"; onTriggered: root.go("People") },
             Kirigami.Action { text: root.labels.Reports; icon.name: "office-chart-bar"; checked: !root.settingsOpen && root.current === "Reports"; onTriggered: root.go("Reports") },
             Kirigami.Action { text: root.labels.Activity; icon.name: "view-history"; checked: !root.settingsOpen && root.current === "Activity"; onTriggered: root.go("Activity") },
-            Kirigami.Action { text: root.labels.Recurring; icon.name: "view-refresh"; checked: !root.settingsOpen && root.current === "Recurring"; onTriggered: root.go("Recurring") },
-            Kirigami.Action { separator: true },
-            Kirigami.Action { id: settingsAction; text: i18n("Settings"); icon.name: "configure"; checkable: true; checked: root.settingsOpen; shortcut: StandardKey.Preferences; onTriggered: root.openSettings() }
+            Kirigami.Action { text: root.labels.Recurring; icon.name: "view-refresh"; checked: !root.settingsOpen && root.current === "Recurring"; onTriggered: root.go("Recurring") }
         ]
-    }
-    Component {
-        id: fileButton
-        Controls.ToolButton { text: root.bookSource ? root.bookSource.name : "Kabacus"; icon.name: "folder-open"; onClicked: filePopup.open() }
     }
     component DeploymentBrand: RowLayout {
         id: brandRow
@@ -511,6 +535,9 @@ Kirigami.ApplicationWindow {
     // there, as a native menu bar; otherwise it's drawn in the window.
     readonly property bool desktopMenus: !root.deployment && !root.narrow && !Kirigami.Settings.isMobile && !Kirigami.Settings.tabletMode
     readonly property bool globalMenu: desktopMenus && WindowManager.globalMenuAvailable && Kirigami.Settings.hasPlatformMenuBar
+    function openHelp() {
+        Qt.openUrlExternally("https://kabacus.hallb.me/wiki")
+    }
 
     // Only hide the local menu when Qt can provide a native menu bar.
     Loader {
@@ -554,6 +581,10 @@ Kirigami.ApplicationWindow {
             Labs.Menu {
                 title: i18n("Settings")
                 Labs.MenuItem { text: i18n("Configure Kabacus…"); icon.name: "configure"; onTriggered: root.openSettings() }
+            }
+            Labs.Menu {
+                title: i18nc("@title:menu", "Help")
+                Labs.MenuItem { text: "Kabacus"; icon.name: "help-contents"; shortcut: StandardKey.HelpContents; onTriggered: root.openHelp() }
             }
         }
     }
@@ -600,6 +631,119 @@ Kirigami.ApplicationWindow {
                 title: i18n("Settings")
                 Controls.MenuItem { text: i18n("Configure Kabacus…"); icon.name: "configure"; onTriggered: root.openSettings() }
             }
+            Controls.Menu {
+                title: i18nc("@title:menu", "Help")
+                Controls.MenuItem { text: "Kabacus"; icon.name: "help-contents"; onTriggered: root.openHelp() }
+            }
+        }
+    }
+
+    header: Item {
+        id: desktopHeader
+        visible: !root.narrow && root.hasBooks
+        implicitHeight: desktopToolbar.implicitHeight
+
+        // Kirigami offsets the window header by the drawer's width.
+        Controls.ToolBar {
+            id: desktopToolbar
+            x: -desktopHeader.x
+            width: root.width
+            height: desktopHeader.height
+            padding: Kirigami.Units.smallSpacing
+
+            readonly property bool layered: root.pageStack.layers.depth > 1
+            readonly property Kirigami.Page basePage: root.pageStack.depth > 0 ? root.pageStack.get(0) as Kirigami.Page : null
+            readonly property Kirigami.Page parentPage: (root.pageStack.layers.depth > 2
+                ? root.pageStack.layers.get(root.pageStack.layers.depth - 2) : root.pageStack.currentItem) as Kirigami.Page
+
+            contentItem: RowLayout {
+                spacing: Kirigami.Units.mediumSpacing
+                Item {
+                    Layout.preferredWidth: Math.max(0, (root.globalDrawer?.width ?? 0) - desktopToolbar.leftPadding - Kirigami.Units.mediumSpacing)
+                    Layout.fillHeight: true
+                    implicitHeight: root.deployment ? desktopBrand.implicitHeight : bookButton.implicitHeight
+                    Controls.ToolButton {
+                        id: bookButton
+                        anchors.fill: parent
+                        visible: !root.deployment
+                        text: root.bookSource ? root.bookSource.name : "Kabacus"
+                        icon.name: root.wide ? "arrow-down" : "folder-open"
+                        display: root.wide ? Controls.AbstractButton.TextBesideIcon : Controls.AbstractButton.IconOnly
+                        contentItem: RowLayout {
+                            Controls.Label {
+                                visible: root.wide
+                                text: bookButton.text
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                                Accessible.ignored: true
+                            }
+                            Kirigami.Icon {
+                                source: bookButton.icon.name
+                                Layout.preferredWidth: Kirigami.Units.iconSizes.sizeForLabels
+                                Layout.preferredHeight: Layout.preferredWidth
+                                Layout.alignment: Qt.AlignHCenter
+                            }
+                        }
+                        Controls.ToolTip.text: text
+                        Controls.ToolTip.visible: (hovered || visualFocus) && (!root.wide || filePopup.visible === false)
+                        Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                        onClicked: filePopup.popup(bookButton, 0, bookButton.height)
+                    }
+                    DeploymentBrand {
+                        id: desktopBrand
+                        anchors.fill: parent
+                        visible: !!root.deployment
+                        showName: root.wide
+                    }
+                }
+                Controls.ToolSeparator {
+                    orientation: Qt.Vertical
+                    Layout.fillHeight: true
+                    Layout.topMargin: Kirigami.Units.smallSpacing
+                    Layout.bottomMargin: Kirigami.Units.smallSpacing
+                }
+                Controls.ToolButton {
+                    visible: (desktopToolbar.layered || root.pageStack.depth > 1)
+                        && !(root.activePage instanceof TransactionForm) && !(root.activePage instanceof ReviewPage)
+                    text: i18n("Back")
+                    icon.name: desktopToolbar.LayoutMirroring.enabled ? "go-next" : "go-previous"
+                    display: Controls.AbstractButton.IconOnly
+                    Controls.ToolTip.text: text
+                    Controls.ToolTip.visible: hovered || visualFocus
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    onClicked: root.goBack()
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 5
+                    spacing: 0
+                    Controls.Label {
+                        visible: desktopToolbar.layered
+                        Layout.fillWidth: true
+                        font: Kirigami.Theme.smallFont
+                        text: desktopToolbar.parentPage?.title ?? ""
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                    }
+                    Kirigami.Heading {
+                        level: 2
+                        Layout.fillWidth: true
+                        text: (desktopToolbar.layered || !(root.activePage instanceof RegisterPage)
+                            ? root.activePage?.title : desktopToolbar.basePage?.title) ?? ""
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                    }
+                }
+                Kirigami.ActionToolBar {
+                    Layout.preferredWidth: desktopToolbar.availableWidth / 2
+                    Layout.fillWidth: false
+                    Layout.maximumWidth: Math.max(0, desktopToolbar.availableWidth
+                        - (root.globalDrawer?.width ?? 0) - Kirigami.Units.gridUnit * 10)
+                    alignment: Qt.AlignRight
+                    actions: root.activePage?.actions ?? []
+                }
+            }
         }
     }
 
@@ -610,13 +754,13 @@ Kirigami.ApplicationWindow {
         // The drawer leaves room for the footer even when it's hidden.
         height: visible ? implicitHeight : 0
         actions: [
-            Kirigami.Action { text: root.labels.Overview; icon.name: "go-home"; checked: root.current === "Overview" && !(root.phonePage && root.phonePage.objectName === "register"); onTriggered: root.go("Overview") },
-            Kirigami.Action { text: root.labels.Accounts; icon.name: "wallet-open"; checked: root.current === "Accounts" || (root.phonePage && root.phonePage.objectName === "register"); onTriggered: root.go("Accounts") },
+            Kirigami.Action { text: root.labels.Overview; icon.name: "go-home"; checked: root.current === "Overview" && root.activePage?.objectName !== "register"; onTriggered: root.go("Overview") },
+            Kirigami.Action { text: root.labels.Accounts; icon.name: "wallet-open"; checked: root.current === "Accounts" || root.activePage?.objectName === "register"; onTriggered: root.go("Accounts") },
             Kirigami.Action { text: root.labels.Funds; icon.name: "folder-text"; checked: root.current === "Funds"; onTriggered: root.go("Funds") },
             Kirigami.Action { text: root.labels.Cards; icon.name: "view-credit-card"; checked: root.current === "Cards"; onTriggered: root.go("Cards") },
             Kirigami.Action {
                 text: i18nc("the other destinations", "More"); icon.name: "overflow-menu"
-                checked: ["More", "People", "Loans", "Reports", "Activity", "Recurring"].includes(root.current) && !(root.phonePage && root.phonePage.objectName === "register")
+                checked: ["More", "People", "Loans", "Reports", "Activity", "Recurring"].includes(root.current) && root.activePage?.objectName !== "register"
                 onTriggered: root.go("More")
             }
         ]
@@ -646,11 +790,7 @@ Kirigami.ApplicationWindow {
                     text: i18n("Back")
                     icon.name: "go-previous"
                     implicitHeight: 48
-                    onClicked: root.runFileAction(function() {
-                        if (root.pageStack.layers.depth > 1) root.pageStack.layers.pop()
-                        else if (root.pageStack.depth > 1) root.pageStack.pop()
-                        else root.go("More")
-                    })
+                    onClicked: root.goBack()
                 }
                 Controls.ToolButton {
                     visible: !parent.pushed && !root.deployment
@@ -667,7 +807,7 @@ Kirigami.ApplicationWindow {
                 }
                 Controls.Label {
                     visible: parent.pushed
-                    text: root.phonePage ? root.phonePage.title : ""
+                    text: root.activePage?.title ?? ""
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     font.bold: true
@@ -693,6 +833,18 @@ Kirigami.ApplicationWindow {
                     }
                 }
                 Controls.ToolButton {
+                    visible: !parent.pushed && root.current === "Overview"
+                    action: root.refreshAction
+                    display: Controls.AbstractButton.IconOnly
+                    Accessible.name: text
+                    Controls.ToolTip.text: text
+                    Controls.ToolTip.visible: hovered || visualFocus
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    implicitWidth: 48
+                    implicitHeight: 48
+                }
+                Controls.ToolButton {
+                    visible: parent.pushed || root.current !== "Overview"
                     text: i18nc("the other destinations", "More")
                     Accessible.name: text
                     Controls.ToolTip.text: text
@@ -705,7 +857,7 @@ Kirigami.ApplicationWindow {
                     Controls.Menu {
                         id: phoneActions
                         Instantiator {
-                            model: root.phonePage ? root.phonePage.actions : []
+                            model: root.activePage?.actions ?? []
                             delegate: Controls.MenuItem { required property var modelData; action: modelData; visible: modelData.visible !== false; implicitHeight: 48 }
                             onObjectAdded: function(index, object) { phoneActions.insertItem(index, object) }
                             onObjectRemoved: function(index, object) { phoneActions.removeItem(object) }
@@ -875,14 +1027,15 @@ Kirigami.ApplicationWindow {
         Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
         onClicked: {
             const register = root.pageStack.currentItem as RegisterPage
-            root.openChooser(register ? register.account : "")
+            const reserves = root.pageStack.currentItem as FundsPage
+            root.openChooser(register?.account ?? reserves?.account ?? "")
         }
     }
 
     pageStack.initialPage: welcomePage
     pageStack.anchors.topMargin: banners.height
     pageStack.defaultColumnWidth: Kirigami.Units.gridUnit * 20
-    pageStack.globalToolBar.style: root.narrow ? Kirigami.ApplicationHeaderStyle.None : Kirigami.ApplicationHeaderStyle.ToolBar
+    pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.None
 
     Component { id: welcomePage; WelcomePage { app: root } }
     Component { id: revisionPage; CommitPage { app: root } }
@@ -929,8 +1082,6 @@ Kirigami.ApplicationWindow {
                     const here = root.current
                     root.current = ""
                     root.current = here
-                    const drawer = root.globalDrawer as DesktopDrawer
-                    if (drawer) drawer.settings.checked = Qt.binding(() => root.settingsOpen)
                 }
             },
             Kirigami.Action {
@@ -988,6 +1139,17 @@ Kirigami.ApplicationWindow {
     Shortcut { sequence: "Ctrl+Shift+S"; enabled: !root.deployment && root.hasBooks && !root.globalMenu; onActivated: root.saveCopy() }
     Shortcut { sequence: "Ctrl+Shift+W"; enabled: !root.globalMenu; onActivated: root.closeWindow() }
     Shortcut { sequence: "Ctrl+Q"; enabled: !root.globalMenu; onActivated: WindowManager.quit() }
+    Shortcut { sequence: StandardKey.HelpContents; enabled: root.desktopMenus && !root.globalMenu; onActivated: root.openHelp() }
+    Shortcut { sequence: StandardKey.Preferences; enabled: root.hasBooks; onActivated: root.openSettings() }
+    Shortcut {
+        sequence: StandardKey.New
+        enabled: root.canWrite && root.pageStack.layers.depth === 1 && !chooser.opened
+            && (root.activePage instanceof OverviewPage || root.activePage instanceof AccountsPage || root.activePage instanceof RegisterPage)
+        onActivated: {
+            const register = root.activePage as RegisterPage
+            root.openChooser(register?.account ?? "")
+        }
+    }
     Instantiator {
         model: ["Overview", "Accounts", "Funds", "Cards", "Loans", "People", "Reports", "Activity", "Recurring"]
         delegate: Shortcut { required property int index; required property string modelData; sequence: "Ctrl+" + (index + 1); enabled: root.hasBooks; onActivated: root.go(modelData) }
@@ -1048,9 +1210,13 @@ Kirigami.ApplicationWindow {
                 onObjectRemoved: function(index, object) { popupRecent.removeItem(object) }
             }
         }
+        Controls.MenuSeparator {}
         Controls.MenuItem { text: i18n("Save a Copy As…"); enabled: root.hasBooks; onTriggered: root.saveCopy() }
         Controls.MenuItem { text: i18n("Close Window"); onTriggered: root.closeWindow() }
+        Controls.MenuSeparator {}
         Controls.MenuItem { text: i18n("Connect to a Server…"); onTriggered: root.runFileAction(root.connectServer) }
+        Controls.MenuSeparator {}
+        Controls.MenuItem { text: i18n("Quit"); onTriggered: WindowManager.quit() }
     }
     Dialogs.FileDialog {
         id: openDialog

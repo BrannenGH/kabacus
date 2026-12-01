@@ -69,14 +69,13 @@ Kirigami.ScrollablePage {
     readonly property bool importable: (kinds.value ? kinds.value.accounts : [])
         .some(a => a.account === page.account && !a.synthetic && ["money", "revolving-debt"].includes(a.kind))
 
-    // Add and Reconcile stay on a phone's narrow toolbar; Refresh can go
-    // to its overflow (pulling the list down refreshes too).
-    actions: [
-        Kirigami.Action { text: i18n("Add transaction"); icon.name: "list-add"; displayHint: page.app.narrow ? Kirigami.DisplayHint.AlwaysHide : Kirigami.DisplayHint.KeepVisible; enabled: page.app.canWrite; shortcut: StandardKey.New; onTriggered: page.app.openChooser(page.account) },
+    actions: [...registerActions, page.app.refreshAction]
+    readonly property list<Kirigami.Action> registerActions: [
+        Kirigami.Action { text: i18n("Add transaction"); icon.name: "list-add"; displayHint: page.app.narrow ? Kirigami.DisplayHint.AlwaysHide : Kirigami.DisplayHint.KeepVisible; enabled: page.app.canWrite; onTriggered: page.app.openChooser(page.account) },
         Kirigami.Action {
             text: i18n("Account type")
             icon.name: "document-properties"
-            displayHint: page.app.narrow ? Kirigami.DisplayHint.AlwaysHide : Kirigami.DisplayHint.KeepVisible
+            displayHint: Kirigami.DisplayHint.AlwaysHide
             enabled: page.app.canWrite && page.kinds.value !== null
             onTriggered: {
                 const account = page.kinds.value.accounts.find(a => a.account === page.account)
@@ -86,31 +85,39 @@ Kirigami.ScrollablePage {
         Kirigami.Action {
             text: i18nc("@action compare an account with its statement", "Reconcile…")
             icon.name: "dialog-ok-apply"
-            displayHint: page.app.narrow ? Kirigami.DisplayHint.AlwaysHide : Kirigami.DisplayHint.KeepVisible
+            displayHint: page.app.narrow ? Kirigami.DisplayHint.AlwaysHide : 0
             visible: page.reconcilable
             onTriggered: page.app.openReconcile(page.account, page.title)
         },
         Kirigami.Action {
             text: i18n("Import statement…")
             icon.name: "document-import"
+            displayHint: page.app.narrow ? 0 : Kirigami.DisplayHint.AlwaysHide
             visible: page.importable
             enabled: page.app.canWrite
             onTriggered: page.app.openStatementImport(page.account, page.title)
         },
-        Kirigami.Action { text: page.app.bankStatus?.connected ? i18n("Sync") : i18n("Connect"); icon.name: "view-refresh"; visible: page.linked && page.app.bankStatus !== null; enabled: page.app.canWrite; onTriggered: page.app.openBankSync() },
-        Kirigami.Action { text: i18n("Refresh"); icon.name: "view-refresh"; shortcut: StandardKey.Refresh; onTriggered: page.ledger.refresh() }
+        Kirigami.Action { text: page.app.bankStatus?.connected ? i18n("Sync") : i18n("Connect"); icon.name: "view-refresh"; visible: page.linked && page.app.bankStatus !== null; enabled: page.app.canWrite; onTriggered: page.app.openBankSync() }
     ]
 
     header: Controls.ToolBar {
         visible: !page.app.narrow || page.searchOpen
         height: visible ? implicitHeight : 0
-        RowLayout {
-            anchors.fill: parent
+        contentItem: RowLayout {
+            Kirigami.Heading {
+                visible: !page.app.narrow
+                text: page.title
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                level: 3
+                Layout.fillWidth: true
+            }
             Kirigami.SearchField {
                 id: search
                 Accessible.name: i18n("Search")
                 placeholderText: i18n("Search payee, memo, account")
-                Layout.fillWidth: true
+                Layout.fillWidth: page.app.narrow
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 14
                 onAccepted: page.query = text
                 onTextChanged: searchTimer.restart()
             }

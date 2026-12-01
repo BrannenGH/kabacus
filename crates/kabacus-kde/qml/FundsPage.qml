@@ -16,42 +16,119 @@ import me.hallb.kabacus
 Kirigami.ScrollablePage {
     id: page
     objectName: "funds"
-    title: app.labels.Funds
+    title: app.narrow && account !== "" ? homes.find(home => home.home.account === account)?.home.name ?? app.labels.Funds : app.labels.Funds
 
     required property var app
+    property string account: ""
     readonly property var ledger: app.ledger
     readonly property var tokens: Theme.of(Kirigami.Theme.backgroundColor)
     property Fetch fetch: Fetch { ledger: page.ledger; view: "funds"; owner: page }
     readonly property var homes: fetch.value || []
     readonly property string problem: fetch.problem
+    property string selectedHome: account
+    readonly property bool splitView: !app.narrow && width >= Kirigami.Units.gridUnit * 38 && homes.length > 0
+    readonly property bool pickingAccount: app.narrow && account === "" && homes.length > 0
+    readonly property string homeFilter: app.narrow ? account : !splitView ? "" : homes.some(home => home.home.account === selectedHome)
+        ? selectedHome : homes[0]?.home.account || ""
 
-    ColumnLayout {
-        spacing: Kirigami.Units.largeSpacing
+    actions: [bills.createAction, setAsideAction, page.app.refreshAction, releaseAction, moveAction]
+    Kirigami.Action {
+        id: setAsideAction
+        text: i18n("Set aside")
+        icon.name: "folder-text"
+        enabled: page.app.canWrite
+        onTriggered: page.app.openForm("set_aside", { from: page.homeFilter })
+    }
+    Kirigami.Action {
+        id: releaseAction
+        text: i18nc("@action money out of a fund", "Release")
+        icon.name: "go-up"
+        enabled: page.app.canWrite
+        displayHint: Kirigami.DisplayHint.AlwaysHide
+        onTriggered: page.app.openForm("set_aside", { mode: "release" })
+    }
+    Kirigami.Action {
+        id: moveAction
+        text: i18nc("@action money between funds", "Move")
+        icon.name: "exchange-positions"
+        enabled: page.app.canWrite
+        displayHint: Kirigami.DisplayHint.AlwaysHide
+        onTriggered: page.app.openForm("set_aside", { mode: "move" })
+    }
 
-        BillReserves { id: bills; app: page.app; Layout.fillWidth: true }
+    GridLayout {
+        columns: page.splitView ? 2 : 1
+        columnSpacing: Kirigami.Units.largeSpacing
+        rowSpacing: Kirigami.Units.largeSpacing
 
-        Kirigami.ActionToolBar {
-            Layout.fillWidth: true
-            alignment: page.app.narrow ? Qt.AlignHCenter : Qt.AlignRight
-            actions: [
-                Kirigami.Action { text: i18n("Set aside"); icon.name: "list-add"; enabled: page.app.canWrite; onTriggered: page.app.openForm("set_aside") },
-                Kirigami.Action { text: i18nc("@action money out of a fund", "Release"); icon.name: "go-up"; enabled: page.app.canWrite; onTriggered: page.app.openForm("set_aside", { mode: "release" }) },
-                Kirigami.Action { text: i18nc("@action money between funds", "Move"); icon.name: "exchange-positions"; enabled: page.app.canWrite; onTriggered: page.app.openForm("set_aside", { mode: "move" }) }
-            ]
+        Kirigami.AbstractCard {
+            visible: page.splitView || page.pickingAccount
+            Layout.column: 0
+            Layout.row: 0
+            Layout.alignment: Qt.AlignTop
+            Layout.fillWidth: page.pickingAccount
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 14
+            Layout.maximumWidth: page.pickingAccount ? Infinity : Kirigami.Units.gridUnit * 14
+            contentItem: ColumnLayout {
+                spacing: 0
+                Kirigami.Heading { visible: page.pickingAccount; text: page.title; level: 2; Layout.fillWidth: true }
+                Kirigami.ListSectionHeader { text: i18n("Accounts"); Layout.fillWidth: true }
+                Repeater {
+                    model: page.homes
+                    delegate: Controls.ItemDelegate {
+                        id: homeRow
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Layout.minimumHeight: page.pickingAccount ? 48 : implicitHeight
+                        text: modelData.home.name
+                        highlighted: page.homeFilter === modelData.home.account
+                        onClicked: {
+                            if (page.pickingAccount) page.app.showAccountPage("Funds", modelData.home.account)
+                            else page.selectedHome = modelData.home.account
+                        }
+                        contentItem: RowLayout {
+                            Controls.Label { text: homeRow.text; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                            Money { amount: homeRow.modelData.home.free; colored: false }
+                        }
+                    }
+                }
+            }
         }
 
+        Kirigami.ActionToolBar {
+            visible: page.app.narrow && !page.pickingAccount
+            Layout.column: 0
+            Layout.row: 0
+            actions: [bills.createAction]
+        }
+
+        BillReserves {
+            id: bills
+            app: page.app
+            visible: !page.pickingAccount
+            homeFilter: page.homeFilter
+            Layout.fillWidth: true
+            Layout.column: page.splitView ? 1 : 0
+            Layout.row: page.app.narrow ? 1 : 0
+        }
         Kirigami.PlaceholderMessage {
             visible: page.homes.length === 0
+            Layout.column: 0
+            Layout.row: 2
             Layout.fillWidth: true
             text: page.problem !== "" ? i18n("Can't load reserves") : i18n("No bank accounts with reserves yet")
             explanation: page.problem
         }
 
         Repeater {
-            model: page.homes
+            model: page.pickingAccount ? [] : page.homeFilter
+                ? page.homes.filter(home => home.home.account === page.homeFilter) : page.homes
             delegate: Kirigami.AbstractCard {
                 id: card
+                required property int index
                 required property var modelData
+                Layout.column: page.splitView ? 1 : 0
+                Layout.row: index + 2
                 Layout.fillWidth: true
                 contentItem: ColumnLayout {
                     RowLayout {

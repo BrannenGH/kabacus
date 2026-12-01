@@ -16,13 +16,13 @@ import org.kde.kirigami as Kirigami
 Kirigami.ScrollablePage {
     id: page
     objectName: "form"
+    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
 
     // spent, received, transfer, postings, card_purchase, set_aside,
     // pay_card, split, edit, fix_reserves, reconcile.
     property string kind: "spent"
     property var preset: ({})
 
-    globalToolBarStyle: app.narrow ? Kirigami.ApplicationHeaderStyle.None : Kirigami.ApplicationHeaderStyle.ToolBar
     property var postingRows: preset.postings || []
     // An existing transaction (a plain edit or a card purchase).
     readonly property bool editing: preset.id !== undefined
@@ -333,6 +333,7 @@ Kirigami.ScrollablePage {
         Kirigami.Action {
             text: page.live ? (page.saving ? i18n("Saving…") : i18n("Save")) : i18nc("@action:button", "Review")
             icon.name: page.live ? "document-save" : (page.LayoutMirroring.enabled ? "go-previous" : "go-next")
+            displayHint: Kirigami.DisplayHint.KeepVisible
             // Nothing to save while the books already say this.
             enabled: page.app.canWrite && !page.saving && !(page.live && page.unchanged)
             shortcut: "Ctrl+Return"

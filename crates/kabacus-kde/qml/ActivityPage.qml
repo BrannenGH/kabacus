@@ -27,6 +27,7 @@ Kirigami.ScrollablePage {
     }
     readonly property var commits: fetch.value || []
     readonly property string problem: fetch.problem
+    actions: [page.app.refreshAction]
 
     header: Controls.ToolBar {
         Flow {
