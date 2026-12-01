@@ -51,7 +51,7 @@ export class Api {
         });
       if (error.name === "AbortError") throw error;
       const failure = new ApiError(0, {
-        message: t("Can't reach kabacus-server"),
+        message: t("Can't reach kabacus-server. Is it running?"),
       });
       failure.detail = error.message;
       throw failure;

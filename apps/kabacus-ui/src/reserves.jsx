@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "./i18n";
 
 function localDate() {
@@ -66,10 +66,12 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
   }, [editor]);
   const requested = useRef(null);
   const [transaction, setTransaction] = useState("");
+  const [paymentQuery, setPaymentQuery] = useState("");
   const open = (action, entry = null) => {
     setError("");
     setPreview(null);
     setTransaction("");
+    setPaymentQuery("");
     setEditor({ action, entry });
   };
   const close = () => {
@@ -81,7 +83,22 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
   const categoryOptions = accounts.filter(a => a.kind === "expense");
   const format = amount => data?.commodity ? `${amount} ${data.commodity}` : amount;
   const { action, entry } = editor || {};
-  const options = action === "pay" ? paymentOptions(transactions, accounts, data.bills, entry.home) : [];
+  const options = useMemo(
+    () => (action === "pay" && data ? paymentOptions(transactions, accounts, data.bills, entry.home) : []),
+    [action, data, transactions, accounts, entry],
+  );
+  // A few thousand ordinary payments cannot be a single select. Eight matches
+  // stay reachable through the search, and a short list is unchanged.
+  const shown = useMemo(() => {
+    if (options.length <= 8) return options;
+    const query = paymentQuery.trim().toLowerCase();
+    const matches = (query
+      ? options.filter(({ tx }) => `${tx.date} ${tx.payee} ${tx.memo}`.toLowerCase().includes(query))
+      : options).slice(0, 8);
+    const selected = options.find(option => String(option.tx.id) === transaction);
+    if (selected && !matches.includes(selected)) matches.push(selected);
+    return matches;
+  }, [options, paymentQuery, transaction]);
   const linked = options.find(option => String(option.tx.id) === transaction);
   const editingPlan = action === "create" || action === "update";
   async function submit(event) {
@@ -235,10 +252,11 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
             defaultValue={linked?.debit.account === entry.home ? "" : linked?.debit.account || ""}><option value="">{label(entry.home)}</option>
             {accounts.filter(a => a.kind === "revolving-debt").map(a => <option key={a.account} value={a.account}>{label(a.account)}</option>)}
           </select></label>
+          {options.length > 8 && <label>{t("Search")}<input name="payment-search" type="search" value={paymentQuery} autoComplete="off" spellCheck={false} onChange={event => setPaymentQuery(event.target.value)} /></label>}
           <label>{t("Link existing payment")}<select name="transaction" value={transaction}
             onChange={event => setTransaction(event.target.value)}>
             <option value="">{t("None")}</option>
-            {options.map(({ tx }) => <option key={tx.id} value={tx.id}>
+            {shown.map(({ tx }) => <option key={tx.id} value={tx.id}>
               {formatReserveDate(tx.date)} · {tx.payee} {tx.memo}
             </option>)}
           </select></label>

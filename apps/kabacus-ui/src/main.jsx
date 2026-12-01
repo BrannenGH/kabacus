@@ -155,7 +155,7 @@ export function App({ auth, book, onFileAction, deployment }) {
   };
   useEffect(() => { book?.remember?.({ page, account: openedAccount, selected:selectedRow }); }, [page, openedAccount, selectedRow, book?.id]);
   const latest = useRef();
-  latest.current = { data, error, go, beginAdd };
+  latest.current = { data, error, go, beginAdd, bookMenu };
   useEffect(() => {
     let goUntil = 0;
     const keys = (event) => {
@@ -171,6 +171,10 @@ export function App({ auth, book, onFileAction, deployment }) {
       if(native&&(event.ctrlKey||event.metaKey)&&/^[1-9]$/.test(event.key)){event.preventDefault();go(destinations[Number(event.key)-1]);return;}
       if((event.ctrlKey||event.metaKey)&&event.key===","){event.preventDefault();go("Settings");return;}
       if(native&&((event.ctrlKey&&event.key.toLowerCase()==="n")||event.key==="F5")){event.preventDefault();if(event.key==="F5")latestRefresh.current();else if(data&&!error)beginAdd();return;}
+      if (event.key === "Escape" && !document.querySelector("dialog[open]")) {
+        if (latest.current.bookMenu) setBookMenu(false);
+        return;
+      }
       if (editing || event.altKey || event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return;
       if (event.key.toLowerCase() === "g") { goUntil = Date.now() + 1500; return; }
       if (/^[1-9]$/.test(event.key) && Date.now() < goUntil) { event.preventDefault(); go(destinations[Number(event.key)-1]); goUntil = 0; }
@@ -540,10 +544,56 @@ export function App({ auth, book, onFileAction, deployment }) {
     </div>
   );
 }
+// Mount only the rows near the window. A full register of thousands of
+// transactions is too much DOM to scroll.
+function useSlice(count, fallback) {
+  const anchor = useRef(null);
+  const [unit, setUnit] = useState(fallback);
+  const [range, setRange] = useState([0, Math.min(count, 20)]);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      const box = anchor.current;
+      if (!box || !count) return;
+      const sample = box.querySelector("tbody tr:not([aria-hidden='true'])");
+      const height = sample?.getBoundingClientRect().height || 0;
+      if (height > 48 && Math.abs(height - unit) > 2) setUnit(Math.round(height));
+      const size = Math.max(unit, 48);
+      const top = box.getBoundingClientRect().top;
+      const start = Math.max(0, Math.floor(-top / size) - 4);
+      let end = Math.min(count, Math.max(start + 1, Math.ceil((-top + window.innerHeight) / size) + 8));
+      // The last rows sit inside one screen of leftover spacer, so mount them
+      // or the scroll stops on the row before the end.
+      if ((count - end) * size <= window.innerHeight + size) end = count;
+      setRange((prev) => (prev[0] === start && prev[1] === end ? prev : [start, end]));
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [count, unit]);
+  const start = Math.min(range[0], count);
+  const end = Math.min(Math.max(range[1], start), count);
+  return { anchor, start, end, before: start * unit, after: Math.max(0, count - end) * unit };
+}
+function BlockSpacer({ height }) {
+  if (height <= 0) return null;
+  return <div aria-hidden="true" style={{ height }} />;
+}
 function Transactions({ transactions, onOperation, selected, onSelect, activity }) {
+  const slice = useSlice(transactions.length, 120);
   if (!transactions.length) return <Empty>{t("No transactions")}</Empty>;
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" ref={slice.anchor}>
+      <BlockSpacer height={slice.before} />
       <table>
         <thead>
           <tr>
@@ -554,7 +604,7 @@ function Transactions({ transactions, onOperation, selected, onSelect, activity 
           </tr>
         </thead>
         <tbody>
-          {transactions.map((tx) => (
+          {transactions.slice(slice.start, slice.end).map((tx) => (
             <tr key={tx.id} aria-selected={selected===String(tx.id)} onClick={()=>onSelect?.(String(tx.id))} onFocus={()=>onSelect?.(String(tx.id))} className={activity?.changed?.includes(tx.id)?"agent-changed":""} title={activity?.changed?.includes(tx.id)?activity.changed_by:undefined}>
               <td className="date">{tx.date}</td>
               <td>
@@ -589,6 +639,7 @@ function Transactions({ transactions, onOperation, selected, onSelect, activity 
           ))}
         </tbody>
       </table>
+      <BlockSpacer height={slice.after} />
     </div>
   );
 }
@@ -597,12 +648,72 @@ function ClearedMark({ status }) {
   const cleared = ["*", "cleared"].includes(status);
   return <span className="cleared-mark"><span aria-hidden="true">{cleared ? "●" : "○"}</span>{cleared && <span className="visually-hidden">{t("Cleared")}</span>}</span>;
 }
-// Newest day first, and within a day the latest entry first.
+// Newest day first, and within a day the latest entry first. Only the days
+// near the window are mounted; the spacers keep the scroll length.
 function RegisterDays({ rows, row }) {
-  const days = [...new Set(rows.map((r) => r.date))].sort().reverse();
-  return <div className="phone-register">{days.map((day) => <section key={day}>
-    <h3>{day}</h3>{rows.map((r, i) => [r, i]).filter(([r]) => r.date === day).reverse().map(([r, i]) => row(r, i))}
-  </section>)}</div>;
+  const groups = useMemo(() => {
+    const byDay = new Map();
+    rows.forEach((entry, index) => {
+      const list = byDay.get(entry.date);
+      if (list) list.push([entry, index]);
+      else byDay.set(entry.date, [[entry, index]]);
+    });
+    return [...byDay.keys()].sort().reverse().map((day) => {
+      const items = byDay.get(day).reverse();
+      return { day, items, height: 40 + items.length * 80 };
+    });
+  }, [rows]);
+  const anchor = useRef(null);
+  const [range, setRange] = useState([0, 2]);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      const node = anchor.current;
+      if (!node || !groups.length) return;
+      const top = node.getBoundingClientRect().top;
+      const viewTop = -top - 80;
+      const viewBottom = -top + window.innerHeight + 160;
+      let offset = 0;
+      let start = 0;
+      while (start < groups.length && offset + groups[start].height < viewTop) {
+        offset += groups[start].height;
+        start += 1;
+      }
+      let end = start;
+      let cursor = offset;
+      while (end < groups.length && cursor < viewBottom) {
+        cursor += groups[end].height;
+        end += 1;
+      }
+      if (end === start) end = Math.min(groups.length, start + 1);
+      const tail = groups.slice(end).reduce((sum, group) => sum + group.height, 0);
+      if (tail <= window.innerHeight + 80) end = groups.length;
+      setRange((prev) => (prev[0] === start && prev[1] === end ? prev : [start, end]));
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [groups]);
+  const start = Math.min(range[0], groups.length);
+  const end = Math.min(Math.max(range[1], start), groups.length);
+  const before = groups.slice(0, start).reduce((sum, group) => sum + group.height, 0);
+  const after = groups.slice(end).reduce((sum, group) => sum + group.height, 0);
+  return <div className="phone-register" ref={anchor}>
+    {before > 0 && <div style={{ height: before }} />}
+    {groups.slice(start, end).map((group) => <section key={group.day}>
+      <h3>{group.day}</h3>{group.items.map(([entry, index]) => row(entry, index))}
+    </section>)}
+    {after > 0 && <div style={{ height: after }} />}
+  </div>;
 }
 function Register({ phone, query: phoneQuery = "", data, api, onOperation, account = "", onAccountChange: setAccount, selected, onSelect, activity, bankStatus, onBankSync }) {
   const [query, setQuery] = useState("");
@@ -627,13 +738,19 @@ function Register({ phone, query: phoneQuery = "", data, api, onOperation, accou
   // Filtering every transaction waits for typing to settle.
   const searchQuery = useDeferredValue(phone ? phoneQuery : query).toLowerCase();
   const byId = useMemo(() => new Map(data.transactions.map((tx) => [tx.id, tx])), [data.transactions]);
-  const transactions = data.transactions.filter(
+  const transactions = useMemo(() => data.transactions.filter(
     (tx) =>
       (!unreserved || tx.unreserved) &&
       `${tx.payee} ${tx.memo} ${tx.postings.map((p) => p.account).join(" ")}`
         .toLowerCase()
         .includes(searchQuery),
-  );
+  ), [data.transactions, unreserved, searchQuery]);
+  const visibleLines = useMemo(() => (lines || []).filter(
+    (line) =>
+      (!unreserved || byId.get(line.id)?.unreserved) &&
+      `${line.payee} ${line.memo} ${line.other_account}`.toLowerCase().includes(searchQuery),
+  ), [lines, unreserved, searchQuery, byId]);
+  const lineWindow = useSlice(visibleLines.length, 64);
   return (
     <section className="panel">
       <div className="panel-heading">
@@ -722,11 +839,12 @@ function Register({ phone, query: phoneQuery = "", data, api, onOperation, accou
       ) : account === uncategorizedAccount && !lines.length ? (
         <Empty>{t("No transactions")}</Empty>
       ) : (
-        phone ? <RegisterDays rows={lines.filter(line => `${line.payee} ${line.memo} ${line.other_account}`.toLowerCase().includes(searchQuery))} row={(line, i) => <button className="register-row quiet" key={`${line.id}-${i}`} onClick={() => {onSelect?.(String(line.id)); const tx = byId.get(line.id); if (tx && onOperation) onOperation({kind: "edit", tx});}}>
+        phone ? <RegisterDays rows={visibleLines} row={(line, i) => <button className="register-row quiet" key={`${line.id}-${i}`} onClick={() => {onSelect?.(String(line.id)); const tx = byId.get(line.id); if (tx && onOperation) onOperation({kind: "edit", tx});}}>
             <ClearedMark status={byId.get(line.id)?.status} />
             <span className="grow"><strong>{line.payee}</strong><small>{line.memo || line.other_account}</small></span><span><Amount value={line.amount} /><small><Amount value={line.balance} /></small></span>
           </button>} /> :
-        <div className="table-wrap">
+        <div className="table-wrap" ref={lineWindow.anchor}>
+          <BlockSpacer height={lineWindow.before} />
           <table>
             <thead>
               <tr>
@@ -738,17 +856,9 @@ function Register({ phone, query: phoneQuery = "", data, api, onOperation, accou
               </tr>
             </thead>
             <tbody>
-              {lines
-                .filter(
-                  (line) =>
-                    (!unreserved ||
-                      byId.get(line.id)
-                        ?.unreserved) &&
-                    `${line.payee} ${line.memo} ${line.other_account}`
-                      .toLowerCase()
-                      .includes(searchQuery),
-                )
-                .map((line, i) => (
+              {visibleLines.slice(lineWindow.start, lineWindow.end).map((line, offset) => {
+                const i = lineWindow.start + offset;
+                return (
                   <tr key={`${line.id}-${i}`} aria-selected={selected===String(line.id)} onClick={()=>onSelect?.(String(line.id))} onFocus={()=>onSelect?.(String(line.id))} className={activity?.changed?.includes(line.id)?"agent-changed":""} title={activity?.changed?.includes(line.id)?activity.changed_by:undefined}>
                     <td>{line.date}</td>
                     <td>
@@ -778,9 +888,11 @@ function Register({ phone, query: phoneQuery = "", data, api, onOperation, accou
                       <Amount value={line.balance} />
                     </td>
                   </tr>
-                ))}
+                );
+              })}
             </tbody>
           </table>
+          <BlockSpacer height={lineWindow.after} />
           {!lines.length && <Empty>{t("No transactions")}</Empty>}
         </div>
       )}
