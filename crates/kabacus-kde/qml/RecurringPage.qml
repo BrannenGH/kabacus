@@ -129,7 +129,7 @@ Kirigami.ScrollablePage {
         x: parent ? Math.round((parent.width - width) / 2) : 0
         y: parent ? Math.round((parent.height - height) / 2) : 0
         width: parent ? Math.min(parent.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 28) : 0
-        height: parent ? Math.min(parent.height - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 29) : 0
+        height: parent ? Math.min(parent.height - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * (toggle ? 13 : 29)) : 0
         property string action: ""
         property var entry
         property bool active: false
@@ -298,30 +298,33 @@ Kirigami.ScrollablePage {
                     Field { id: occurrences; visible: endType.currentIndex === 2; label: i18n("Occurrences"); inputMethodHints: Qt.ImhDigitsOnly }
                     Controls.CheckBox { id: enabledSchedule; visible: editor.action === "create"; text: i18n("Active"); onToggled: editor.preview = null }
                 }
-                Controls.Label {
-                    Layout.fillWidth: true; wrapMode: Text.Wrap; visible: !!editor.preview
-                    text: editor.preview?.details?.due_dates?.length
-                        ? i18n("Upcoming due dates %1", editor.preview.details.due_dates.join(", ")) : i18n("Ended")
-                }
-                Controls.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: editor.error; visible: text !== "" }
             }
         }
 
-        footer: Controls.DialogButtonBox {
-            Controls.Button { text: i18n("Cancel"); onClicked: editor.close() }
-            Controls.Button {
-                text: editor.preview ? i18n("Save") : i18n("Review")
-                enabled: editor.ticket < 0 && !page.ledger.saving
-                onClicked: {
-                    if (editor.preview) {
-                        page.app.save(editor.draft(), editor.preview.head, error => {
-                            editor.error = error.message || ""
-                            editor.preview = null
-                        })
-                    } else {
-                        editor.error = ""
-                        editor.asked = JSON.stringify(editor.draft())
-                        editor.ticket = page.ledger.startPreview(editor.asked)
+        footer: ColumnLayout {
+            Controls.Label {
+                Layout.fillWidth: true; wrapMode: Text.Wrap; visible: !!editor.preview
+                text: editor.preview?.details?.due_dates?.length
+                    ? i18n("Upcoming due dates %1", editor.preview.details.due_dates.join(", ")) : i18n("Ended")
+            }
+            Controls.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: editor.error; visible: text !== "" }
+            Controls.DialogButtonBox {
+                Layout.fillWidth: true
+                Controls.Button { text: i18n("Cancel"); onClicked: editor.close() }
+                Controls.Button {
+                    text: editor.preview ? i18n("Save") : i18n("Review")
+                    enabled: editor.ticket < 0 && !page.ledger.saving
+                    onClicked: {
+                        if (editor.preview) {
+                            page.app.save(editor.draft(), editor.preview.head, error => {
+                                editor.error = error.message || ""
+                                editor.preview = null
+                            })
+                        } else {
+                            editor.error = ""
+                            editor.asked = JSON.stringify(editor.draft())
+                            editor.ticket = page.ledger.startPreview(editor.asked)
+                        }
                     }
                 }
             }
