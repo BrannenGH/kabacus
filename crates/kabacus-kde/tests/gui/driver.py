@@ -312,6 +312,13 @@ def recurring_reserve():
     wait_for("the created reserve", lambda: find(app(), "Electric bill"))
     if find(app(), "Record payment", pyatspi.ROLE_PUSH_BUTTON) is not None:
         fail("a reserve offers Record payment")
+    if label_starting("Overdue"):
+        fail("a reserve is marked overdue")
+    search = wait_for("the reserve search", lambda: find(app(), "Search", pyatspi.ROLE_TEXT))
+    set_text(search, "dentist")
+    wait_for("the search to hide the reserve", lambda: find(app(), "Electric bill") is None)
+    set_text(search, "electric")
+    wait_for("the matching reserve", lambda: find(app(), "Electric bill"))
 
 
 def open_row(account, payee, date):

@@ -85,6 +85,10 @@ select {
 dialog {
   overscroll-behavior: contain;
 }
+/* iOS still scrolls the page behind a modal whose own content fits. */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -1175,7 +1179,6 @@ tr.agent-changed { outline:2px solid var(--gold);outline-offset:-2px; }
   .shell { display:block; padding-top:env(safe-area-inset-top); }
   .workspace,[dir="rtl"] .workspace { margin:0; width:100%; }
   .workspace>main { padding:24px 24px calc(156px + env(safe-area-inset-bottom)); }
-  .shell:has(.phone-fab) .workspace>main { padding-inline-end:80px; }
   .page-heading { min-height:0; padding:0; margin:0 0 16px; border:0; }
   .page-heading h1 { font:600 30px Inter,sans-serif; }
   .header-actions { display:none; }
@@ -1410,6 +1413,7 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
   }
 }
 .reserve-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.reserve-search { display: block; width: calc(100% - 32px); margin: 16px 16px 8px; }
 .reserve-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 12rem) auto;
@@ -1436,7 +1440,6 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
   overflow-wrap: anywhere;
 }
 .reserve-row progress { display: block; width: 100%; height: 4px; margin-top: 4px; accent-color: var(--accent); }
-.reserve-row .overdue { color: var(--attention-fg); }
 .reserve-menu-button {
   display: grid;
   place-items: center;
@@ -1481,7 +1484,4 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
   .reserve-main { grid-area: main; }
   .reserve-row .amount { grid-area: amount; width: auto; text-align: start; }
   .reserve-menu-button { grid-area: menu; align-self: start; }
-}
-@media (prefers-color-scheme: dark) {
-  .reserve-row .overdue { color: #f0bd85; }
 }

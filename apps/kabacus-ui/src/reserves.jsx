@@ -3,6 +3,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { t } from "./i18n";
+import { reserveSections } from "./reserve-list";
 
 function localDate() {
   const date = new Date();
@@ -58,6 +59,7 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [query, setQuery] = useState("");
   const dialog = useRef();
   useEffect(() => {
     const controller = new AbortController();
@@ -130,16 +132,9 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
       setBusy(false);
     }
   }
-  const active = (data?.bills.filter(bill => !bill.payment || Number(bill.funded) !== 0) || [])
-    .sort((a, b) => {
-      const aDate = a.plan.due || a.month;
-      const bDate = b.plan.due || b.month;
-      return Number(!aDate) - Number(!bDate) || (aDate || "").localeCompare(bDate || "");
-    });
-  const history = (data?.bills.filter(bill => bill.payment && Number(bill.funded) === 0) || [])
-    .sort((a, b) => (b.month || b.plan.due || "").localeCompare(a.month || a.plan.due || ""));
+  const describe = bill => [label(bill.home), bill.plan.category && label(bill.plan.category)];
+  const { active, past: history } = reserveSections(data?.bills || [], data?.today || localDate(), query, describe);
   function billRow(bill, slot) {
-    const overdue = !bill.payment && bill.plan.due && bill.plan.due < (data?.today || localDate());
     const meta = [monthLabel(bill.month), label(bill.home), bill.plan.category && label(bill.plan.category)].filter(Boolean);
     return <article className="reserve-row" key={bill.id}>
       <div className="reserve-main">
@@ -149,7 +144,7 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
           {(meta.length > 0 && (bill.payment || bill.plan.due)) && " · "}
           {bill.payment
             ? t("Paid")
-            : bill.plan.due ? <>{overdue && <strong className="overdue">{t("Overdue")} · </strong>}{t("Due %1", formatReserveDate(bill.plan.due))}</> : ""}
+            : bill.plan.due ? t("Due %1", formatReserveDate(bill.plan.due)) : ""}
         </small>
         {bill.plan.target && !bill.payment && <progress
           aria-label={t("Set aside")}
@@ -176,10 +171,13 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
         <button disabled={!data} onClick={() => open("create")}>{t("New reserve")}</button>
       </div>
     </div>
+    {data?.bills.length > 0 && <input type="search" className="reserve-search" aria-label={t("Search")} placeholder={t("Search")}
+      value={query} onChange={event => setQuery(event.target.value)} />}
     {error && !editor && <p role="alert">{error}</p>}
     {active.map((bill, index) => billRow(bill, `active-${index}`))}
-    {data && !active.length && <p>{t("No bills to fund.")}</p>}
-    {legacyFunds.filter(fund => !data?.bills.some(bill => bill.account === fund.account)).map((fund, index) => <article className="reserve-row" key={fund.account}>
+    {data && !active.length && !query && <p>{t("No bills to fund.")}</p>}
+    {legacyFunds.filter(fund => !data?.bills.some(bill => bill.account === fund.account)
+      && (fund.display_name || fund.account).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map((fund, index) => <article className="reserve-row" key={fund.account}>
       <div className="reserve-main">
         <h3 id={`reserve-name-legacy-${index}`}>{fund.display_name || fund.account}</h3>
         <small>{label(fund.home)}</small>
@@ -192,7 +190,7 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
         })}>{t("Edit reserve")}</button>
       </ActionMenu>
     </article>)}
-    {history.length > 0 && <details onToggle={event => setShowHistory(event.currentTarget.open)}>
+    {query ? history.map((bill, index) => billRow(bill, `history-${index}`)) : history.length > 0 && <details onToggle={event => setShowHistory(event.currentTarget.open)}>
       <summary>{t("History")}</summary>
       {showHistory && history.map((bill, index) => billRow(bill, `history-${index}`))}
     </details>}

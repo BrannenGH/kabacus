@@ -142,14 +142,18 @@ test("hundreds of reserves and thousands of transactions stay usable", async ({ 
   await expect(page.locator(".overview-layout")).toBeVisible();
   const gutter = await page.locator(".workspace > main").evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
   expect(gutter).toBe(24);
+  const endGutter = await page.locator(".workspace > main").evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
+  expect(endGutter).toBe(24);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const covered = await page.evaluate(() => {
     const fab = document.querySelector(".phone-fab").getBoundingClientRect();
-    return [...document.querySelectorAll(".overview-credit .amount")].some((el) => {
+    return [...document.querySelectorAll(".overview-layout .amount")].some((el) => {
       const box = el.getBoundingClientRect();
       return box.width > 0 && box.right > fab.left && box.left < fab.right && box.bottom > fab.top && box.top < fab.bottom;
     });
   });
   expect(covered).toBe(false);
+  await page.evaluate(() => window.scrollTo(0, 0));
   const phoneIcon = await page.locator(".cash-summary .line-icon").first().evaluate((el) => Math.round(el.getBoundingClientRect().width));
   expect(phoneIcon).toBe(24);
   const search = page.getByRole("button", { name: "Search", exact: true });

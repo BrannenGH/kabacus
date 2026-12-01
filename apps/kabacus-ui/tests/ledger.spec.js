@@ -1958,7 +1958,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       }));
       await page.route("**/reserves", async route => {
         if (route.request().method() === "GET") {
-          return route.fulfill({ json: { head: "42", commodity: "USD", today: "2026-12-01", bills, schedules: [] } });
+          return route.fulfill({ json: { head: "42", commodity: "USD", today: "2026-01-01", bills, schedules: [] } });
         }
         return route.fulfill({ json: { head: "42" } });
       });
@@ -1973,6 +1973,16 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await expect(menu.getByRole("menuitem", { name: "Set aside" })).toBeVisible();
       await expect(menu.getByRole("menuitem", { name: "Edit reserve" })).toBeVisible();
       await expect(menu.getByRole("menuitem", { name: "Record payment" })).toHaveCount(0);
+      await menu.getByRole("menuitem", { name: "Edit reserve" }).click();
+      const editor = page.getByRole("dialog");
+      await expect(editor).toBeVisible();
+      // iOS scrolls the page behind a modal unless the root itself is locked;
+      // Chromium doesn't chain touch scrolls, so check the lock directly.
+      const locked = () => page.evaluate(() => [getComputedStyle(document.documentElement).overflow,
+        getComputedStyle(document.querySelector("dialog[open]") || document.body).overscrollBehaviorY]);
+      expect(await locked()).toEqual(["hidden", "contain"]);
+      await editor.getByRole("button", { name: "Cancel" }).click();
+      expect((await locked())[0]).not.toBe("hidden");
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
       const targeted = page.locator(".reserve-row", { hasText: "of 100.00 USD" }).first();
       await targeted.scrollIntoViewIfNeeded();
@@ -1999,8 +2009,10 @@ test.describe("reserve time zone", () => {
     const attempts = [];
     await page.route("**/reserves", async route => {
       if (route.request().method() === "GET") return route.fulfill({ json: {
-        head, commodity: "USD", schedules: [], bills: [
+        head, today: "2026-09-20", commodity: "USD", schedules: [], bills: [
           { ...august, id: "repairs", month: null, plan: { ...august.plan, name: "Repairs", due: null, monthly: false } },
+          { ...august, id: "passport", month: null, funded: "0",
+            plan: { ...august.plan, name: "Passport renewal", due: "2026-09-15", monthly: false } },
           august, { ...august, id: "july", month: "2026-07-01", funded: "0", payment: 83 },
         ],
       } });
@@ -2013,7 +2025,8 @@ test.describe("reserve time zone", () => {
     });
     await page.locator('[data-destination="Funds"]:visible').click();
     const first = page.locator(".reserve-row").first();
-    await expect(first).toContainText("Overdue");
+    await expect(page.locator(".bill-reserves")).not.toContainText("Overdue");
+    await expect(page.locator(".reserve-row")).toHaveCount(2);
     await expect(first).toContainText("August 2026");
     await expect(first).toContainText("Due Aug 31, 2026");
     await expect(page.getByRole("button", { name: "Record payment" })).toHaveCount(0);
@@ -2042,8 +2055,15 @@ test.describe("reserve time zone", () => {
     await expect(dialog.getByRole("button", { name: "Save" })).toBeVisible();
     expect(attempts).toEqual(['"42"', '"42"', '"43"']);
     await dialog.getByRole("button", { name: "Cancel" }).click();
+    const search = page.getByRole("searchbox", { name: "Search" });
+    await search.fill("passport");
+    await expect(page.locator(".reserve-row")).toHaveCount(1);
+    await expect(page.locator(".reserve-row")).toContainText("Passport renewal");
+    await search.fill("");
     await page.getByText("History", { exact: true }).click();
     const past = page.locator("details .reserve-row");
+    await expect(past).toHaveCount(2);
+    await expect(past.first()).toContainText("Passport renewal");
     await past.getByRole("button", { name: "Electric bill" }).click();
     await page.getByRole("menuitem", { name: "Open transaction", exact: true }).click();
     await expect(page.getByRole("dialog").getByLabel("Payee")).toHaveValue("Cedar Electric | July service");
