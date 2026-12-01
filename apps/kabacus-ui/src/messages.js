@@ -203,6 +203,7 @@ export const messages = [
   "Save",
   "Preview",
   "Can't reach kabacus-server",
+  "Can't reach kabacus-server. Is it running?",
   "Not an amount: use digits and a decimal point, like 12.34",
   "The server uses OAuth but has no client id for the app",
   "Your session ended. Sign in again.",

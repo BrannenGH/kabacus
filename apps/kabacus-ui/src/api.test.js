@@ -32,6 +32,11 @@ test("saves against the preview revision with bearer authorization", async () =>
     dry_run: false,
   });
 });
+test("a network failure says what to try next", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+  await expect(new Api().request("/version")).rejects.toThrow(/Is it running/);
+});
+
 test("conflicts never retry a financial write", async () => {
   const fetch = vi.fn().mockResolvedValue(new Response("{}", { status: 409 }));
   vi.stubGlobal("fetch", fetch);

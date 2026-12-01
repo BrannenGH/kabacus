@@ -33,13 +33,20 @@ export async function initializeAuth({ requireOAuth = false } = {}) {
       },
     };
   }
-  const response = await fetch("/version", {
-    signal: AbortSignal.timeout(30000),
-    cache: "no-store",
-    credentials: "omit",
-    redirect: requireOAuth ? "error" : "follow",
-  });
-  if (!response.ok) throw new Error(t("Can't reach kabacus-server"));
+  let response;
+  try {
+    response = await fetch("/version", {
+      signal: AbortSignal.timeout(30000),
+      cache: "no-store",
+      credentials: "omit",
+      redirect: requireOAuth ? "error" : "follow",
+    });
+  } catch (error) {
+    if (error.name === "TimeoutError" || error.name === "TypeError")
+      throw new Error(t("Can't reach kabacus-server. Is it running?"));
+    throw error;
+  }
+  if (!response.ok) throw new Error(t("Can't reach kabacus-server. Is it running?"));
   const version = await response.json();
   if (requireOAuth && version.auth.mode !== "oauth")
     throw new Error(t("Authentication off (local mode)"));
