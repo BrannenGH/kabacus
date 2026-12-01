@@ -72,7 +72,16 @@ for commit in $(git rev-list "$base..$head"); do
 done
 
 scan "pull request title" "${PR_TITLE:-}"
-scan "pull request body" "${PR_BODY:-}"
+# A host may wrap the author's description in these markers and append a
+# trailer after the end marker. That trailer is not the description.
+body="${PR_BODY:-}"
+case "$body" in
+*"<!-- CURSOR_AGENT_PR_BODY_BEGIN -->"*"<!-- CURSOR_AGENT_PR_BODY_END -->"*)
+    body="${body#*<!-- CURSOR_AGENT_PR_BODY_BEGIN -->}"
+    body="${body%%<!-- CURSOR_AGENT_PR_BODY_END -->*}"
+    ;;
+esac
+scan "pull request body" "$body"
 
 if [ "$failed" -ne 0 ]; then
     echo "Commits and pull requests credit their human authors only (CLAUDE.md)." >&2
