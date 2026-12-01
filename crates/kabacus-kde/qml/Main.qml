@@ -834,7 +834,7 @@ Kirigami.ApplicationWindow {
     // The floating Add button on a phone.
     Controls.RoundButton {
         objectName: "fab"
-        visible: root.narrow && root.canWrite && root.pageStack.layers.depth === 1 && !["More", "Reports", "Activity"].includes(root.current)
+        visible: root.narrow && root.canWrite && root.pageStack.layers.depth === 1 && !["More", "Reports", "Activity", "Recurring"].includes(root.current)
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: Kirigami.Units.gridUnit

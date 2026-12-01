@@ -35,19 +35,23 @@ pub enum Action {
         adopt: Option<String>,
     },
     Update {
+        /// Individual reserve ID from list_reserves.
         id: String,
         plan: Plan,
     },
     Fund {
+        /// Individual reserve ID from list_reserves.
         id: String,
         amount: String,
         date: NaiveDate,
     },
     Free {
+        /// Individual reserve ID from list_reserves.
         id: String,
         date: NaiveDate,
     },
     Pay {
+        /// Individual reserve ID from list_reserves.
         id: String,
         date: NaiveDate,
         amount: String,

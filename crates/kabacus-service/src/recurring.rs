@@ -241,6 +241,7 @@ pub struct Definition {
     pub reserve_name: String,
     pub target: Option<String>,
     pub category: Option<String>,
+    /// First due date in the rule. For specific dates, use the earliest date.
     pub first_due: NaiveDate,
     pub rule: Rule,
     pub end: Option<End>,
