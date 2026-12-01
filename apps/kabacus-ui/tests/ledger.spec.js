@@ -1925,9 +1925,11 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         } });
       });
       await page.locator('[data-destination="Funds"]:visible').click();
-      const row = page.locator(".bill-reserve").filter({ hasText: "Electric bill" });
+      const row = page.locator(".reserve-row").filter({ hasText: "Electric bill" });
       await expect(row.getByText("3.00 USD set aside")).toBeVisible();
-      await row.getByRole("button", { name: "Free Reserve" }).click();
+      await expect(row.getByRole("button", { name: "Record payment" })).toHaveCount(0);
+      await row.getByRole("button", { name: "Electric bill" }).click();
+      await page.getByRole("menuitem", { name: "Free Reserve" }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("button", { name: "Review" }).click();
       await expect(dialog.getByRole("status")).toContainText("$950.00 → $953.00");
@@ -1935,6 +1937,46 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await expect(dialog).toHaveCount(0);
       expect(calls.map(call => [call.body.action, call.body.id, call.body.dry_run, call.head]))
         .toEqual([["free", bill.id, true, '"42"'], ["free", bill.id, false, '"42"']]);
+    });
+
+    test("a long reserve list is a compact row and has no payment action", async ({ page }) => {
+      await setup(page);
+      const names = ["Property tax", "Car repairs", "Winter trip", "Passport renewal", "Dental visit", "School fees", "Roof fund", "Holiday gifts"];
+      const bills = Array.from({ length: 80 }, (_, i) => ({
+        id: `household-${i + 1}`,
+        month: null,
+        payment: null,
+        funded: i % 5 === 0 ? "40.00" : "0.00",
+        account: i === 0 ? accounts[1].account : `assets:bank:checking:reserve-${i + 1}`,
+        home: accounts[0].account,
+        plan: {
+          name: `${names[i % names.length]} ${2026 + (i % 3)}`,
+          category: null,
+          target: i % 2 ? "100.00" : null,
+          due: `2026-${String((i % 12) + 1).padStart(2, "0")}-05`,
+        },
+      }));
+      await page.route("**/reserves", async route => {
+        if (route.request().method() === "GET") {
+          return route.fulfill({ json: { head: "42", commodity: "USD", today: "2026-12-01", bills, schedules: [] } });
+        }
+        return route.fulfill({ json: { head: "42" } });
+      });
+      await page.locator('[data-destination="Funds"]:visible').click();
+      await expect(page.getByRole("button", { name: "Record payment" })).toHaveCount(0);
+      await expect(page.locator(".reserve-row")).toHaveCount(80);
+      const row = page.locator(".reserve-row").first();
+      const box = await row.boundingBox();
+      expect(box.height).toBeLessThan(120);
+      await row.getByRole("button").click();
+      const menu = page.getByRole("menu");
+      await expect(menu.getByRole("menuitem", { name: "Set aside" })).toBeVisible();
+      await expect(menu.getByRole("menuitem", { name: "Edit reserve" })).toBeVisible();
+      await expect(menu.getByRole("menuitem", { name: "Record payment" })).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+      const targeted = page.locator(".reserve-row", { hasText: "of 100.00 USD" }).first();
+      await targeted.scrollIntoViewIfNeeded();
+      expect((await targeted.boundingBox()).height).toBeLessThan(120);
     });
   });
 }
@@ -1948,12 +1990,7 @@ test.describe("reserve time zone", () => {
     const category = accounts[2].account;
     const payment = { ...transaction, id: 83, date: "2026-08-28", payee: "Cedar Electric", memo: "July service",
       postings: [{ account: category, amount: amount("47.00") }, { account: home, amount: amount("-47.00") }] };
-    const transfer = { ...payment, id: 84, payee: "Travel transfer",
-      postings: [{ account: accounts[1].account, amount: amount("47.00") }, payment.postings[1]] };
-    const unlinked = { ...payment, id: 85, payee: "Cedar Power", postings: [
-      { account: category, amount: amount("47") }, payment.postings[1],
-    ] };
-    await setup(page, false, [payment, transfer, unlinked]);
+    await setup(page, false, [payment]);
     const august = { id: "august", home, funded: "50.00", month: "2026-08-01", payment: null,
       plan: { name: "Electric bill", category, due: "2026-08-31", target: null, monthly: true } };
     let head = "42";
@@ -1975,23 +2012,21 @@ test.describe("reserve time zone", () => {
         cash_on_hand: { before: amount("950.00"), after: amount("970.00") } } });
     });
     await page.locator('[data-destination="Funds"]:visible').click();
-    const first = page.locator(".bill-reserve").first();
+    const first = page.locator(".reserve-row").first();
     await expect(first).toContainText("Overdue");
     await expect(first).toContainText("August 2026");
     await expect(first).toContainText("Due Aug 31, 2026");
-    await first.getByRole("button", { name: "Record payment" }).click();
+    await expect(page.getByRole("button", { name: "Record payment" })).toHaveCount(0);
+    await expect(first.getByRole("button")).toHaveCount(1);
+    const box = await first.boundingBox();
+    expect(box.height).toBeLessThan(120);
+    await first.getByRole("button", { name: "Electric bill" }).click();
+    const menu = page.getByRole("menu");
+    await expect(menu.getByRole("menuitem", { name: "Record payment" })).toHaveCount(0);
+    await expect(menu.getByRole("menuitem", { name: "Set aside" })).toBeVisible();
+    await expect(menu.getByRole("menuitem", { name: "Edit reserve" })).toBeVisible();
+    await menu.getByRole("menuitem", { name: "Free Reserve" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toHaveAccessibleName("Record payment");
-    await expect(dialog).toContainText("August 2026");
-    await expect(dialog.getByLabel("Date")).toHaveValue("2026-09-01");
-    const links = dialog.getByLabel("Link existing payment");
-    await expect(links.locator('option[value="85"]')).toContainText("Cedar Power");
-    await expect(links.locator('option[value="84"], option[value="83"]')).toHaveCount(0);
-    await links.selectOption("85");
-    await expect(dialog.getByLabel("Amount")).toHaveValue("47.00");
-    await expect(dialog.getByLabel("Amount")).not.toBeEditable();
-    await dialog.getByRole("button", { name: "Cancel" }).click();
-    await first.getByRole("button", { name: "Free Reserve" }).click();
     await dialog.getByLabel("Date").fill("2026-08-20");
     await expect(dialog).not.toContainText("Return 50.00 USD");
     await dialog.getByRole("button", { name: "Review" }).click();
@@ -2008,7 +2043,9 @@ test.describe("reserve time zone", () => {
     expect(attempts).toEqual(['"42"', '"42"', '"43"']);
     await dialog.getByRole("button", { name: "Cancel" }).click();
     await page.getByText("History", { exact: true }).click();
-    await page.getByRole("button", { name: "Open transaction" }).click();
+    const past = page.locator("details .reserve-row");
+    await past.getByRole("button", { name: "Electric bill" }).click();
+    await page.getByRole("menuitem", { name: "Open transaction", exact: true }).click();
     await expect(page.getByRole("dialog").getByLabel("Payee")).toHaveValue("Cedar Electric | July service");
   });
 });

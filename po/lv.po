@@ -330,11 +330,6 @@ msgstr "Rediģēt budžeta rezervi"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Record payment"
-msgstr "Reģistrējiet maksājumu"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Free Reserve"
 msgstr "Atbrīvojiet rezervētos līdzekļus"
 
@@ -350,16 +345,6 @@ msgstr "Nav nekādu rēķinu, kam atlicināt naudu."
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 of %2 set aside"
-msgstr "%1 no %2 atvēlēts rēķinam"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "%1 set aside"
-msgstr "%1 atlikts malā"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Paid"
 msgstr "Apmaksāts"
 
@@ -372,6 +357,22 @@ msgstr "Nokavēts"
 #, kde-format
 msgid "Due %1"
 msgstr "Maksājuma termiņš %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "%1 no %2 atvēlēts rēķinam"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 atlikts malā"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is a fund"
+msgid "Set aside for %1"
+msgstr "Atlikt fondā “%1”"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -412,16 +413,6 @@ msgstr "Datums"
 #, kde-format
 msgid "Amount"
 msgstr "Summa"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "Apmaksāts ar"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Link existing payment"
-msgstr "Saistiet esošu maksājumu"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -570,12 +561,6 @@ msgstr "Brīvs"
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "Atlikts kredītkaršu maksājumiem"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a fund"
-msgid "Set aside for %1"
-msgstr "Atlikt fondā “%1”"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -1948,6 +1933,11 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — parasti %2, pēdējoreiz %3"
 
+#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "Apmaksāts ar"
+
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -3085,6 +3075,14 @@ msgstr "Atbilstība ar darījumu %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Šodien atlikušie pieprasījumi: %1"
+
+#, kde-format
+#~ msgid "Record payment"
+#~ msgstr "Reģistrējiet maksājumu"
+
+#, kde-format
+#~ msgid "Link existing payment"
+#~ msgstr "Saistiet esošu maksājumu"
 
 #, kde-format
 #~ msgid "Stop recurring reserve"

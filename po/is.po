@@ -330,11 +330,6 @@ msgstr "Breyta forða fjárhagsáætlunar"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Record payment"
-msgstr "Skráðu greiðsluna"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Free Reserve"
 msgstr "Losaðu áskilið fé"
 
@@ -350,16 +345,6 @@ msgstr "Það eru engir reikningar til að leggja peninga til hliðar fyrir."
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 of %2 set aside"
-msgstr "%1 af %2 sett til hliðar fyrir reikninginn"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "%1 set aside"
-msgstr "%1 sett til hliðar"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Paid"
 msgstr "Greitt"
 
@@ -372,6 +357,22 @@ msgstr "Fyrr á gjalddaga"
 #, kde-format
 msgid "Due %1"
 msgstr "Greiðsla á gjalddaga %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "%1 af %2 sett til hliðar fyrir reikninginn"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 sett til hliðar"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is a fund"
+msgid "Set aside for %1"
+msgstr "Leggja til hliðar í %1"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -412,16 +413,6 @@ msgstr "Dagsetning"
 #, kde-format
 msgid "Amount"
 msgstr "Upphæð"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "Greitt með"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Link existing payment"
-msgstr "Tengdu núverandi greiðslu"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -569,12 +560,6 @@ msgstr "Frjálst"
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "Lagt til hliðar fyrir kreditkortagreiðslur"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a fund"
-msgid "Set aside for %1"
-msgstr "Leggja til hliðar í %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -1947,6 +1932,11 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — yfirleitt %2, síðast %3"
 
+#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "Greitt með"
+
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -3078,6 +3068,14 @@ msgstr "Passa við viðskipti %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Eftirstöðvar í dag: %1"
+
+#, kde-format
+#~ msgid "Record payment"
+#~ msgstr "Skráðu greiðsluna"
+
+#, kde-format
+#~ msgid "Link existing payment"
+#~ msgstr "Tengdu núverandi greiðslu"
 
 #, kde-format
 #~ msgid "Stop recurring reserve"

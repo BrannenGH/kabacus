@@ -330,11 +330,6 @@ msgstr "बजट आरक्षित संपादित करें"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Record payment"
-msgstr "भुगतान रिकॉर्ड करें"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Free Reserve"
 msgstr "आरक्षित निधि जारी करें"
 
@@ -350,16 +345,6 @@ msgstr "पैसे अलग रखने के लिए कोई बिल
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 of %2 set aside"
-msgstr "%2 में से %1 बिल के लिए अलग रखा गया"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "%1 set aside"
-msgstr "%1 अलग रख दें"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Paid"
 msgstr "चुकाया गया"
 
@@ -372,6 +357,22 @@ msgstr "पिछला बकाया"
 #, kde-format
 msgid "Due %1"
 msgstr "भुगतान देय%1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "%2 में से %1 बिल के लिए अलग रखा गया"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 अलग रख दें"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is a fund"
+msgid "Set aside for %1"
+msgstr "%1 के लिए अलग रखें"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -412,16 +413,6 @@ msgstr "तारीख़"
 #, kde-format
 msgid "Amount"
 msgstr "राशि"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "भुगतान का साधन"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Link existing payment"
-msgstr "किसी मौजूदा भुगतान को लिंक करें"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -569,12 +560,6 @@ msgstr "मुक्त"
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "क्रेडिट कार्ड भुगतान के लिए अलग रखी गई राशि"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a fund"
-msgid "Set aside for %1"
-msgstr "%1 के लिए अलग रखें"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -1947,6 +1932,11 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — आमतौर पर %2, पिछली बार %3"
 
+#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "भुगतान का साधन"
+
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -3078,6 +3068,14 @@ msgstr "लेन-देन %1 से मिलान करें"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "आज शेष अनुरोध: %1"
+
+#, kde-format
+#~ msgid "Record payment"
+#~ msgstr "भुगतान रिकॉर्ड करें"
+
+#, kde-format
+#~ msgid "Link existing payment"
+#~ msgstr "किसी मौजूदा भुगतान को लिंक करें"
 
 #, kde-format
 #~ msgid "Stop recurring reserve"

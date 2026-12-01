@@ -45,11 +45,11 @@ export const messages = [
   "Occurrences",
   "Upcoming due dates %1",
 
-  "New reserve", "Edit reserve", "Record payment",
+  "New reserve", "Edit reserve",
   "Free Reserve", "No bills to fund.", "%1 of %2 set aside", "%1 set aside",
   "Paid", "Overdue", "Due %1", "History", "Monthly",
   "Target amount (optional)", "Due date (optional)",
-  "Link existing payment", "Return %1 to free money.", "None",
+  "Return %1 to free money.", "None",
 
   "Transactions to import (%1)",
   "Available to spend",

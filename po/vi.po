@@ -330,11 +330,6 @@ msgstr "Chỉnh sửa dự phòng ngân sách"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Record payment"
-msgstr "Ghi lại khoản thanh toán"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Free Reserve"
 msgstr "Giải phóng quỹ dự trữ"
 
@@ -350,16 +345,6 @@ msgstr "Không có hóa đơn nào để dành tiền cho."
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 of %2 set aside"
-msgstr "%1 của %2 được dành cho hóa đơn"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "%1 set aside"
-msgstr "%1 được đặt sang một bên"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Paid"
 msgstr "Trả"
 
@@ -372,6 +357,22 @@ msgstr "Quá hạn"
 #, kde-format
 msgid "Due %1"
 msgstr "Đến hạn thanh toán %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "%1 của %2 được dành cho hóa đơn"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 được đặt sang một bên"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is a fund"
+msgid "Set aside for %1"
+msgstr "Để dành cho %1"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -412,16 +413,6 @@ msgstr "Ngày"
 #, kde-format
 msgid "Amount"
 msgstr "Số tiền"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "Trả bằng"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Link existing payment"
-msgstr "Liên kết một khoản thanh toán hiện có"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -568,12 +559,6 @@ msgstr "Tự do"
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "Để riêng cho các khoản thanh toán thẻ tín dụng"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a fund"
-msgid "Set aside for %1"
-msgstr "Để dành cho %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -1946,6 +1931,11 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — thường là %2, lần trước %3"
 
+#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "Trả bằng"
+
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -3071,6 +3061,14 @@ msgstr "Phù hợp với giao dịch %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Yêu cầu còn lại hôm nay: %1"
+
+#, kde-format
+#~ msgid "Record payment"
+#~ msgstr "Ghi lại khoản thanh toán"
+
+#, kde-format
+#~ msgid "Link existing payment"
+#~ msgstr "Liên kết một khoản thanh toán hiện có"
 
 #, kde-format
 #~ msgid "Stop recurring reserve"

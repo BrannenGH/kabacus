@@ -309,7 +309,9 @@ def recurring_reserve():
     press(wait_for("Save", lambda: find(app(), "Save", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
     wait_for("the active schedule", lambda: label_starting("Next creation 2093-06-02"))
     goto("Reserves")
-    wait_for("the created reserve", lambda: find(app(), "Electric bill") and find(app(), "Record payment", pyatspi.ROLE_PUSH_BUTTON))
+    wait_for("the created reserve", lambda: find(app(), "Electric bill"))
+    if find(app(), "Record payment", pyatspi.ROLE_PUSH_BUTTON) is not None:
+        fail("a reserve offers Record payment")
 
 
 def open_row(account, payee, date):

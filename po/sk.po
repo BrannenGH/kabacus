@@ -330,11 +330,6 @@ msgstr "Upravte rozpočtovú rezervu"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Record payment"
-msgstr "Zaznamenajte platbu"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Free Reserve"
 msgstr "Uvoľnite rezervované prostriedky"
 
@@ -350,16 +345,6 @@ msgstr "Neexistujú žiadne účty, na ktoré by ste si odkladali peniaze."
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 of %2 set aside"
-msgstr "%1 z %2 vyčlenených na účet"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "%1 set aside"
-msgstr "%1 odložené"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Paid"
 msgstr "Zaplatené"
 
@@ -372,6 +357,22 @@ msgstr "Po splatnosti"
 #, kde-format
 msgid "Due %1"
 msgstr "Splatná platba %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "%1 z %2 vyčlenených na účet"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 odložené"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is a fund"
+msgid "Set aside for %1"
+msgstr "Odložiť do „%1“"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -412,16 +413,6 @@ msgstr "Dátum"
 #, kde-format
 msgid "Amount"
 msgstr "Suma"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "Zaplatené z"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Link existing payment"
-msgstr "Prepojte existujúcu platbu"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -570,12 +561,6 @@ msgstr "Voľné"
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "Odložené na splátky kreditných kariet"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a fund"
-msgid "Set aside for %1"
-msgstr "Odložiť do „%1“"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -1948,6 +1933,11 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — zvyčajne %2, naposledy %3"
 
+#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "Zaplatené z"
+
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -3085,6 +3075,14 @@ msgstr "Zhoda s transakciou %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Počet zostávajúcich žiadostí dnes: %1"
+
+#, kde-format
+#~ msgid "Record payment"
+#~ msgstr "Zaznamenajte platbu"
+
+#, kde-format
+#~ msgid "Link existing payment"
+#~ msgstr "Prepojte existujúcu platbu"
 
 #, kde-format
 #~ msgid "Stop recurring reserve"

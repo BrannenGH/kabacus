@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { t } from "./i18n";
 
 function localDate() {
@@ -21,32 +21,37 @@ function monthLabel(month) {
   return formatReserveDate(month, { month: "long", year: "numeric" });
 }
 
-function withoutTrailingZeros(exact) {
-  return exact.includes(".") ? exact.replace(/0+$/, "").replace(/\.$/, "") : exact;
-}
-
-function paymentOptions(transactions, accounts, bills, home) {
-  const linked = new Set(bills.map(bill => String(bill.payment)));
-  const kinds = new Map(accounts.map(account => [account.account, account.kind]));
-  return transactions.flatMap(tx => {
-    if (linked.has(String(tx.id)) || tx.tags?.some(([key]) => key === "kabacus-reserve-payment")) return [];
-    const debit = tx.postings.find(p => p.amount.exact.startsWith("-")
-      && (p.account === home || kinds.get(p.account) === "revolving-debt"));
-    if (!debit) return [];
-    const expense = tx.postings.find(p => kinds.get(p.account) === "expense"
-      && p.amount.commodity === debit.amount.commodity
-      && withoutTrailingZeros(p.amount.exact) === withoutTrailingZeros(debit.amount.exact.slice(1)));
-    if (!expense || tx.postings.length !== (debit.account === home ? 2 : 4)) return [];
-    return [{ tx, debit, expense }];
-  }).sort((a, b) => b.tx.date.localeCompare(a.tx.date));
+function placeMenu(event) {
+  if (event.newState !== "open") return;
+  const pop = event.currentTarget;
+  const button = pop.previousElementSibling;
+  const rect = button.getBoundingClientRect();
+  const margin = 8;
+  const top = Math.min(rect.bottom + 4, window.innerHeight - pop.offsetHeight - margin);
+  const left = Math.max(margin, Math.min(rect.right - pop.offsetWidth, window.innerWidth - pop.offsetWidth - margin));
+  pop.style.top = `${Math.max(margin, top)}px`;
+  pop.style.left = `${left}px`;
+  pop.querySelector("button")?.focus();
 }
 
 const titles = {
   create: "New reserve", update: "Edit reserve",
-  fund: "Set aside", pay: "Record payment", free: "Free Reserve",
+  fund: "Set aside", free: "Free Reserve",
 };
 
-export function Reserves({ api, accounts, transactions, legacyFunds, revision, onSaved, onPayment, onAllocate }) {
+function ActionMenu({ id, labelId, children }) {
+  return <>
+    <button type="button" className="quiet reserve-menu-button" aria-labelledby={labelId} aria-haspopup="menu" popoverTarget={id}>
+      <span aria-hidden="true">⋮</span>
+    </button>
+    <div id={id} popover="auto" className="reserve-menu" role="menu" aria-labelledby={labelId} onToggle={placeMenu}
+      onClick={event => { if (event.target.closest("button")) event.currentTarget.hidePopover(); }}>
+      {children}
+    </div>
+  </>;
+}
+
+export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPayment, onAllocate }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [editor, setEditor] = useState(null);
@@ -65,13 +70,9 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
     if (editor) dialog.current.showModal();
   }, [editor]);
   const requested = useRef(null);
-  const [transaction, setTransaction] = useState("");
-  const [paymentQuery, setPaymentQuery] = useState("");
   const open = (action, entry = null) => {
     setError("");
     setPreview(null);
-    setTransaction("");
-    setPaymentQuery("");
     setEditor({ action, entry });
   };
   const close = () => {
@@ -83,30 +84,9 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
   const categoryOptions = accounts.filter(a => a.kind === "expense");
   const format = amount => data?.commodity ? `${amount} ${data.commodity}` : amount;
   const { action, entry } = editor || {};
-  const options = useMemo(
-    () => (action === "pay" && data ? paymentOptions(transactions, accounts, data.bills, entry.home) : []),
-    [action, data, transactions, accounts, entry],
-  );
-  // A few thousand ordinary payments cannot be a single select. Eight matches
-  // stay reachable through the search, and a short list is unchanged.
-  const shown = useMemo(() => {
-    if (options.length <= 8) return options;
-    const query = paymentQuery.trim().toLowerCase();
-    const matches = (query
-      ? options.filter(({ tx }) => `${tx.date} ${tx.payee} ${tx.memo}`.toLowerCase().includes(query))
-      : options).slice(0, 8);
-    const selected = options.find(option => String(option.tx.id) === transaction);
-    if (selected && !matches.includes(selected)) matches.push(selected);
-    return matches;
-  }, [options, paymentQuery, transaction]);
-  const linked = options.find(option => String(option.tx.id) === transaction);
   const editingPlan = action === "create" || action === "update";
   async function submit(event) {
     event.preventDefault();
-    if (transaction && !linked) {
-      setError(t("The books changed while you were editing. Review again."));
-      return;
-    }
     const fields = Object.fromEntries(new FormData(event.currentTarget));
     const operation = { action, id: entry?.id };
     if (editingPlan) {
@@ -117,12 +97,8 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
         due: fields.due || null,
       };
     } else {
-      operation.date = linked?.tx.date || fields.date || localDate();
-      operation.amount = linked?.debit.amount.exact.slice(1) || fields.amount;
-      operation.category = linked?.expense.account || fields.category;
-      const source = linked?.debit.account || fields.card;
-      operation.card = source && source !== entry?.home ? source : null;
-      operation.transaction = linked?.tx.id ?? null;
+      operation.date = fields.date || localDate();
+      if (action !== "free") operation.amount = fields.amount;
     }
     requested.current = JSON.stringify(operation);
     setError("");
@@ -162,59 +138,63 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
     });
   const history = (data?.bills.filter(bill => bill.payment && Number(bill.funded) === 0) || [])
     .sort((a, b) => (b.month || b.plan.due || "").localeCompare(a.month || a.plan.due || ""));
-  function billRow(bill) {
+  function billRow(bill, slot) {
     const overdue = !bill.payment && bill.plan.due && bill.plan.due < (data?.today || localDate());
-    return <article className="list-row bill-reserve" key={bill.id}>
-      <div>
-        <h3>{bill.plan.name}</h3>
-        <small>{[monthLabel(bill.month), label(bill.home), bill.plan.category && label(bill.plan.category)].filter(Boolean).join(" · ")}</small>
-        <div className={overdue ? "attention" : ""}>{bill.payment
-          ? <>{t("Paid")} · <button type="button" className="quiet" onClick={() => onPayment(bill.payment)}>{t("Open transaction")}</button>{bill.payments?.slice(1).map(id => <button key={id} type="button" className="quiet" onClick={() => onPayment(id)}>{t("Open transaction")} #{id}</button>)}</>
-          : bill.plan.due ? <>{overdue && <strong>{t("Overdue")} · </strong>}{t("Due %1", formatReserveDate(bill.plan.due))}</> : ""}</div>
-      </div>
-      <div className="bill-reserve-amount">
-        <strong>{bill.plan.target && !bill.payment
-          ? t("%1 of %2 set aside", format(bill.funded), format(bill.plan.target))
-          : t("%1 set aside", format(bill.funded))}</strong>
+    const meta = [monthLabel(bill.month), label(bill.home), bill.plan.category && label(bill.plan.category)].filter(Boolean);
+    return <article className="reserve-row" key={bill.id}>
+      <div className="reserve-main">
+        <h3 id={`reserve-name-${slot}`}>{bill.plan.name}</h3>
+        <small>
+          {meta.join(" · ")}
+          {(meta.length > 0 && (bill.payment || bill.plan.due)) && " · "}
+          {bill.payment
+            ? t("Paid")
+            : bill.plan.due ? <>{overdue && <strong className="overdue">{t("Overdue")} · </strong>}{t("Due %1", formatReserveDate(bill.plan.due))}</> : ""}
+        </small>
         {bill.plan.target && !bill.payment && <progress
           aria-label={t("Set aside")}
           value={Math.max(0, Math.min(Number(bill.funded), Number(bill.plan.target)))}
           max={Number(bill.plan.target)} />}
       </div>
-      <div className="bill-reserve-actions">
-        <button className="secondary" onClick={() => open("update", bill)}>{t("Edit reserve")}</button>
-        <>
-          <button className="secondary" onClick={() => open("fund", bill)}>{t("Set aside")}</button>
-          <button onClick={() => open("pay", bill)}>{t("Record payment")}</button>
-        </>
-        {Number(bill.funded) > 0 && <button className="secondary" onClick={() => open("free", bill)}>{t("Free Reserve")}</button>}
-      </div>
+      <strong className="amount">{bill.plan.target && !bill.payment
+        ? t("%1 of %2 set aside", format(bill.funded), format(bill.plan.target))
+        : t("%1 set aside", format(bill.funded))}</strong>
+      <ActionMenu id={`reserve-menu-${slot}`} labelId={`reserve-name-${slot}`}>
+        <button type="button" role="menuitem" onClick={() => open("update", bill)}>{t("Edit reserve")}</button>
+        <button type="button" role="menuitem" onClick={() => open("fund", bill)}>{t("Set aside")}</button>
+        {Number(bill.funded) > 0 && <button type="button" role="menuitem" onClick={() => open("free", bill)}>{t("Free Reserve")}</button>}
+        {bill.payment && <button type="button" role="menuitem" onClick={() => onPayment(bill.payment)}>{t("Open transaction")}</button>}
+        {bill.payments?.slice(1).map(id => <button key={id} type="button" role="menuitem" onClick={() => onPayment(id)}>{t("Open transaction")} #{id}</button>)}
+      </ActionMenu>
     </article>;
   }
   return <section className="panel bill-reserves">
     <div className="panel-heading">
       <h2>{t("Reserves")}</h2>
-      <div className="bill-reserve-actions">
+      <div className="reserve-toolbar">
         <button className="secondary" onClick={() => onAllocate()}>{t("Set money aside")}</button>
         <button disabled={!data} onClick={() => open("create")}>{t("New reserve")}</button>
       </div>
     </div>
     {error && !editor && <p role="alert">{error}</p>}
-    {active.map(billRow)}
+    {active.map((bill, index) => billRow(bill, `active-${index}`))}
     {data && !active.length && <p>{t("No bills to fund.")}</p>}
-    {legacyFunds.filter(fund => !data?.bills.some(bill => bill.account === fund.account)).map(fund => <div className="list-row" key={fund.account}>
-      <div><h3>{fund.display_name || fund.account}</h3><small>{label(fund.home)}</small></div>
-      <strong>{fund.balance.formatted}</strong>
-      <div className="bill-reserve-actions">
-        <button className="secondary" onClick={() => onAllocate(fund)}>{t("Set aside")}</button>
-        <button className="secondary" onClick={() => open("create", {
+    {legacyFunds.filter(fund => !data?.bills.some(bill => bill.account === fund.account)).map((fund, index) => <article className="reserve-row" key={fund.account}>
+      <div className="reserve-main">
+        <h3 id={`reserve-name-legacy-${index}`}>{fund.display_name || fund.account}</h3>
+        <small>{label(fund.home)}</small>
+      </div>
+      <strong className="amount">{fund.balance.formatted}</strong>
+      <ActionMenu id={`reserve-menu-legacy-${index}`} labelId={`reserve-name-legacy-${index}`}>
+        <button type="button" role="menuitem" onClick={() => onAllocate(fund)}>{t("Set aside")}</button>
+        <button type="button" role="menuitem" onClick={() => open("create", {
           home: fund.home, adopt: fund.account, plan: { name: fund.display_name || fund.account },
         })}>{t("Edit reserve")}</button>
-      </div>
-    </div>)}
+      </ActionMenu>
+    </article>)}
     {history.length > 0 && <details onToggle={event => setShowHistory(event.currentTarget.open)}>
       <summary>{t("History")}</summary>
-      {showHistory && history.map(billRow)}
+      {showHistory && history.map((bill, index) => billRow(bill, `history-${index}`))}
     </details>}
     {editor && <dialog ref={dialog} className="bookkeeping-dialog" aria-labelledby="reserve-dialog-title" onCancel={event => {
       if (busy) event.preventDefault();
@@ -236,31 +216,9 @@ export function Reserves({ api, accounts, transactions, legacyFunds, revision, o
           <label>{t("Target amount (optional)")}<input name="target" inputMode="decimal" defaultValue={entry?.plan?.target || ""} /></label>
           <label>{t("Due date (optional)")}<input name="due" type="date" defaultValue={entry?.plan?.due || ""} /></label>
         </>}
-        {["fund", "pay", "free"].includes(action) && <label>{t("Date")}{linked
-          ? <input name="date" type="date" value={linked.tx.date} readOnly />
-          : <input name="date" type="date" required defaultValue={localDate()} />}</label>}
-        {["fund", "pay"].includes(action) && <label>{t("Amount")}{linked
-          ? <input name="amount" value={linked.debit.amount.exact.slice(1)} readOnly />
-          : <input name="amount" required inputMode="decimal" autoFocus />}</label>}
+        {["fund", "free"].includes(action) && <label>{t("Date")}<input name="date" type="date" required defaultValue={localDate()} /></label>}
+        {action === "fund" && <label>{t("Amount")}<input name="amount" required inputMode="decimal" autoFocus /></label>}
         {action === "free" && preview?.details?.released && <p>{t("Return %1 to free money.", preview.details.released.formatted)}</p>}
-        {action === "pay" && <>
-          <label>{t("Category")}<select name="category" required disabled={!!linked} key={linked?.tx.id || "manual"} defaultValue={linked?.expense.account || entry.plan.category || ""}>
-            <option value="">{t("Category")}</option>
-            {categoryOptions.map(a => <option key={a.account} value={a.account}>{label(a.account)}</option>)}
-          </select></label>
-          <label>{t("Paid with")}<select name="card" disabled={!!linked} key={linked?.tx.id || "manual"}
-            defaultValue={linked?.debit.account === entry.home ? "" : linked?.debit.account || ""}><option value="">{label(entry.home)}</option>
-            {accounts.filter(a => a.kind === "revolving-debt").map(a => <option key={a.account} value={a.account}>{label(a.account)}</option>)}
-          </select></label>
-          {options.length > 8 && <label>{t("Search")}<input name="payment-search" type="search" value={paymentQuery} autoComplete="off" spellCheck={false} onChange={event => setPaymentQuery(event.target.value)} /></label>}
-          <label>{t("Link existing payment")}<select name="transaction" value={transaction}
-            onChange={event => setTransaction(event.target.value)}>
-            <option value="">{t("None")}</option>
-            {shown.map(({ tx }) => <option key={tx.id} value={tx.id}>
-              {formatReserveDate(tx.date)} · {tx.payee} {tx.memo}
-            </option>)}
-          </select></label>
-        </>}
         </fieldset>
         {preview?.cash_on_hand && <p role="status">{t("Cash on Hand")} <strong>{preview.cash_on_hand.before.formatted} → {preview.cash_on_hand.after.formatted}</strong></p>}
         {error && <p role="alert">{error}</p>}

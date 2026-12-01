@@ -330,11 +330,6 @@ msgstr "ערוך את העתודה התקציבית"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Record payment"
-msgstr "רשום את התשלום"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Free Reserve"
 msgstr "שחרר את הכספים השמורים"
 
@@ -350,16 +345,6 @@ msgstr "אין חשבונות להפריש כסף עבורם."
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 of %2 set aside"
-msgstr "%1 מתוך %2 הוקצה עבור החשבון"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "%1 set aside"
-msgstr "%1 הנח בצד"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Paid"
 msgstr "בתשלום"
 
@@ -372,6 +357,22 @@ msgstr "עבר מועד"
 #, kde-format
 msgid "Due %1"
 msgstr "התשלום %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "%1 מתוך %2 הוקצה עבור החשבון"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 הנח בצד"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is a fund"
+msgid "Set aside for %1"
+msgstr "הפרשה ל־%1"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -412,16 +413,6 @@ msgstr "תאריך"
 #, kde-format
 msgid "Amount"
 msgstr "סכום"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "שולם באמצעות"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Link existing payment"
-msgstr "קשר תשלום קיים"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -571,12 +562,6 @@ msgstr "פנוי"
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "כסף שהוקצה לתשלומי כרטיסי אשראי"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a fund"
-msgid "Set aside for %1"
-msgstr "הפרשה ל־%1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -1949,6 +1934,11 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — בדרך כלל %2, בפעם האחרונה %3"
 
+#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "שולם באמצעות"
+
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -3092,6 +3082,14 @@ msgstr "התאמה לעסקה %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "בקשות שנותרו היום: %1"
+
+#, kde-format
+#~ msgid "Record payment"
+#~ msgstr "רשום את התשלום"
+
+#, kde-format
+#~ msgid "Link existing payment"
+#~ msgstr "קשר תשלום קיים"
 
 #, kde-format
 #~ msgid "Stop recurring reserve"

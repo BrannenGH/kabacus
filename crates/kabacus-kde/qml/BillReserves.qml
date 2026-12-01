@@ -19,7 +19,6 @@ Item {
     readonly property var managedAccounts: bills.map(bill => bill.account)
     readonly property var categories: (reserveData?.accounts || []).filter(a => a.kind === "expense")
     readonly property var homes: (reserveData?.accounts || []).filter(a => a.kind === "money")
-    readonly property var cards: (reserveData?.accounts || []).filter(a => a.kind === "revolving-debt")
     readonly property var optionalCategories: [{ account: "", display_name: i18n("None") }].concat(categories)
     readonly property string today: reserveData?.today || Qt.formatDate(new Date(), "yyyy-MM-dd")
     readonly property string shortDateFormat: Qt.locale().dateFormat(Locale.ShortFormat).replace(/\byy\b/g, "yyyy")
@@ -27,7 +26,6 @@ Item {
         create: i18n("New reserve"),
         update: i18n("Edit reserve"),
         fund: i18n("Set aside"),
-        pay: i18n("Record payment"),
         free: i18n("Free Reserve")
     })
 
@@ -59,11 +57,8 @@ Item {
         date.text = displayDate(today)
         amount.text = ""
         home.currentIndex = Math.max(0, homes.findIndex(a => a.account === entry?.home))
-        const options = action === "pay" ? categories : optionalCategories
-        category.currentIndex = options.findIndex(a => a.account === entry?.plan?.category)
-        if (category.currentIndex < 0 && action !== "pay") category.currentIndex = 0
-        paidWith.currentIndex = 0
-        existing.currentIndex = 0
+        category.currentIndex = optionalCategories.findIndex(a => a.account === entry?.plan?.category)
+        if (category.currentIndex < 0) category.currentIndex = 0
         editor.open()
     }
 
@@ -88,85 +83,100 @@ Item {
         Repeater {
             model: root.bills.filter(bill => history.checked || !bill.payment || Number(bill.funded) !== 0)
                 .sort((a, b) => (a.plan.due || a.month || "9999").localeCompare(b.plan.due || b.month || "9999"))
-            delegate: Kirigami.AbstractCard {
-                id: billCard
+            delegate: ColumnLayout {
+                id: billRow
                 required property var modelData
                 readonly property var bill: modelData
                 Layout.fillWidth: true
-                contentItem: ColumnLayout {
-                    spacing: Kirigami.Units.smallSpacing
-                    RowLayout {
+                spacing: Kirigami.Units.smallSpacing
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.minimumHeight: root.app.narrow ? 48 : implicitHeight
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        Kirigami.Heading {
+                        spacing: 0
+                        Controls.Label {
                             Layout.fillWidth: true
-                            level: 3
-                            wrapMode: Text.Wrap
-                            text: billCard.bill.plan.name
+                            text: billRow.bill.plan.name
+                            font.bold: true
+                            elide: Text.ElideRight
                         }
                         Controls.Label {
-                            font.bold: true
+                            Layout.fillWidth: true
                             wrapMode: Text.Wrap
-                            text: billCard.bill.plan.target && !billCard.bill.payment
-                                ? i18n("%1 of %2 set aside", root.money(billCard.bill.funded), root.money(billCard.bill.plan.target))
-                                : i18n("%1 set aside", root.money(billCard.bill.funded))
+                            font: Kirigami.Theme.smallFont
+                            color: Kirigami.Theme.disabledTextColor
+                            text: [root.monthLabel(billRow.bill.month), root.accountName(billRow.bill.home),
+                                billRow.bill.plan.category ? root.accountName(billRow.bill.plan.category) : "",
+                                billRow.bill.payment ? i18n("Paid") : billRow.bill.plan.due ? (billRow.bill.plan.due < root.today ? i18n("Overdue") + " · " : "") + i18n("Due %1", root.displayDate(billRow.bill.plan.due)) : ""]
+                                .filter(Boolean).join(" · ")
+                        }
+                        Controls.ProgressBar {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Kirigami.Units.smallSpacing
+                            visible: !!billRow.bill.plan.target && !billRow.bill.payment
+                            to: Number(billRow.bill.plan.target) || 1
+                            value: Math.max(0, Math.min(to, Number(billRow.bill.funded)))
+                            Accessible.name: i18n("Set aside")
                         }
                     }
                     Controls.Label {
-                        Layout.fillWidth: true
+                        font.bold: true
+                        horizontalAlignment: Text.AlignRight
                         wrapMode: Text.Wrap
-                        text: [root.monthLabel(billCard.bill.month), root.accountName(billCard.bill.home),
-                            billCard.bill.plan.category ? root.accountName(billCard.bill.plan.category) : "",
-                            billCard.bill.payment ? i18n("Paid") : billCard.bill.plan.due ? (billCard.bill.plan.due < root.today ? i18n("Overdue") + " · " : "") + i18n("Due %1", root.displayDate(billCard.bill.plan.due)) : ""]
-                            .filter(Boolean).join(" · ")
+                        Layout.maximumWidth: root.width * 0.42
+                        text: billRow.bill.plan.target && !billRow.bill.payment
+                            ? i18n("%1 of %2 set aside", root.money(billRow.bill.funded), root.money(billRow.bill.plan.target))
+                            : i18n("%1 set aside", root.money(billRow.bill.funded))
                     }
-                    Controls.ProgressBar {
-                        Layout.fillWidth: true
-                        visible: !!billCard.bill.plan.target && !billCard.bill.payment
-                        to: Number(billCard.bill.plan.target) || 1
-                        value: Math.max(0, Math.min(to, Number(billCard.bill.funded)))
-                        Accessible.name: i18n("Set aside")
-                    }
-                    Flow {
-                        Layout.fillWidth: true
-                        spacing: Kirigami.Units.smallSpacing
-                        Controls.Button {
-                            text: root.titles.update
-                            enabled: root.app.canWrite
-                            onClicked: root.open("update", billCard.bill)
-                        }
-                        Controls.Button {
-                            text: root.titles.fund
-                            enabled: root.app.canWrite
-                            onClicked: root.open("fund", billCard.bill)
-                        }
-                        Controls.Button {
-                            text: root.titles.pay
-                            enabled: root.app.canWrite
-                            onClicked: root.open("pay", billCard.bill)
-                        }
-                        Controls.Button {
-                            text: i18n("Open transaction")
-                            visible: !!billCard.bill.payment
-                            enabled: root.app.canWrite
-                            onClicked: root.app.openEdit(String(billCard.bill.payment), "edit")
-                        }
-                        Repeater {
-                            model: (billCard.bill.payments || []).slice(1)
-                            delegate: Controls.Button {
-                                required property var modelData
-                                text: i18n("Open transaction") + " #" + modelData
+                    Controls.ToolButton {
+                        id: actions
+                        Layout.minimumHeight: root.app.narrow ? 48 : implicitHeight
+                        Layout.minimumWidth: root.app.narrow ? 48 : implicitWidth
+                        display: Controls.AbstractButton.IconOnly
+                        icon.name: "overflow-menu"
+                        text: i18nc("%1 is a fund", "Set aside for %1", billRow.bill.plan.name)
+                        Accessible.name: text
+                        onClicked: actionMenu.open()
+                        Controls.Menu {
+                            id: actionMenu
+                            y: actions.height
+                            Controls.MenuItem {
+                                text: root.titles.update
                                 enabled: root.app.canWrite
-                                onClicked: root.app.openEdit(String(modelData), "edit")
+                                onTriggered: root.open("update", billRow.bill)
                             }
-                        }
-                        Controls.Button {
-                            text: root.titles.free
-                            visible: Number(billCard.bill.funded) > 0
-                            enabled: root.app.canWrite
-                            onClicked: root.open("free", billCard.bill)
+                            Controls.MenuItem {
+                                text: root.titles.fund
+                                enabled: root.app.canWrite
+                                onTriggered: root.open("fund", billRow.bill)
+                            }
+                            Controls.MenuItem {
+                                text: root.titles.free
+                                visible: Number(billRow.bill.funded) > 0
+                                enabled: root.app.canWrite
+                                onTriggered: root.open("free", billRow.bill)
+                            }
+                            Controls.MenuItem {
+                                text: i18n("Open transaction")
+                                visible: !!billRow.bill.payment
+                                onTriggered: root.app.openEdit(String(billRow.bill.payment), "edit")
+                            }
+                            Instantiator {
+                                model: (billRow.bill.payments || []).slice(1)
+                                delegate: Controls.MenuItem {
+                                    required property var modelData
+                                    text: i18n("Open transaction") + " #" + modelData
+                                    onTriggered: root.app.openEdit(String(modelData), "edit")
+                                }
+                                onObjectAdded: function(index, object) { actionMenu.insertItem(index + 4, object) }
+                                onObjectRemoved: function(index, object) { actionMenu.removeItem(object) }
+                            }
                         }
                     }
                 }
+                Kirigami.Separator { Layout.fillWidth: true }
             }
         }
 
@@ -178,8 +188,6 @@ Item {
                 visible: root.bills.some(bill => bill.payment && Number(bill.funded) === 0)
             }
         }
-
-
     }
 
     Controls.Dialog {
@@ -198,8 +206,7 @@ Item {
         property int ticket: -1
         property string asked: ""
         readonly property bool plan: action === "create" || action === "update"
-        readonly property bool paying: action === "pay"
-        readonly property bool transaction: paying || action === "fund" || action === "free"
+        readonly property bool transaction: action === "fund" || action === "free"
 
         function draft() {
             let op = { action: action, id: entry?.id }
@@ -210,10 +217,7 @@ Item {
                     due: root.inputDate(due.text), category: category.currentValue || null }
             } else if (transaction) {
                 op.date = root.inputDate(date.text)
-                op.amount = amount.text
-                op.category = category.currentValue
-                op.card = paidWith.currentValue || null
-                op.transaction = existing.currentIndex > 0 ? Number(existing.currentValue) : null
+                if (action === "fund") op.amount = amount.text
             }
             return { kind: "reserve", operation: op }
         }
@@ -254,11 +258,11 @@ Item {
                     onActivated: editor.preview = null
                     Accessible.name: i18n("Account")
                 }
-                Controls.Label { visible: editor.plan || editor.paying; text: i18n("Category") }
+                Controls.Label { visible: editor.plan; text: i18n("Category") }
                 Controls.ComboBox {
                     id: category
-                    visible: editor.plan || editor.paying; Layout.fillWidth: true
-                    model: editor.paying ? root.categories : root.optionalCategories
+                    visible: editor.plan; Layout.fillWidth: true
+                    model: root.optionalCategories
                     textRole: "display_name"; valueRole: "account"
                     onActivated: editor.preview = null
                     Accessible.name: i18n("Category")
@@ -278,38 +282,11 @@ Item {
                 }
                 Controls.Label { visible: editor.transaction; text: i18n("Date") }
                 Controls.TextField { id: date; visible: editor.transaction; Layout.fillWidth: true; onTextEdited: editor.preview = null; Accessible.name: i18n("Date") }
-                Controls.Label { visible: editor.action === "fund" || editor.paying; text: i18n("Amount") }
+                Controls.Label { visible: editor.action === "fund"; text: i18n("Amount") }
                 Controls.TextField {
-                    id: amount; visible: editor.action === "fund" || editor.paying
+                    id: amount; visible: editor.action === "fund"
                     Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly
                     onTextEdited: editor.preview = null; Accessible.name: i18n("Amount")
-                }
-                Controls.Label { visible: editor.paying; text: i18n("Paid with") }
-                Controls.ComboBox {
-                    id: paidWith; visible: editor.paying; Layout.fillWidth: true
-                    model: [{ account: "", display_name: root.accountName(editor.entry?.home || "") }].concat(root.cards)
-                    textRole: "display_name"; valueRole: "account"; onActivated: editor.preview = null
-                    Accessible.name: i18n("Paid with")
-                }
-                Controls.Label { visible: editor.paying; text: i18n("Link existing payment") }
-                Controls.ComboBox {
-                    id: existing
-                    visible: editor.paying; Layout.fillWidth: true
-                    textRole: "label"; valueRole: "id"; Accessible.name: i18n("Link existing payment")
-                    model: [{ id: "", label: i18n("None") }].concat((root.reserveData?.transactions || []).map(tx => {
-                        const posting = tx.postings.find(p => p.amount.exact.startsWith("-")
-                            && (p.account === editor.entry?.home || root.cards.some(card => card.account === p.account)))
-                        return posting ? { id: tx.id, label: root.displayDate(tx.date) + " · " + tx.payee, date: tx.date, posting: posting } : null
-                    }).filter(Boolean))
-                    onActivated: {
-                        editor.preview = null
-                        if (currentIndex === 0) return
-                        const tx = model[currentIndex]
-                        date.text = root.displayDate(tx.date)
-                        amount.text = tx.posting.amount.exact.slice(1)
-                        paidWith.currentIndex = tx.posting.account === editor.entry.home ? 0
-                            : 1 + root.cards.findIndex(card => card.account === tx.posting.account)
-                    }
                 }
                 Controls.Label {
                     Layout.fillWidth: true; visible: editor.action === "free" && !!editor.preview; wrapMode: Text.Wrap
