@@ -1422,18 +1422,20 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
   contain-intrinsic-size: auto 72px;
 }
 .reserve-main { min-width: 0; }
-.reserve-row h3 { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-.reserve-row small { display: block; }
+.reserve-row h3 { font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.reserve-row small { display: block; font-size: 12px; line-height: 1.3; }
 .reserve-row .amount {
   display: block;
   min-width: 0;
   width: 100%;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.25;
   text-align: end;
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.reserve-row progress { display: block; width: 100%; height: 4px; margin-top: 6px; accent-color: var(--accent); }
+.reserve-row progress { display: block; width: 100%; height: 4px; margin-top: 4px; accent-color: var(--accent); }
 .reserve-row .overdue { color: var(--attention-fg); }
 .reserve-menu-button {
   display: grid;
@@ -1473,6 +1475,8 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
   .reserve-row {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "main menu" "amount amount";
+    gap: 2px 8px;
+    padding: 6px 4px 6px 12px;
   }
   .reserve-main { grid-area: main; }
   .reserve-row .amount { grid-area: amount; width: auto; text-align: start; }

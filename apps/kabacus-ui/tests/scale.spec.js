@@ -126,10 +126,11 @@ test("hundreds of reserves and thousands of transactions stay usable", async ({ 
   expect(clipped).toBe(true);
 
   await page.locator('[data-destination="Funds"]:visible').click();
-  await page.getByRole("button", { name: "Record payment", exact: true }).click();
-  await expect(page.locator('select[name="transaction"] option')).toHaveCount(9);
-  await page.getByRole("dialog").getByLabel("Search").fill("Receipt 1001");
-  await expect(page.locator('select[name="transaction"] option', { hasText: "Receipt 1001" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Record payment", exact: true })).toHaveCount(0);
+  await page.locator(".reserve-row").first().getByRole("button").click();
+  await expect(page.getByRole("menuitem", { name: "Set aside" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Edit reserve" })).toBeVisible();
+  await page.keyboard.press("Escape");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.keyboard.press("Escape");

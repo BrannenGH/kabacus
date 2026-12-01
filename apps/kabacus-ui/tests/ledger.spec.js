@@ -1486,7 +1486,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     test("reserves name their bank account", async ({ page }) => {
       await setup(page);
       await page.locator('[data-destination="Funds"]:visible').click();
-      const row = page.locator(".list-row").filter({ hasText: "Travel" });
+      const row = page.locator(".reserve-row").filter({ hasText: "Travel" });
       await expect(row.locator("small")).toHaveText("Checking");
     });
     test("activity shows when a change was made in local time", async ({ page }) => {
