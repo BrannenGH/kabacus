@@ -42,6 +42,15 @@ Kirigami.ScrollablePage {
 
     // The search as last settled (typing waits 300 ms).
     property bool searchOpen: false
+    function openSearch() {
+        searchOpen = true
+        Qt.callLater(() => search.forceActiveFocus())
+    }
+    function closeSearch() {
+        search.clear()
+        query = ""
+        searchOpen = false
+    }
     property string query: ""
     property Fetch fetch: Fetch {
         ledger: page.ledger

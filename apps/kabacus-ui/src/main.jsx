@@ -71,6 +71,7 @@ export function App({ auth, book, onFileAction, deployment }) {
       }
       setForm(null); setOperationForm(null); setChooser(false); setBookMenu(false);
       setPage(event.state.page); setOpenedAccount(event.state.account); setRegisterOpen(event.state.registerOpen);
+      setPhoneSearch(false); setRegisterQuery("");
     };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
@@ -167,6 +168,7 @@ export function App({ auth, book, onFileAction, deployment }) {
         if (form?.checkValidity()) { event.preventDefault(); form.requestSubmit(); }
         return;
       }
+      if (document.querySelector(".workspace-dialog[open]")) return;
       const native=!!window.__TAURI_INTERNALS__;
       if(native&&(event.ctrlKey||event.metaKey)&&/^[1-9]$/.test(event.key)){event.preventDefault();go(destinations[Number(event.key)-1]);return;}
       if((event.ctrlKey||event.metaKey)&&event.key===","){event.preventDefault();go("Settings");return;}
@@ -271,13 +273,22 @@ export function App({ auth, book, onFileAction, deployment }) {
     <div className="shell">
       {phone && <header className="phone-appbar">
         {registerOpen || ["Loans", "People", "Reports", "Activity", "Recurring", "Settings"].includes(page)
-          ? <><button className="quiet" aria-label={t("Back")} onClick={() => history.back()}><Icon name="Back" /></button><strong>{registerOpen ? registerTitle : t(pageLabels[page])}</strong></>
+          ? <><button className="quiet" aria-label={t("Back")} title={t("Back")} onClick={() => history.back()}><Icon name="Back" /></button><strong>{registerOpen ? registerTitle : t(pageLabels[page])}</strong></>
           : deployment
             ? <span className="phone-books-name deployment-brand"><img className="brand-icon" src={deployment.logo || icon} alt="" /><span>{deployment.name}</span></span>
             : <button className="quiet phone-books-name" aria-haspopup="dialog" onClick={() => setBookMenu(true)}><span>{book?.name || "Kabacus"}</span><Icon name="Chevron" /></button>}
-        <button className="quiet" aria-label={t("Search")} onClick={() => { if (page !== "Register") navigate("Register"); setPhoneSearch(!phoneSearch); }}><Icon name="Search" /></button>
+        <button className="quiet" aria-label={t("Search")} title={t("Search")} aria-expanded={phoneSearch && page === "Register"} onClick={() => {
+          if (!registerOpen || page !== "Register") {
+            if (keepsUnsavedChange()) return;
+            openRegister("");
+            setPhoneSearch(true);
+          } else {
+            if (phoneSearch) setRegisterQuery("");
+            setPhoneSearch(!phoneSearch);
+          }
+        }}><Icon name="Search" /></button>
         {/* A native popover closes on Esc, a tap outside or a choice. */}
-        <button className="quiet overflow-button" aria-label={t("More")} popoverTarget="phone-overflow"><Icon name="Overflow" /></button>
+        <button className="quiet overflow-button" aria-label={t("More")} title={t("More")} popoverTarget="phone-overflow"><Icon name="Overflow" /></button>
         <div id="phone-overflow" className="phone-overflow" popover="auto" onClick={(event) => { if (event.target.closest("button")) event.currentTarget.hidePopover(); }}>
           <button className="quiet" data-action="refresh" onClick={refresh}>{t("Refresh")}</button>
           {registerOpen && data?.accounts.some(item => item.account === openedAccount && !item.synthetic && ["money", "revolving-debt"].includes(item.kind)) && <button className="quiet" disabled={!!error || loading} onClick={() => setOperationForm({kind: "statement-import", account: openedAccount})}>{t("Import statement…")}</button>}
@@ -286,7 +297,7 @@ export function App({ auth, book, onFileAction, deployment }) {
           {!deployment && <button className="quiet" onClick={() => setBookMenu(true)}>{t("Books")}</button>}
         </div>
       </header>}
-      {phone && phoneSearch && <div className="phone-search"><input type="search" name="search" autoComplete="off" spellCheck={false} aria-label={t("Search")} placeholder={t("Search payee, memo, account")} value={registerQuery} onChange={e => setRegisterQuery(e.target.value)} autoFocus /></div>}
+      {phone && phoneSearch && page === "Register" && <div className="phone-search"><input type="search" name="search" autoComplete="off" spellCheck={false} aria-label={t("Search")} placeholder={t("Search payee, memo, account")} value={registerQuery} onChange={e => setRegisterQuery(e.target.value)} autoFocus /></div>}
       {phone && bookMenu && <BooksSheet book={book} onClose={() => setBookMenu(false)} onAction={id => {setBookMenu(false); onFileAction?.(id);}} />}
       {!phone && <>
       <aside>
@@ -296,7 +307,7 @@ export function App({ auth, book, onFileAction, deployment }) {
           <img className="brand-icon" src={icon} alt="" /><span>{book?.name || "Kabacus"}<small>{book?.filename || location.host}</small></span><Icon name="Chevron" />
         </button>}
         {bookMenu && <div className="book-menu" role="menu">{[
-          ["new-window", "New Window", "Ctrl+Shift+N"], ["new", "New Books…", ""], ["open", "Open Books…", "Ctrl+O"], ["recent", "Open Recent", ""], ["save-copy", "Save a Copy As…", "Ctrl+Shift+S"], ["close", "Close Window", "Ctrl+Shift+W"], ["connect", "Connect to a Server…", ""], ["quit", "Quit", "Ctrl+Q"]
+          ["new-window", "New Window", "Ctrl+Shift+N"], ["new", "New Books…", ""], ["open", "Open Books…", "Ctrl+O"], ["recent", "Open Recent", ""], ["save-copy", "Save a Copy As…", "Ctrl+Shift+S"], ["close", "Close Window", "Ctrl+Shift+W"], ["connect", "Connect to a Server…", ""]
         ].map(([id, label, key]) => <button role="menuitem" key={id} onClick={() => { setBookMenu(false); onFileAction?.(id); }}>{t(label)}{key && <Key>{key}</Key>}</button>)}</div>}
         <div className="nav-spacer" />
         <nav aria-label={t("Go")}>
@@ -505,7 +516,7 @@ export function App({ auth, book, onFileAction, deployment }) {
       </div>
       {phone && <>
         <nav className="phone-tabs" aria-label={t("Go")}>{["Overview", "Register", "Funds", "Cards", "More"].map(item => <button key={item} data-destination={item} aria-label={t(item === "More" ? "More" : pageLabels[item])} aria-current={(item === page || (item === "More" && ["Loans", "People", "Reports", "Activity", "Recurring", "Settings"].includes(page))) ? "page" : undefined} onClick={() => go(item)}><Icon name={item} /><span>{t(item === "More" ? "More" : pageLabels[item])}</span></button>)}</nav>
-        {!["More", "Reports", "Activity", "Recurring", "Settings"].includes(page) && <button className="phone-fab" aria-label={t("Add")} disabled={!data || loading || !!error} onClick={beginAdd}><Icon name="Add" /></button>}
+        {!["More", "Reports", "Activity", "Recurring", "Settings"].includes(page) && <button className="phone-fab" aria-label={t("Add")} title={t("Add")} disabled={!data || loading || !!error} onClick={beginAdd}><Icon name="Add" /></button>}
       </>}
       {chooser && data?.commands?.add && <AddChooser commands={data.commands.add} onChoose={choose} onClose={() => setChooser(false)} />}
       {operationForm && (

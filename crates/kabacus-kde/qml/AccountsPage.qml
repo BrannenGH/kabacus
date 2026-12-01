@@ -22,6 +22,7 @@ Kirigami.ScrollablePage {
     readonly property var tokens: Theme.of(Kirigami.Theme.backgroundColor)
     // An account to open right away (from an Overview warning).
     property string open: ""
+    property bool searchOnOpen: false
     // `null`: nothing chosen yet; "" is the all-transactions entry.
     property var selected: null
     property Fetch fetch: Fetch { ledger: page.ledger; view: "accounts"; owner: page }
@@ -43,7 +44,12 @@ Kirigami.ScrollablePage {
     }
 
     Component.onCompleted: {
-        if (open !== "") {
+        if (searchOnOpen) {
+            Qt.callLater(() => {
+                selected = ""
+                app.showRegister("", allTransactions.text).openSearch()
+            })
+        } else if (open !== "") {
             selected = open
             app.showRegister(open, open)
         }

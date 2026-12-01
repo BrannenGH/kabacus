@@ -75,11 +75,38 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             RowLayout {
                 anchors.fill: parent
+                spacing: Kirigami.Units.mediumSpacing
                 // Arrows point the way the language reads: mirrored, the
                 // previous month is to the right.
-                Controls.ToolButton { Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight; Layout.minimumWidth: page.app.narrow ? 48 : implicitWidth; icon.name: (page.LayoutMirroring.enabled ? "go-next" : "go-previous"); text: i18n("Previous month"); display: Controls.AbstractButton.IconOnly; onClicked: page.step(-1) }
+                Controls.ToolButton {
+                    Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
+                    Layout.minimumWidth: page.app.narrow ? 48 : implicitWidth
+                    icon.name: page.LayoutMirroring.enabled ? "go-next" : "go-previous"
+                    text: i18n("Previous month")
+                    Accessible.name: text
+                    Controls.ToolTip.text: text
+                    Controls.ToolTip.visible: hovered || visualFocus
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    icon.width: Kirigami.Units.iconSizes.smallMedium
+                    icon.height: icon.width
+                    display: Controls.AbstractButton.IconOnly
+                    onClicked: page.step(-1)
+                }
                 Controls.Label { text: page.monthName; font.bold: true; horizontalAlignment: Text.AlignHCenter; Layout.fillWidth: true }
-                Controls.ToolButton { Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight; Layout.minimumWidth: page.app.narrow ? 48 : implicitWidth; icon.name: (page.LayoutMirroring.enabled ? "go-previous" : "go-next"); text: i18n("Next month"); display: Controls.AbstractButton.IconOnly; onClicked: page.step(1) }
+                Controls.ToolButton {
+                    Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
+                    Layout.minimumWidth: page.app.narrow ? 48 : implicitWidth
+                    icon.name: page.LayoutMirroring.enabled ? "go-previous" : "go-next"
+                    text: i18n("Next month")
+                    Accessible.name: text
+                    Controls.ToolTip.text: text
+                    Controls.ToolTip.visible: hovered || visualFocus
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    icon.width: Kirigami.Units.iconSizes.smallMedium
+                    icon.height: icon.width
+                    display: Controls.AbstractButton.IconOnly
+                    onClicked: page.step(1)
+                }
             }
         }
         Controls.TabBar {

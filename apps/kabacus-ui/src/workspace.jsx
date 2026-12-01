@@ -12,29 +12,16 @@ const invoke=(command,args)=>window.__TAURI_INTERNALS__.invoke(command,args);
 const localAuth={signedIn:true,identity:"",token:async()=>null};
 export function Workspace({Application,hosted}){
  const [book,setBook]=useState(null),[recent,setRecent]=useState([]),[dialog,setDialog]=useState(null),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[settings,setSettings]=useState({reopen:true,automation:false,control_port:7979}),[activity,setActivity]=useState(null);
- useDialogHistory({ active: !!dialog, busy, onClose: () => { setDialog(null); setError(""); setNotice(""); } });
- useEffect(() => {
-  if (!dialog) return;
-  const onKey = (event) => {
-    const root = document.querySelector(".workspace-dialog");
-    if (!root || document.querySelector("dialog[open]")) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      setDialog(null); setError(""); setNotice("");
-      return;
-    }
-    if (event.key !== "Tab") return;
-    const items = [...root.querySelectorAll("button, input, select, textarea, a[href]")].filter(item => !item.disabled && item.tabIndex !== -1);
-    const first = items[0], last = items.at(-1);
-    if (!first) return;
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-  };
-  window.addEventListener("keydown", onKey);
-  return () => window.removeEventListener("keydown", onKey);
- }, [dialog]);
  const [nativeSignedIn,setNativeSignedIn]=useState(true);
  const previous=useRef(null);
+ const modal = useRef(null);
+ const dismissDialog = () => { modal.current?.close(); setDialog(null); setError(""); setNotice(""); };
+ useDialogHistory({ active: !!dialog, busy, onClose: dismissDialog });
+ useEffect(() => {
+   if (!modal.current || modal.current.open) return;
+   modal.current.showModal();
+   modal.current.querySelector("[data-autofocus]")?.focus();
+ }, [dialog]);
  const input=useRef(),windowId=useRef(window.__KABACUS_WINDOW_ID__||((window.opener&&performance.getEntriesByType("navigation")[0]?.type!=="reload")?crypto.randomUUID():sessionStorage.getItem("kabacus.window"))||crypto.randomUUID());
  const channel=useRef();
  useEffect(()=>{if(native()||!window.BroadcastChannel)return;const bus=new BroadcastChannel("kabacus-windows");channel.current=bus;bus.onmessage=e=>{if(e.data.type==="focus"&&e.data.book===book?.id&&e.data.window!==windowId.current){bus.postMessage({type:"present",request:e.data.request,book:book.id});window.focus();}};return()=>{channel.current=null;bus.close();};},[book?.id]);
@@ -112,7 +99,7 @@ export function Workspace({Application,hosted}){
    invoke("configure_menu",{labels:Object.fromEntries([["file","File"],["new-window","New Window"],["new","New Books…"],["open","Open Books…"],["recent","Open Recent"],["save-copy","Save a Copy As…"],["close","Close Window"],["connect","Connect to a Server…"],["quit","Quit"]].map(([id,label])=>[id,t(label)]))}).catch(()=>{});
    const action=e=>fileAction(e.detail).catch(e=>setError(String(e.message||e)));const quit=()=>{invoke("approve_quit",{approved:!keepsUnsavedChange()}).catch(e=>setError(String(e.message||e)));};window.addEventListener("kabacus-file-action",action);window.addEventListener("kabacus-quit-check",quit);return()=>{window.removeEventListener("kabacus-file-action",action);window.removeEventListener("kabacus-quit-check",quit);};
  },[book]);
- useEffect(()=>{const keyboard=e=>{if(!(e.ctrlKey||e.metaKey))return;const key=e.key.toLowerCase();let action;if(key==="o")action="open";if(e.shiftKey&&key==="n")action="new-window";if(e.shiftKey&&key==="s")action="save-copy";if(e.shiftKey&&key==="w")action="close";if(key==="q")action="quit";if(action){e.preventDefault();fileAction(action).catch(e=>setError(String(e.message||e)));}};window.addEventListener("keydown",keyboard);return()=>window.removeEventListener("keydown",keyboard);},[book]);
+ useEffect(()=>{const keyboard=e=>{if(modal.current?.open||!(e.ctrlKey||e.metaKey))return;const key=e.key.toLowerCase();let action;if(key==="o")action="open";if(e.shiftKey&&key==="n")action="new-window";if(e.shiftKey&&key==="s")action="save-copy";if(e.shiftKey&&key==="w")action="close";if(key==="q")action="quit";if(action){e.preventDefault();fileAction(action).catch(e=>setError(String(e.message||e)));}};window.addEventListener("keydown",keyboard);return()=>window.removeEventListener("keydown",keyboard);},[book]);
  async function setup(event){event.preventDefault();const form=Object.fromEntries(new FormData(event.currentTarget));setBusy(true);setError("");try{
   if(native()){const metadata=await invoke("new_books",{path:dialog.path,name:form.name,currency:form.currency,account:form.account});current(metadata,new NativeApi());}
   else{const api=await BrowserApi.create({...form,handle:dialog.handle});current({id:api.record.id,name:form.name,filename:api.record.filename,local:true,location:dialog.handle?api.record.filename:t("Browser storage"),source:{kind:"browser",id:api.record.id}},api);}
@@ -125,15 +112,15 @@ export function Workspace({Application,hosted}){
  }catch(e){setError(String(e.message||e));}}
  return <>
   <input ref={input} hidden type="file" accept=".kabacus" onChange={async e=>{const file=e.target.files[0];e.target.value="";if(file)try{const api=await importFile(file);await open(api.record);}catch(e){setError(String(e.message||e));}}}/>
-  {book?<Application key={book.id||book.name} auth={!book.local&&hosted?hosted:!book.local&&native()?{...localAuth,signedIn:nativeSignedIn,identity:book.location,signOut:book.oauth===false?undefined:async()=>{await invoke("sign_out");setNativeSignedIn(false);},signIn:async()=>{const source=book.source;const metadata=await invoke("connect_server",{origin:source.url,privateCa:source.private_ca||""});current(metadata,new NativeApi(),book.state);}}:localAuth} book={{...book,activity,recent,openRecent:open,settings,onSettings:async change=>{const state={...settings,...change};if(native())await invoke("save_workspace_settings",{settings:state});else await stored("state","put","workspace",state);setSettings(state);}}} onFileAction={id=>fileAction(id).catch(e=>setError(String(e.message||e)))}/>:<main className="welcome"><img src={icon} alt=""/><h1>{t("Welcome to Kabacus")}</h1><p>{t("Your books, on this computer. Every change is saved.")}</p><div className="welcome-actions"><button onClick={()=>chooseFile(true)} disabled={busy}>{t("New Books…")}</button><button className="secondary" onClick={()=>chooseFile()} disabled={busy}>{t("Open Books…")}</button><button className="quiet" onClick={()=>setDialog({kind:"connect"})}>{t("Connect to a Server…")}</button></div><h2>{t("Open Recent")}</h2>{recent.map((source,i)=><div className="recent-row" key={source.id||i}><button className="quiet" onClick={()=>open(source)}>{source.name||source.filename||source.url||source.path}</button><button className="quiet" aria-label={t("New Window")} onClick={()=>native()?invoke("new_window",{source}):window.open(`?books=${source.id}`,`kabacus-${source.id}`)}><Icon name="Window" /></button></div>)}</main>}
-  {dialog&&<div className="workspace-dialog" role="dialog" aria-modal="true" aria-labelledby="workspace-dialog-title"><div className="workspace-dialog-body"><button className="quiet close-dialog" onClick={()=>{setDialog(null);setError("");setNotice("");}}>{t("Cancel")} <Key>Esc</Key></button>
-   {dialog.kind==="new"&&<><h2 id="workspace-dialog-title">{t("New Books…")}</h2><form onSubmit={setup}><label>{t("Name")}<input name="name" defaultValue="Household" required autoFocus/></label><label>{t("Currency")}<input name="currency" defaultValue="USD" required pattern="[A-Za-z0-9]+"/></label><label>{t("First account")}<input name="account" defaultValue="assets:bank:checking" required/></label><button disabled={busy}>{t("Create books")}</button></form></>}
-   {dialog.kind==="connect"&&<><h2 id="workspace-dialog-title">{t("Connect to a Server…")}</h2><form onSubmit={connect}><label>{t("Server address")}<input name="url" type="url" placeholder="https://books.example.org" required autoFocus/></label>{native()&&<label>{t("Private CA")}<input name="ca"/></label>}<button>{t("Connect")}</button><button type="button" className="secondary" onClick={async(e)=>{const form=e.currentTarget.form;try{if(native())await invoke("test_server",{origin:form.elements.url.value,privateCa:form.elements.ca?.value||""});else{const response=await fetch(`${new URL(form.elements.url.value).origin}/version`,{signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error(response.statusText);}setError("");setNotice(t("Connected"));}catch(e){setNotice("");setError(e.name==="TypeError"||e.name==="TimeoutError"?t("Can't reach kabacus-server. Is it running?"):String(e.message||e));}}}>{t("Test connection")}</button></form></>}
+  {book?<Application key={book.id||book.name} auth={!book.local&&hosted?hosted:!book.local&&native()?{...localAuth,signedIn:nativeSignedIn,identity:book.location,signOut:book.oauth===false?undefined:async()=>{await invoke("sign_out");setNativeSignedIn(false);},signIn:async()=>{const source=book.source;const metadata=await invoke("connect_server",{origin:source.url,privateCa:source.private_ca||""});current(metadata,new NativeApi(),book.state);}}:localAuth} book={{...book,activity,recent,openRecent:open,settings,onSettings:async change=>{const state={...settings,...change};if(native())await invoke("save_workspace_settings",{settings:state});else await stored("state","put","workspace",state);setSettings(state);}}} onFileAction={id=>fileAction(id).catch(e=>setError(String(e.message||e)))}/>:<main className="welcome"><img src={icon} alt=""/><h1>{t("Welcome to Kabacus")}</h1><p>{t("Your books, on this computer. Every change is saved.")}</p><div className="welcome-actions"><button onClick={()=>chooseFile(true)} disabled={busy}>{t("New Books…")}</button><button className="secondary" onClick={()=>chooseFile()} disabled={busy}>{t("Open Books…")}</button><button className="quiet" onClick={()=>setDialog({kind:"connect"})}>{t("Connect to a Server…")}</button></div><h2>{t("Open Recent")}</h2>{recent.map((source,i)=><div className="recent-row" key={source.id||i}><button className="quiet" onClick={()=>open(source)}>{source.name||source.filename||source.url||source.path}</button><button className="quiet" aria-label={t("New Window")} title={t("New Window")} onClick={()=>native()?invoke("new_window",{source}):window.open(`?books=${source.id}`,`kabacus-${source.id}`)}><Icon name="Window" /></button></div>)}</main>}
+  {dialog&&<dialog ref={modal} className="workspace-dialog" aria-labelledby="workspace-dialog-title" onCancel={event => { event.preventDefault(); if (!busy) dismissDialog(); }}><div className="workspace-dialog-body"><button className="quiet close-dialog" disabled={busy} onClick={dismissDialog}>{t("Cancel")} <Key>Esc</Key></button>
+   {dialog.kind==="new"&&<><h2 id="workspace-dialog-title">{t("New Books…")}</h2><form onSubmit={setup}><label>{t("Name")}<input name="name" defaultValue="Household" required data-autofocus/></label><label>{t("Currency")}<input name="currency" defaultValue="USD" required pattern="[A-Za-z0-9]+"/></label><label>{t("First account")}<input name="account" defaultValue="assets:bank:checking" required/></label><button disabled={busy}>{t("Create books")}</button></form></>}
+   {dialog.kind==="connect"&&<><h2 id="workspace-dialog-title">{t("Connect to a Server…")}</h2><form onSubmit={connect}><label>{t("Server address")}<input name="url" type="url" placeholder="https://books.example.org" required data-autofocus/></label>{native()&&<label>{t("Private CA")}<input name="ca"/></label>}<button>{t("Connect")}</button><button type="button" className="secondary" onClick={async(e)=>{const form=e.currentTarget.form;try{if(native())await invoke("test_server",{origin:form.elements.url.value,privateCa:form.elements.ca?.value||""});else{const response=await fetch(`${new URL(form.elements.url.value).origin}/version`,{signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error(response.statusText);}setError("");setNotice(t("Connected"));}catch(e){setNotice("");setError(e.name==="TypeError"||e.name==="TimeoutError"?t("Can't reach kabacus-server. Is it running?"):String(e.message||e));}}}>{t("Test connection")}</button></form></>}
    {dialog.kind==="recent"&&<><h2 id="workspace-dialog-title">{t("Open Recent")}</h2>{recent.map((source,i)=><button key={i} className="recent-row quiet" onClick={()=>open(source)}>{source.name||source.filename||source.path||source.url}</button>)}</>}
    {dialog.kind==="reopen"&&<><h2 id="workspace-dialog-title">{t("Pick up where you left off")}</h2><p>{t("Allow editing again")}</p><button onClick={async()=>{const windows=dialog.windows;for(let i=0;i<windows.length;i++){const item=windows[i];if(i===0)await open(item.source?.kind==="remote"?item.source:item.bookId,item);else if(item.source?.kind==="remote")window.open(`${item.source.url}/app/?connect=1`,`kabacus-${item.source.url}`);else window.open(`?books=${item.bookId}`,`kabacus-${item.bookId}`);}}}>{t("Reopen")}</button></>}
    {notice&&<p role="status">{notice}</p>}
    {error&&<p role="alert" className="banner error">{error}</p>}
-  </div></div>}
+  </div></dialog>}
   {error&&!dialog&&<div className="save-toast" role="alert">{error}<button className="quiet" onClick={()=>setError("")}>{t("Close")}</button></div>}
  </>;
 }

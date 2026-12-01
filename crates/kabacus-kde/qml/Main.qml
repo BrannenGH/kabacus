@@ -52,7 +52,7 @@ Kirigami.ApplicationWindow {
     function newWindow(source) {
         if (deployment) return
         if (source && WindowManager.focus(source, root)) return
-        WindowManager.create({ id: "window-" + Date.now(), source: source || null, page: "Overview", account: "", selected: "", width: 1280, height: 800 })
+        WindowManager.create({ id: "window-" + Date.now(), source: source || null, page: "Overview", account: "", selected: "", width: defaultWidth, height: defaultHeight })
     }
     function openSource(source) {
         if (deployment) return
@@ -104,9 +104,11 @@ Kirigami.ApplicationWindow {
         const arg = Qt.application.arguments.find(a => a.startsWith("--size="))
         return arg ? arg.slice(7).split("x").map(Number) : null
     }
-    width: requestedSize ? requestedSize[0] : 1280
-    height: requestedSize ? requestedSize[1] : 800
-    minimumWidth: 320
+    readonly property int defaultWidth: Kirigami.Units.gridUnit * 71
+    readonly property int defaultHeight: Kirigami.Units.gridUnit * 44
+    width: requestedSize ? requestedSize[0] : defaultWidth
+    height: requestedSize ? requestedSize[1] : defaultHeight
+    minimumWidth: Kirigami.Units.gridUnit * 18
     font.pixelSize: narrow ? 16 : Kirigami.Theme.defaultFont.pixelSize
 
     property alias ledger: ledgerObject
@@ -168,7 +170,6 @@ Kirigami.ApplicationWindow {
             openSource(state.source)
             selectedAccount = state.account || ""; selectedRow = state.selected || ""
             if (state.page && state.page !== "Overview" && pages[state.page]) { leaveFor(state.page, state.page === "Accounts" ? { open: selectedAccount } : {}) }
-            showPassiveNotification(i18n("Reopened where you left off"))
         } else if (hasBooks) { pageStack.clear(); pageStack.push(overviewPage) }
         ready = true; remember()
         startControl(workspace, state)
@@ -191,7 +192,7 @@ Kirigami.ApplicationWindow {
 
     function signOut() {
         const err = ledger.signOut()
-        showPassiveNotification(err !== "" ? err : i18n("Signed out"))
+        if (err !== "") showPassiveNotification(err)
     }
 
     readonly property var pages: ({
@@ -252,7 +253,7 @@ Kirigami.ApplicationWindow {
         selectedAccount = account
         ledger.check()
         while (pageStack.depth > 1) pageStack.pop()
-        pageStack.push(registerPage, { account: account, accountName: name })
+        return pageStack.push(registerPage, { account: account, accountName: name })
     }
 
     // Reconcile is something done to one account, so it opens from that
@@ -460,7 +461,7 @@ Kirigami.ApplicationWindow {
     }
     Component {
         id: fileButton
-        Controls.ToolButton { text: root.bookSource ? root.bookSource.name : "Kabacus"; icon.name: "me.hallb.kabacus"; onClicked: filePopup.open() }
+        Controls.ToolButton { text: root.bookSource ? root.bookSource.name : "Kabacus"; icon.name: "folder-open"; onClicked: filePopup.open() }
     }
     Component {
         id: deployedDrawerBrand
@@ -632,7 +633,7 @@ Kirigami.ApplicationWindow {
             Layout.minimumHeight: 64
             RowLayout {
                 anchors.fill: parent
-                spacing: 8
+                spacing: Kirigami.Units.mediumSpacing
                 readonly property bool pushed: root.pageStack.layers.depth > 1 || root.pageStack.depth > 1 || ["Loans", "People", "Reports", "Activity", "Recurring"].includes(root.current)
                 Controls.ToolButton {
                     visible: parent.pushed
@@ -666,18 +667,31 @@ Kirigami.ApplicationWindow {
                     font.bold: true
                 }
                 Controls.ToolButton {
+                    id: searchAction
                     text: i18n("Search")
+                    Accessible.name: text
+                    Controls.ToolTip.text: text
+                    Controls.ToolTip.visible: hovered || visualFocus
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
                     icon.name: "search"
                     display: Controls.AbstractButton.IconOnly
                     implicitWidth: 48; implicitHeight: 48
                     onClicked: {
                         const register = root.pageStack.currentItem as RegisterPage
-                        if (register) register.searchOpen = !register.searchOpen
-                        else root.go("Accounts")
+                        if (register && root.pageStack.layers.depth === 1) {
+                            if (register.searchOpen) {
+                                register.closeSearch()
+                                searchAction.forceActiveFocus()
+                            } else register.openSearch()
+                        } else root.go("Accounts", { searchOnOpen: true })
                     }
                 }
                 Controls.ToolButton {
                     text: i18nc("the other destinations", "More")
+                    Accessible.name: text
+                    Controls.ToolTip.text: text
+                    Controls.ToolTip.visible: (hovered || visualFocus) && !phoneActions.visible
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
                     icon.name: "overflow-menu"
                     display: Controls.AbstractButton.IconOnly
                     implicitWidth: 48; implicitHeight: 48
@@ -849,7 +863,10 @@ Kirigami.ApplicationWindow {
         highlighted: true
         text: i18n("Add")
         display: Controls.AbstractButton.IconOnly
-        Accessible.name: i18n("Add")
+        Accessible.name: text
+        Controls.ToolTip.text: text
+        Controls.ToolTip.visible: hovered || visualFocus
+        Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
         onClicked: {
             const register = root.pageStack.currentItem as RegisterPage
             root.openChooser(register ? register.account : "")
@@ -1027,7 +1044,6 @@ Kirigami.ApplicationWindow {
         Controls.MenuItem { text: i18n("Save a Copy As…"); enabled: root.hasBooks; onTriggered: root.saveCopy() }
         Controls.MenuItem { text: i18n("Close Window"); onTriggered: root.closeWindow() }
         Controls.MenuItem { text: i18n("Connect to a Server…"); onTriggered: root.runFileAction(root.connectServer) }
-        Controls.MenuItem { text: i18n("Quit"); onTriggered: WindowManager.quit() }
     }
     Dialogs.FileDialog {
         id: openDialog

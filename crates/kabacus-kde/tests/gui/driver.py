@@ -382,6 +382,13 @@ def main():
                 fail(f"{label} offered in phone Books sheet")
         click(wait_for("close Books", lambda: find(app(), "Close", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("the Books sheet to close", lambda: not find(app(), "New Books…"))
+        goto("Overview")
+        press(wait_for("Search", lambda: find(app(), "Search", pyatspi.ROLE_PUSH_BUTTON)))
+        wait_for("focused transaction search", lambda: (
+            (field := find(app(), "Search", pyatspi.ROLE_TEXT))
+            and field.getState().contains(pyatspi.STATE_FOCUSED)
+        ))
+        goto("Transactions")
         books_loaded()
         click(wait_for("the account", lambda: find(app(), "Everyday Checking", pyatspi.ROLE_LIST_ITEM)))
         wait_for("the register", lambda: find(app(), "Everyday Checking", pyatspi.ROLE_LABEL))

@@ -29,7 +29,16 @@ Kirigami.Page {
                 required property var modelData
                 Layout.fillWidth: true
                 Controls.Button { text: recentDelegate.modelData.name; flat: true; Layout.fillWidth: true; onClicked: page.app.openSource(recentDelegate.modelData) }
-                Controls.ToolButton { text: i18n("New Window"); icon.name: "window-new"; display: Controls.AbstractButton.IconOnly; onClicked: page.app.newWindow(recentDelegate.modelData) }
+                Controls.ToolButton {
+                    text: i18n("New Window")
+                    Accessible.name: text
+                    Controls.ToolTip.text: text
+                    Controls.ToolTip.visible: hovered || visualFocus
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    icon.name: "window-new"
+                    display: Controls.AbstractButton.IconOnly
+                    onClicked: page.app.newWindow(recentDelegate.modelData)
+                }
             }
         }
     }
