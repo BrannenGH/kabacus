@@ -129,6 +129,17 @@ human pass "host trailer after the description marker" "Add the loans page" \
 Keeps the notes beside the other docs.
 <!-- CURSOR_AGENT_PR_BODY_END -->
 <div><a href=\"https://cursor.com/agents/example\">Open</a> <a href=\"https://cursor.com/background-agent?bcId=example\">Open</a></div>"
+human pass "forge badge after the description" "Move the budget notes" \
+    "Move the budget notes" \
+    '<!-- CURSOR_AGENT_PR_BODY_BEGIN -->
+Keeps the notes beside the other docs.
+<!-- CURSOR_AGENT_PR_BODY_END -->
+<div><a href="https://cursor.com/agents/bc-example"></a> <a href="https://cursor.com/background-agent?bcId=bc-example"></a></div>'
+human fail "session link in the description" "Move the budget notes" \
+    "Move the budget notes" \
+    'Notes: https://cursor.com/agents/bc-example
+<!-- CURSOR_AGENT_PR_BODY_END -->
+<div><a href="https://cursor.com/background-agent?bcId=bc-example"></a></div>'
 
 if [ "$failures" -ne 0 ]; then
     echo "$failures case(s) failed" >&2
