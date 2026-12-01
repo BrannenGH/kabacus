@@ -85,6 +85,10 @@ select {
 dialog {
   overscroll-behavior: contain;
 }
+/* iOS still scrolls the page behind a modal whose own content fits. */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
 .visually-hidden {
   position: absolute;
   width: 1px;

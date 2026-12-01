@@ -1973,6 +1973,16 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await expect(menu.getByRole("menuitem", { name: "Set aside" })).toBeVisible();
       await expect(menu.getByRole("menuitem", { name: "Edit reserve" })).toBeVisible();
       await expect(menu.getByRole("menuitem", { name: "Record payment" })).toHaveCount(0);
+      await menu.getByRole("menuitem", { name: "Edit reserve" }).click();
+      const editor = page.getByRole("dialog");
+      await expect(editor).toBeVisible();
+      // iOS scrolls the page behind a modal unless the root itself is locked;
+      // Chromium doesn't chain touch scrolls, so check the lock directly.
+      const locked = () => page.evaluate(() => [getComputedStyle(document.documentElement).overflow,
+        getComputedStyle(document.querySelector("dialog[open]") || document.body).overscrollBehaviorY]);
+      expect(await locked()).toEqual(["hidden", "contain"]);
+      await editor.getByRole("button", { name: "Cancel" }).click();
+      expect((await locked())[0]).not.toBe("hidden");
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
       const targeted = page.locator(".reserve-row", { hasText: "of 100.00 USD" }).first();
       await targeted.scrollIntoViewIfNeeded();
