@@ -153,7 +153,7 @@ Item {
                         Repeater {
                             model: (billCard.bill.payments || []).slice(1)
                             delegate: Controls.Button {
-                                required property int modelData
+                                required property var modelData
                                 text: i18n("Open transaction") + " #" + modelData
                                 enabled: root.app.canWrite
                                 onClicked: root.app.openEdit(String(modelData), "edit")

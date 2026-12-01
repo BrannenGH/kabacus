@@ -773,28 +773,6 @@ Kirigami.ApplicationWindow {
         value: root.offline ? 0.6 : 1
     }
 
-    property string bookDay: Qt.formatDate(new Date(), "yyyy-MM-dd")
-    function refreshAtDayChange(): void {
-        const currentDay = Qt.formatDate(new Date(), "yyyy-MM-dd")
-        if (bookDay !== currentDay) {
-            bookDay = currentDay
-            if (hasBooks) ledger.refresh()
-        }
-    }
-    Timer {
-        interval: 30000
-        running: root.hasBooks
-        repeat: true
-        onTriggered: root.refreshAtDayChange()
-    }
-    Connections {
-        target: Qt.application
-        function onStateChanged() {
-            if (Qt.application.state === Qt.ApplicationActive && root.hasBooks)
-                root.ledger.refresh()
-        }
-    }
-
     // Retry with backoff while offline; never queue writes.
     Timer {
         property int backoff: 2000
