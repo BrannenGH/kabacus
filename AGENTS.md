@@ -91,9 +91,15 @@ Hard rules:
   the apps, `kabacus-cli` and the server behave identically. Local and
   remote books are proven equal by one suite run against both.
 
-- **Done means proven by automated tests.** Nothing is done until the
-  full CI gate (unit, property, API, MCP, desktop GUI e2e via AT-SPI,
-  qmllint, design check, reuse lint) passes. Write the test first; a bug
+- **Done means proven by automated tests.** A pull request proves the
+  fast gate: format, clippy, qmllint, unit and property tests, the store
+  suite on SQLite and PostgreSQL, the local-and-remote books contract,
+  the web unit tests and production build, the design check, reuse lint,
+  dependency licences, and attribution. Master, a version tag, and a
+  manual run also prove the thin end-to-end set (API, MCP, desktop GUI
+  via AT-SPI, browser) and the Tauri smoke test. Package builds, the
+  server image, and the other operating systems run on master, not on a
+  pull request. Write the test first; a bug
   fix starts with a failing test. Fixtures are synthetic only; never
   commit real financial data. Synthetic still looks and feels realistic:
   plausible payees, amounts, usernames and client ids, not `foo`,
@@ -102,15 +108,18 @@ Hard rules:
 - **Testing is risk based.** accounting invariants (balanced transactions, allocations plus
   unallocated equal cash on hand) come first, with property tests. Most
   tests are unit tests with the back end in memory (an in-memory SQLite
-  store) and mocks rather than spawned processes. End-to-end tests over the
-  API and MCP stay few and realistic. PostgreSQL gets a small integration
+  store) and mocks rather than spawned processes. Prefer those. End-to-end
+  tests are a thin top: a few realistic paths over the API, MCP and the
+  two apps, not a second copy of the unit suite. When a test only restates
+  a cheaper one, keep the unit test. PostgreSQL gets a small integration
   set only. Tests may be rewritten or deleted when the behaviour they cover
   changes or they stop earning their keep.
 
 - **NOT Every Test needs to be ran locally** The amount of CPU and memory used by
   tests needs to be monitored to not be excessive. Prefer writing code and waiting
-  for the GitHub Actions CI/CD to run the full suite, only run small targeted tests
-  locally.
+  for the pull request's fast gate, and run only small targeted tests
+  locally. The long end-to-end jobs and the package builds run on master
+  after merge.
 
 - **The KDE app and the web app keep parity.** A feature, fix or screen
   that changes one changes the other in the same change, with the same

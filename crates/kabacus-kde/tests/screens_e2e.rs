@@ -2,10 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The screens' view model (views) and every form's preview-then-commit
-//! (writes) against a real kabacus-server on synthetic books with a bank
-//! account, two funds, a card with its reserve, and one card purchase
-//! missing its reserve lines.
+//! What each screen shows. Cash on hand, allocations, card payments and
+//! voiding are unit-tested in `kabacus-core` and `kabacus-service`.
 
 use kabacus_client::KabacusClient;
 use kabacus_kde::views::{self, RegisterFilter};
@@ -355,36 +353,6 @@ async fn a_card_lists_its_unreserved_transactions() {
     assert_eq!(visa.unreserved[0].missing.exact, "20.00");
 }
 
-/// Reports: the cash-flow bridge and where the money went.
-#[tokio::test]
-async fn reports_bridge_cash_on_hand_and_list_categories() {
-    let (_server, client) = books().await;
-    let (from, to) = views::month_range(2026, 9);
-    let flow = views::cash_flow(&client, &from, &to).await.unwrap();
-    assert_eq!(flow.closing.exact, "1700.00", "{flow:?}");
-    assert_eq!(flow.bars.first().unwrap().name, "Opening");
-    assert_eq!(flow.bars.last().unwrap().kind, "base");
-    assert!(flow.bars.iter().all(|b| b.lo <= b.hi && b.hi <= 1.0));
-    assert!(
-        flow.lines.iter().any(|l| l.name == "Set aside in reserves"),
-        "{:?}",
-        flow.lines
-    );
-
-    let cats = views::categories(&client, &from, &to).await.unwrap();
-    let dining = cats
-        .iter()
-        .find(|c| c.account == "expenses:dining")
-        .unwrap();
-    assert_eq!(dining.amount.exact, "20.00");
-    assert_eq!(dining.share, 1.0);
-
-    let is = views::income_statement(&client, &from, &to, true)
-        .await
-        .unwrap();
-    assert_eq!(is.expenses.exact, "20.00");
-}
-
 /// Reconcile checks without writing and says whether it matches.
 #[tokio::test]
 async fn reconcile_checks_a_statement_without_writing() {
@@ -550,126 +518,6 @@ async fn a_card_purchase_edits_with_its_reserve_lines() {
     assert_eq!(o.cash_on_hand.exact, "1650.00");
 }
 
-/// Setting money aside lowers Cash on Hand; moving between funds doesn't.
-#[tokio::test]
-async fn setting_aside_lowers_cash_on_hand_and_moving_funds_does_not() {
-    let (_server, client) = books().await;
-    let aside = Draft::SetAside {
-        date: "2026-10-01".into(),
-        from: CHECKING.into(),
-        to: GIFTS.into(),
-        amount: "100.00".into(),
-        description: String::new(),
-    };
-    let p = writes::preview(&client, &aside).await.unwrap();
-    assert_eq!(p.cash_on_hand.unwrap().delta.exact, "-100.00");
-    save(&client, &aside).await;
-
-    let between = Draft::SetAside {
-        date: "2026-10-02".into(),
-        from: INSURANCE.into(),
-        to: GIFTS.into(),
-        amount: "50.00".into(),
-        description: String::new(),
-    };
-    let p = writes::preview(&client, &between).await.unwrap();
-    assert_eq!(p.cash_on_hand.unwrap().delta.exact, "0");
-}
-
-/// Setting aside more than an account's free money is refused under the
-/// Amount field, naming the shortfall.
-#[tokio::test]
-async fn setting_aside_more_than_is_free_is_refused() {
-    let (_server, client) = books().await;
-    let too_much = Draft::SetAside {
-        date: "2026-10-01".into(),
-        from: CHECKING.into(),
-        to: GIFTS.into(),
-        amount: "2500.00".into(),
-        description: String::new(),
-    };
-    match writes::preview(&client, &too_much).await {
-        Err(WriteError::Field { field, message, .. }) => {
-            assert_eq!(field, "amount");
-            assert!(
-                message.starts_with("Checking has only") && message.contains("800.00 short of"),
-                "{message}"
-            );
-        }
-        other => panic!("{other:?}"),
-    }
-
-    let fits = Draft::SetAside {
-        date: "2026-10-01".into(),
-        from: CHECKING.into(),
-        to: GIFTS.into(),
-        amount: "250.00".into(),
-        description: String::new(),
-    };
-    let p = writes::preview(&client, &fits).await.unwrap();
-    assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-}
-
-/// Setting money aside into a fund that doesn't exist yet: the name typed
-/// in To becomes a new fund in the money account the money comes from,
-/// made by the same save.
-#[tokio::test]
-async fn setting_aside_into_a_new_fund_makes_it() {
-    let (_server, client) = books().await;
-    let aside = Draft::SetAside {
-        date: "2026-10-01".into(),
-        from: CHECKING.into(),
-        to: "Summer Vacation".into(),
-        amount: "120.00".into(),
-        description: String::new(),
-    };
-    let p = writes::preview(&client, &aside).await.unwrap();
-    assert!(p.summary.contains("new reserve"), "{}", p.summary);
-    assert!(
-        p.changes.iter().any(|c| c.name == "Summer Vacation"),
-        "{:?}",
-        p.changes
-    );
-    assert_eq!(p.cash_on_hand.unwrap().delta.exact, "-120.00");
-    save(&client, &aside).await;
-
-    let o = views::overview(&client).await.unwrap();
-    let fund = o
-        .funds
-        .iter()
-        .find(|f| f.name == "Summer Vacation")
-        .unwrap_or_else(|| panic!("{:?}", o.funds));
-    assert_eq!(fund.amount.exact, "120.00");
-
-    // A name with a colon can't be a fund's name.
-    let bad = Draft::SetAside {
-        date: "2026-10-01".into(),
-        from: CHECKING.into(),
-        to: "travel:japan".into(),
-        amount: "1.00".into(),
-        description: String::new(),
-    };
-    match writes::preview(&client, &bad).await {
-        Err(WriteError::Field { field, .. }) => assert_eq!(field, "to"),
-        other => panic!("{other:?}"),
-    }
-}
-
-/// Paying a card from its reserve leaves Cash on Hand alone.
-#[tokio::test]
-async fn paying_a_card_leaves_cash_on_hand_alone() {
-    let (_server, client) = books().await;
-    save(&client, &card_purchase("30.00", "free")).await;
-    let pay = Draft::PayCard {
-        date: "2026-10-05".into(),
-        card: VISA.into(),
-        amount: "30.00".into(),
-    };
-    let p = writes::preview(&client, &pay).await.unwrap();
-    assert_eq!(p.cash_on_hand.unwrap().delta.exact, "0");
-    save(&client, &pay).await;
-}
-
 /// Fixing unreserved transactions is one batch: one preview, one commit,
 /// and the card is covered again.
 #[tokio::test]
@@ -694,89 +542,6 @@ async fn fixing_reserve_lines_is_one_commit_and_covers_the_card() {
             .card
             .covered
     );
-}
-
-/// A split nets against what you already owe the person first.
-#[tokio::test]
-async fn a_split_pays_down_what_you_owe_them_first() {
-    let (_server, client) = books().await;
-    // You owe Jordan 30.00.
-    save(
-        &client,
-        &Draft::Simple {
-            date: "2026-09-20".into(),
-            payee: "Jordan paid the bill".into(),
-            memo: String::new(),
-            from: "liabilities:payable:jordan".into(),
-            to: "expenses:dining".into(),
-            amount: "30.00".into(),
-            new_category: false,
-        },
-    )
-    .await;
-    let split = Draft::Split {
-        date: "2026-10-01".into(),
-        payee: "Dinner".into(),
-        memo: String::new(),
-        paid_with: CHECKING.into(),
-        category: "expenses:dining".into(),
-        person: "Jordan".into(),
-        total: "80.00".into(),
-        their_share: "40.00".into(),
-    };
-    let p = writes::preview(&client, &split).await.unwrap();
-    let change = |a: &str| {
-        p.changes
-            .iter()
-            .find(|c| c.account == a)
-            .unwrap()
-            .after
-            .exact
-            .clone()
-    };
-    assert_eq!(change("liabilities:payable:jordan"), "0.00", "{p:?}");
-    assert_eq!(change("assets:receivable:jordan"), "10.00");
-    save(&client, &split).await;
-    let people = views::people(&client).await.unwrap();
-    let jordan = people.iter().find(|p| p.name == "jordan").unwrap();
-    assert_eq!(jordan.net.exact, "10.00");
-    // Named as Accounts names them.
-    assert_eq!(jordan.display, "Jordan");
-}
-
-/// Editing changes the transaction where it is; voiding adds a
-/// reversal and leaves the original alone.
-#[tokio::test]
-async fn editing_in_place_and_voiding() {
-    let (_server, client) = books().await;
-    let edit = Draft::Edit {
-        id: SET_ASIDE.into(),
-        date: "2026-09-02".into(),
-        payee: "Set aside".into(),
-        memo: String::new(),
-        from: CHECKING.into(),
-        to: INSURANCE.into(),
-        amount: "250.00".into(),
-    };
-    let p = writes::preview(&client, &edit).await.unwrap();
-    assert!(p.summary.contains("in place"), "{}", p.summary);
-    save(&client, &edit).await;
-    let o = views::overview(&client).await.unwrap();
-    assert_eq!(o.cash_on_hand.exact, "1750.00");
-
-    let void = Draft::Void { id: COFFEE.into() };
-    let p = writes::preview(&client, &void).await.unwrap();
-    assert!(p.summary.contains("reversal"));
-    save(&client, &void).await;
-    let visa = views::register(&client, VISA, &RegisterFilter::default())
-        .await
-        .unwrap();
-    // The original stays as it was and the reversal cancels it.
-    assert_eq!(visa.len(), 2, "{visa:?}");
-    assert!(visa.iter().any(|r| r.id == COFFEE), "{visa:?}");
-    assert_eq!(visa[0].balance.exact, "0.00", "{visa:?}");
-    let cards = views::cards(&client).await.unwrap();
-    assert_eq!(cards[0].card.owed.exact, "0.00");
 }
 
 /// An edit saved without changing anything: the preview says there's

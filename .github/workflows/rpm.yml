@@ -10,8 +10,8 @@ name: RPM repository
 # - Pushes to master: build them all, then publish to
 #   repo.hallb.me.
 # - By hand (workflow_dispatch): build and test only.
-# Pull requests don't build RPMs; the CI workflow builds the DEB when the
-# app changes.
+# Pull requests don't build packages. Release builds the RPM and DEB
+# attached to the GitHub release; this workflow builds the repository RPMs.
 # Versions: scripts/package-version (<major>.<minor>.<commit count>);
 # release 1.<run number>, so no two builds share a file name.
 on:

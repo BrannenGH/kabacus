@@ -9,21 +9,12 @@ name: App builds
 # Unsigned: the iOS build is for the simulator (iPhone and iPad), the
 # Android APK is debug-signed. The mobile projects are generated on each
 # run (`tauri ios|android init`), as are the platform icons.
+# Not on a pull request: Linux already builds the shell. These run after
+# merge to master, on a version tag, or by hand.
 on:
-  pull_request:
-    paths:
-      - apps/kabacus-ui/**
-      - crates/kabacus-client/**
-      - crates/kabacus-core/**
-      - crates/kabacus-service/**
-      - crates/kabacus-store/**
-      - crates/kabacus-mcp/**
-      - crates/kabacus-cli/**
-      - scripts/build-desktop-cli
-      - crates/kabacus-kde/**
-      - .github/workflows/apps.yml
   push:
     branches: [master]
+    tags: ['v*']
   workflow_dispatch:
     inputs:
       diagnose-run:

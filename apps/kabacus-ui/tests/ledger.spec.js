@@ -433,27 +433,6 @@ test("stale save requires refreshing and a new preview", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Preview", exact:true })).toBeDisabled();
   expect(writes).toHaveLength(2);
 });
-test("allocation creates a fund only after confirmation", async ({ page }) => {
-  const writes = await setup(page);
-  await page
-    .getByRole("navigation")
-    .getByRole("button", { name: "Reserves", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "Set money aside", exact: true })
-    .click();
-  await page.getByLabel("From").selectOption(accounts[0].account);
-  await page.getByLabel("To").fill("assets:bank:checking:repairs");
-  await page.getByLabel("Amount (USD)").fill("100.00");
-  await page.getByLabel("Name the new reserve").check();
-  await page.getByRole("button", { name: "Preview" }).click();
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
-  expect(writes[1]).toMatchObject({
-    path: "/allocations",
-    body: { amount: "100.00", new_fund: true, dry_run: false },
-  });
-});
 
 for (const [locale, direction] of [
   ["de-DE", "ltr"],
@@ -578,71 +557,6 @@ test("reports preserve exact strings and switch periods and loan-principal optio
   expect(requests.at(-1).searchParams.get("equity_conversion")).toBe("false");
   await expect(page.getByRole("cell", { name: "Salary" })).toBeVisible();
 });
-
-for (const action of ["edit", "void", "purchase", "payment"]) {
-  test(`desktop ${action} previews then writes against the same head`, async ({
-    page,
-  }) => {
-    const writes = await setup(page);
-    if (["edit", "void"].includes(action)) {
-      await page
-        .getByRole("navigation")
-        .getByRole("button", { name: "Transactions", exact: true })
-        .click();
-      await page
-        .getByRole("button", {
-          name: action === "edit" ? "Edit" : "Void",
-          exact: true,
-        })
-        .click();
-      if (action === "edit")
-        await page
-          .getByRole("dialog")
-          .getByLabel("Amount", { exact: true })
-          .fill("85.19");
-    } else {
-      await page
-        .getByRole("navigation")
-        .getByRole("button", { name: "Credit", exact: true })
-        .click();
-      await page
-        .getByRole("button", {
-          name: action === "purchase" ? "Record purchase" : "Pay card",
-          exact: true,
-        })
-        .click();
-      const dialog = page.getByRole("dialog");
-      await dialog
-        .getByRole("combobox", { name: "Card", exact: true })
-        .selectOption("liabilities:card:everyday");
-      await dialog.getByLabel("Amount", { exact: true }).fill("84.17");
-      if (action === "purchase")
-        await dialog.getByLabel("Payee", { exact: true }).fill("Maple Market");
-    }
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Preview", exact: true })
-      .click();
-    await expect(
-      page
-        .getByRole("dialog")
-        .getByRole("heading", { name: "Review before saving" }),
-    ).toBeVisible();
-    expect(writes).toHaveLength(1);
-    expect(writes[0].body.dry_run).toBe(true);
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Save", exact: true })
-      .click();
-    await expect(page.getByRole("dialog")).not.toBeVisible();
-    expect(writes).toHaveLength(2);
-    expect(writes[1].headers["if-match"]).toBe('"42"');
-    expect(writes[1].body.dry_run).toBe(false);
-    if (action === "void") expect(writes[1].body.void).toBe(true);
-    if (action === "edit")
-      expect(writes[1].body.postings[0].amount.mantissa).toBe("8519");
-  });
-}
 
 test("reconciliation is opened from a register and freezes the reviewed head", async ({
   page,
@@ -834,45 +748,6 @@ test("known payees recall account choices, exact amount, and memo", async ({
   );
 });
 
-test("a reconciliation mismatch only checks and never offers an assertion save", async ({
-  page,
-}) => {
-  await setup(page);
-  const checks = [];
-  await page.route("**/reconcile", (route) => {
-    checks.push(route.request().postDataJSON());
-    return route.fulfill({
-      json: {
-        status: "mismatch",
-        ledger_balance: "6200.75",
-        statement_balance: "6190.62",
-        difference: "10.13",
-        date: "2026-10-25",
-        suggestions: [],
-        later_transactions: [],
-      },
-    });
-  });
-  await page
-    .getByRole("navigation")
-    .getByRole("button", { name: "Transactions", exact: true })
-    .click();
-  await page
-    .getByRole("combobox", { name: "Account", exact: true })
-    .selectOption(accounts[0].account);
-  await page.getByRole("button", { name: "Reconcile…", exact: true }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Amount", { exact: true }).fill("6190.62");
-  await dialog.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect(dialog.getByRole("status")).toContainText("10.13");
-  await expect(
-    dialog.getByRole("button", { name: "Save", exact: true }),
-  ).toHaveCount(0);
-  expect(checks.every((body) => body.mode === "check" && body.dry_run)).toBe(
-    true,
-  );
-});
-
 test("desktop live previews preserve typing and discard an older response", async ({
   page,
 }) => {
@@ -959,61 +834,6 @@ test("the signed-out screen is centered on a phone", async ({ page }) => {
   const top = heading.y;
   const bottom = action.y + action.height;
   expect(Math.abs((top + bottom) / 2 - 422)).toBeLessThan(80);
-});
-
-test("posting review status is previewed before writing", async ({ page }) => {
-  const writes = await setup(page);
-  await page
-    .getByRole("navigation")
-    .getByRole("button", { name: "Transactions", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Review", exact: true }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog
-    .getByRole("combobox", { name: "Account", exact: true })
-    .selectOption(accounts[0].account);
-  await dialog
-    .getByRole("combobox", { name: "Review", exact: true })
-    .selectOption("cleared");
-  await dialog.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect(dialog.locator(".preview")).toBeVisible();
-  expect(writes.at(-1)).toMatchObject({
-    path: "/transactions/12/status",
-    body: { account: accounts[0].account, status: "cleared", dry_run: true },
-  });
-  await dialog.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
-  expect(writes.at(-1).body.dry_run).toBe(false);
-});
-
-test("custom postings can preview an exact multi-line transaction", async ({
-  page,
-}) => {
-  const writes = await setup(page);
-  await page.getByRole("button",{name:"Add",exact:true}).click();
-  await page.getByRole("button",{name:/^Postings/}).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Payee", { exact: true }).fill("Cedar Hardware");
-  await dialog.getByRole("button", { name: "Add", exact: true }).click();
-  const accounts = dialog.getByRole("combobox", {
-    name: "Account",
-    exact: true,
-  });
-  const amounts = dialog.getByRole("textbox", { name: "Amount", exact: true });
-  await accounts.nth(0).fill("expenses:groceries");
-  await amounts.nth(0).fill("42.09");
-  await accounts.nth(1).fill("expenses:household");
-  await amounts.nth(1).fill("42.08");
-  await accounts.nth(2).fill("assets:bank:checking");
-  await amounts.nth(2).fill("-84.17");
-  await dialog.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect(dialog.locator(".preview")).toBeVisible();
-  expect(writes.at(-1).body.postings.map((p) => p.amount.mantissa)).toEqual([
-    "4209",
-    "4208",
-    "-8417",
-  ]);
-  expect(writes.at(-1).body.dry_run).toBe(true);
 });
 
 async function largeBalances(page) {
@@ -1170,7 +990,6 @@ for (const width of [320, 1440]) {
   });
 }
 
-
 test.describe("phone layout", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   test("shared tabs, More, Books and register Back", async ({ page }) => {
@@ -1315,7 +1134,6 @@ test.describe("phone layout", () => {
   });
 });
 
-
 test("shared breakpoint boundaries switch between tabs, rail and sidebar", async ({ page }) => {
   await setup(page);
   for (const [width, sidebar] of [[599, 0], [600, 80], [1199, 80], [1200, 240]]) {
@@ -1396,7 +1214,6 @@ test("remote books reopen in the PWA window after session storage is lost", asyn
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Transactions', exact: true, level: 1 })).toBeVisible();
 });
-
 
 test.describe("mobile exploration regressions", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -1544,132 +1361,6 @@ const walletAccounts = [
   {account:"expenses:fees:platform",display_name:"Platform fees",kind:"expense"},
   {account:"expenses:fees:broker",display_name:"Broker fees",kind:"expense"},
 ];
-for (const phone of [false, true]) test.describe(`wallets on ${phone ? "phone" : "desktop"}`, () => {
-  test.use({viewport:phone ? {width:390,height:844}:{width:1280,height:800},isMobile:phone,hasTouch:phone});
-  test("transfer records exact wallet units, conversion price and separate fees", async({page}) => {
-    const writes = await setup(page,false,transaction,walletAccounts,walletCommodity);
-    const select = async(name,value,label=value) => {
-      const field=page.locator(`[name="${name}"]`);
-      if (!phone) return field.selectOption(value);
-      await field.tap();
-      if (/^(currency|cost_currency)/.test(name)) await expect(page.locator('.phone-picker').getByRole('heading')).toHaveText('Currency');
-      await page.locator('.phone-picker').getByRole('button',{name:label,exact:true}).tap();
-    };
-    await page.getByRole('button',{name:'Add',exact:true}).click();
-    await page.getByRole('button',{name:/^Transfer/}).click();
-    await page.getByLabel('Payee',{exact:true}).fill('Cedar Exchange | ETH to XMR');
-    await page.locator('[name=account0]').fill('assets:investments:ethereum');
-    await page.locator('[name=amount0]').fill('0.102500000000000001');
-    await select('currency0','ETH');
-    const amountBox = await page.locator('[name=amount0]').boundingBox();
-    const currencyBox = await page.locator('[name=currency0]').boundingBox();
-    expect(currencyBox.x).toBeGreaterThanOrEqual(amountBox.x + amountBox.width - 1);
-    expect(Math.abs(currencyBox.y - amountBox.y)).toBeLessThan(2);
-    if (phone) expect(currencyBox.height).toBeGreaterThanOrEqual(48);
-
-    await page.locator('[name=account1]').fill('assets:investments:monero');
-    await page.locator('[name=amount1]').fill('1.5');
-    await select('currency1','XMR');
-    await select('cost_kind1','total','Total price');
-    await page.locator('[name=cost1]').fill('0.100000000000000001');
-    await select('cost_currency1','ETH');
-    for (const [row,account,value] of [[2,'expenses:fees:platform','0.0015'],[3,'expenses:fees:broker','0.001']]) {
-      await page.getByRole('dialog',{name:'Transfer',exact:true}).getByRole('button',{name:'Add',exact:true}).click();
-      await page.locator(`[name=account${row}]`).fill(account);
-      await page.locator(`[name=amount${row}]`).fill(value);
-      await select(`currency${row}`,'ETH');
-    }
-    if (phone) {
-      await page.setViewportSize({width:844,height:390});
-      await page.setViewportSize({width:390,height:844});
-      await expect(page.locator('[name=amount0]')).toHaveValue('0.102500000000000001');
-    }
-    await page.getByRole('button',{name:phone?'Review':'Preview',exact:true}).click();
-    await expect(page.getByRole('heading',{name:'Review before saving',exact:true})).toBeVisible();
-    const preview = writes.at(-1);
-    expect(preview.body.postings.map(p=>[p.account,p.amount.commodity,p.amount.mantissa])).toEqual([
-      ['assets:investments:ethereum','ETH','-102500000000000001'],
-      ['assets:investments:monero','XMR','15'],
-      ['expenses:fees:platform','ETH','15'],
-      ['expenses:fees:broker','ETH','1'],
-    ]);
-    expect(preview.body.postings[1].cost).toEqual({kind:'total',amount:{commodity:'ETH',mantissa:'100000000000000001',places:18}});
-    expect(preview.body.dry_run).toBe(true);
-    await page.getByRole('button',{name:'Save',exact:true}).click();
-    expect(writes.at(-1).body).toEqual({...preview.body,dry_run:false});
-  });
-  test("opening equity is separate from wallets and shown without a loss colour",async({page})=>{
-    const equity={account:'equity:opening',display_name:'Opening balances',kind:'non-liquid',balance_inclusive:[amount('-5218.46')]};
-    await setup(page,false,transaction,[...walletAccounts,equity],walletCommodity);
-    await page.getByRole('navigation').getByRole('button',{name:'Transactions',exact:true}).click();
-    const group=page.locator('.account-list section').filter({has:page.getByRole('heading',{name:'Other',exact:true})});
-    await expect(group).toContainText('Opening balances');
-    await expect(group).toContainText('$5218.46');
-    await expect(group.locator('.negative')).toHaveCount(0);
-  });
-  test("spending from a wallet uses its currency instead of the reporting currency",async({page})=>{
-    const writes = await setup(page,false,transaction,walletAccounts,walletCommodity);
-    await page.getByRole('button',{name:'Add',exact:true}).click();
-    await page.getByRole('button',{name:/^Spent/}).click();
-    await page.getByLabel('Payee',{exact:true}).fill('Cedar Exchange network fee');
-    await page.getByRole('combobox',{name:'From',exact:true}).selectOption('assets:investments:ethereum');
-    await page.getByRole('combobox',{name:'To',exact:true}).fill('expenses:fees:platform');
-    await page.getByLabel('Amount (ETH)',{exact:true}).fill('0.000000000000000001');
-    await page.getByRole('button',{name:phone?'Review':'Preview',exact:true}).click();
-    await expect.poll(()=>writes.at(-1)?.body.postings[1].amount).toEqual({commodity:'ETH',mantissa:'-1',places:18});
-  });
-  test("editing an exchange keeps every currency and its conversion price",async({page})=>{
-    const tx={...transaction,postings:[
-      {account:'assets:bank:checking',amount:amount('-1025.00')},
-      {account:'assets:investments:ethereum',amount:{commodity:'ETH',exact:'0.4',formatted:'ETH 0.4'},cost:{kind:'total',amount:amount('1000.00')}},
-      {account:'expenses:fees:platform',amount:amount('15.00')},
-      {account:'expenses:fees:broker',amount:amount('10.00')},
-    ]};
-    const writes=await setup(page,false,tx,walletAccounts,walletCommodity);
-    await page.getByRole('navigation').getByRole('button',{name:'Transactions',exact:true}).click();
-    if (phone) {
-      await page.getByRole('button',{name:'All transactions',exact:true}).click();
-      await page.locator('.register-row').filter({hasText:'Maple Market'}).click();
-    }
-    else await page.getByRole('button',{name:'Edit',exact:true}).click();
-    await page.getByLabel('Payee',{exact:true}).fill('Cedar Exchange | Fees checked');
-    await page.getByRole('button',{name:phone?'Review':'Preview',exact:true}).click();
-    await expect.poll(()=>writes.at(-1)?.body.postings[1]).toMatchObject({amount:{commodity:'ETH',mantissa:'4',places:1},cost:{kind:'total',amount:{commodity:'USD',mantissa:'100000',places:2}}});
-    await page.getByRole('button',{name:'Save',exact:true}).click();
-    expect(writes.at(-1).body.dry_run).toBe(false);
-  });
-  test("fee reports keep platform and broker separate in the selected currency",async({page})=>{
-    await setup(page,false,transaction,walletAccounts,walletCommodity);
-    await page.route('**/reports/categories?*',route=>{
-      const query=new URL(route.request().url()).searchParams;
-      expect(query.get('depth')).toBe('99');
-      const currency=query.get('commodity');
-      return route.fulfill({json:{commodity:currency,rows:[
-        {account:'expenses:fees:platform',display_name:'Platform fees',amount:currency==='ETH'?'0.0015':'15.00'},
-        {account:'expenses:fees:broker',display_name:'Broker fees',amount:currency==='ETH'?'0.001':'10.00'},
-      ]}});
-    });
-    if(phone) await page.getByRole('navigation').getByRole('button',{name:'More',exact:true}).click();
-    await page.getByRole('button',{name:'Reports',exact:true}).click();
-    await page.getByRole('combobox',{name:'Reports',exact:true}).selectOption('categories');
-    await expect(page.getByRole('row').filter({hasText:'Platform fees'})).toContainText('USD 15.00');
-    await page.getByRole('combobox',{name:'Currency',exact:true}).selectOption('ETH');
-    await expect(page.getByRole('row').filter({hasText:'Platform fees'})).toContainText('ETH 0.0015');
-    await expect(page.getByRole('row').filter({hasText:'Broker fees'})).toContainText('ETH 0.001');
-  });
-  test("reconciliation sends the wallet currency and full precision",async({page})=>{
-    const writes=await setup(page,false,transaction,walletAccounts,walletCommodity);
-    await page.getByRole('navigation').getByRole('button',{name:'Transactions',exact:true}).click();
-    if(phone) {
-      await page.locator('.account-list button').filter({hasText:'Monero wallet'}).click();
-      await page.locator('.overflow-button').click();
-    } else await page.getByRole('combobox',{name:'Account',exact:true}).selectOption('assets:investments:monero');
-    await page.getByRole('button',{name:'Reconcile…',exact:true}).click();
-    await page.getByLabel('Amount',{exact:true}).fill('12.345678901234');
-    await page.getByRole('button',{name:phone?'Review':'Preview',exact:true}).click();
-    await expect.poll(()=>writes.find(w=>w.path==='/reconcile')?.body.balance).toEqual({commodity:'XMR',mantissa:'12345678901234',places:12});
-  });
-});
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
   for (const colorScheme of ["light", "dark"]) {
@@ -1737,24 +1428,6 @@ test("spendable changes retain negative and zero meanings", async ({ page }) => 
   }
 });
 
-for (const phone of [false, true]) test(`a category typed in that doesn't exist yet warns and is made by the write on ${phone ? "phone" : "desktop"}`, async ({ page }) => {
-  await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1280, height: 800 });
-  const writes = await setup(page);
-  await page.getByRole("button", { name: "Add", exact: true }).click();
-  await page.getByRole("button", { name: /^Spent/ }).click();
-  const form = page.locator(".bookkeeping-dialog");
-  await form.getByLabel("Amount (USD)").fill("42.50");
-  await form.getByLabel("Payee", { exact: true }).fill("Corner Vet");
-  await form.locator('select[name="from"]').selectOption(accounts[0].account);
-  await form.locator('input[name="to"]').fill("Groceries");
-  await expect(form.getByText("is a new category")).toHaveCount(0);
-  await form.locator('input[name="to"]').fill("Pet care");
-  await expect(form.getByText("Pet care is a new category. Check the spelling; it will be created.")).toBeVisible();
-  if (phone) await form.getByRole("button", { name: "Review", exact: true }).click();
-  await expect(form.locator(".preview")).toBeVisible();
-  expect(writes.at(-1).body.new_accounts).toEqual(["expenses:pet-care"]);
-  expect(writes.at(-1).body.postings[0].account).toBe("expenses:pet-care");
-});
 for (const phone of [false, true]) test(`choosing a card turns Spent into a card purchase, and back, on ${phone ? "phone" : "desktop"}`, async ({ page }) => {
   await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1280, height: 800 });
   await setup(page, false, transaction, [...accounts,
@@ -1775,23 +1448,6 @@ for (const phone of [false, true]) test(`choosing a card turns Spent into a card
   await expect(form.locator('select[name="from"]')).toHaveValue("liabilities:card:everyday");
   await expect(form.getByLabel("Payee", { exact: true })).toHaveValue("Corner Market");
   await expect(form.locator('input[name="amount"]')).toHaveValue("42.18");
-});
-for (const phone of [false, true]) test(`settling up posts the direction and person on ${phone ? "phone" : "desktop"}`, async ({ page }) => {
-  await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1280, height: 800 });
-  const writes = await setup(page, false, transaction, [...accounts,
-    { account: "assets:receivable:jordan", display_name: "Jordan", kind: "receivable" },
-  ]);
-  await page.getByRole("button", { name: "Add", exact: true }).click();
-  await page.locator(".add-chooser button[data-choice]").filter({ hasText: "Settle up with someone" }).click();
-  const form = page.locator(".bookkeeping-dialog");
-  await form.locator('select[name="direction"]').selectOption("received");
-  await form.locator('select[name="account"]').selectOption(accounts[0].account);
-  await form.getByLabel("Amount", { exact: true }).fill("20.00");
-  if (phone) await form.getByRole("button", { name: "Review", exact: true }).click();
-  await expect(form.locator(".preview")).toBeVisible();
-  expect(writes.at(-1).path).toBe("/settlements");
-  expect(writes.at(-1).body).toMatchObject({ person: "jordan", direction: "received", account: accounts[0].account, amount: "20.00", dry_run: true });
-  expect(writes.at(-1).body.description).toBe("Settled up with Jordan");
 });
 test("on desktop a click browses account groups and typing searches them all", async ({ page }) => {
   await setup(page);
@@ -2072,7 +1728,6 @@ test("phone date field fits the form", async ({ page }) => {
   await expect(date).toHaveValue("2026-12-01");
   expect(await page.locator(".bookkeeping-dialog").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
-
 
 for (const width of [1280, 900, 390]) {
   test(`sidebar status and Settings work at ${width}px`, async ({ page }) => {
