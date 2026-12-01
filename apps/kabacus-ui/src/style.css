@@ -1130,7 +1130,7 @@ th { background: #efead8; color: var(--muted); font-size: 12px; }
 @media(prefers-color-scheme:dark) { .bookkeeping-dialog[open]{background:#15271f}.cash-summary .total-line{background:color-mix(in srgb,var(--accent) 8%,var(--surface))} }
 @media(--compact) { .bookkeeping-dialog[open]{inset-inline-start:200px;width:calc(100% - 200px)}.overview-layout{grid-template-columns:1fr;grid-template-areas:"cash" "free" "credit" "reserves" "trend"} }
 @media(--phone) { .bookkeeping-dialog[open]{inset:0;width:100%}.editor-grid{grid-template-columns:1fr} }
-.welcome { max-width:680px;margin:10vh auto;padding:32px; }.welcome>img{width:72px;height:72px}.welcome h1{font-size:36px;margin-top:24px}.welcome>p{color:var(--muted)}.welcome-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 40px}.welcome h2{border-top:1px solid var(--border);padding-top:24px}.recent-row{display:flex;justify-content:space-between;align-items:center;width:100%;border-bottom:1px solid var(--border);padding:8px 0}.workspace-dialog{position:fixed;inset:0;background:#263e3560;z-index:300;display:grid;place-items:center}.workspace-dialog-body{position:relative;width:min(480px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:28px}.workspace-dialog-body form{display:grid;gap:16px}.workspace-dialog-body label{display:grid;gap:5px}.close-dialog{float:inline-end}.workspace-dialog-body h2{clear:both;padding-top:12px}
+.welcome { max-width:680px;margin:10vh auto;padding:32px; }.welcome>img{width:72px;height:72px}.welcome h1{font-size:36px;margin-top:24px}.welcome>p{color:var(--muted)}.welcome-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 40px}.welcome h2{border-top:1px solid var(--border);padding-top:24px}.recent-row{display:flex;justify-content:space-between;align-items:center;width:100%;border-bottom:1px solid var(--border);padding:8px 0}.workspace-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:inherit}.workspace-dialog[open]{display:grid;place-items:center}.workspace-dialog::backdrop{background:#263e3560}.workspace-dialog-body{position:relative;width:min(480px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:28px;max-height:calc(100dvh - 32px);overflow:auto}.workspace-dialog-body form{display:grid;gap:16px}.workspace-dialog-body label{display:grid;gap:5px}.close-dialog{float:inline-end}.workspace-dialog-body h2{clear:both;padding-top:12px}
 
 .cash-summary dl { display:block; margin:16px 0 0; }
 .cash-summary .total-line { width:100%; }
@@ -1233,7 +1233,7 @@ tr.agent-changed { outline:2px solid var(--gold);outline-offset:-2px; }
   .bookkeeping-dialog input[name="amount"],.bookkeeping-dialog input[name="total"] { font-size:32px; }
   .bookkeeping-dialog .preview { padding:16px; border:1px solid var(--border); border-radius:12px; }
   .overview-layout { grid-template-columns:1fr; grid-template-areas:"cash" "warnings" "free" "credit" "reserves" "trend"; }
-  .workspace-dialog { align-items:end; }
+  .workspace-dialog[open] { align-items:end; }
   .workspace-dialog-body { width:100%; max-height:90dvh; overflow:auto; border-radius:20px 20px 0 0; padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
 }
 @media (pointer:coarse) { html:not(.hardware-keyboard) kbd { display:none; } }

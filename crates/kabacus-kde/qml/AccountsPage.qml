@@ -22,6 +22,8 @@ Kirigami.ScrollablePage {
     readonly property var tokens: Theme.of(Kirigami.Theme.backgroundColor)
     // An account to open right away (from an Overview warning).
     property string open: ""
+    property bool searchOnOpen: false
+    readonly property string allTransactionsLabel: i18n("All transactions")
     // `null`: nothing chosen yet; "" is the all-transactions entry.
     property var selected: null
     property Fetch fetch: Fetch { ledger: page.ledger; view: "accounts"; owner: page }
@@ -43,7 +45,12 @@ Kirigami.ScrollablePage {
     }
 
     Component.onCompleted: {
-        if (open !== "") {
+        if (searchOnOpen) {
+            Qt.callLater(() => {
+                page.selected = ""
+                page.app.showRegister("", page.allTransactionsLabel).openSearch()
+            })
+        } else if (open !== "") {
             selected = open
             app.showRegister(open, open)
         }
@@ -57,10 +64,13 @@ Kirigami.ScrollablePage {
         id: list
         // Room for the floating Add button on a phone.
         bottomMargin: page.app.narrow ? Kirigami.Units.gridUnit * 4 : 0
-        spacing: page.app.narrow ? 8 : 0
+        readonly property int gutter: Kirigami.Units.largeSpacing
+        readonly property real rowWidth: Math.max(0, width - gutter * 2)
+        spacing: page.app.narrow ? Kirigami.Units.mediumSpacing : 0
         model: page.rows
         header: ColumnLayout {
-            width: list.width
+            x: list.gutter
+            width: list.rowWidth
             spacing: Kirigami.Units.largeSpacing
 
             Kirigami.InlineMessage {
@@ -81,7 +91,7 @@ Kirigami.ScrollablePage {
                 id: allTransactions
                 Layout.bottomMargin: Kirigami.Units.largeSpacing
                 Layout.minimumHeight: page.app.narrow ? 56 : implicitHeight
-                text: i18n("All transactions")
+                text: page.allTransactionsLabel
                 Accessible.name: text
                 highlighted: activeFocus || page.selected === ""
                 showClickFeedback: true
@@ -109,7 +119,8 @@ Kirigami.ScrollablePage {
         delegate: ColumnLayout {
             id: groupDelegate
             required property var modelData
-            width: ListView.view.width
+            x: list.gutter
+            width: list.rowWidth
             spacing: 0
             Kirigami.ListSectionHeader {
                 visible: groupDelegate.modelData.group !== ""

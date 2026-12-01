@@ -39,6 +39,11 @@ msgctxt "%1 is the closest account to what was typed"
 msgid "Use %1"
 msgstr "Použít %1"
 
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "All transactions"
+msgstr "Všechny transakce"
+
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add"
@@ -48,11 +53,6 @@ msgstr "Přidat"
 #, kde-format
 msgid "Fix"
 msgstr "Opravit"
-
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "All transactions"
-msgstr "Všechny transakce"
 
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/LoansPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -595,16 +595,6 @@ msgctxt "Which way this language is written: translate as RTL if right to left, 
 msgid "LTR"
 msgstr "LTR"
 
-#: crates/kabacus-kde/qml/Main.qml
-#, kde-format
-msgid "Reopened where you left off"
-msgstr "Pokračujete tam, kde jste skončili"
-
-#: crates/kabacus-kde/qml/Main.qml
-#, kde-format
-msgid "Signed out"
-msgstr "Odhlášeno"
-
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Overview"
@@ -775,7 +765,7 @@ msgctxt "%1 is why the server can't be reached, as one sentence"
 msgid "%1 Showing what was loaded; changes are off until it's back."
 msgstr "%1 Zobrazeno je to, co bylo načteno; změny jsou vypnuté, dokud se spojení neobnoví."
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Retry"
 msgstr "Zkusit znovu"
@@ -902,7 +892,7 @@ msgstr "Transakce k importu (%1)"
 msgid "Can't load Cash on Hand"
 msgstr "Dostupné peníze nelze načíst"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Loading…"
 msgstr "Načítání…"
@@ -3075,6 +3065,14 @@ msgstr "Porovnejte s transakcí %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Zbývající požadavky dnes: %1"
+
+#, kde-format
+#~ msgid "Reopened where you left off"
+#~ msgstr "Pokračujete tam, kde jste skončili"
+
+#, kde-format
+#~ msgid "Signed out"
+#~ msgstr "Odhlášeno"
 
 #, kde-format
 #~ msgid "Record payment"

@@ -39,6 +39,11 @@ msgctxt "%1 is the closest account to what was typed"
 msgid "Use %1"
 msgstr "使用 %1"
 
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "All transactions"
+msgstr "所有交易"
+
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add"
@@ -48,11 +53,6 @@ msgstr "添加"
 #, kde-format
 msgid "Fix"
 msgstr "修复"
-
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "All transactions"
-msgstr "所有交易"
 
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/LoansPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -593,16 +593,6 @@ msgctxt "Which way this language is written: translate as RTL if right to left, 
 msgid "LTR"
 msgstr "LTR"
 
-#: crates/kabacus-kde/qml/Main.qml
-#, kde-format
-msgid "Reopened where you left off"
-msgstr "已从上次位置继续"
-
-#: crates/kabacus-kde/qml/Main.qml
-#, kde-format
-msgid "Signed out"
-msgstr "已退出登录"
-
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Overview"
@@ -773,7 +763,7 @@ msgctxt "%1 is why the server can't be reached, as one sentence"
 msgid "%1 Showing what was loaded; changes are off until it's back."
 msgstr "%1 正在显示已加载的内容；恢复连接前无法修改。"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Retry"
 msgstr "重试"
@@ -900,7 +890,7 @@ msgstr "待导入交易（%1 笔）"
 msgid "Can't load Cash on Hand"
 msgstr "无法加载可用资金"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Loading…"
 msgstr "正在加载…"
@@ -3061,6 +3051,14 @@ msgstr "与交易%1匹配"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "今天剩余的请求：%1"
+
+#, kde-format
+#~ msgid "Reopened where you left off"
+#~ msgstr "已从上次位置继续"
+
+#, kde-format
+#~ msgid "Signed out"
+#~ msgstr "已退出登录"
 
 #, kde-format
 #~ msgid "Record payment"

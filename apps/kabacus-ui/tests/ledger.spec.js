@@ -2093,3 +2093,48 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     });
   });
 }
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test.describe(`workspace keyboard at ${viewport.width}px`, () => {
+    test.use({ viewport });
+    test("the connection dialog contains focus and Escape returns it", async ({ page }) => {
+      await page.route("**/version", route => route.fulfill({ status: 404 }));
+      await page.goto("/app/?welcome");
+      const connect = page.getByRole("button", { name: "Connect to a Server…", exact: true });
+      await connect.focus();
+      await page.keyboard.press("Enter");
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByLabel("Server address")).toBeFocused();
+      for (let i = 0; i < 6; i++) {
+        await page.keyboard.press("Tab");
+        // Chromium also lets Tab reach its browser chrome from a modal.
+        expect(await dialog.evaluate(el => el.contains(document.activeElement) || document.activeElement === document.body)).toBeTruthy();
+      }
+      await dialog.getByLabel("Server address").focus();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(connect).toBeFocused();
+    });
+  });
+}
+
+test("phone search is scoped to Transactions and reopens from another destination", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page);
+  const search = page.getByRole("button", { name: "Search", exact: true });
+  expect(await search.getAttribute("title")).toBe("Search");
+  await search.click();
+  const input = page.locator(".phone-search input");
+  await expect(input).toBeFocused();
+  await input.fill("Maple");
+  await page.locator('nav.phone-tabs [data-destination="Overview"]').click();
+  await expect(input).toBeHidden();
+  await search.click();
+  await expect(input).toBeFocused();
+});
+
+test("the book popup leaves Quit to the application menu and shortcut", async ({ page }) => {
+  await setup(page);
+  await page.locator("button.brand").click();
+  await expect(page.getByRole("menuitem", { name: /Quit/ })).toHaveCount(0);
+});

@@ -39,6 +39,11 @@ msgctxt "%1 is the closest account to what was typed"
 msgid "Use %1"
 msgstr "%1 का उपयोग करें"
 
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "All transactions"
+msgstr "सभी लेन-देन"
+
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add"
@@ -48,11 +53,6 @@ msgstr "जोड़ें"
 #, kde-format
 msgid "Fix"
 msgstr "ठीक करें"
-
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "All transactions"
-msgstr "सभी लेन-देन"
 
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/LoansPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -594,16 +594,6 @@ msgctxt "Which way this language is written: translate as RTL if right to left, 
 msgid "LTR"
 msgstr "LTR"
 
-#: crates/kabacus-kde/qml/Main.qml
-#, kde-format
-msgid "Reopened where you left off"
-msgstr "जहाँ छोड़ा था वहीं फिर खोला गया"
-
-#: crates/kabacus-kde/qml/Main.qml
-#, kde-format
-msgid "Signed out"
-msgstr "साइन आउट हो गया"
-
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Overview"
@@ -774,7 +764,7 @@ msgctxt "%1 is why the server can't be reached, as one sentence"
 msgid "%1 Showing what was loaded; changes are off until it's back."
 msgstr "%1 जो लोड हुआ था वही दिख रहा है; कनेक्शन लौटने तक बदलाव बंद हैं।"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Retry"
 msgstr "फिर से कोशिश करें"
@@ -901,7 +891,7 @@ msgstr "आयात के लिए लेन-देन (%1)"
 msgid "Can't load Cash on Hand"
 msgstr "ख़र्च योग्य धन लोड नहीं हो सकता"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Loading…"
 msgstr "लोड हो रहा है…"
@@ -3068,6 +3058,14 @@ msgstr "लेन-देन %1 से मिलान करें"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "आज शेष अनुरोध: %1"
+
+#, kde-format
+#~ msgid "Reopened where you left off"
+#~ msgstr "जहाँ छोड़ा था वहीं फिर खोला गया"
+
+#, kde-format
+#~ msgid "Signed out"
+#~ msgstr "साइन आउट हो गया"
 
 #, kde-format
 #~ msgid "Record payment"

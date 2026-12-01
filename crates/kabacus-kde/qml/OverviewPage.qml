@@ -21,6 +21,7 @@ Kirigami.ScrollablePage {
     required property var app
     readonly property var ledger: app.ledger
     readonly property var overview: fetch.value
+    readonly property int reservePreviewLimit: 5
     readonly property int warningCount: overview ? overview.warnings.length : 0
     readonly property int pendingCount: page.app.bankStatus?.pending_count || 0
     readonly property string problem: fetch.problem
@@ -242,7 +243,7 @@ Kirigami.ScrollablePage {
                         Money { amount: page.overview ? page.overview.funds_total : null; colored: false }
                     }
                     Repeater {
-                        model: page.overview ? page.overview.funds : []
+                        model: page.overview ? page.overview.funds.slice(0, page.reservePreviewLimit) : []
                         delegate: Controls.ItemDelegate {
                             id: fundDelegate
                             required property var modelData
@@ -256,6 +257,14 @@ Kirigami.ScrollablePage {
                                 Money { amount: fundDelegate.modelData.amount; colored: false }
                             }
                         }
+                    }
+                    Controls.Button {
+                        visible: page.overview !== null && page.overview.funds.length > page.reservePreviewLimit
+                        Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
+                        text: page.app.labels.Funds
+                        icon.name: page.LayoutMirroring.enabled ? "go-previous" : "go-next"
+                        flat: true
+                        onClicked: page.app.go("Funds")
                     }
                     Controls.Label {
                         visible: page.overview !== null && page.overview.funds.length === 0

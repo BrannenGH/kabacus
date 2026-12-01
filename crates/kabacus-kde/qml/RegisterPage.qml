@@ -42,6 +42,15 @@ Kirigami.ScrollablePage {
 
     // The search as last settled (typing waits 300 ms).
     property bool searchOpen: false
+    function openSearch() {
+        searchOpen = true
+        Qt.callLater(() => search.forceActiveFocus())
+    }
+    function closeSearch() {
+        search.clear()
+        query = ""
+        searchOpen = false
+    }
     property string query: ""
     property Fetch fetch: Fetch {
         ledger: page.ledger
@@ -258,12 +267,20 @@ Kirigami.ScrollablePage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
             visible: register.count === 0
-            text: page.problem !== "" ? i18n("Can't load this register")
+            text: page.fetch.pending ? i18n("Loading…")
+                : page.problem !== "" ? i18n("Can't load this register")
                 : page.query !== "" ? i18nc("%1 is what was searched for", "No transactions match “%1”", page.query)
                 : page.unreservedOnly ? i18n("No unreserved transactions") : i18n("No transactions")
-            explanation: page.problem
+            explanation: page.fetch.pending ? "" : page.problem
             // With a search, clearing it is the way back.
-            helpfulAction: page.query !== "" ? clearAction : page.app.canWrite ? addAction : null
+            helpfulAction: page.fetch.pending ? null : page.problem !== "" ? retryAction
+                : page.query !== "" ? clearAction : page.app.canWrite ? addAction : null
+            Kirigami.Action {
+                id: retryAction
+                text: i18n("Retry")
+                icon.name: "view-refresh"
+                onTriggered: page.ledger.refresh()
+            }
             Kirigami.Action {
                 id: clearAction
                 text: i18n("Clear search")

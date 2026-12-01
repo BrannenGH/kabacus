@@ -27,12 +27,12 @@ Kirigami.ScrollablePage {
             { name: "Activity", label: page.app.labels.Activity, icon: "view-history" },
             { name: "Settings", label: i18n("Settings"), icon: "configure" }
         ]
-        spacing: 8
+        spacing: Kirigami.Units.mediumSpacing
         footer: ColumnLayout {
             visible: !page.app.deployment
             width: ListView.view.width
-            spacing: 8
-            Kirigami.Heading { text: i18n("Books"); topPadding: 24 }
+            spacing: Kirigami.Units.largeSpacing
+            Kirigami.Heading { text: i18n("Books"); topPadding: Kirigami.Units.largeSpacing }
             Controls.Label { text: page.app.bookSource ? page.app.bookSource.name : "Kabacus"; font.bold: true; Layout.fillWidth: true }
             Controls.Label { text: page.app.bookSource && page.app.bookSource.kind === "local" ? i18n("On this computer") + " · " + page.app.bookSource.path : page.app.bookSource ? page.app.bookSource.url : page.app.connection.socket_path; wrapMode: Text.WrapAnywhere; Layout.fillWidth: true }
             Controls.ItemDelegate { text: i18n("Switch Books…"); Layout.fillWidth: true; implicitHeight: 48; onClicked: page.app.openBooksSheet() }

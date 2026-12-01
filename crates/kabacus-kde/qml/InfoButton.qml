@@ -24,7 +24,7 @@ Controls.ToolButton {
     Accessible.name: text
     Accessible.description: explanation
     Controls.ToolTip.text: explanation
-    Controls.ToolTip.visible: hovered && !dialog.visible
+    Controls.ToolTip.visible: (hovered || visualFocus) && !dialog.visible
     Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
     onClicked: dialog.open()
 

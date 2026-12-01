@@ -96,7 +96,8 @@ test("hundreds of reserves and thousands of transactions stay usable", async ({ 
   await install(page);
   await page.goto("/app/?connect=1");
   await expect(page.locator(".overview-layout")).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator(".overview-row")).toHaveCount(403);
+  const reservePreview = page.locator(".overview-reserves");
+  await expect(reservePreview.locator(".overview-row")).toHaveCount(5);
 
   const icon = await page.locator("nav .line-icon").first().evaluate((el) => Math.round(el.getBoundingClientRect().width));
   expect(icon).toBe(16);
@@ -125,7 +126,9 @@ test("hundreds of reserves and thousands of transactions stay usable", async ({ 
   const clipped = await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 || getComputedStyle(el).textOverflow === "ellipsis");
   expect(clipped).toBe(true);
 
-  await page.locator('[data-destination="Funds"]:visible').click();
+  await page.locator('[data-destination="Overview"]:visible').click();
+  await reservePreview.getByRole("button", { name: "Reserves", exact: true }).click();
+  await expect(page.locator(".reserve-row")).toHaveCount(reserves.length);
   await expect(page.getByRole("button", { name: "Record payment", exact: true })).toHaveCount(0);
   await page.locator(".reserve-row").first().getByRole("button").click();
   await expect(page.getByRole("menuitem", { name: "Set aside" })).toBeVisible();
@@ -155,14 +158,19 @@ test("hundreds of reserves and thousands of transactions stay usable", async ({ 
   await page.keyboard.press("Shift+Tab");
   await expect.poll(() => search.evaluate((el) => getComputedStyle(el, "::after").content)).toContain("Search");
 
-  await page.locator('[data-destination="Register"]:visible').click();
-  await page.getByRole("button", { name: "All transactions", exact: true }).click();
+  await expect(reservePreview.locator(".overview-row")).toHaveCount(5);
+  await search.click();
+  const input = page.getByRole("searchbox", { name: "Search" });
+  await expect(input).toBeFocused();
   await expect(page.locator(".register-row").first()).toBeVisible();
   expect(await page.locator(".register-row").count()).toBeLessThan(80);
   await expect.poll(async () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     return page.getByText("Pay deposit").count();
   }, { timeout: 20_000 }).toBeGreaterThan(0);
+  await input.fill("Receipt 3999");
+  await expect(page.locator(".register-row")).toHaveCount(1);
+  await expect(page.locator(".register-row")).toContainText("Receipt 3999");
 });
 
 test("connect can be cancelled from the keyboard and a live server is not an error", async ({ page }) => {
