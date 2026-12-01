@@ -2138,3 +2138,42 @@ test("the book popup leaves Quit to the application menu and shortcut", async ({
   await page.locator("button.brand").click();
   await expect(page.getByRole("menuitem", { name: /Quit/ })).toHaveCount(0);
 });
+
+test("a large phone ledger keeps the last receipt and reserve usable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const home = accounts[0].account;
+  const payees = ["Maple Market", "Harbor Street Cafe", "Cedar Hardware"];
+  const transactions = Array.from({ length: 3000 }, (_, i) => ({
+    ...transaction,
+    id: i + 1,
+    date: new Date(Date.UTC(2026, 0, 1 + Math.floor(i / 10))).toISOString().slice(0, 10),
+    payee: `${payees[i % payees.length]} receipt ${i + 1}`,
+    memo: `ReceiptReference${"20261023".repeat(9)}${i + 1}`,
+  }));
+  const funds = Array.from({ length: 300 }, (_, i) => ({
+    account: `${home}:insurance-${i + 1}`,
+    display_name: `Annual insurance policy ${i + 1}`,
+    home,
+    balance: amount("125.40"),
+  }));
+  await setup(page, false, transactions);
+  await page.route("**/cash-on-hand?**", route => route.fulfill({ json: { ...cash, funds } }));
+  await page.reload();
+
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const search = page.getByRole("searchbox", { name: "Search" });
+  await expect(page.locator(".register-row")).toHaveCount(3000);
+  await search.fill("receipt 2999");
+  const receipt = page.locator(".register-row");
+  await expect(receipt).toHaveCount(1);
+  await expect(receipt).toContainText("Harbor Street Cafe receipt 2999");
+  await expectContained(receipt);
+  await expectContained(page.locator("html"));
+
+  await visit(page, "Funds", true);
+  const reserves = page.locator(".bill-reserves .list-row");
+  await expect(reserves).toHaveCount(300);
+  const last = reserves.filter({ hasText: "Annual insurance policy 300" });
+  await last.getByRole("button", { name: "Edit reserve" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Name", { exact: true })).toHaveValue("Annual insurance policy 300");
+});

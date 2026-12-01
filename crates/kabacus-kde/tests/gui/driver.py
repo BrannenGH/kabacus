@@ -371,6 +371,8 @@ def main():
             fail("phone tabs are out of order")
         if any(b.width < 48 or b.height < 48 for b in bounds):
             fail(f"a phone tab is smaller than 48 px: {bounds}")
+        goto("Reports")
+        wait_for("the phone report picker", lambda: find(app(), "Reports", pyatspi.ROLE_COMBO_BOX))
         goto("More")
         for label in ["Loans", "People", "Reports", "Activity", "Settings"]:
             wait_for(f"{label} under More", lambda label=label: find_any(label, {pyatspi.ROLE_LIST_ITEM}))

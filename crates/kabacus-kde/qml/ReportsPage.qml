@@ -109,7 +109,18 @@ Kirigami.ScrollablePage {
                 }
             }
         }
+        Controls.ComboBox {
+            visible: page.app.narrow
+            Layout.fillWidth: true
+            Layout.margins: Kirigami.Units.largeSpacing
+            Layout.minimumHeight: 48
+            Accessible.name: page.title
+            model: [i18n("Cash flow"), i18n("Income statement"), i18n("Categories")]
+            currentIndex: page.tab
+            onActivated: index => page.tab = index
+        }
         Controls.TabBar {
+            visible: !page.app.narrow
             Layout.fillWidth: true
             currentIndex: page.tab
             onCurrentIndexChanged: page.tab = currentIndex

@@ -63,10 +63,13 @@ Kirigami.ScrollablePage {
         id: list
         // Room for the floating Add button on a phone.
         bottomMargin: page.app.narrow ? Kirigami.Units.gridUnit * 4 : 0
-        spacing: page.app.narrow ? 8 : 0
+        readonly property int gutter: Kirigami.Units.largeSpacing
+        readonly property real rowWidth: Math.max(0, width - gutter * 2)
+        spacing: page.app.narrow ? Kirigami.Units.mediumSpacing : 0
         model: page.rows
         header: ColumnLayout {
-            width: list.width
+            x: list.gutter
+            width: list.rowWidth
             spacing: Kirigami.Units.largeSpacing
 
             Kirigami.InlineMessage {
@@ -115,7 +118,8 @@ Kirigami.ScrollablePage {
         delegate: ColumnLayout {
             id: groupDelegate
             required property var modelData
-            width: ListView.view.width
+            x: list.gutter
+            width: list.rowWidth
             spacing: 0
             Kirigami.ListSectionHeader {
                 visible: groupDelegate.modelData.group !== ""
