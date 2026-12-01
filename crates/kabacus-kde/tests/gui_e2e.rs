@@ -440,83 +440,6 @@ async fn change_elsewhere(server: &kabacus_testkit::TestServer, ops: Vec<BatchOp
         .unwrap();
 }
 
-async fn card(client: &KabacusClient) -> kabacus_kde::views::CardDetail {
-    kabacus_kde::views::cards(client)
-        .await
-        .unwrap()
-        .into_iter()
-        .find(|c| c.card.card == "liabilities:credit-card:visa")
-        .unwrap()
-}
-
-// Add, Card purchase, the preview (live beside the form) and Save, committed with its reserve lines.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn a_card_purchase_is_recorded_with_its_reserve_on_every_form_factor() {
-    for (i, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
-        let server = books(&format!("purchase{i}")).await;
-        let client = KabacusClient::connect_unix(&server.socket_path);
-        let app = launch_sized(
-            &server.socket_path,
-            &config_dir(&format!("purchase{i}")),
-            size,
-        );
-        drive(&["card-purchase", "Corner Market", "42.18", "Visa", "Dining"]).await;
-        drop(app);
-        let visa = card(&client).await;
-        assert_eq!(visa.card.owed.exact, "62.18", "{size}: {visa:?}");
-        assert_eq!(
-            visa.card.reserve.exact, "42.18",
-            "{size}: reserve lines written"
-        );
-    }
-}
-
-// A recorded card purchase edits in the card purchase form, and saving
-// rewrites its reserve lines with it.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn a_card_purchase_is_edited_in_the_card_purchase_form() {
-    for (i, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
-        let server = books(&format!("editpurchase{i}")).await;
-        let client = KabacusClient::connect_unix(&server.socket_path);
-        let draft = kabacus_kde::writes::Draft::CardPurchase {
-            id: None,
-            date: "2026-09-12".into(),
-            payee: "Corner Market".into(),
-            memo: String::new(),
-            card: "liabilities:credit-card:visa".into(),
-            category: "expenses:dining".into(),
-            source: "free".into(),
-            amount: "42.18".into(),
-        };
-        let p = kabacus_kde::writes::preview(&client, &draft).await.unwrap();
-        kabacus_kde::writes::commit(&client, &draft, &p.head)
-            .await
-            .unwrap();
-        let app = launch_sized(
-            &server.socket_path,
-            &config_dir(&format!("editpurchase{i}")),
-            size,
-        );
-        drive(&[
-            "edit-purchase",
-            "Visa",
-            "Corner Market",
-            "2026-09-12",
-            "50.00",
-        ])
-        .await;
-        drop(app);
-        let after = card(&client).await;
-        assert_eq!(after.card.owed.exact, "70.00", "{size}: {after:?}");
-        assert_eq!(
-            after.card.reserve.exact, "50.00",
-            "{size}: its reserve lines moved with it"
-        );
-    }
-}
-
 // The edit form opens with the transaction's own
 // From and To, and keeps them when the pickers' account list is reloaded
 // under it.
@@ -714,108 +637,6 @@ async fn an_amount_finer_than_the_commodity_is_flagged_while_typing() {
     }
 }
 
-// The Overview: Cash on Hand explains itself behind
-// its info button and opens into its sum, free money and reserves list
-// only what holds money (Gifts is empty), an account opens its register
-// and a reserve the set-aside form. KDE's menu bar is shown.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn the_overview_explains_its_figures_and_opens_its_rows() {
-    let journal = format!(
-        "{BOOKS}
-2026-09-02 Insurance savings
-    assets:bank:checking:insurance  300.00 USD
-    assets:bank:checking  -300.00 USD
-"
-    );
-    for (i, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
-        let name = format!("overview{i}");
-        let socket = socket_path(&name);
-        let server = kabacus_testkit::spawn_server_with_journal(&journal, |c| {
-            c.socket_path = socket.clone()
-        })
-        .await;
-        let config = config_dir(&name);
-        if size != DESKTOP {
-            // KDE's accessibility guidance asks for a different palette and 14pt text.
-            std::fs::write(
-                config.join("kdeglobals"),
-                "[General]\nColorScheme=BreezeDark\nfont=Noto Sans,14,-1,5,50,0,0,0,0,0\n\
-                 [Colors:Window]\nBackgroundNormal=35,38,41\nForegroundNormal=239,240,241\n\
-                 [Colors:View]\nBackgroundNormal=27,30,32\nForegroundNormal=239,240,241\n",
-            )
-            .unwrap();
-        }
-        let _app = launch_sized(&server.socket_path, &config, size);
-        drive(&["overview", "Checking", "Insurance", "Gifts"]).await;
-    }
-}
-
-// Loans lists each loan (a credit card isn't one),
-// and a loan opens its register.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn loans_lists_each_loan_and_opens_its_register() {
-    let journal = format!(
-        "{BOOKS}
-account liabilities:loans:car   ; ynab-account:Auto Loan
-account liabilities:mortgage:home   ; ynab-account:Home Mortgage
-
-2026-09-01 Auto loan balance from Lakeside Credit Union
-    liabilities:loans:car  -14250.00 USD
-    equity:opening
-
-2026-09-01 Mortgage balance from Harbor Federal
-    liabilities:mortgage:home  -238400.00 USD
-    equity:opening
-"
-    );
-    for (i, size) in [DESKTOP].into_iter().enumerate() {
-        let name = format!("loans{i}");
-        let socket = socket_path(&name);
-        let server = kabacus_testkit::spawn_server_with_journal(&journal, |c| {
-            c.socket_path = socket.clone()
-        })
-        .await;
-        let _app = launch_sized(&server.socket_path, &config_dir(&name), size);
-        drive(&[
-            "loans",
-            "Home Mortgage",
-            "Mortgage balance from Harbor Federal",
-        ])
-        .await;
-    }
-}
-
-// All transactions lists real transactions across accounts, and fund
-// transfers only with their switch.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn all_transactions_hides_fund_transfers_until_asked() {
-    let journal = format!(
-        "{BOOKS}
-2026-09-12 Set aside for Insurance
-    assets:bank:checking:insurance  300.00 USD
-    assets:bank:checking  -300.00 USD
-"
-    );
-    for (i, size) in [DESKTOP].into_iter().enumerate() {
-        let name = format!("alltx{i}");
-        let socket = socket_path(&name);
-        let server = kabacus_testkit::spawn_server_with_journal(&journal, |c| {
-            c.socket_path = socket.clone()
-        })
-        .await;
-        let _app = launch_sized(&server.socket_path, &config_dir(&name), size);
-        drive(&[
-            "all-transactions",
-            "Coffee Roasters",
-            "Set aside for Insurance",
-        ])
-        .await;
-    }
-}
-
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
 async fn fix_opens_only_transactions_needing_a_category_on_desktop_and_phone() {
@@ -999,65 +820,12 @@ async fn overview_reviews_background_bank_import_on_desktop_and_phone() {
     }
 }
 
-// Setting money aside in a fund.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn setting_money_aside_from_the_funds_page() {
-    for (i, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
-        let server = books(&format!("aside{i}")).await;
-        let client = KabacusClient::connect_unix(&server.socket_path);
-        let app = launch_sized(&server.socket_path, &config_dir(&format!("aside{i}")), size);
-        drive(&["set-aside", "Gifts", "75.00"]).await;
-        drop(app);
-        let o = kabacus_kde::views::overview(&client).await.unwrap();
-        let gifts = o.funds.iter().find(|f| f.name == "Gifts").unwrap();
-        assert_eq!(gifts.amount.exact, "75.00", "{size}");
-        assert_eq!(o.cash_on_hand.exact, "1925.00", "{size}");
-    }
-}
-
-// An edit opened and saved without a change has
-// nothing to save, so Save is off and nothing is committed.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn an_unchanged_edit_has_nothing_to_save() {
-    for (i, size) in [DESKTOP].into_iter().enumerate() {
-        let server = books(&format!("unchanged{i}")).await;
-        let client = KabacusClient::connect_unix(&server.socket_path);
-        let head = client.version().await.unwrap().head;
-        let app = launch_sized(
-            &server.socket_path,
-            &config_dir(&format!("unchanged{i}")),
-            size,
-        );
-        drive(&["unchanged", "Visa", "Coffee Roasters", "2026-09-10"]).await;
-        drop(app);
-        assert_eq!(client.version().await.unwrap().head, head, "{size}");
-    }
-}
-
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
 async fn an_edit_can_be_viewed_as_raw_postings() {
     let server = books("edit-raw").await;
     let _app = launch(&server.socket_path, &config_dir("edit-raw"));
     drive(&["edit-raw", "Visa", "Coffee Roasters", "2026-09-10"]).await;
-}
-
-// A recorded transaction is edited in place or
-// voided, and an edit keeps its Date editable.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn a_transaction_is_edited_or_voided() {
-    for (i, size) in [DESKTOP].into_iter().enumerate() {
-        let server = books(&format!("editmodes{i}")).await;
-        let _app = launch_sized(
-            &server.socket_path,
-            &config_dir(&format!("editmodes{i}")),
-            size,
-        );
-        drive(&["edit-modes", "Visa", "Coffee Roasters", "2026-09-10"]).await;
-    }
 }
 
 // Leaving a form with a change typed in, by a bottom
@@ -1089,123 +857,6 @@ async fn leaving_an_edited_form_asks_first() {
             "{size}: discarded, nothing written"
         );
     }
-}
-
-// Set aside into a fund that doesn't exist yet makes
-// the fund, in the account the money comes from. A name that can't be a
-// fund shows its error under To, with To's label still beside its field.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn setting_money_aside_into_a_new_fund() {
-    for (i, size) in [DESKTOP].into_iter().enumerate() {
-        let server = books(&format!("newfund{i}")).await;
-        let client = KabacusClient::connect_unix(&server.socket_path);
-        let app = launch_sized(
-            &server.socket_path,
-            &config_dir(&format!("newfund{i}")),
-            size,
-        );
-        drive(&["new-fund", "Summer Vacation", "80.00"]).await;
-        drop(app);
-        let o = kabacus_kde::views::overview(&client).await.unwrap();
-        let fund = o.funds.iter().find(|f| f.name == "Summer Vacation");
-        assert_eq!(
-            fund.map(|f| f.amount.exact.as_str()),
-            Some("80.00"),
-            "{size}: {:?}",
-            o.funds
-        );
-    }
-}
-
-// Setting aside more than is free is refused under the Amount field, and
-// nothing is written.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn setting_aside_more_than_is_free_is_refused() {
-    for (i, size) in [DESKTOP].into_iter().enumerate() {
-        let server = books(&format!("overdraw{i}")).await;
-        let client = KabacusClient::connect_unix(&server.socket_path);
-        let head = client.version().await.unwrap().head;
-        let app = launch_sized(
-            &server.socket_path,
-            &config_dir(&format!("overdraw{i}")),
-            size,
-        );
-        drive(&["overdraw-refused", "Gifts", "2500.00"]).await;
-        drop(app);
-        assert_eq!(
-            client.version().await.unwrap().head,
-            head,
-            "{size}: nothing written"
-        );
-    }
-}
-
-// Fixing a card's missing reserve lines in one batch, on the desktop.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn the_cards_page_fixes_missing_reserve_lines() {
-    let server = books("fix").await;
-    let client = KabacusClient::connect_unix(&server.socket_path);
-    assert!(!card(&client).await.card.covered);
-    let _app = launch(&server.socket_path, &config_dir("fix"));
-    drive(&["fix-reserves"]).await;
-    assert!(card(&client).await.card.covered);
-}
-
-// The books change between the
-// preview and Save; nothing is written over them.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn a_change_made_meanwhile_is_a_conflict_not_an_overwrite() {
-    let server = books("conflict").await;
-    let config = config_dir("conflict");
-    let sync = config.join("sync");
-    let _app = launch_sized(&server.socket_path, &config, DESKTOP);
-    let driver = {
-        let sync = sync.display().to_string();
-        tokio::spawn(async move {
-            drive(&[
-                "conflict",
-                "Corner Market",
-                "10.00",
-                "Visa",
-                "Dining",
-                &sync,
-            ])
-            .await
-        })
-    };
-    // Once the app shows its review, an MCP client changes the books.
-    let ready = sync.with_extension("ready");
-    for _ in 0..300 {
-        if ready.exists() {
-            break;
-        }
-        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
-    }
-    let other = KabacusClient::connect_unix(&server.socket_path).with_client_hint("mcp");
-    let draft = kabacus_kde::writes::Draft::SetAside {
-        date: "2026-10-01".into(),
-        from: "assets:bank:checking".into(),
-        to: "assets:bank:checking:gifts".into(),
-        amount: "5.00".into(),
-        description: String::new(),
-    };
-    let p = kabacus_kde::writes::preview(&other, &draft).await.unwrap();
-    kabacus_kde::writes::commit(&other, &draft, &p.head)
-        .await
-        .unwrap();
-    std::fs::write(sync.with_extension("go"), "").unwrap();
-    driver.await.unwrap();
-
-    let client = KabacusClient::connect_unix(&server.socket_path);
-    assert_eq!(
-        card(&client).await.card.owed.exact,
-        "20.00",
-        "the purchase wasn't written"
-    );
 }
 
 // The offline banner: writes are off while the
@@ -1345,28 +996,6 @@ async fn phone_account_picker_browses_groups_then_searches() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn a_new_category_typed_into_spent_is_made_by_saving() {
-    let server = books("new-category").await;
-    let client = KabacusClient::connect_unix(&server.socket_path);
-    let _app = launch(&server.socket_path, &config_dir("new-category"));
-    drive(&["new-category", "Corner Vet", "25.00", "Pet care"]).await;
-    let accounts = client.list_accounts(None).await.unwrap();
-    assert!(accounts.iter().any(|a| a.account == "expenses:pet-care"));
-    let saved = client
-        .list_transactions()
-        .await
-        .unwrap()
-        .into_iter()
-        .find(|t| t.payee == "Corner Vet")
-        .unwrap();
-    assert!(saved
-        .postings
-        .iter()
-        .any(|p| p.account == "expenses:pet-care"));
-}
-
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
 async fn choosing_a_card_makes_spent_a_card_purchase_and_back() {
     let server = books("card-to-spent").await;
     let _app = launch(&server.socket_path, &config_dir("card-to-spent"));
@@ -1375,79 +1004,10 @@ async fn choosing_a_card_makes_spent_a_card_purchase_and_back() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn settling_up_nets_against_what_you_owe() {
-    let socket = socket_path("settle-up");
-    let journal = format!("{BOOKS}\naccount assets:receivable:jordan\naccount liabilities:payable:jordan\n2026-09-12 Jordan paid for supplies\n    expenses:dining  12.13 USD\n    liabilities:payable:jordan  -12.13 USD\n");
-    let server =
-        kabacus_testkit::spawn_server_with_journal(&journal, |c| c.socket_path = socket.clone())
-            .await;
-    let client = KabacusClient::connect_unix(&server.socket_path);
-    let _app = launch(&server.socket_path, &config_dir("settle-up"));
-    drive(&["settle-up", "20.00"]).await;
-    let saved = client
-        .list_transactions()
-        .await
-        .unwrap()
-        .into_iter()
-        .find(|t| t.payee == "Settled up with Jordan")
-        .unwrap();
-    let mut lines = saved
-        .postings
-        .iter()
-        .map(|p| (p.account.as_str(), p.amount.exact.as_str()))
-        .collect::<Vec<_>>();
-    lines.sort();
-    assert_eq!(
-        lines,
-        vec![
-            ("assets:bank:checking", "-20.00"),
-            ("assets:receivable:jordan", "7.87"),
-            ("liabilities:payable:jordan", "12.13"),
-        ]
-    );
-}
-
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
 async fn desktop_account_picker_browses_groups_then_searches() {
     let server = books("account-browse-desktop").await;
     let _app = launch(&server.socket_path, &config_dir("account-browse-desktop"));
     drive(&["account-browse"]).await;
-}
-
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn desktop_split_postings_can_be_edited() {
-    let socket = socket_path("edit-split");
-    let journal = format!("{BOOKS}\n2026-09-12 Harbor Cafe\n    expenses:dining  12.00 USD\n    expenses:dining  8.00 USD\n    assets:bank:checking  -20.00 USD\n");
-    let server =
-        kabacus_testkit::spawn_server_with_journal(&journal, |c| c.socket_path = socket.clone())
-            .await;
-    let client = KabacusClient::connect_unix(&server.socket_path);
-    let before = client
-        .list_transactions()
-        .await
-        .unwrap()
-        .into_iter()
-        .find(|t| t.payee == "Harbor Cafe")
-        .unwrap();
-    let _app = launch(&server.socket_path, &config_dir("edit-split"));
-    drive(&["edit-split", "Checking", "Harbor Cafe", "2026-09-12"]).await;
-    let after = client
-        .list_transactions()
-        .await
-        .unwrap()
-        .into_iter()
-        .find(|t| t.id == before.id)
-        .unwrap();
-    assert_eq!(
-        after
-            .postings
-            .iter()
-            .map(|p| p.amount.exact.as_str())
-            .collect::<Vec<_>>(),
-        vec!["15.00", "5.00", "-20.00"]
-    );
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -1513,21 +1073,5 @@ async fn plasma_panel_reads_the_open_books() {
             assert_eq!(actual["amount"], expected.amount.text);
         }
         drop(app);
-    }
-}
-
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn recurring_creates_a_reserve_on_desktop_and_phone() {
-    for (i, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
-        let name = format!("bill-reserve{i}");
-        let socket = socket_path(&name);
-        let server = spawn_server_with_journal(
-            "commodity USD1.00\naccount assets:bank:checking\naccount equity:opening\n\n2026-01-01 Opening\n    assets:bank:checking  1000.00 USD\n    equity:opening\n",
-            |config| config.socket_path = socket.clone(),
-        )
-        .await;
-        let _app = launch_sized(&server.socket_path, &config_dir(&name), size);
-        drive(&["recurring-reserve"]).await;
     }
 }

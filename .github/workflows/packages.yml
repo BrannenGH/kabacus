@@ -7,8 +7,8 @@ name: packages
 # Builds the app's native packages (scripts/build-packages) and uploads them
 # as the `rpm` (openSUSE Tumbleweed, from packaging/rpm/kabacus.spec) and
 # `deb` (Debian) artifacts, kabacus-<bundle>-x86_64.rpm and
-# kabacus-<bundle>-x86_64.deb. Called from CI (the DEB only) and Release
-# (both, for the GitHub release). The RPMs for every distribution,
+# kabacus-<bundle>-x86_64.deb. Called from Release (both, for the GitHub
+# release). Pull requests do not build packages. The RPMs for every distribution,
 # published to repo.hallb.me, come from rpm.yml.
 on:
   workflow_call:

@@ -4,8 +4,9 @@
 
 name: Release
 
-# Builds and publishes the app and the server. Tests don't gate this: they
-# run on pull requests, in the CI workflow. The RPMs for the repository at
+# Builds and publishes the app and the server. Tests don't gate publishing:
+# the CI workflow runs them, the fast gate on a pull request and the longer
+# end-to-end jobs on master. The RPMs for the repository at
 # repo.hallb.me are the RPM repository workflow's; the RPM and DEB here are
 # the ones attached to the GitHub release.
 #

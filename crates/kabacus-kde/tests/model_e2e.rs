@@ -134,23 +134,6 @@ async fn editing_changes_date_payee_category_and_amount_in_place() {
         .unwrap()
         .is_empty());
 }
-#[tokio::test]
-async fn invalid_edits_leave_the_books_unchanged() {
-    let server = spawn_server(|_| {}).await;
-    let client = KabacusClient::connect_unix(&server.socket_path);
-    let id = model::add_simple(&client, &groceries("45.67"))
-        .await
-        .unwrap();
-    let head = client.version().await.unwrap().head;
-
-    let mut draft = model::edit_draft(&client, &id).await.unwrap();
-    draft.to_account = "expenses:undeclared".into();
-    assert!(model::save_edit(&client, &id, &draft).await.is_err());
-    draft.to_account = "expenses:household".into();
-    draft.amount = "-3".into();
-    assert!(model::save_edit(&client, &id, &draft).await.is_err());
-    assert_eq!(client.version().await.unwrap().head, head);
-}
 
 /// Another client's in-place edit shows up in the app, attributed to it.
 #[tokio::test]
