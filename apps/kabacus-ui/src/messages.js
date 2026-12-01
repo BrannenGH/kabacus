@@ -47,7 +47,7 @@ export const messages = [
 
   "New reserve", "Edit reserve",
   "Free Reserve", "No bills to fund.", "%1 of %2 set aside", "%1 set aside",
-  "Paid", "Overdue", "Due %1", "History", "Monthly",
+  "Paid", "Due %1", "History", "Monthly",
   "Target amount (optional)", "Due date (optional)",
   "Return %1 to free money.", "None",
 

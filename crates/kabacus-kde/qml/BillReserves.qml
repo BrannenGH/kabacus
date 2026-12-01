@@ -21,6 +21,14 @@ Item {
     readonly property var homes: (reserveData?.accounts || []).filter(a => a.kind === "money")
     readonly property var optionalCategories: [{ account: "", display_name: i18n("None") }].concat(categories)
     readonly property string today: reserveData?.today || Qt.formatDate(new Date(), "yyyy-MM-dd")
+    readonly property string query: search.text.trim().toLocaleLowerCase()
+    readonly property var shown: bills.filter(bill => !query || [bill.plan.name, accountName(bill.home),
+        bill.plan.category ? accountName(bill.plan.category) : ""].some(text => text.toLocaleLowerCase().includes(query)))
+    // Reserves still in use by due date (undated last); empty ones that are
+    // paid or past their due date go to History, newest first.
+    readonly property var active: shown.filter(bill => !isPast(bill)).sort((a, b) =>
+        Number(!dateOf(a)) - Number(!dateOf(b)) || dateOf(a).localeCompare(dateOf(b)) || a.plan.name.localeCompare(b.plan.name))
+    readonly property var past: shown.filter(bill => isPast(bill)).sort((a, b) => dateOf(b).localeCompare(dateOf(a)))
     readonly property string shortDateFormat: Qt.locale().dateFormat(Locale.ShortFormat).replace(/\byy\b/g, "yyyy")
     readonly property var titles: ({
         create: i18n("New reserve"),
@@ -29,6 +37,8 @@ Item {
         free: i18n("Free Reserve")
     })
 
+    function dateOf(bill) { return bill.plan.due || bill.month || "" }
+    function isPast(bill) { return Number(bill.funded) === 0 && !!(bill.payment || (bill.plan.due && bill.plan.due < today)) }
     function accountName(account) {
         return (reserveData?.accounts || []).find(a => a.account === account)?.display_name || account
     }
@@ -78,11 +88,16 @@ Item {
         }
 
         Controls.Label { text: root.fetch.problem; visible: text !== ""; wrapMode: Text.Wrap; Layout.fillWidth: true }
-        Controls.Label { text: i18n("No bills to fund."); visible: root.reserveData !== null && root.bills.length === 0 }
+        Kirigami.SearchField {
+            id: search
+            Layout.fillWidth: true
+            visible: root.bills.length > 0
+            Accessible.name: i18n("Search")
+        }
+        Controls.Label { text: i18n("No bills to fund."); visible: root.reserveData !== null && root.active.length === 0 && root.query === "" }
 
         Repeater {
-            model: root.bills.filter(bill => history.checked || !bill.payment || Number(bill.funded) !== 0)
-                .sort((a, b) => (a.plan.due || a.month || "9999").localeCompare(b.plan.due || b.month || "9999"))
+            model: root.active.concat(history.checked || root.query ? root.past : [])
             delegate: ColumnLayout {
                 id: billRow
                 required property var modelData
@@ -109,7 +124,7 @@ Item {
                             color: Kirigami.Theme.disabledTextColor
                             text: [root.monthLabel(billRow.bill.month), root.accountName(billRow.bill.home),
                                 billRow.bill.plan.category ? root.accountName(billRow.bill.plan.category) : "",
-                                billRow.bill.payment ? i18n("Paid") : billRow.bill.plan.due ? (billRow.bill.plan.due < root.today ? i18n("Overdue") + " · " : "") + i18n("Due %1", root.displayDate(billRow.bill.plan.due)) : ""]
+                                billRow.bill.payment ? i18n("Paid") : billRow.bill.plan.due ? i18n("Due %1", root.displayDate(billRow.bill.plan.due)) : ""]
                                 .filter(Boolean).join(" · ")
                         }
                         Controls.ProgressBar {
@@ -185,7 +200,7 @@ Item {
                 id: history
                 text: i18n("History")
                 checkable: true
-                visible: root.bills.some(bill => bill.payment && Number(bill.funded) === 0)
+                visible: root.past.length > 0 && root.query === ""
             }
         }
     }
