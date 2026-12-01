@@ -4,6 +4,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { t } from "./i18n";
 import { reserveSections } from "./reserve-list";
+import { AccountWorkspace, WorkspaceActions } from "./account-workspace";
+import { Amount } from "./amount";
+import { Icon } from "./navigation";
+import { useDialogHistory } from "./phone-history";
 
 function localDate() {
   const date = new Date();
@@ -52,12 +56,13 @@ function ActionMenu({ id, labelId, children }) {
   </>;
 }
 
-export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPayment, onAllocate }) {
+export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, onAllocate, onCredit, phone, account, onAccount, toolbar }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [editor, setEditor] = useState(null);
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [query, setQuery] = useState("");
   const dialog = useRef();
@@ -75,13 +80,16 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
   const open = (action, entry = null) => {
     setError("");
     setPreview(null);
+    setDirty(false);
     setEditor({ action, entry });
   };
   const close = () => {
     requested.current = null;
     setError("");
+    setDirty(false);
     setEditor(null);
   };
+  useDialogHistory({ active: !!editor, onClose: close, preview, setPreview, dirty, busy });
   const label = account => accounts.find(a => a.account === account)?.display_name || account;
   const categoryOptions = accounts.filter(a => a.kind === "expense");
   const format = amount => data?.commodity ? `${amount} ${data.commodity}` : amount;
@@ -133,7 +141,25 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
     }
   }
   const describe = bill => [label(bill.home), bill.plan.category && label(bill.plan.category)];
-  const { active, past: history } = reserveSections(data?.bills || [], data?.today || localDate(), query, describe);
+  const homes = new Map(cash.homes.map(item => [item.account, item]));
+  const bankEntries = accounts.filter(item => item.kind === "money").map(item => ({
+    account: item.account, label: label(item.account), amounts: [homes.get(item.account)?.free].filter(Boolean),
+    note: t("Free money"), group: "Bank & cash",
+  }));
+  const entries = [...bankEntries, ...cash.cards.map(card => ({
+    account: card.card, label: card.display_name || card.card,
+    amounts: [card.difference].filter(Boolean), note: t("Still to reserve"), group: "Credit", card,
+  }))];
+  const home = phone ? account : entries.find(item => item.account === account)?.account || entries[0]?.account;
+  const current = entries.find(item => item.account === home);
+  const balance = homes.get(home);
+  const bills = (data?.bills || []).filter(bill => !home || bill.home === home);
+  const { active, past: history } = reserveSections(bills, data?.today || localDate(), query, describe);
+  const needle = query.trim().toLocaleLowerCase();
+  const funds = cash.funds.filter(fund => (!home || fund.home === home) && !bills.some(bill => bill.account === fund.account)
+    && [fund.display_name || fund.account, label(fund.home)].some(text =>
+      text.toLocaleLowerCase().includes(needle)));
+
   function billRow(bill, slot) {
     const meta = [monthLabel(bill.month), label(bill.home), bill.plan.category && label(bill.plan.category)].filter(Boolean);
     return <article className="reserve-row" key={bill.id}>
@@ -163,44 +189,62 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
       </ActionMenu>
     </article>;
   }
-  return <section className="panel bill-reserves">
-    <div className="panel-heading">
-      <h2>{t("Reserves")}</h2>
-      <div className="reserve-toolbar">
-        <button className="secondary" onClick={() => onAllocate()}>{t("Set money aside")}</button>
-        <button disabled={!data} onClick={() => open("create")}>{t("New reserve")}</button>
-      </div>
-    </div>
-    {data?.bills.length > 0 && <input type="search" className="reserve-search" aria-label={t("Search")} placeholder={t("Search")}
-      value={query} onChange={event => setQuery(event.target.value)} />}
+  return <>
+    <WorkspaceActions toolbar={toolbar}>
+      <button className="secondary" disabled={!!current?.card} onClick={() => onAllocate(current ? { home } : null)}>{t("Set money aside")}</button>
+      <button disabled={!data || !bankEntries.length || !!current?.card}
+        onClick={() => open("create", current ? { home, plan: {} } : null)}>{t("New reserve")}</button>
+    </WorkspaceActions>
     {error && !editor && <p role="alert">{error}</p>}
-    {active.map((bill, index) => billRow(bill, `active-${index}`))}
-    {data && !active.length && !query && <p>{t("No bills to fund.")}</p>}
-    {legacyFunds.filter(fund => !data?.bills.some(bill => bill.account === fund.account)
-      && (fund.display_name || fund.account).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map((fund, index) => <article className="reserve-row" key={fund.account}>
-      <div className="reserve-main">
-        <h3 id={`reserve-name-legacy-${index}`}>{fund.display_name || fund.account}</h3>
-        <small>{label(fund.home)}</small>
-      </div>
-      <strong className="amount">{fund.balance.formatted}</strong>
-      <ActionMenu id={`reserve-menu-legacy-${index}`} labelId={`reserve-name-legacy-${index}`}>
-        <button type="button" role="menuitem" onClick={() => onAllocate(fund)}>{t("Set aside")}</button>
-        <button type="button" role="menuitem" onClick={() => open("create", {
-          home: fund.home, adopt: fund.account, plan: { name: fund.display_name || fund.account },
-        })}>{t("Edit reserve")}</button>
-      </ActionMenu>
-    </article>)}
-    {query ? history.map((bill, index) => billRow(bill, `history-${index}`)) : history.length > 0 && <details onToggle={event => setShowHistory(event.currentTarget.open)}>
-      <summary>{t("History")}</summary>
-      {showHistory && history.map((bill, index) => billRow(bill, `history-${index}`))}
-    </details>}
+    <AccountWorkspace phone={phone} selected={home} entries={entries} onSelect={next => {
+      setQuery("");
+      setShowHistory(false);
+      onAccount(next);
+    }}>
+      <section key={home} className="panel bill-reserves account-workspace-detail">
+        {(!phone || balance) && <div className="panel-heading">
+          <div>
+            {!phone && <h2>{current?.label || t("Reserves")}</h2>}
+            {balance && <p>{t("Free money")} <Amount value={balance.free} /> · {t("%1 set aside", balance.funds.formatted)}</p>}
+          </div>
+        </div>}
+        {current?.card ? <div className="reserve-card-detail">
+          <p>{t("Set Aside for Credit Card Payments")} <Amount value={current.card.reserve_balance} /></p>
+          <p>{t("Still to reserve")} <Amount value={current.card.difference} /></p>
+          <button className="secondary" onClick={onCredit}>{t("Credit")} <Icon name="Forward" /></button>
+        </div> : <>
+          <input type="search" className="reserve-search" aria-label={t("Search")} placeholder={t("Search")}
+            value={query} onChange={event => setQuery(event.target.value)} />
+          {active.map((bill, index) => billRow(bill, `active-${index}`))}
+          {data && !active.length && !funds.length && !history.length && <p className="empty">{t("No bills to fund.")}</p>}
+          {funds.map((fund, index) => <article className="reserve-row" key={fund.account}>
+            <div className="reserve-main">
+              <h3 id={`reserve-name-legacy-${index}`}>{fund.display_name || fund.account}</h3>
+              <small>{label(fund.home)}</small>
+            </div>
+            <strong className="amount">{fund.balance.formatted}</strong>
+            <ActionMenu id={`reserve-menu-legacy-${index}`} labelId={`reserve-name-legacy-${index}`}>
+              <button type="button" role="menuitem" onClick={() => onAllocate(fund)}>{t("Set aside")}</button>
+              <button type="button" role="menuitem" onClick={() => open("create", {
+                home: fund.home, adopt: fund.account, plan: { name: fund.display_name || fund.account },
+              })}>{t("Edit reserve")}</button>
+            </ActionMenu>
+          </article>)}
+          {query ? history.map((bill, index) => billRow(bill, `history-${index}`)) : history.length > 0 && <details onToggle={event => setShowHistory(event.currentTarget.open)}>
+            <summary>{t("History")}</summary>
+            {showHistory && history.map((bill, index) => billRow(bill, `history-${index}`))}
+          </details>}
+        </>}
+      </section>
+    </AccountWorkspace>
     {editor && <dialog ref={dialog} className="bookkeeping-dialog" aria-labelledby="reserve-dialog-title" onCancel={event => {
       if (busy) event.preventDefault();
       else close();
     }}>
-      <form className="bill-reserve-form" onSubmit={submit} onChange={() => { requested.current = null; setPreview(null); }}>
+      <form className="bill-reserve-form" data-dirty={dirty} onSubmit={submit}
+        onChange={() => { requested.current = null; setPreview(null); setDirty(true); }}>
         <h2 id="reserve-dialog-title">{t(titles[action])}</h2>
-        {entry && <p>{[entry.plan.name, monthLabel(entry.month)].filter(Boolean).join(" · ")}</p>}
+        {entry?.plan.name && <p>{[entry.plan.name, monthLabel(entry.month)].filter(Boolean).join(" · ")}</p>}
         <fieldset className="bill-reserve-fields" disabled={busy}>
         {editingPlan && <>
           <label>{t("Name")}<input name="name" required defaultValue={entry?.plan?.name} autoFocus /></label>
@@ -226,5 +270,5 @@ export function Reserves({ api, accounts, legacyFunds, revision, onSaved, onPaym
         </div>
       </form>
     </dialog>}
-  </section>;
+  </>;
 }

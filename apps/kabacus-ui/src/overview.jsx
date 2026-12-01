@@ -7,7 +7,7 @@ import { Amount } from "./amount";
 import { Icon } from "./navigation";
 const reservePreviewLimit = 5;
 const nonzero = (a) => a && !/^[-+]?0(?:\.0+)?$/.test(a.exact);
-export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit, onFix }) {
+export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit, onFix, pending, onReviewImports, reconnect, onReconnect }) {
   const cash = data.cash;
   const funds = cash.funds.filter(fund => nonzero(fund.balance));
   const change = cash.change;
@@ -41,7 +41,18 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
         </div>)}</dl>
       </details>
     </section>
-    {cash.warnings.length > 0 && <div className="overview-warnings">{cash.warnings.map((warning, i) => <div className="banner warning" key={i}>{warning.message}<button className="quiet" onClick={() => onFix(warning)}>{t("Fix")}</button></div>)}</div>}
+    <div className="overview-warnings">
+      {cash.warnings.map((warning, i) => <div className="banner warning" key={i}>
+        {warning.message}<button className="quiet" onClick={() => onFix(warning)}>{t("Fix")}</button>
+      </div>)}
+      {reconnect && <div className="banner warning" role="status">
+        {reconnect}<button className="quiet" onClick={onReconnect}>{t("Replace connection")}</button>
+      </div>}
+      <div aria-live="polite">{pending > 0 && <div className="banner warning">
+        <span id="pending-import-count">{t("Transactions to import (%1)", pending)}</span>
+        <button className="quiet" aria-describedby="pending-import-count" onClick={onReviewImports}>{t("Review")}</button>
+      </div>}</div>
+    </div>
     <section className="panel free-accounts">
       <h2>{t("Available by account")}</h2>
       {cash.homes.filter(home => nonzero(home.free)).map(home => <button className="overview-row quiet" key={home.account} onClick={() => onAccount(home.account)}>
