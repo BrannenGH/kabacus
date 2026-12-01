@@ -6,7 +6,7 @@ use crate::books::{with_tags, WorkingCopy};
 use crate::caller::{Caller, Permission};
 use crate::error::Error;
 use crate::ops::{self, Applied, OpError, WriteOp};
-use crate::reserves::{self, encode, invalid, read_tags, Plan};
+use crate::reserves::{self, decode, encode, invalid, read_tags, Plan};
 use crate::service::{self, WriteResultDto};
 use crate::Service;
 use chrono::{Datelike, Days, Months, NaiveDate};
@@ -380,26 +380,34 @@ fn schedules(book: &Book) -> impl Iterator<Item = (&str, Schedule)> {
         read_tags::<Schedule>(&account.tags, TAG)
             .into_iter()
             .filter(|entry| entry.definition.rule.valid())
-            .map(|entry| (account.name.as_str(), entry))
+            .map(|mut entry| {
+                entry.definition.home = account.name.to_string();
+                (account.name.as_str(), entry)
+            })
     })
 }
 
 fn save(wc: &mut WorkingCopy, location: &str, schedule: &Schedule) -> Result<(), OpError> {
-    let comment = &wc
-        .book
-        .accounts
-        .get(location)
-        .ok_or_else(|| OpError::NotFound(location.into()))?
-        .tags;
-    let mut tags = kabacus_core::declared_tags(comment);
-    tags.retain(|(key, value)| {
-        key != TAG
-            || !read_tags::<Schedule>(&format!("{TAG}:{value}"), TAG)
-                .iter()
-                .any(|entry| entry.id == schedule.id)
-    });
-    tags.push((TAG.into(), encode(schedule)?));
-    wc.declare(location, &with_tags(comment, &tags));
+    let home = schedule.definition.home.as_str();
+    for account in [Some(location), (location != home).then_some(home)]
+        .into_iter()
+        .flatten()
+    {
+        let comment = &wc
+            .book
+            .accounts
+            .get(account)
+            .ok_or_else(|| OpError::NotFound(account.into()))?
+            .tags;
+        let mut tags = kabacus_core::declared_tags(comment);
+        tags.retain(|(key, value)| {
+            key != TAG || !decode::<Schedule>(value).is_some_and(|entry| entry.id == schedule.id)
+        });
+        if account == home {
+            tags.push((TAG.into(), encode(schedule)?));
+        }
+        wc.declare(account, &with_tags(comment, &tags));
+    }
     Ok(())
 }
 

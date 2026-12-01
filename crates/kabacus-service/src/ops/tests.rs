@@ -1176,3 +1176,99 @@ async fn schedules_keep_independent_reserves_and_skip_only_when_paused() {
     assert_eq!(schedules["schedules"][0]["status"], "ended");
     assert!(schedules["schedules"][0]["next_creation"].is_null());
 }
+
+#[tokio::test]
+async fn inactive_schedule_creates_only_eligible_dates_and_can_be_extended() {
+    use crate::recurring::{self, Action, Definition, End, Rule};
+
+    let state = state("account assets:bank:checking\naccount assets:bank:savings\n").await;
+    let caller = local();
+    let day = |value: &str| value.parse::<NaiveDate>().unwrap();
+    let apply = |action, today, head: String| {
+        let state = &state;
+        let caller = &caller;
+        async move {
+            write(
+                state,
+                caller,
+                WriteOp::Schedule { action, today },
+                &head,
+                false,
+            )
+            .await
+            .unwrap()
+        }
+    };
+    let first = day("2093-06-05");
+    let second = day("2093-06-19");
+    let third = day("2093-07-03");
+    let mut definition = Definition {
+        name: "Property insurance".into(),
+        home: "assets:bank:checking".into(),
+        reserve_name: "Insurance premium".into(),
+        category: None,
+        target: Some("150.00".into()),
+        first_due: first,
+        rule: Rule::SpecificDates {
+            dates: vec![second, first, second, third],
+        },
+        end: Some(End::Date { due: second }),
+    };
+    let inactive = apply(
+        Action::Create {
+            definition: definition.clone(),
+            active: false,
+        },
+        first,
+        head(&state).await,
+    )
+    .await;
+    let schedules = recurring::list(&state, &caller).await.unwrap();
+    assert_eq!(
+        schedules["schedules"][0]["definition"]["rule"]["dates"],
+        serde_json::json!([first, second, third])
+    );
+    assert_eq!(schedules["schedules"][0]["status"], "paused");
+    assert_eq!(
+        crate::reserves::list(&state, &caller).await.unwrap()["bills"],
+        serde_json::json!([])
+    );
+    let id = schedules["schedules"][0]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    let activated = apply(
+        Action::SetActive {
+            id: id.clone(),
+            active: true,
+        },
+        second,
+        inactive.head,
+    )
+    .await;
+    assert_eq!(activated.details["due_dates"], serde_json::json!([second]));
+    assert_eq!(activated.details["schedule"]["status"], "ended");
+    definition.home = "assets:bank:savings".into();
+    definition.target = None;
+    definition.end = None;
+    let updated = apply(
+        Action::Update {
+            id: id.clone(),
+            definition,
+        },
+        second,
+        activated.head,
+    )
+    .await;
+    assert_eq!(updated.details["schedule"]["status"], "paused");
+    let resumed = apply(Action::SetActive { id, active: true }, second, updated.head).await;
+    assert_eq!(resumed.details["due_dates"], serde_json::json!([third]));
+
+    let data = crate::reserves::list(&state, &caller).await.unwrap();
+    assert_eq!(data["bills"].as_array().unwrap().len(), 2);
+    assert_eq!(data["bills"][0]["home"], "assets:bank:checking");
+    assert_eq!(data["bills"][0]["plan"]["target"], "150.00");
+    assert_eq!(data["bills"][1]["home"], "assets:bank:savings");
+    assert!(data["bills"][1]["plan"]["target"].is_null());
+}

@@ -168,12 +168,12 @@ export function App({ auth, book, onFileAction, deployment }) {
         return;
       }
       const native=!!window.__TAURI_INTERNALS__;
-      if(native&&(event.ctrlKey||event.metaKey)&&/^[1-8]$/.test(event.key)){event.preventDefault();go(destinations[Number(event.key)-1]);return;}
+      if(native&&(event.ctrlKey||event.metaKey)&&/^[1-9]$/.test(event.key)){event.preventDefault();go(destinations[Number(event.key)-1]);return;}
       if((event.ctrlKey||event.metaKey)&&event.key===","){event.preventDefault();go("Settings");return;}
       if(native&&((event.ctrlKey&&event.key.toLowerCase()==="n")||event.key==="F5")){event.preventDefault();if(event.key==="F5")latestRefresh.current();else if(data&&!error)beginAdd();return;}
       if (editing || event.altKey || event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return;
       if (event.key.toLowerCase() === "g") { goUntil = Date.now() + 1500; return; }
-      if (/^[1-8]$/.test(event.key) && Date.now() < goUntil) { event.preventDefault(); go(destinations[Number(event.key)-1]); goUntil = 0; }
+      if (/^[1-9]$/.test(event.key) && Date.now() < goUntil) { event.preventDefault(); go(destinations[Number(event.key)-1]); goUntil = 0; }
       else if (event.key.toLowerCase() === "n" && data && !error) { event.preventDefault(); beginAdd(); }
       else if (event.key.toLowerCase() === "r") { event.preventDefault(); latestRefresh.current(); }
       else if (event.key === "/") { event.preventDefault(); go("Register"); setTimeout(() => document.querySelector('input[type="search"], input[placeholder="' + t("Search payee, memo, account") + '"]')?.focus(), 0); }

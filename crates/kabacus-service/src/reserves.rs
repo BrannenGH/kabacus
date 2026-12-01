@@ -109,9 +109,12 @@ pub(crate) fn read_tags<T: serde::de::DeserializeOwned>(comment: &str, key: &str
     kabacus_core::declared_tags(comment)
         .into_iter()
         .filter(|(tag, _)| tag == key)
-        .filter_map(|(_, value)| URL_SAFE_NO_PAD.decode(value).ok())
-        .filter_map(|value| serde_json::from_slice(&value).ok())
+        .filter_map(|(_, value)| decode(&value))
         .collect()
+}
+
+pub(crate) fn decode<T: serde::de::DeserializeOwned>(value: &str) -> Option<T> {
+    serde_json::from_slice(&URL_SAFE_NO_PAD.decode(value).ok()?).ok()
 }
 
 pub(crate) fn encode<T: Serialize>(data: &T) -> Result<String, OpError> {
@@ -131,11 +134,7 @@ fn reserves(book: &Book) -> impl Iterator<Item = (&str, Reserve)> {
             if key != LEGACY_PLAN {
                 continue;
             }
-            let Some(raw) = URL_SAFE_NO_PAD
-                .decode(value)
-                .ok()
-                .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
-            else {
+            let Some(raw) = decode::<serde_json::Value>(&value) else {
                 continue;
             };
             if raw["plan"]["monthly"].as_bool() != Some(false) {
