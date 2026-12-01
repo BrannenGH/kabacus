@@ -13,7 +13,7 @@ use kabacus_server::mcp::REWRITE_TOOLS;
 use kabacus_testkit::{spawn_server, TestServer};
 use rmcp::model::{CallToolRequestParams, ReadResourceRequestParams, ResourceContents};
 use serde_json::{json, Value};
-use support::{call, connect, object, rewrite, store_head, Client};
+use support::{call, connect, object, store_head, Client};
 
 async fn try_call(client: &Client, name: &'static str, args: Value) -> Result<Value, String> {
     client
