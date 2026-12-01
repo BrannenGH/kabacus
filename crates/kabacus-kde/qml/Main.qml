@@ -399,15 +399,25 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    globalDrawer: Kirigami.GlobalDrawer {
+    globalDrawer: drawerLoader.item as DesktopDrawer
+    Loader {
+        id: drawerLoader
+        active: root.hasBooks && !root.narrow
+        sourceComponent: DesktopDrawer {}
+    }
+
+    component DesktopDrawer: Kirigami.GlobalDrawer {
         id: drawer
+        property alias settings: settingsAction
         title: ""
         topContent: Loader {
             sourceComponent: root.deployment ? deployedDrawerBrand : fileButton
         }
-        visible: root.hasBooks && !root.narrow
-        modal: root.narrow
-        drawerOpen: !root.narrow
+        Component {
+            id: deployedDrawerBrand
+            DeploymentBrand { showName: !drawer.collapsed }
+        }
+        modal: false
         handleVisible: false
         collapsible: true
         collapsed: !root.wide
@@ -462,10 +472,6 @@ Kirigami.ApplicationWindow {
     Component {
         id: fileButton
         Controls.ToolButton { text: root.bookSource ? root.bookSource.name : "Kabacus"; icon.name: "folder-open"; onClicked: filePopup.open() }
-    }
-    Component {
-        id: deployedDrawerBrand
-        DeploymentBrand { showName: !drawer.collapsed }
     }
     component DeploymentBrand: RowLayout {
         id: brandRow
@@ -923,7 +929,8 @@ Kirigami.ApplicationWindow {
                     const here = root.current
                     root.current = ""
                     root.current = here
-                    settingsAction.checked = Qt.binding(() => root.settingsOpen)
+                    const drawer = root.globalDrawer as DesktopDrawer
+                    if (drawer) drawer.settings.checked = Qt.binding(() => root.settingsOpen)
                 }
             },
             Kirigami.Action {

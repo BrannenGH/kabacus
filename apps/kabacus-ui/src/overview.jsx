@@ -5,8 +5,9 @@ import { t } from "./i18n";
 import { OverviewDetails } from "./overview-details";
 import { Amount } from "./amount";
 import { Icon } from "./navigation";
+const reservePreviewLimit = 5;
 const nonzero = (a) => a && !/^[-+]?0(?:\.0+)?$/.test(a.exact);
-export function Overview({ data, api, onAccount, onReserve, onCredit, onFix }) {
+export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit, onFix }) {
   const cash = data.cash;
   const funds = cash.funds.filter(fund => nonzero(fund.balance));
   const change = cash.change;
@@ -50,9 +51,12 @@ export function Overview({ data, api, onAccount, onReserve, onCredit, onFix }) {
     </section>
     <section className="panel overview-reserves">
       <h2>{t("Reserves")}</h2>
-      {funds.map(fund => <button className="overview-row quiet" key={fund.account} onClick={() => onReserve(fund)}>
+      {funds.slice(0, reservePreviewLimit).map(fund => <button className="overview-row quiet" key={fund.account} onClick={() => onReserve(fund)}>
         <span>{fund.display_name || fund.account}</span><Amount value={fund.balance} />
       </button>)}
+      {funds.length > reservePreviewLimit && <button className="quiet" onClick={onReserves}>
+        <span>{t("Reserves")}</span><Icon name="Forward" />
+      </button>}
       {!funds.length && <><p>{t("Nothing is set aside yet")}</p><p className="muted">{t("Reserves hold money for later, like property tax or car repairs. It stays in your bank account.")}</p><button onClick={() => onReserve(null)}>{t("Set aside")}</button></>}
     </section>
     <section className="panel overview-credit">

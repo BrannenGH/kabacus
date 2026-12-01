@@ -2160,6 +2160,11 @@ test("a large phone ledger keeps the last receipt and reserve usable", async ({ 
   await page.route("**/cash-on-hand?**", route => route.fulfill({ json: { ...cash, funds } }));
   await page.reload();
 
+  const summary = page.locator(".overview-reserves");
+  await expect(summary.locator(".overview-row")).toHaveCount(5);
+  await summary.getByRole("button", { name: "Reserves", exact: true }).click();
+  await expect(page.locator(".bill-reserves .list-row")).toHaveCount(300);
+
   await page.getByRole("button", { name: "Search", exact: true }).click();
   const search = page.getByRole("searchbox", { name: "Search" });
   await expect(page.locator(".register-row")).toHaveCount(3000);

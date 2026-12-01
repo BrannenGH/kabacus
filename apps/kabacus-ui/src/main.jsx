@@ -397,7 +397,7 @@ export function App({ auth, book, onFileAction, deployment }) {
                     {t("Transactions to import (%1)", bankStatus.pending_count)}
                   </button>}
                 </div>
-                <Overview data={data} api={api} onFix={fixWarning} onAccount={openRegister} onReserve={(fund)=>setForm({kind:"allocation",from:fund?.home,to:fund?.account})} onCredit={()=>go("Cards")} />
+                <Overview data={data} api={api} onFix={fixWarning} onAccount={openRegister} onReserve={(fund)=>setForm({kind:"allocation",from:fund?.home,to:fund?.account})} onReserves={() => go("Funds")} onCredit={()=>go("Cards")} />
               </>}
               {page === "Loans" && (
                 <Loans data={data} onOpen={openRegister} />
