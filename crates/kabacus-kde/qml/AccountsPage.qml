@@ -23,6 +23,7 @@ Kirigami.ScrollablePage {
     // An account to open right away (from an Overview warning).
     property string open: ""
     property bool searchOnOpen: false
+    readonly property string allTransactionsLabel: i18n("All transactions")
     // `null`: nothing chosen yet; "" is the all-transactions entry.
     property var selected: null
     property Fetch fetch: Fetch { ledger: page.ledger; view: "accounts"; owner: page }
@@ -46,8 +47,8 @@ Kirigami.ScrollablePage {
     Component.onCompleted: {
         if (searchOnOpen) {
             Qt.callLater(() => {
-                selected = ""
-                app.showRegister("", allTransactions.text).openSearch()
+                page.selected = ""
+                page.app.showRegister("", page.allTransactionsLabel).openSearch()
             })
         } else if (open !== "") {
             selected = open
@@ -90,7 +91,7 @@ Kirigami.ScrollablePage {
                 id: allTransactions
                 Layout.bottomMargin: Kirigami.Units.largeSpacing
                 Layout.minimumHeight: page.app.narrow ? 56 : implicitHeight
-                text: i18n("All transactions")
+                text: page.allTransactionsLabel
                 Accessible.name: text
                 highlighted: activeFocus || page.selected === ""
                 showClickFeedback: true

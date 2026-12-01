@@ -163,12 +163,12 @@ export function App({ auth, book, onFileAction, deployment }) {
       const { data, error, go, beginAdd } = latest.current;
       if (event.key.length === 1 || event.key === "Tab") document.documentElement.classList.add("hardware-keyboard");
       const editing = event.target.closest("input, textarea, select, [contenteditable=true]");
+      if (document.querySelector(".workspace-dialog[open]")) return;
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
         const form = document.querySelector(".bookkeeping-dialog form");
         if (form?.checkValidity()) { event.preventDefault(); form.requestSubmit(); }
         return;
       }
-      if (document.querySelector(".workspace-dialog[open]")) return;
       const native=!!window.__TAURI_INTERNALS__;
       if(native&&(event.ctrlKey||event.metaKey)&&/^[1-9]$/.test(event.key)){event.preventDefault();go(destinations[Number(event.key)-1]);return;}
       if((event.ctrlKey||event.metaKey)&&event.key===","){event.preventDefault();go("Settings");return;}
