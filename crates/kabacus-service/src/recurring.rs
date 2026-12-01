@@ -550,6 +550,22 @@ pub async fn reconcile(state: &Service, today: NaiveDate) -> Result<(), OpError>
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+pub fn track_open_book(state: &std::sync::Arc<Service>) {
+    let state = std::sync::Arc::downgrade(state);
+    tokio::spawn(async move {
+        let mut interval = tokio::time::interval(std::time::Duration::from_secs(30));
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        loop {
+            interval.tick().await;
+            let Some(state) = state.upgrade() else { break };
+            if reconcile(&state, reserves::today()).await.is_err() {
+                tracing::warn!("recurring reserve reconciliation failed");
+            }
+        }
+    });
+}
+
 pub async fn list(state: &Service, caller: &dyn Caller) -> Result<serde_json::Value, Error> {
     service::require(caller, Permission::Read)?;
     let today = reserves::today();

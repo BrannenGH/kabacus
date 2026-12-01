@@ -1138,13 +1138,52 @@ async fn schedules_keep_independent_reserves_and_skip_only_when_paused() {
     assert_eq!(data["bills"][0]["funded"], "50.00");
     assert_eq!(data["bills"][1]["funded"], "0");
     assert_eq!(data["bills"][1]["plan"]["due"], "2093-06-19");
+    let before_payment = recurring::list(&state, &caller).await.unwrap();
+    let paid = write(
+        &state,
+        &caller,
+        WriteOp::Reserve(reserves::Action::Pay {
+            id: bill.clone(),
+            amount: "47.00".into(),
+            date: date("2026-02-02"),
+            category: None,
+            card: None,
+            transaction: None,
+        }),
+        data["head"].as_str().unwrap(),
+        false,
+    )
+    .await
+    .unwrap();
+    let edited = write(
+        &state,
+        &caller,
+        WriteOp::Reserve(reserves::Action::Update {
+            id: bill,
+            plan: reserves::Plan {
+                name: "Water bill".into(),
+                due: Some(date("2093-05-31")),
+                target: None,
+                category: Some("expenses:utilities".into()),
+            },
+        }),
+        &paid.head,
+        false,
+    )
+    .await
+    .unwrap();
+    let after_payment = recurring::list(&state, &caller).await.unwrap();
+    assert_eq!(before_payment["schedules"], after_payment["schedules"]);
+    let changed_reserves = reserves::list(&state, &caller).await.unwrap();
+    assert_eq!(changed_reserves["bills"][0]["funded"], "3.00");
+    assert_eq!(changed_reserves["bills"][0]["plan"]["due"], "2093-05-31");
     let paused = schedule(
         Action::SetActive {
             id: id.clone(),
             active: false,
         },
         date("2093-06-20"),
-        data["head"].as_str().unwrap().into(),
+        edited.head,
     )
     .await;
     recurring::reconcile(&state, date("2093-07-15"))
@@ -1170,7 +1209,7 @@ async fn schedules_keep_independent_reserves_and_skip_only_when_paused() {
         .collect();
     assert_eq!(
         dates,
-        ["2093-06-05", "2093-06-19", "2093-07-17", "2093-07-31"]
+        ["2093-05-31", "2093-06-19", "2093-07-17", "2093-07-31"]
     );
     let schedules = recurring::list(&state, &caller).await.unwrap();
     assert_eq!(schedules["schedules"][0]["status"], "ended");
