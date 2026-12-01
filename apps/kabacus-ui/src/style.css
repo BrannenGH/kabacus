@@ -1409,3 +1409,79 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
     outline: 3px solid Highlight;
   }
 }
+.reserve-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.reserve-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 12rem) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 8px 8px 16px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--border);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+.reserve-main { min-width: 0; }
+.reserve-row h3 { font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.reserve-row small { display: block; font-size: 12px; line-height: 1.3; }
+.reserve-row .amount {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: end;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.reserve-row progress { display: block; width: 100%; height: 4px; margin-top: 4px; accent-color: var(--accent); }
+.reserve-row .overdue { color: var(--attention-fg); }
+.reserve-menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+.reserve-menu {
+  width: max-content;
+  min-width: 12rem;
+  max-width: calc(100vw - 16px);
+  height: fit-content;
+  padding: 8px;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 5px 20px #263e3520;
+}
+.reserve-menu:popover-open { display: grid; gap: 4px; inset: auto; margin: 0; }
+.reserve-menu button {
+  width: 100%;
+  text-align: start;
+  background: transparent;
+  color: inherit;
+  font-weight: 500;
+}
+.reserve-menu button:hover,
+.reserve-menu button:focus-visible {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+@media (max-width: 680px) {
+  .reserve-toolbar { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .reserve-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "main menu" "amount amount";
+    gap: 2px 8px;
+    padding: 6px 4px 6px 12px;
+  }
+  .reserve-main { grid-area: main; }
+  .reserve-row .amount { grid-area: amount; width: auto; text-align: start; }
+  .reserve-menu-button { grid-area: menu; align-self: start; }
+}
+@media (prefers-color-scheme: dark) {
+  .reserve-row .overdue { color: #f0bd85; }
+}

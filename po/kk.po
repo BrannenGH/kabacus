@@ -330,11 +330,6 @@ msgstr "Бюджеттік резервті өңдеу"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Record payment"
-msgstr "Төлемді жазып алыңыз"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Free Reserve"
 msgstr "Сақталған қаражатты босатыңыз"
 
@@ -350,16 +345,6 @@ msgstr "Ақша бөлетін шоттары жоқ."
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 of %2 set aside"
-msgstr "%1/%2 вексель үшін бөлінген"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "%1 set aside"
-msgstr "%1 шетке қойылды"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Paid"
 msgstr "Ақылы"
 
@@ -372,6 +357,22 @@ msgstr "Мерзімі өткен"
 #, kde-format
 msgid "Due %1"
 msgstr "Төлем мерзімі %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "%1/%2 вексель үшін бөлінген"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 шетке қойылды"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is a fund"
+msgid "Set aside for %1"
+msgstr "«%1» үшін бөліп қою"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -412,16 +413,6 @@ msgstr "Күні"
 #, kde-format
 msgid "Amount"
 msgstr "Сома"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "Төлем құралы"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Link existing payment"
-msgstr "Бар төлемді байланыстырыңыз"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -568,12 +559,6 @@ msgstr "Бос"
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "Кредиттік карта төлемдеріне бөлінген қаражат"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a fund"
-msgid "Set aside for %1"
-msgstr "«%1» үшін бөліп қою"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -1946,6 +1931,11 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — әдетте %2, соңғы рет %3"
 
+#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "Төлем құралы"
+
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -3071,6 +3061,14 @@ msgstr "%1 транзакциясымен сәйкестендіру"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Бүгін қалған сұраулар: %1"
+
+#, kde-format
+#~ msgid "Record payment"
+#~ msgstr "Төлемді жазып алыңыз"
+
+#, kde-format
+#~ msgid "Link existing payment"
+#~ msgstr "Бар төлемді байланыстырыңыз"
 
 #, kde-format
 #~ msgid "Stop recurring reserve"

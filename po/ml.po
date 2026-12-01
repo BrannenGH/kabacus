@@ -330,11 +330,6 @@ msgstr "ബജറ്റ് കരുതൽ എഡിറ്റ് ചെയ്യ
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Record payment"
-msgstr "പേയ്മെൻ്റ് രേഖപ്പെടുത്തുക"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Free Reserve"
 msgstr "റിസർവ് ചെയ്ത ഫണ്ടുകൾ റിലീസ് ചെയ്യുക"
 
@@ -350,16 +345,6 @@ msgstr "പണം നീക്കിവെക്കാൻ ബില്ലുക�
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 of %2 set aside"
-msgstr "ബില്ലിനായി നീക്കിവച്ചിരിക്കുന്ന%2-ൽ %1"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "%1 set aside"
-msgstr "%1 മാറ്റിവെച്ചു"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Paid"
 msgstr "പണം നൽകി"
 
@@ -372,6 +357,22 @@ msgstr "കഴിഞ്ഞത്"
 #, kde-format
 msgid "Due %1"
 msgstr "പേയ്‌മെൻ്റ് കുടിശ്ശിക%1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "ബില്ലിനായി നീക്കിവച്ചിരിക്കുന്ന%2-ൽ %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 മാറ്റിവെച്ചു"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is a fund"
+msgid "Set aside for %1"
+msgstr "%1-നായി മാറ്റിവച്ചത്"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -412,16 +413,6 @@ msgstr "തീയതി"
 #, kde-format
 msgid "Amount"
 msgstr "തുക"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "അടച്ചത്"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Link existing payment"
-msgstr "നിലവിലുള്ള ഒരു പേയ്‌മെൻ്റ് ലിങ്ക് ചെയ്യുക"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -569,12 +560,6 @@ msgstr "സ്വതന്ത്രം"
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "ക്രെഡിറ്റ് കാർഡ് പേയ്‌മെന്റുകൾക്കായി മാറ്റിവെച്ചത്"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a fund"
-msgid "Set aside for %1"
-msgstr "%1-നായി മാറ്റിവച്ചത്"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -1947,6 +1932,11 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — സാധാരണയായി %2, കഴിഞ്ഞ തവണ %3"
 
+#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "അടച്ചത്"
+
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -3078,6 +3068,14 @@ msgstr "ഇടപാട് %1-മായി പൊരുത്തപ്പെട�
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "ഇന്ന് ശേഷിക്കുന്ന അഭ്യർത്ഥനകൾ: %1"
+
+#, kde-format
+#~ msgid "Record payment"
+#~ msgstr "പേയ്മെൻ്റ് രേഖപ്പെടുത്തുക"
+
+#, kde-format
+#~ msgid "Link existing payment"
+#~ msgstr "നിലവിലുള്ള ഒരു പേയ്‌മെൻ്റ് ലിങ്ക് ചെയ്യുക"
 
 #, kde-format
 #~ msgid "Stop recurring reserve"

@@ -71,17 +71,19 @@ for commit in $(git rev-list "$base..$head"); do
     scan "$short" "$(git log -1 --format=%B "$commit")"
 done
 
+# The forge appends a session badge after the closing description marker.
+# That badge is not part of the pull request text.
+pr_body="$(printf '%s\n' "${PR_BODY:-}" | awk '
+    /<!-- CURSOR_AGENT_PR_BODY_END -->/ { last = NR }
+    { line[NR] = $0 }
+    END {
+        stop = last ? last : NR
+        for (i = 1; i <= stop; i++) print line[i]
+    }
+')"
+
 scan "pull request title" "${PR_TITLE:-}"
-# A host may wrap the author's description in these markers and append a
-# trailer after the end marker. That trailer is not the description.
-body="${PR_BODY:-}"
-case "$body" in
-*"<!-- CURSOR_AGENT_PR_BODY_BEGIN -->"*"<!-- CURSOR_AGENT_PR_BODY_END -->"*)
-    body="${body#*<!-- CURSOR_AGENT_PR_BODY_BEGIN -->}"
-    body="${body%%<!-- CURSOR_AGENT_PR_BODY_END -->*}"
-    ;;
-esac
-scan "pull request body" "$body"
+scan "pull request body" "$pr_body"
 
 if [ "$failed" -ne 0 ]; then
     echo "Commits and pull requests credit their human authors only (CLAUDE.md)." >&2

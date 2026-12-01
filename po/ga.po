@@ -330,11 +330,6 @@ msgstr "Cuir an cúlchiste buiséid in eagar"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Record payment"
-msgstr "Taifead an íocaíocht"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Free Reserve"
 msgstr "Scaoileadh na cistí in áirithe"
 
@@ -350,16 +345,6 @@ msgstr "Níl aon bhillí ann chun airgead a chur ar leataobh dóibh."
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 of %2 set aside"
-msgstr "%1 de %2 curtha ar leataobh don bhille"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "%1 set aside"
-msgstr "%1 curtha ar leataobh"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Paid"
 msgstr "Íoctha"
 
@@ -372,6 +357,22 @@ msgstr "Past dlite"
 #, kde-format
 msgid "Due %1"
 msgstr "Íocaíocht dlite %1"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 of %2 set aside"
+msgstr "%1 de %2 curtha ar leataobh don bhille"
+
+#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 set aside"
+msgstr "%1 curtha ar leataobh"
+
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is a fund"
+msgid "Set aside for %1"
+msgstr "Cuir i leataobh do %1"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/CommitPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -412,16 +413,6 @@ msgstr "Dáta"
 #, kde-format
 msgid "Amount"
 msgstr "Méid"
-
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Paid with"
-msgstr "Íoctha le"
-
-#: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Link existing payment"
-msgstr "Nasc íocaíocht atá ann cheana féin"
 
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -572,12 +563,6 @@ msgstr "Saor"
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "Curtha ar leataobh le haghaidh íocaíochtaí cártaí creidmheasa"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a fund"
-msgid "Set aside for %1"
-msgstr "Cuir i leataobh do %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -1950,6 +1935,11 @@ msgctxt "%1 is a payee, %2 the category it usually has, %3 the amount it had las
 msgid "%1 — usually %2, last %3"
 msgstr "%1 — de ghnáth %2, an uair dheireanach %3"
 
+#: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Paid with"
+msgstr "Íoctha le"
+
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "the account money comes from"
@@ -3099,6 +3089,14 @@ msgstr "Meaitseáil leis an idirbheart %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Iarratais fágtha inniu: %1"
+
+#, kde-format
+#~ msgid "Record payment"
+#~ msgstr "Taifead an íocaíocht"
+
+#, kde-format
+#~ msgid "Link existing payment"
+#~ msgstr "Nasc íocaíocht atá ann cheana féin"
 
 #, kde-format
 #~ msgid "Stop recurring reserve"

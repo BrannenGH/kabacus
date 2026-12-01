@@ -21,9 +21,19 @@ FROM ${BASE} AS dev
 # server lets the store suite start a throwaway cluster in each test run,
 # with no port open. gdb is for the VS Code server debug config
 # (.vscode/launch.json).
-RUN zypper -n install --no-recommends rust cargo gcc gcc-c++ git-core \
-    poppler-tools postgresql-server timezone ca-certificates gdb \
- && zypper clean -a
+# A Tumbleweed mirror can 404 a package its metadata still names.
+# Refresh and try again before the image build fails.
+RUN set -e; \
+    for attempt in 1 2 3; do \
+      zypper -n refresh; \
+      if zypper -n install --no-recommends rust cargo gcc gcc-c++ git-core \
+          poppler-tools postgresql-server timezone ca-certificates gdb; then \
+        break; \
+      fi; \
+      if [ "$attempt" -eq 3 ]; then exit 1; fi; \
+      sleep 20; \
+    done; \
+    zypper clean -a
 
 FROM dev AS gui
 # The Kirigami app (cxx-qt builds against the system Qt), a private X
