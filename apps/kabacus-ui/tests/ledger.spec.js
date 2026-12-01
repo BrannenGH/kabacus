@@ -2024,9 +2024,10 @@ test.describe("reserve time zone", () => {
         cash_on_hand: { before: amount("950.00"), after: amount("970.00") } } });
     });
     await page.locator('[data-destination="Funds"]:visible').click();
-    const first = page.locator(".reserve-row").first();
+    const rows = page.locator(".reserve-row");
+    await expect(rows.getByRole("heading")).toHaveText(["Electric bill", "Repairs", "Travel"]);
+    const first = rows.first();
     await expect(page.locator(".bill-reserves")).not.toContainText("Overdue");
-    await expect(page.locator(".reserve-row")).toHaveCount(2);
     await expect(first).toContainText("August 2026");
     await expect(first).toContainText("Due Aug 31, 2026");
     await expect(page.getByRole("button", { name: "Record payment" })).toHaveCount(0);
