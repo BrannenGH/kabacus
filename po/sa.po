@@ -780,7 +780,7 @@ msgstr "%1 यत् आरोपितम् आसीत् तत् दर�
 msgid "Retry"
 msgstr "पुनः प्रयततु"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Details"
 msgstr "विवरणानि"
@@ -996,28 +996,40 @@ msgstr "देयम्"
 msgid "Each card's reserve should equal what it owes."
 msgstr "प्रत्येकस्य पत्रस्य आरक्षितधनं तस्य देयेन समं भवेत्।"
 
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Cash flow"
+msgstr "धनप्रवाहः"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Income statement"
+msgstr "आयविवरणम्"
+
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Cash on Hand over time"
-msgstr "कालानुसारं हस्तस्थं धनम्"
+msgid "Received"
+msgstr "प्राप्तम्"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
-msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
-msgstr "%2 दिनाङ्के %1 तः %4 दिनाङ्के %3 पर्यन्तम्; न्यूनतमम् %5, अधिकतमम् %6"
+msgid "Spent"
+msgstr "व्ययः"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's first point: %1 is its date, %2 its amount"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Net:"
+msgstr "निवलम्:"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Income"
+msgstr "आयः"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Spending"
+msgstr "व्ययः"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
@@ -1458,16 +1470,6 @@ msgstr "पूर्वमासः"
 #, kde-format
 msgid "Next month"
 msgstr "अग्रिममासः"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Cash flow"
-msgstr "धनप्रवाहः"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income statement"
-msgstr "आयविवरणम्"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2200,7 +2202,7 @@ msgstr "तत् इदानीं पुस्तकेषु नास्त
 msgid "The books changed while you were editing. Review again."
 msgstr "भवतः सम्पादनकाले पुस्तकानि परिवर्तितानि। पुनः परीक्षताम्।"
 
-#: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "The server had a problem."
 msgstr "सेवके समस्या अभवत्।"
@@ -2802,16 +2804,6 @@ msgstr "संयोजनविन्यासाः रक्षिताः"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spent"
-msgstr "व्ययः"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Received"
-msgstr "प्राप्तम्"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Who"
 msgstr "कः"
 
@@ -2874,21 +2866,6 @@ msgstr "अनगदम्"
 #, kde-format
 msgid "vs %1"
 msgstr "%1 इत्यनेन तुलना"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income"
-msgstr "आयः"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Spending"
-msgstr "व्ययः"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Net:"
-msgstr "निवलम्:"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3059,6 +3036,25 @@ msgstr "९. लेनदेनेन सह मेलनं %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "९. अद्य अवशिष्टाः अनुरोधाः : %1"
+
+#, kde-format
+#~ msgid "Cash on Hand over time"
+#~ msgstr "कालानुसारं हस्तस्थं धनम्"
+
+#, kde-format
+#~ msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
+#~ msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
+#~ msgstr "%2 दिनाङ्के %1 तः %4 दिनाङ्के %3 पर्यन्तम्; न्यूनतमम् %5, अधिकतमम् %6"
+
+#, kde-format
+#~ msgctxt "the chart's first point: %1 is its date, %2 its amount"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
+
+#, kde-format
+#~ msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
 
 #, kde-format
 #~ msgid "Overdue"

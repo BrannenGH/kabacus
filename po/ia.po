@@ -780,7 +780,7 @@ msgstr "%1 Monstrante lo que esseva cargate; le modificationes es disactivate us
 msgid "Retry"
 msgstr "Reproba"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Details"
 msgstr "Detalios"
@@ -996,28 +996,40 @@ msgstr "Debite"
 msgid "Each card's reserve should equal what it owes."
 msgstr "Le reserva de cata carta deberea equalar lo que illo debe."
 
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Cash flow"
+msgstr "Fluxo de cassa"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Income statement"
+msgstr "Conto de resultatos"
+
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Cash on Hand over time"
-msgstr "Moneta disponibile in le tempore"
+msgid "Received"
+msgstr "Recipite"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
-msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
-msgstr "De %1 le %2 a %3 le %4; minimo %5, maximo %6"
+msgid "Spent"
+msgstr "Expendite"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's first point: %1 is its date, %2 its amount"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Net:"
+msgstr "Net:"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Income"
+msgstr "Entratas"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Spending"
+msgstr "Expensas"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
@@ -1458,16 +1470,6 @@ msgstr "Mense precedente"
 #, kde-format
 msgid "Next month"
 msgstr "Mense sequente"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Cash flow"
-msgstr "Fluxo de cassa"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income statement"
-msgstr "Conto de resultatos"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2200,7 +2202,7 @@ msgstr "Isto non es plus in le libros."
 msgid "The books changed while you were editing. Review again."
 msgstr "Le libros cambiava durante que tu modificava. Revide de novo."
 
-#: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "The server had a problem."
 msgstr "Le servitor habeva un problema."
@@ -2802,16 +2804,6 @@ msgstr "Preferentias de connexion salvate"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spent"
-msgstr "Expendite"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Received"
-msgstr "Recipite"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Who"
 msgstr "Qui"
 
@@ -2874,21 +2866,6 @@ msgstr "Non contante"
 #, kde-format
 msgid "vs %1"
 msgstr "contra %1"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income"
-msgstr "Entratas"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Spending"
-msgstr "Expensas"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Net:"
-msgstr "Net:"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3059,6 +3036,25 @@ msgstr "Associar con transaction %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Requestas restante hodie: %1"
+
+#, kde-format
+#~ msgid "Cash on Hand over time"
+#~ msgstr "Moneta disponibile in le tempore"
+
+#, kde-format
+#~ msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
+#~ msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
+#~ msgstr "De %1 le %2 a %3 le %4; minimo %5, maximo %6"
+
+#, kde-format
+#~ msgctxt "the chart's first point: %1 is its date, %2 its amount"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
+
+#, kde-format
+#~ msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
 
 #, kde-format
 #~ msgid "Overdue"

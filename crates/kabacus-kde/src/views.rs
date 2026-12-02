@@ -16,7 +16,7 @@ use kabacus_client::types::{
 use kabacus_client::KabacusClient;
 use kabacus_core::Money;
 use num_traits::ToPrimitive;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// An amount as shown: the server's formatted text (with a real minus
 /// sign) and its sign, so the UI can colour it.
@@ -153,8 +153,8 @@ pub struct Overview {
     pub funds: Vec<NamedAmount>,
     pub cards: Vec<CardRow>,
     pub warnings: Vec<WarningRow>,
-    /// Cash on Hand at each month's end, oldest first.
-    pub history: Vec<Point>,
+    pub activity: Vec<ActivityChart>,
+    pub activity_problem: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -207,11 +207,16 @@ pub struct WarningRow {
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct Point {
-    pub date: String,
-    pub value: Shown,
-    /// 0..1 between the lowest and highest point, for drawing.
-    pub y: f64,
+pub struct ActivityChart {
+    pub zero: u32,
+    pub points: Vec<ActivityPoint>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ActivityPoint {
+    pub month: String,
+    pub amounts: [Shown; 3],
+    pub positions: [u32; 3],
 }
 
 /// What Overview shows. Warnings come from the server and each
@@ -221,12 +226,16 @@ pub async fn overview(client: &KabacusClient) -> Result<Overview, ModelError> {
         .checked_sub_months(Months::new(1))
         .unwrap_or(today());
     let since = ymd(compare_to);
-    let (coh, history) = tokio::join!(
+    let (coh, activity) = tokio::join!(
         client.cash_on_hand(Some(&since), "summary"),
-        cash_history(client, 6)
+        monthly_activity(client)
     );
-    let (coh, history) = (coh?, history.unwrap_or_default());
-    Ok(overview_from(coh, since, history))
+    let mut overview = overview_from(coh?, since);
+    match activity {
+        Ok(charts) => overview.activity = charts,
+        Err(problem) => overview.activity_problem = problem.to_string(),
+    }
+    Ok(overview)
 }
 
 async fn panel(client: &KabacusClient) -> Result<serde_json::Value, ModelError> {
@@ -254,7 +263,7 @@ async fn panel(client: &KabacusClient) -> Result<serde_json::Value, ModelError> 
     }))
 }
 
-fn overview_from(coh: CashOnHandView, compare_to: String, history: Vec<Point>) -> Overview {
+fn overview_from(coh: CashOnHandView, compare_to: String) -> Overview {
     let funds_total = coh
         .by_kind
         .iter()
@@ -290,7 +299,8 @@ fn overview_from(coh: CashOnHandView, compare_to: String, history: Vec<Point>) -
             .collect(),
         cards: coh.cards.iter().map(card_row).collect(),
         warnings: coh.warnings.iter().map(warning_row).collect(),
-        history,
+        activity: Vec::new(),
+        activity_problem: String::new(),
     }
 }
 
@@ -345,57 +355,86 @@ fn warning_row(w: &kabacus_client::types::WarningView) -> WarningRow {
     }
 }
 
-/// Cash on Hand at the end of each of the last `months` months.
-pub async fn cash_history(client: &KabacusClient, months: u32) -> Result<Vec<Point>, ModelError> {
+async fn monthly_activity(client: &KabacusClient) -> Result<Vec<ActivityChart>, ModelError> {
+    #[derive(Deserialize)]
+    struct Report {
+        commodity: String,
+        periods: Vec<Month>,
+    }
+
+    #[derive(Deserialize)]
+    struct Month {
+        label: String,
+        cash: [String; 3],
+        income: [String; 3],
+    }
+
     let to = today();
     let from = NaiveDate::from_ymd_opt(to.year(), to.month(), 1)
-        .and_then(|d| d.checked_sub_months(Months::new(months)))
+        .and_then(|d| d.checked_sub_months(Months::new(11)))
         .unwrap_or(to);
     let report = client
         .report(
-            "cash-on-hand-history",
-            &[
-                ("from", &ymd(from)),
-                ("to", &ymd(to)),
-                ("interval", "month"),
-            ],
+            "income-statement",
+            &[("from", &ymd(from)), ("to", &ymd(to)), ("overview", "true")],
         )
         .await?;
-    let points: Vec<(String, Shown)> = report["points"]
-        .as_array()
-        .map(|a| a.as_slice())
-        .unwrap_or_default()
-        .iter()
-        .map(|p| {
-            (
-                p["date"].as_str().unwrap_or_default().to_string(),
-                Shown::from_exact(p["cash_on_hand"].as_str().unwrap_or("0"), None),
-            )
-        })
-        .collect();
-    let values: Vec<f64> = points
-        .iter()
-        .map(|(_, v)| {
-            v.money()
-                .rescaled(4)
-                .mantissa()
-                .to_f64()
-                .unwrap_or(f64::MAX)
-        })
-        .collect();
-    let (lo, hi) = (
-        values.iter().copied().fold(f64::INFINITY, f64::min),
-        values.iter().copied().fold(f64::NEG_INFINITY, f64::max),
-    );
-    Ok(points
-        .into_iter()
-        .zip(values)
-        .map(|((date, value), v)| Point {
-            date,
-            value,
-            y: if hi == lo { 0.5 } else { (v - lo) / (hi - lo) },
-        })
-        .collect())
+    let report: Report = serde_json::from_value(report)
+        .map_err(|_| ModelError::Invalid(i18n!("The server had a problem.")))?;
+    let chart = |series: fn(&Month) -> &[String; 3]| {
+        let amounts: Vec<_> = report
+            .periods
+            .iter()
+            .map(|month| {
+                series(month)
+                    .each_ref()
+                    .map(|v| Shown::amount(v, &report.commodity))
+            })
+            .collect();
+        let values: Vec<_> = amounts
+            .iter()
+            .map(|row| row.each_ref().map(Shown::money))
+            .collect();
+        let (low, high, places) = values.iter().flatten().fold(
+            (Money::zero(), Money::zero(), 0),
+            |(low, high, places), value| {
+                (
+                    low.min(value.clone()),
+                    high.max(value.clone()),
+                    places.max(value.places()),
+                )
+            },
+        );
+        let range = (&high - &low).rescaled(places);
+        let y = |value: &Money| {
+            if range.is_zero() {
+                500
+            } else {
+                let offset = (&high - value).rescaled(places);
+                ((offset.mantissa() * 1000u32) / range.mantissa())
+                    .to_u32()
+                    .unwrap_or_default()
+            }
+        };
+        ActivityChart {
+            zero: y(&Money::zero()),
+            points: report
+                .periods
+                .iter()
+                .zip(amounts)
+                .zip(values)
+                .map(|((month, amounts), values)| ActivityPoint {
+                    month: month.label.clone(),
+                    amounts,
+                    positions: values.each_ref().map(y),
+                })
+                .collect(),
+        }
+    };
+    Ok(vec![
+        chart(|month| &month.cash),
+        chart(|month| &month.income),
+    ])
 }
 
 // --- Accounts by kind -------------------------------------------------------

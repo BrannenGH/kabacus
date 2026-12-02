@@ -780,7 +780,7 @@ msgstr "%1 ஏற்றப்பட்டதைக் காட்டுகி�
 msgid "Retry"
 msgstr "மீண்டும் முயல்"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Details"
 msgstr "விவரங்கள்"
@@ -996,28 +996,40 @@ msgstr "நிலுவை"
 msgid "Each card's reserve should equal what it owes."
 msgstr "ஒவ்வொரு அட்டையின் ஒதுக்கீடும் அதன் நிலுவைக்குச் சமமாக இருக்க வேண்டும்."
 
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Cash flow"
+msgstr "பணப்புழக்கம்"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Income statement"
+msgstr "வருமான அறிக்கை"
+
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Cash on Hand over time"
-msgstr "காலப்போக்கில் கையிருப்புப் பணம்"
+msgid "Received"
+msgstr "பெற்றது"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
-msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
-msgstr "%2 அன்று %1 முதல் %4 அன்று %3 வரை; குறைந்தது %5, அதிகம் %6"
+msgid "Spent"
+msgstr "செலவு"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's first point: %1 is its date, %2 its amount"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Net:"
+msgstr "நிகரம்:"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Income"
+msgstr "வருமானம்"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Spending"
+msgstr "செலவு"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
@@ -1458,16 +1470,6 @@ msgstr "முந்தைய மாதம்"
 #, kde-format
 msgid "Next month"
 msgstr "அடுத்த மாதம்"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Cash flow"
-msgstr "பணப்புழக்கம்"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income statement"
-msgstr "வருமான அறிக்கை"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2200,7 +2202,7 @@ msgstr "அது இப்போது கணக்கேடுகளில் 
 msgid "The books changed while you were editing. Review again."
 msgstr "நீங்கள் திருத்திக்கொண்டிருந்தபோது கணக்கேடுகள் மாறின. மீண்டும் சரிபார்க்கவும்."
 
-#: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "The server had a problem."
 msgstr "சேவையகத்தில் ஒரு சிக்கல் ஏற்பட்டது."
@@ -2802,16 +2804,6 @@ msgstr "இணைப்பு அமைப்புகள் சேமிக்�
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spent"
-msgstr "செலவு"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Received"
-msgstr "பெற்றது"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Who"
 msgstr "யார்"
 
@@ -2874,21 +2866,6 @@ msgstr "ரொக்கமல்லாதது"
 #, kde-format
 msgid "vs %1"
 msgstr "%1 உடன் ஒப்பிட"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income"
-msgstr "வருமானம்"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Spending"
-msgstr "செலவு"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Net:"
-msgstr "நிகரம்:"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3059,6 +3036,25 @@ msgstr "பரிவர்த்தனை %1 உடன் பொருத்த�
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "இன்று மீதமுள்ள கோரிக்கைகள்: %1"
+
+#, kde-format
+#~ msgid "Cash on Hand over time"
+#~ msgstr "காலப்போக்கில் கையிருப்புப் பணம்"
+
+#, kde-format
+#~ msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
+#~ msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
+#~ msgstr "%2 அன்று %1 முதல் %4 அன்று %3 வரை; குறைந்தது %5, அதிகம் %6"
+
+#, kde-format
+#~ msgctxt "the chart's first point: %1 is its date, %2 its amount"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
+
+#, kde-format
+#~ msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
 
 #, kde-format
 #~ msgid "Overdue"

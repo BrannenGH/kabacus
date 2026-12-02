@@ -779,7 +779,7 @@ msgstr "%1 Đang hiển thị dữ liệu đã tải; không thể thay đổi c
 msgid "Retry"
 msgstr "Thử lại"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Details"
 msgstr "Chi tiết"
@@ -995,28 +995,40 @@ msgstr "Đang nợ"
 msgid "Each card's reserve should equal what it owes."
 msgstr "Khoản dự phòng của mỗi thẻ nên bằng số tiền thẻ đang nợ."
 
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Cash flow"
+msgstr "Dòng tiền"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Income statement"
+msgstr "Báo cáo thu chi"
+
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Cash on Hand over time"
-msgstr "Tiền có thể tiêu theo thời gian"
+msgid "Received"
+msgstr "Đã nhận"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
-msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
-msgstr "Từ %1 ngày %2 đến %3 ngày %4; thấp nhất %5, cao nhất %6"
+msgid "Spent"
+msgstr "Đã chi"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's first point: %1 is its date, %2 its amount"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Net:"
+msgstr "Ròng:"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Income"
+msgstr "Thu nhập"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Spending"
+msgstr "Chi tiêu"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
@@ -1457,16 +1469,6 @@ msgstr "Tháng trước"
 #, kde-format
 msgid "Next month"
 msgstr "Tháng sau"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Cash flow"
-msgstr "Dòng tiền"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income statement"
-msgstr "Báo cáo thu chi"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2198,7 +2200,7 @@ msgstr "Mục đó không còn trong sổ sách nữa."
 msgid "The books changed while you were editing. Review again."
 msgstr "Sổ sách đã thay đổi trong lúc bạn sửa. Hãy xem lại."
 
-#: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "The server had a problem."
 msgstr "Máy chủ gặp sự cố."
@@ -2795,16 +2797,6 @@ msgstr "Đã lưu cài đặt kết nối"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spent"
-msgstr "Đã chi"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Received"
-msgstr "Đã nhận"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Who"
 msgstr "Ai"
 
@@ -2867,21 +2859,6 @@ msgstr "Không phải tiền mặt"
 #, kde-format
 msgid "vs %1"
 msgstr "so với %1"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income"
-msgstr "Thu nhập"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Spending"
-msgstr "Chi tiêu"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Net:"
-msgstr "Ròng:"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3052,6 +3029,25 @@ msgstr "Phù hợp với giao dịch %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Yêu cầu còn lại hôm nay: %1"
+
+#, kde-format
+#~ msgid "Cash on Hand over time"
+#~ msgstr "Tiền có thể tiêu theo thời gian"
+
+#, kde-format
+#~ msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
+#~ msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
+#~ msgstr "Từ %1 ngày %2 đến %3 ngày %4; thấp nhất %5, cao nhất %6"
+
+#, kde-format
+#~ msgctxt "the chart's first point: %1 is its date, %2 its amount"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
+
+#, kde-format
+#~ msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
 
 #, kde-format
 #~ msgid "Overdue"

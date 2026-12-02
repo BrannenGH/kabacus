@@ -418,6 +418,9 @@ def main():
             fail("save status should only be visible in the expanded sidebar")
         if find(app(), "Settings", pyatspi.ROLE_PUSH_BUTTON):
             fail("Settings is duplicated outside the navigation list")
+        goto("Overview")
+        for title in ("Cash flow", "Income statement"):
+            wait_for(title + " chart", lambda: find(app(), title, pyatspi.ROLE_HEADING, showing=False))
         goto("Settings")
         wait_for("the Settings page", lambda: find(app(), "Reopen my windows", pyatspi.ROLE_CHECK_BOX))
         print("ok")

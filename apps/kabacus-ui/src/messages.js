@@ -84,7 +84,6 @@ export const messages = [
   "MCP",
   "External edit",
   "Fix",
-  "Cash on Hand over time",
   "About Cash on Hand",
   "About Money on Hand",
   "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart.",

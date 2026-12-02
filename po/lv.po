@@ -781,7 +781,7 @@ msgstr "%1 Tiek rādīts ielādētais; izmaiņas ir izslēgtas, līdz savienojum
 msgid "Retry"
 msgstr "Mēģināt vēlreiz"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Details"
 msgstr "Sīkāk"
@@ -997,28 +997,40 @@ msgstr "Parāds"
 msgid "Each card's reserve should equal what it owes."
 msgstr "Katras kartes rezervei jābūt vienādai ar tās parādu."
 
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Cash flow"
+msgstr "Naudas plūsma"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Income statement"
+msgstr "Peļņas vai zaudējumu aprēķins"
+
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Cash on Hand over time"
-msgstr "Tērējamā nauda laika gaitā"
+msgid "Received"
+msgstr "Saņemts"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
-msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
-msgstr "No %1 %2 līdz %3 %4; mazākā %5, lielākā %6"
+msgid "Spent"
+msgstr "Iztērēts"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's first point: %1 is its date, %2 its amount"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Net:"
+msgstr "Neto:"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Income"
+msgstr "Ienākumi"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Spending"
+msgstr "Izdevumi"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
@@ -1459,16 +1471,6 @@ msgstr "Iepriekšējais mēnesis"
 #, kde-format
 msgid "Next month"
 msgstr "Nākamais mēnesis"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Cash flow"
-msgstr "Naudas plūsma"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income statement"
-msgstr "Peļņas vai zaudējumu aprēķins"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2202,7 +2204,7 @@ msgstr "Tā vairs nav grāmatvedībā."
 msgid "The books changed while you were editing. Review again."
 msgstr "Grāmatvedība mainījās, kamēr rediģējāt. Pārskatiet vēlreiz."
 
-#: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "The server had a problem."
 msgstr "Serverim radās problēma."
@@ -2809,16 +2811,6 @@ msgstr "Savienojuma iestatījumi saglabāti"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spent"
-msgstr "Iztērēts"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Received"
-msgstr "Saņemts"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Who"
 msgstr "Kas"
 
@@ -2881,21 +2873,6 @@ msgstr "Ne skaidrā nauda"
 #, kde-format
 msgid "vs %1"
 msgstr "salīdzinot ar %1"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income"
-msgstr "Ienākumi"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Spending"
-msgstr "Izdevumi"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Net:"
-msgstr "Neto:"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3066,6 +3043,25 @@ msgstr "Atbilstība ar darījumu %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Šodien atlikušie pieprasījumi: %1"
+
+#, kde-format
+#~ msgid "Cash on Hand over time"
+#~ msgstr "Tērējamā nauda laika gaitā"
+
+#, kde-format
+#~ msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
+#~ msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
+#~ msgstr "No %1 %2 līdz %3 %4; mazākā %5, lielākā %6"
+
+#, kde-format
+#~ msgctxt "the chart's first point: %1 is its date, %2 its amount"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
+
+#, kde-format
+#~ msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
 
 #, kde-format
 #~ msgid "Overdue"

@@ -109,6 +109,9 @@ pub struct IncomeStatementParams {
     /// `none` (default), `month`, `quarter` or `year`.
     #[serde(default)]
     pub interval: Option<String>,
+    /// Return monthly cash flow and income chart totals for Overview (up to 12 months).
+    /// Account grouping, exclusions and equity conversion options apply to the full report only.
+    pub overview: Option<bool>,
     /// Accounts rolled up to this many segments (default 2).
     #[serde(default)]
     pub depth: Option<usize>,
@@ -136,6 +139,25 @@ pub async fn income_statement(
         b.commodity = commodity.clone();
     }
     let (from, to) = range(&p.from, &p.to)?;
+    if p.overview.unwrap_or(false) {
+        let months = Interval::Month;
+        let periods = core_reports::periods(from, to, months);
+        if periods.len() > 12 {
+            return Err(invalid(
+                "to",
+                "Overview supports up to 12 months".to_string(),
+            ));
+        }
+        let activity = core_reports::overview_activity(&b.chart, &b.txs, &b.commodity, &periods);
+        return Ok(json!({
+            "commodity": b.commodity,
+            "periods": periods.iter().zip(activity).map(|(period, activity)| json!({
+                "label": period.label(months),
+                "cash": activity.cash.map(s),
+                "income": activity.income.map(s),
+            })).collect::<Vec<_>>(),
+        }));
+    }
     let interval = interval(p.interval.as_deref())?;
     let periods = core_reports::periods(from, to, interval);
     let conversion_kinds = match &p.conversion_kinds {
