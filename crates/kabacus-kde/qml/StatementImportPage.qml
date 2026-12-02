@@ -171,7 +171,7 @@ Kirigami.ScrollablePage {
                 text: page.saved ? i18n("Categorize") : page.canSave ? i18n("Import") : i18n("Review")
                 highlighted: true
                 enabled: !page.busy && (page.saved !== null || (page.app.canWrite && page.ready && (page.result === null || page.needsReview || page.canSave)))
-                implicitHeight: page.app.narrow ? 48 : implicitContentHeight + topPadding + bottomPadding
+                Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
                 onClicked: {
                     if (page.saved) page.categorize()
                     else if (page.canSave) page.importRequest(true)

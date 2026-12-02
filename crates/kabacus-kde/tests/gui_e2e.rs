@@ -732,7 +732,12 @@ async fn importing_a_statement_shows_review_and_categorize_on_desktop_and_phone(
         let server = books(&name).await;
         let client = KabacusClient::connect_unix(&server.socket_path);
         let head = client.version().await.unwrap().head;
-        let _app = launch_sized(&server.socket_path, &config_dir(&name), size);
+        let _app = launch_full(
+            &server.socket_path,
+            &config_dir(&name),
+            &[("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")],
+            size,
+        );
         drive(&["statement-import", "Checking", statement.to_str().unwrap()]).await;
         assert_eq!(
             client

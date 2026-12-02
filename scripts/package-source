@@ -21,7 +21,7 @@ url() {
   else
     u="$(git remote get-url origin 2>/dev/null || true)"
     case "$u" in
-      git@*:*) u="https://${u#git@}"; u="${u%%:*}/${u#*:}" ;;
+      git@*:*) u="${u#git@}"; u="https://${u%%:*}/${u#*:}" ;;
       ssh://git@*) u="https://${u#ssh://git@}" ;;
     esac
     # Credentials a remote might carry never belong in a package.

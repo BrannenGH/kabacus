@@ -217,10 +217,10 @@ async fn install(
         }
         return Ok(json!({"focused":true}));
     }
-    let title = state.deployment.as_ref().map_or_else(
-        || format!("{} — Kabacus", source.name()),
-        |deployment| deployment.name.clone(),
-    );
+    let title = state
+        .deployment
+        .as_ref()
+        .map_or_else(|| "Kabacus".into(), |deployment| deployment.name.clone());
     window.set_title(&title).map_err(|e| e.to_string())?;
     windows.insert(
         window.label().into(),
@@ -647,8 +647,12 @@ async fn remember_window(
     window: tauri::WebviewWindow,
     state: tauri::State<'_, NativeState>,
     mut record: WindowState,
+    title: Option<String>,
 ) -> Result<(), String> {
     trust(&window)?;
+    if let Some(title) = title {
+        window.set_title(&title).map_err(|e| e.to_string())?;
+    }
     record.id = window.label().into();
     if let Some(books) = state.windows.lock().await.get(window.label()) {
         record.source = Some(books.source.clone());
@@ -738,13 +742,12 @@ fn make_window(app: &tauri::AppHandle, state: &WindowState) -> Result<(), String
     let builder = builder
         .inner_size(state.width as f64, state.height as f64)
         .min_inner_size(900.0, 600.0);
-    let title = match (&native.deployment, &state.source) {
-        (Some(deployment), _) => deployment.name.clone(),
-        (_, Some(source)) => format!("{} — Kabacus", source.name()),
-        _ => "Kabacus".into(),
-    };
+    let title = native
+        .deployment
+        .as_ref()
+        .map_or("Kabacus", |deployment| deployment.name.as_str());
     let window = builder.title(title)
- .initialization_script(&format!("window.__KABACUS_LAUNCHER__=true;window.__KABACUS_NATIVE__=true;window.__KABACUS_WINDOW_ID__={};window.__KABACUS_DEPLOYMENT__={};",json!(state.id),json!(native.deployment)))
+ .initialization_script(&format!("window.__KABACUS_LAUNCHER__=true;window.__KABACUS_NATIVE__=true;window.__KABACUS_NATIVE_MENU__={};window.__KABACUS_WINDOW_ID__={};window.__KABACUS_DEPLOYMENT__={};",cfg!(desktop),json!(state.id),json!(native.deployment)))
  .on_navigation(trusted_local_url).build().map_err(|e|e.to_string())?;
     #[cfg(desktop)]
     window.on_menu_event(|window, event| {

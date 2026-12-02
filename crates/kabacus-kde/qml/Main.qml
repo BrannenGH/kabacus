@@ -18,8 +18,7 @@ import me.hallb.kabacus
 
 Kirigami.ApplicationWindow {
     id: root
-    // The name people see; the binary and the application are "kabacus".
-    title: deployment ? deployment.name : bookSource ? bookSource.name + " — Kabacus" : "Kabacus"
+    title: deployment ? deployment.name : hasBooks && destinationTitle ? destinationTitle + " — Kabacus" : "Kabacus"
     property var initialState: null
     property string windowId: initialState ? initialState.id : "window-" + Date.now() + "-" + Math.floor(Math.random() * 100000)
     property var bookSource: null
@@ -146,6 +145,8 @@ Kirigami.ApplicationWindow {
     // Settings is a layer over the current page: only it is highlighted
     // in the sidebar then.
     readonly property bool settingsOpen: pageStack.layers.currentItem !== null && pageStack.layers.currentItem.objectName === "settings"
+    readonly property string destinationTitle: settingsOpen ? activePage?.title ?? ""
+        : labels[current] ?? (pageStack.depth > 0 ? (pageStack.get(0) as Kirigami.Page)?.title ?? "" : "")
 
     Component.onCompleted: Qt.callLater(initialize)
     function initialize() {
@@ -248,11 +249,11 @@ Kirigami.ApplicationWindow {
 
     function leaveFor(name, props) {
         const fromMore = narrow && current === "More" && ["Loans", "People", "Reports", "Activity", "Recurring"].includes(name)
-        current = name
         ledger.check()
         while (pageStack.layers.depth > 1) pageStack.layers.pop()
         if (!fromMore) pageStack.clear()
         pageStack.push(pages[name], props || {})
+        current = name
     }
 
     // An account's register beside the list (wide) or over it.
@@ -440,7 +441,12 @@ Kirigami.ApplicationWindow {
         handleVisible: false
         collapsible: true
         collapsed: !root.wide
-        preferredSize: Kirigami.Units.gridUnit * 13
+        Binding {
+            // Kirigami 6.16 uses its default drawer width.
+            target: "preferredSize" in drawer ? drawer : null
+            property: "preferredSize"
+            value: Kirigami.Units.gridUnit * 13
+        }
         footer: Controls.Pane {
             // Long server URLs and paths must not widen the drawer.
             implicitWidth: 0
@@ -528,9 +534,7 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    // KDE's menu bar, desktop only: everything in it is also in the drawer
-    // or a toolbar. Only Quit has a shortcut here, since the pages' own
-    // (Ctrl+N, F5) would be ambiguous if the menu bar had them too.
+    // KDE's desktop File menu provides book and window commands.
     // With a global menu (Plasma's applet or panel menu) it is exported
     // there, as a native menu bar; otherwise it's drawn in the window.
     readonly property bool desktopMenus: !root.deployment && !root.narrow && !Kirigami.Settings.isMobile && !Kirigami.Settings.tabletMode
@@ -661,34 +665,19 @@ Kirigami.ApplicationWindow {
                 Item {
                     Layout.preferredWidth: Math.max(0, (root.globalDrawer?.width ?? 0) - desktopToolbar.leftPadding - Kirigami.Units.mediumSpacing)
                     Layout.fillHeight: true
-                    implicitHeight: root.deployment ? desktopBrand.implicitHeight : bookButton.implicitHeight
+                    implicitHeight: desktopBrand.visible ? desktopBrand.implicitHeight
+                        : tabletBooksButton.visible ? tabletBooksButton.implicitHeight : 0
                     Controls.ToolButton {
-                        id: bookButton
+                        id: tabletBooksButton
                         anchors.fill: parent
-                        visible: !root.deployment
+                        visible: !root.deployment && !root.desktopMenus
                         text: root.bookSource ? root.bookSource.name : "Kabacus"
-                        icon.name: root.wide ? "arrow-down" : "folder-open"
-                        display: root.wide ? Controls.AbstractButton.TextBesideIcon : Controls.AbstractButton.IconOnly
-                        contentItem: RowLayout {
-                            Controls.Label {
-                                visible: root.wide
-                                text: bookButton.text
-                                textFormat: Text.PlainText
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                                Accessible.ignored: true
-                            }
-                            Kirigami.Icon {
-                                source: bookButton.icon.name
-                                Layout.preferredWidth: Kirigami.Units.iconSizes.sizeForLabels
-                                Layout.preferredHeight: Layout.preferredWidth
-                                Layout.alignment: Qt.AlignHCenter
-                            }
-                        }
+                        icon.name: "folder-open"
+                        display: Controls.AbstractButton.IconOnly
                         Controls.ToolTip.text: text
-                        Controls.ToolTip.visible: (hovered || visualFocus) && (!root.wide || filePopup.visible === false)
+                        Controls.ToolTip.visible: hovered || visualFocus
                         Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
-                        onClicked: filePopup.popup(bookButton, 0, bookButton.height)
+                        onClicked: filePopup.popup(tabletBooksButton, 0, tabletBooksButton.height)
                     }
                     DeploymentBrand {
                         id: desktopBrand
@@ -727,8 +716,8 @@ Kirigami.ApplicationWindow {
                         elide: Text.ElideRight
                     }
                     Kirigami.Heading {
-                        level: 2
                         Layout.fillWidth: true
+                        maximumLineCount: 1
                         text: (desktopToolbar.layered || !(root.activePage instanceof RegisterPage)
                             ? root.activePage?.title : desktopToolbar.basePage?.title) ?? ""
                         textFormat: Text.PlainText

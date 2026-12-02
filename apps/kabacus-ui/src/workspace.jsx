@@ -13,6 +13,7 @@ const localAuth={signedIn:true,identity:"",token:async()=>null};
 export function Workspace({Application,hosted}){
  const [book,setBook]=useState(null),[recent,setRecent]=useState([]),[dialog,setDialog]=useState(null),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[settings,setSettings]=useState({reopen:true,automation:false,control_port:7979}),[activity,setActivity]=useState(null);
  const [nativeSignedIn,setNativeSignedIn]=useState(true);
+ useEffect(()=>{if(!book||!nativeSignedIn)document.title="Kabacus";},[book,nativeSignedIn]);
  const previous=useRef(null);
  const modal = useRef(null);
  const dismissDialog = () => { modal.current?.close(); setDialog(null); setError(""); setNotice(""); };
@@ -33,11 +34,11 @@ export function Workspace({Application,hosted}){
  }
  sessionStorage.setItem("kabacus.window",windowId.current);
  async function list(){const state=native()?await invoke("workspace_state"):await stored("state","get","workspace");setSettings(state||{reopen:true});setRecent(native()?(state?.recent||[]):[...await stored("books","getAll"),...(state?.recent||[]).filter(s=>s.kind==="remote")]);return state;}
- function current(metadata,api,state){if(book&&book.id!==metadata.id)previous.current=book;const value={...metadata,api,state,activity,remember:async(view)=>{
+ function current(metadata,api,state){if(book&&book.id!==metadata.id)previous.current=book;const value={...metadata,api,state,activity,remember:async(view,title)=>{
    const record={id:windowId.current,source:metadata.source,bookId:metadata.id,...view,width:window.innerWidth,height:window.innerHeight};
-   if(native())await invoke("remember_window",{record});
+   if(native())await invoke("remember_window",{record,title});
    else{const workspace=await stored("state","get","workspace")||{reopen:true,windows:[]};workspace.windows=(workspace.windows||[]).filter(w=>w.id!==record.id);workspace.windows.push(record);await stored("state","put","workspace",workspace);}
- }};document.title=`${metadata.name} — Kabacus`;if(!native())window.name=`kabacus-${metadata.id}`;setNativeSignedIn(!metadata.needs_sign_in);setBook(value);setDialog(null);setError("");}
+ }};if(!native())window.name=`kabacus-${metadata.id}`;setNativeSignedIn(!metadata.needs_sign_in);setBook(value);setDialog(null);setError("");}
  async function open(source,state){
   setBusy(true);setError("");try{
    if(native()){const metadata=await invoke("open_books",{source});if(metadata.focused)return;current(metadata,new NativeApi(),state);}

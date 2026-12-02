@@ -603,6 +603,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await page.setViewportSize(viewport);
     const writes = await setup(page);
     await page.locator("nav").getByRole("button", { name: "Transactions", exact: true }).click();
+    await expect(page).toHaveTitle("Transactions — Kabacus");
     if (viewport.width === 390) {
       await page.getByRole("button", { name: new RegExp(accounts[0].display_name) }).first().click();
       await page.getByRole("banner").getByRole("button", { name: "More", exact: true }).click();
@@ -613,6 +614,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     const dialog = page.getByRole("dialog");
     await dialog.locator('input[type="file"]').setInputFiles({ name: "October.qfx", mimeType: "application/x-ofx", buffer: Buffer.from("<OFX>Harbor Street Cafe</OFX>") });
     await expect(dialog.getByText("Harbor Street Cafe", { exact: true })).toBeVisible();
+    await expect(page).toHaveTitle("Transactions — Kabacus");
     await dialog.getByRole("button", { name: "Import", exact: true }).click();
     await expect(dialog.getByRole("button", { name: "Categorize", exact: true })).toBeVisible();
     expect(writes.map(write => write.body.dry_run)).toEqual([true, false]);

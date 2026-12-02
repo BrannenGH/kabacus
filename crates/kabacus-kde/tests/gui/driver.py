@@ -344,20 +344,19 @@ def main():
     if command == "window-toolbar":
         desktop = args[0] == "1280x800"
         goto("Overview")
+        wait_for("Overview window title", lambda: app().name == "Overview — Kabacus")
         add = wait_for("Add", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
         if desktop:
             refresh = wait_for("Refresh", lambda: find(app(), "Refresh", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
             nav = wait_for("sidebar Overview", lambda: find(app(), "Overview", pyatspi.ROLE_LIST_ITEM))
             _, add_y, _, add_height = add.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
             _, refresh_y, _, _ = refresh.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
-            nav_x, nav_y, nav_width, _ = nav.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+            _, nav_y, _, _ = nav.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
             if add_y != refresh_y or add_y + add_height > nav_y:
                 fail("Add and Refresh must share the header above the sidebar")
-            books = wait_for("the book switcher", lambda: find(app(), "Kabacus", pyatspi.ROLE_PUSH_BUTTON))
-            books_x, books_y, books_width, _ = books.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
-            if not nav_x <= books_x + books_width / 2 <= nav_x + nav_width or books_y >= nav_y:
-                fail("the book switcher must be visible directly above the sidebar")
-            click(books)
+            if find(app(), "Kabacus", pyatspi.ROLE_PUSH_BUTTON):
+                fail("the toolbar duplicates the File menu")
+            click(wait_for("File", lambda: find_any("File", {pyatspi.ROLE_MENU_BAR, pyatspi.ROLE_MENU, pyatspi.ROLE_MENU_ITEM})))
             wait_for("the file menu", lambda: find(app(), "New Books…", pyatspi.ROLE_MENU_ITEM))
             key(0xFF1B)  # Escape
             wait_for("the file menu to close", lambda: not find(app(), "New Books…", pyatspi.ROLE_MENU_ITEM))
@@ -376,6 +375,10 @@ def main():
             dismiss = wait_for("Back", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON))
         click(dismiss)
         wait_for("Add restored", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
+        goto("Activity")
+        wait_for("Activity window title", lambda: app().name == "Activity — Kabacus")
+        goto("Transactions")
+        wait_for("Transactions window title", lambda: app().name == "Transactions — Kabacus")
         for destination, action in [("Reserves", "New reserve"), ("Recurring", "New schedule")]:
             goto(destination)
             click(wait_for("the Checking account", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM)))
@@ -947,7 +950,7 @@ def main():
             time.sleep(0.02)
         key(0xFF0D)  # Return
         wait_for("reviewed transaction", lambda: find(app(), "Harbor Street Cafe"))
-        press(wait_for("Import", lambda: find(app(), "Import", pyatspi.ROLE_PUSH_BUTTON)))
+        click(wait_for("Import", lambda: find(app(), "Import", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
         press(wait_for("Categorize", lambda: find(app(), "Categorize", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("uncategorized transaction", lambda: label_starting("Harbor Street Cafe"))
     elif command == "reconcile":
