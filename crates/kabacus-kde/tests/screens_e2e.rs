@@ -200,16 +200,18 @@ async fn accounts_show_balances_without_reserves() {
     let groups = views::accounts(&client).await.unwrap();
     let kinds: Vec<&str> = groups.iter().map(|g| g.kind.as_str()).collect();
     assert_eq!(kinds[..2], ["money", "revolving-debt"], "{kinds:?}");
-    let checking = groups[0].rows.iter().find(|r| r.account == CHECKING).unwrap();
+    let checking = groups[0]
+        .rows
+        .iter()
+        .find(|r| r.account == CHECKING)
+        .unwrap();
     assert_eq!(checking.name, "Checking");
     assert_eq!(checking.balance.exact, "2000.00");
     assert!(checking.detail.is_empty(), "{checking:?}");
-    assert!(
-        groups
-            .iter()
-            .flat_map(|g| &g.rows)
-            .all(|r| ![INSURANCE, GIFTS, RESERVE].contains(&r.account.as_str()))
-    );
+    assert!(groups
+        .iter()
+        .flat_map(|g| &g.rows)
+        .all(|r| ![INSURANCE, GIFTS, RESERVE].contains(&r.account.as_str())));
     let visa = &groups[1].rows[0];
     assert_eq!(visa.balance.exact, "-20.00");
     assert_eq!(visa.balance.tone, "neg");
