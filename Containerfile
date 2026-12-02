@@ -21,9 +21,10 @@ FROM ${BASE} AS dev
 # server lets the store suite start a throwaway cluster in each test run,
 # with no port open. gdb is for the VS Code server debug config
 # (.vscode/launch.json).
-# A Tumbleweed mirror can 404 a package its metadata still names.
-# Refresh and try again before the image build fails.
+# Use the openSUSE content server so metadata and packages come from the
+# same source. Refresh and retry if a repository changes during the build.
 RUN set -e; \
+    sed -i -E 's#https?://download\.opensuse\.org/#https://downloadcontent.opensuse.org/#g' /etc/zypp/repos.d/*.repo; \
     for attempt in 1 2 3; do \
       if zypper -n refresh \
           && zypper -n install --no-recommends rust cargo gcc gcc-c++ git-core \
