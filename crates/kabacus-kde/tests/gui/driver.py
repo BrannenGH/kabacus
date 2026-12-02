@@ -413,6 +413,8 @@ def main():
         return
     if command == "sidebar":
         books_loaded()
+        for title in ("Cash flow", "Income statement"):
+            wait_for(title + " chart", lambda: find(app(), title, pyatspi.ROLE_HEADING, showing=False))
         status = find(app(), "All changes saved")
         if (status is not None) != (args[0] == "desktop"):
             fail("save status should only be visible in the expanded sidebar")

@@ -831,6 +831,97 @@ pub fn category_breakdown(
     }
 }
 
+/// Signed inflows, outflows and net for each Overview chart.
+pub struct OverviewActivity {
+    pub cash: [Money; 3],
+    pub income: [Money; 3],
+}
+
+pub fn overview_activity(
+    chart: &Chart,
+    transactions: &[Transaction],
+    commodity: &str,
+    periods: &[Period],
+) -> Vec<OverviewActivity> {
+    let scale = Scale::of(transactions, commodity);
+    let statement = income_statement(
+        chart,
+        transactions,
+        commodity,
+        periods,
+        &IncomeStatementOptions {
+            equity_conversion: false,
+            ..Default::default()
+        },
+    );
+    let options = CashFlowOptions {
+        group_by: GroupBy::Kind,
+        depth: 2,
+        exclude: Exclude::default(),
+    };
+    periods
+        .iter()
+        .enumerate()
+        .map(|(i, period)| {
+            let flow = cash_flow(
+                chart,
+                transactions,
+                commodity,
+                period.start,
+                period.end,
+                &options,
+            );
+            // Count each transaction once, including any overdraft adjustments.
+            let mut by_transaction = BTreeMap::<usize, Money>::new();
+            for line in flow.lines {
+                for part in line.transactions {
+                    let net = by_transaction.entry(part.tx).or_insert_with(Money::zero);
+                    *net = &*net + part.cash;
+                }
+            }
+            let mut received = scale.zero();
+            let mut spent = scale.zero();
+            let mut principal = scale.zero();
+            for (index, change) in by_transaction {
+                if change.is_negative() {
+                    spent = spent + change;
+                } else {
+                    received = received + change;
+                }
+                let mut cash = Money::zero();
+                let mut reduction = Money::zero();
+                for posting in transactions[index]
+                    .postings
+                    .iter()
+                    .filter(|posting| posting.amount.commodity == commodity)
+                {
+                    match chart.kind_of(&posting.account) {
+                        AccountKind::Money
+                        | AccountKind::PreAllocation
+                        | AccountKind::DebtReserve => {
+                            cash = cash + posting.amount.money.clone();
+                        }
+                        AccountKind::TermLiability => {
+                            reduction = reduction + posting.amount.money.clone();
+                        }
+                        _ => {}
+                    }
+                }
+                if cash.is_negative() {
+                    principal = principal + reduction.max(Money::zero());
+                }
+            }
+            let income = statement.income_totals[i].clone();
+            let spending = -(&statement.expense_totals[i] + principal);
+            let net = &income + &spending;
+            OverviewActivity {
+                cash: [received, spent, flow.change],
+                income: [income, spending, net],
+            }
+        })
+        .collect()
+}
+
 // --- cash flow ------------------------------------------------------------------
 
 /// The group the term-liability kind is shown as in `cash_flow`.
@@ -1444,6 +1535,47 @@ mod tests {
             ),
         ]
     }
+    #[test]
+    fn overview_counts_principal_payments_as_spending_and_draws_as_cash_only() {
+        let txs = vec![
+            tx(
+                "2026-09-01",
+                "Pay",
+                &[(CHECKING, 300000), ("income:salary", -300000)],
+            ),
+            tx(
+                "2026-09-03",
+                "Loan proceeds",
+                &[(CHECKING, 90000), (LOAN, -90000)],
+            ),
+            tx(
+                "2026-09-05",
+                "Car payment",
+                &[
+                    (CHECKING, -38000),
+                    (LOAN, 36500),
+                    ("expenses:interest:car", 1500),
+                ],
+            ),
+            tx(
+                "2026-09-06",
+                "Transfer",
+                &[(CHECKING, -10000), ("assets:bank:savings", 10000)],
+            ),
+            tx(
+                "2026-10-20",
+                "Future payment",
+                &[(CHECKING, -20000), (LOAN, 20000)],
+            ),
+        ];
+        let periods = periods(date("2026-09-01"), date("2026-10-19"), Interval::Month);
+        let report = overview_activity(&chart(&txs), &txs, "USD", &periods);
+        assert_eq!(report[0].cash, [usd(390000), usd(-38000), usd(352000)]);
+        assert_eq!(report[0].income, [usd(300000), usd(-38000), usd(262000)]);
+        assert_eq!(report[1].cash, [usd(0), usd(0), usd(0)]);
+        assert_eq!(report[1].income, [usd(0), usd(0), usd(0)]);
+    }
+
     #[test]
     fn periods_are_calendar_aligned_and_clipped() {
         let p = periods(date("2025-10-15"), date("2026-01-10"), Interval::Month);

@@ -782,7 +782,7 @@ msgstr "%1 Prikazano je, kar je bilo naloženo; spremembe so izklopljene, dokler
 msgid "Retry"
 msgstr "Poskusi znova"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Details"
 msgstr "Podrobnosti"
@@ -998,28 +998,40 @@ msgstr "Dolguje"
 msgid "Each card's reserve should equal what it owes."
 msgstr "Rezerva vsake kartice bi morala biti enaka njenemu dolgu."
 
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Cash flow"
+msgstr "Denarni tok"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Income statement"
+msgstr "Izkaz poslovnega izida"
+
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Cash on Hand over time"
-msgstr "Razpoložljiv denar skozi čas"
+msgid "Received"
+msgstr "Prejeto"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
-msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
-msgstr "Od %1 dne %2 do %3 dne %4; najmanj %5, največ %6"
+msgid "Spent"
+msgstr "Porabljeno"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's first point: %1 is its date, %2 its amount"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Net:"
+msgstr "Neto:"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
-msgid "%1  %2"
-msgstr "%1  %2"
+msgid "Income"
+msgstr "Prihodki"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Spending"
+msgstr "Poraba"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
@@ -1460,16 +1472,6 @@ msgstr "Prejšnji mesec"
 #, kde-format
 msgid "Next month"
 msgstr "Naslednji mesec"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Cash flow"
-msgstr "Denarni tok"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income statement"
-msgstr "Izkaz poslovnega izida"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2204,7 +2206,7 @@ msgstr "Tega ni več v knjigovodstvu."
 msgid "The books changed while you were editing. Review again."
 msgstr "Knjigovodstvo se je spremenilo med urejanjem. Preglejte znova."
 
-#: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "The server had a problem."
 msgstr "Strežnik je imel težavo."
@@ -2816,16 +2818,6 @@ msgstr "Nastavitve povezave so shranjene"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spent"
-msgstr "Porabljeno"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Received"
-msgstr "Prejeto"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Who"
 msgstr "Kdo"
 
@@ -2888,21 +2880,6 @@ msgstr "Negotovina"
 #, kde-format
 msgid "vs %1"
 msgstr "v primerjavi z %1"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Income"
-msgstr "Prihodki"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Spending"
-msgstr "Poraba"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Net:"
-msgstr "Neto:"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3073,6 +3050,25 @@ msgstr "Ujemanje s transakcijo %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Preostale zahteve danes: %1"
+
+#, kde-format
+#~ msgid "Cash on Hand over time"
+#~ msgstr "Razpoložljiv denar skozi čas"
+
+#, kde-format
+#~ msgctxt "%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts"
+#~ msgid "From %1 on %2 to %3 on %4; lowest %5, highest %6"
+#~ msgstr "Od %1 dne %2 do %3 dne %4; najmanj %5, največ %6"
+
+#, kde-format
+#~ msgctxt "the chart's first point: %1 is its date, %2 its amount"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
+
+#, kde-format
+#~ msgctxt "the chart's last point, at its far end: %1 is its amount, %2 its date"
+#~ msgid "%1  %2"
+#~ msgstr "%1  %2"
 
 #, kde-format
 #~ msgid "Overdue"

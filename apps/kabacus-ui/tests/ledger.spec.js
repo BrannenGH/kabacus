@@ -9,6 +9,13 @@ const amount = (exact) => ({
   exact,
   formatted: `${exact.startsWith("-") ? "-" : ""}$${exact.replace("-", "")}`,
 });
+const overviewActivity = {
+  commodity: "USD",
+  periods: [
+    { label: "2026-09", cash: ["4100.00", "-2300.00", "1800.00"], income: ["3500.00", "-2800.00", "700.00"] },
+    { label: "2026-10", cash: ["3200.00", "-4200.00", "-1000.00"], income: ["3200.00", "-4550.75", "-1350.75"] },
+  ],
+};
 const version = {
   server_version: "0.2.12",
   commit: "7a9fce322640ecba4268aa2edf2c8013e8f33329",
@@ -194,13 +201,7 @@ async function setup(page, conflict = false, shownTransaction = transaction, sup
       "/version": currentVersion,
       "/commodity": suppliedCommodity,
       "/cash-on-hand": cash,
-      "/reports/cash-on-hand-history": {
-        commodity: "USD",
-        points: [
-          { date: "2026-09-30", cash_on_hand: "4423.17" },
-          { date: "2026-10-25", cash_on_hand: "4520.75" },
-        ],
-      },
+      "/reports/income-statement": overviewActivity,
       "/accounts": currentAccounts,
       "/transactions": Array.isArray(shownTransaction) ? shownTransaction : [shownTransaction],
       "/counterparties": [
@@ -1343,17 +1344,22 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await filter.selectOption("");
       await expect(page.getByRole("heading", { name: "Recorded Maple Market" })).toBeVisible();
     });
-    test("cash trend clears errors after a successful refresh", async ({ page }) => {
+    test("monthly charts clear errors after a successful refresh", async ({ page }) => {
       await setup(page);
-      await page.route("**/reports/cash-on-hand-history?**", route => route.fulfill({ status: 503, json: { message: "History temporarily unavailable" } }));
+      await page.route("**/reports/income-statement?**overview=true", route => route.fulfill({ status: 503, json: { message: "Reports temporarily unavailable" } }));
       await page.route("**/version", route => route.fulfill({ json: { ...version, head: "43", books: "43" } }));
       await page.keyboard.press("r");
       const trend = page.locator(".overview-trend");
       await expect(trend.locator(".error")).toBeVisible();
-      await page.route("**/reports/cash-on-hand-history?**", route => route.fulfill({ json: { commodity: "USD", points: [{ date: "2026-10-25", cash_on_hand: "4520.75" }] } }));
+      await page.route("**/reports/income-statement?**overview=true", route => route.fulfill({ json: overviewActivity }));
       await page.route("**/version", route => route.fulfill({ json: { ...version, head: "43", books: "43" } }));
       await page.keyboard.press("r");
-      await expect(trend.getByRole("img")).toBeVisible();
+      await expect(trend.getByRole("img", { name: "Cash flow" })).toBeVisible();
+      await expect(trend.getByRole("img", { name: "Income statement" })).toBeVisible();
+      const income = trend.locator("section").filter({ has: page.getByRole("heading", { name: "Income statement" }) });
+      await income.getByText("Details", { exact: true }).click();
+      await expect(income.getByRole("cell", { name: "USD -4550.75" })).toBeVisible();
+      await expect(income.getByRole("cell", { name: "USD -1350.75" })).toBeVisible();
       await expect(trend.locator(".error")).toHaveCount(0);
     });
   });

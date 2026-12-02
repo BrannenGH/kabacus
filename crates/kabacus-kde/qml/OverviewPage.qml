@@ -334,60 +334,131 @@ Kirigami.ScrollablePage {
             }
         }
 
-        Kirigami.AbstractCard {
-            visible: page.overview !== null && page.overview.history.length > 1
+        Controls.Label {
             Layout.fillWidth: true
-            contentItem: ColumnLayout {
-                Controls.Label { text: i18n("Cash on Hand over time"); font.bold: true }
-                Canvas {
-                    id: chart
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: Kirigami.Units.gridUnit * 4
-                    property var points: page.overview ? page.overview.history : []
-                    // What the line shows, for screen readers.
-                    Accessible.role: Accessible.Chart
-                    Accessible.name: i18n("Cash on Hand over time")
-                    Accessible.description: {
-                        const snapshot = points
-                        if (snapshot.length < 2) return ""
-                        const lowest = snapshot.reduce((a, p) => p.y < a.y ? p : a)
-                        const highest = snapshot.reduce((a, p) => p.y > a.y ? p : a)
-                        return i18nc("%1 and %3 are amounts on dates %2 and %4; %5 and %6 the lowest and highest amounts",
-                            "From %1 on %2 to %3 on %4; lowest %5, highest %6",
-                            snapshot[0].value.text, snapshot[0].date, snapshot[snapshot.length - 1].value.text,
-                            snapshot[snapshot.length - 1].date, lowest.value.text, highest.value.text)
+            visible: text.length > 0
+            text: page.overview?.activity_problem ?? ""
+            wrapMode: Text.Wrap
+        }
+        Repeater {
+            model: page.overview?.activity ?? []
+            delegate: Kirigami.AbstractCard {
+                id: activityCard
+                required property int index
+                required property var modelData
+                readonly property string heading: index === 0 ? i18n("Cash flow") : i18n("Income statement")
+                readonly property var labels: index === 0
+                    ? [i18n("Received"), i18n("Spent"), i18n("Net:")]
+                    : [i18n("Income"), i18n("Spending"), i18n("Net:")]
+                Layout.fillWidth: true
+                contentItem: ColumnLayout {
+                    Controls.Label {
+                        text: activityCard.heading
+                        font.bold: true
+                        Accessible.role: Accessible.Heading
                     }
-                    onPointsChanged: requestPaint()
-                    onWidthChanged: requestPaint()
-                    onPaint: {
-                        const ctx = getContext("2d")
-                        ctx.reset()
-                        const n = points.length
-                        if (n < 2) return
-                        const pad = 6
-                        // Time runs the way the language reads: right to
-                        // left when the app is mirrored, so the line meets
-                        // the start and end labels below.
-                        const mirrored = chart.LayoutMirroring.enabled
-                        ctx.strokeStyle = Kirigami.Theme.highlightColor
-                        ctx.lineWidth = 2.5
-                        ctx.beginPath()
-                        for (let i = 0; i < n; i++) {
-                            const along = pad + i * (width - 2 * pad) / (n - 1)
-                            const x = mirrored ? width - along : along
-                            const y = height - pad - points[i].y * (height - 2 * pad)
-                            if (i === 0) ctx.moveTo(x, y)
-                            else ctx.lineTo(x, y)
+                    Flow {
+                        Layout.fillWidth: true
+                        implicitHeight: childrenRect.height
+                        spacing: Kirigami.Units.smallSpacing * 2
+                        Repeater {
+                            model: activityCard.labels
+                            delegate: RowLayout {
+                                id: legendEntry
+                                required property int index
+                                required property string modelData
+                                Rectangle {
+                                    implicitWidth: 9
+                                    implicitHeight: 9
+                                    radius: legendEntry.index === 2 ? 5 : 0
+                                    color: legendEntry.index === 0 ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
+                                    opacity: legendEntry.index === 1 ? 0.65 : 1
+                                }
+                                Controls.Label { text: legendEntry.modelData }
+                            }
                         }
-                        ctx.stroke()
                     }
-                }
-                // Its start and end, in words.
-                RowLayout {
-                    visible: chart.points.length > 1
-                    Layout.fillWidth: true
-                    Controls.Label { text: chart.points.length > 1 ? i18nc("the chart's first point: %1 is its date, %2 its amount", "%1  %2", chart.points[0].date, chart.points[0].value.text) : ""; font: Kirigami.Theme.smallFont; opacity: 0.7; Layout.fillWidth: true }
-                    Controls.Label { text: chart.points.length > 1 ? i18nc("the chart's last point, at its far end: %1 is its amount, %2 its date", "%1  %2", chart.points[chart.points.length - 1].value.text, chart.points[chart.points.length - 1].date) : ""; font: Kirigami.Theme.smallFont; opacity: 0.7 }
+                    Canvas {
+                        id: chart
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Kirigami.Units.gridUnit * 8
+                        readonly property var chartData: activityCard.modelData
+                        readonly property color accent: Kirigami.Theme.highlightColor
+                        readonly property color ink: Kirigami.Theme.textColor
+                        readonly property color surface: Kirigami.Theme.backgroundColor
+                        readonly property bool mirrored: chart.LayoutMirroring.enabled
+                        Accessible.role: Accessible.Chart
+                        Accessible.name: activityCard.heading
+                        onChartDataChanged: requestPaint()
+                        onWidthChanged: requestPaint()
+                        onHeightChanged: requestPaint()
+                        onAccentChanged: requestPaint()
+                        onInkChanged: requestPaint()
+                        onSurfaceChanged: requestPaint()
+                        onMirroredChanged: requestPaint()
+                        onPaint: {
+                            const ctx = getContext("2d")
+                            ctx.reset()
+                            const points = chartData.points
+                            if (!points.length) return
+                            const y = v => 10 + v * (height - 34) / 1000
+                            const zero = y(chartData.zero)
+                            const stride = (width - 32) / points.length
+                            const bar = Math.min(10, stride / 3)
+                            ctx.fillStyle = ink
+                            ctx.fillRect(mirrored ? 8 : 24, zero, width - 32, 1)
+                            ctx.textAlign = mirrored ? "left" : "right"
+                            ctx.fillText("0", mirrored ? width - 20 : 20, Math.max(12, zero + 4))
+                            for (let i = 0; i < points.length; i++) {
+                                const along = 24 + stride * (i + 0.5)
+                                const x = mirrored ? width - along : along
+                                const positions = points[i].positions
+                                for (let j = 0; j < 2; j++) {
+                                    const end = y(positions[j])
+                                    ctx.fillStyle = j === 0 ? accent : ink
+                                    ctx.globalAlpha = j === 0 ? 1 : 0.65
+                                    ctx.fillRect(x + (j === 0 ? -bar - 1 : 1) * (mirrored ? -1 : 1)
+                                        - (mirrored ? bar : 0), Math.min(zero, end), bar, Math.abs(end - zero))
+                                }
+                                ctx.globalAlpha = 1
+                                ctx.fillStyle = ink
+                                ctx.strokeStyle = surface
+                                ctx.beginPath()
+                                ctx.arc(x, y(positions[2]), 3.5, 0, 2 * Math.PI)
+                                ctx.fill()
+                                ctx.stroke()
+                                if (i === 0 || i === Math.floor(points.length / 2) || i === points.length - 1) {
+                                    ctx.textAlign = "center"
+                                    ctx.fillText(points[i].month, Math.max(25, Math.min(width - 25, x)), height - 4)
+                                }
+                            }
+                        }
+                    }
+                    Controls.Button {
+                        id: details
+                        text: i18n("Details")
+                        checkable: true
+                    }
+                    Repeater {
+                        model: details.checked ? activityCard.modelData.points : []
+                        delegate: ColumnLayout {
+                            id: monthRow
+                            required property var modelData
+                            Layout.fillWidth: true
+                            Controls.Label { text: monthRow.modelData.month; font.bold: true }
+                            Repeater {
+                                model: activityCard.labels
+                                delegate: RowLayout {
+                                    id: amountRow
+                                    required property int index
+                                    required property string modelData
+                                    Layout.fillWidth: true
+                                    Controls.Label { text: amountRow.modelData; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                                    Money { amount: monthRow.modelData.amounts[amountRow.index]; colored: false }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

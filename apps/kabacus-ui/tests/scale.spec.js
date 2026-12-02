@@ -73,7 +73,7 @@ async function install(page) {
       "/version": version,
       "/commodity": { symbol: "USD", places: 2 },
       "/cash-on-hand": cash,
-      "/reports/cash-on-hand-history": { commodity: "USD", points: [] },
+      "/reports/income-statement": { commodity: "USD", periods: [] },
       "/accounts": accounts,
       "/transactions": transactions,
       "/counterparties": [],

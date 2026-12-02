@@ -3,98 +3,105 @@
 import React, { useEffect, useState } from "react";
 import { t } from "./i18n";
 export function OverviewDetails({ api, data }) {
-  const [history, setHistory] = useState(null);
+  const [report, setReport] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => {
     const c = new AbortController();
-    setHistory(null);
+    setReport(null);
     setError("");
     const date = new Date();
     const to = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-    const from = `${date.getFullYear() - 1}-${String(date.getMonth() + 1).padStart(2, "0")}-01`;
+    const start = new Date(date.getFullYear(), date.getMonth() - 11, 1);
+    const from = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-01`;
     api
       .request(
-        `/reports/cash-on-hand-history?from=${from}&to=${to}&interval=month`,
+        `/reports/income-statement?from=${from}&to=${to}&overview=true`,
         { signal: c.signal },
       )
-      .then(result => { if (!c.signal.aborted) setHistory(result); })
+      .then(result => {
+        if (c.signal.aborted) return;
+        const hasSeries = result?.periods?.every(period =>
+          [period.cash, period.income].every(values => Array.isArray(values) && values.length === 3),
+        );
+        if (!hasSeries) throw new Error(t("The server had a problem."));
+        setReport(result);
+      })
       .catch((e) => {
         if (!c.signal.aborted && e.name !== "AbortError") setError(e.message);
       });
     return () => c.abort();
   }, [api, data]);
-  let points = [];
-  if (history?.points?.length) {
-    const values = history.points.map((p) => {
-      const [whole, fraction = ""] = p.cash_on_hand
-        .replace(/^-/, "")
-        .split(".");
-      return {
-        negative: p.cash_on_hand.startsWith("-"),
-        digits: whole + fraction,
-        places: fraction.length,
-      };
-    });
-    const places = Math.max(...values.map((v) => v.places));
-    const integers = values.map(
-      (v) =>
-        BigInt(v.digits) *
-        10n ** BigInt(places - v.places) *
-        (v.negative ? -1n : 1n),
-    );
-    const low = integers.reduce((a, b) => (a < b ? a : b));
-    const high = integers.reduce((a, b) => (a > b ? a : b));
-    const range = high - low || 1n;
-    points = integers.map((value, i) => {
-      const x = 20 + (i * 560) / Math.max(integers.length - 1, 1);
-      return `${document.documentElement.dir === "rtl" ? 600 - x : x},${180 - Number(((value - low) * 160n) / range)}`;
-    });
-  }
+  if (error) return <p className="banner error" role="alert">{error}</p>;
+  if (!report) return <p className="empty" role="status">{t("Loading…")}</p>;
+  return (
+    <>
+      <MonthlyChart title="Cash flow" series="cash" labels={["Received", "Spent", "Net:"]} report={report} />
+      <MonthlyChart title="Income statement" series="income" labels={["Income", "Spending", "Net:"]} report={report} />
+    </>
+  );
+}
+
+function MonthlyChart({ title, series, labels, report }) {
+  const periods = report.periods;
+  const exact = periods.flatMap(period => period[series]);
+  const places = Math.max(0, ...exact.map(value => (value.split(".")[1] || "").length));
+  const integers = exact.map(value => {
+    const [whole, fraction = ""] = value.split(".");
+    return BigInt(whole + fraction.padEnd(places, "0"));
+  });
+  const low = integers.reduce((a, b) => a < b ? a : b, 0n);
+  const high = integers.reduce((a, b) => a > b ? a : b, 0n);
+  const y = value => high === low ? 65 : 10 + Number((high - value) * 110n / (high - low));
+  const zero = y(0n);
+  const stride = 416 / Math.max(periods.length, 1);
+  const x = index => 50 + stride * (index + 0.5);
+  const rtl = document.documentElement.dir === "rtl";
   return (
     <section className="panel">
-      <div className="panel-heading">
-        <h2>{t("Cash on Hand over time")}</h2>
-      </div>
-      {error && <p className="banner error" role="alert">{error}</p>}
-      {!history && !error && <p className="empty" role="status">{t("Loading…")}</p>}
-      {history && (
-        <>
-          <svg
-            role="img"
-            aria-label={t("Cash on Hand over time")}
-            viewBox="0 0 600 200"
-            className="cash-chart"
-          >
-            <polyline
-              points={points.join(" ")}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-            />
-          </svg>
-          <details className="home">
-            <summary>{t("Details")}</summary>
-            <table>
-              <thead>
-                <tr>
-                  <th>{t("Date")}</th>
-                  <th>{t("Cash on Hand")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {history.points.map((point) => (
-                  <tr key={point.date}>
-                    <td>{point.date}</td>
-                    <td>
-                      {history.commodity} {point.cash_on_hand}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </details>
-        </>
-      )}
+      <div className="panel-heading"><h2>{t(title)}</h2></div>
+      <ul className="overview-legend">
+        {labels.map((label, i) => (
+          <li key={label}><span className={`overview-key series-${i}`} aria-hidden="true" />{t(label)}</li>
+        ))}
+      </ul>
+      <svg role="img" aria-label={t(title)} viewBox="0 0 480 150" className="overview-chart" direction="ltr">
+        <g transform={rtl ? "translate(480 0) scale(-1 1)" : undefined}>
+          <line x1="50" x2="466" y1={zero} y2={zero} className="chart-baseline" />
+          {periods.map(({ label }, i) => (
+            <g key={label}>
+              <title>{label} · {labels.map((name, j) => `${t(name)} ${report.commodity} ${periods[i][series][j]}`).join(" · ")}</title>
+              {[0, 1].map(j => {
+                const end = y(integers[i * 3 + j]);
+                return <rect key={j} x={x(i) + (j - 1) * 11} y={Math.min(zero, end)}
+                  width="10" height={Math.abs(end - zero)} className={`series-${j}`} />;
+              })}
+              <circle cx={x(i)} cy={y(integers[i * 3 + 2])} r="3.5" className="series-2" />
+            </g>
+          ))}
+        </g>
+        <text x={rtl ? 440 : 40} y={Math.max(14, zero + 4)} textAnchor={rtl ? "start" : "end"}>0</text>
+        {periods.map(({ label }, i) => (
+          (i === 0 || i === Math.floor(periods.length / 2) || i === periods.length - 1)
+            && <text key={label} x={Math.min(449, Math.max(31, rtl ? 480 - x(i) : x(i)))}
+              y="144" textAnchor="middle">{label}</text>
+        ))}
+      </svg>
+      <details className="home">
+        <summary>{t("Details")}</summary>
+        <table className="overview-chart-values">
+          <thead><tr><th scope="col">{t("Month")}</th>
+            {labels.map(label => <th scope="col" key={label}>{t(label)}</th>)}
+          </tr></thead>
+          <tbody>
+            {periods.map(period => (
+              <tr key={period.label}>
+                <td>{period.label}</td>
+                {period[series].map((value, i) => <td key={labels[i]}>{report.commodity} {value}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </section>
   );
 }
