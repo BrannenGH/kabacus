@@ -1327,17 +1327,29 @@ pub async fn cash_on_hand(
     require(principal, Role::Read)?;
     // What can be spent right now: a future-dated transaction counts from
     // its day, not before.
-    let as_of = parse_optional_date(q.as_of.as_deref())?
-        .or_else(|| Some(chrono::Local::now().date_naive()));
+    let day = parse_optional_date(q.as_of.as_deref())?.unwrap_or_else(crate::reserves::today);
+    let as_of = Some(day);
     let compare_to = parse_optional_date(q.compare_to.as_deref())?;
     let full = match q.detail.as_deref() {
         None | Some("summary") => false,
         Some("full") => true,
         Some(other) => return Err(invalid("detail", format!("{other:?}: use summary or full"))),
     };
-    let (chart, txs) = books_chart(state).await?;
-    let commodity = books_commodity(state).await?;
-    let report = kabacus_core::cash_on_hand(&chart, &txs, &commodity, as_of);
+    let snapshot = state.books_snapshot().await.map_err(ApiError::Internal)?;
+    let book = &snapshot.book;
+    let txs = &snapshot.transactions;
+    let table = state.kind_table();
+    let chart = Chart::from_books(
+        table.rules,
+        table.reserve_template,
+        book.declared_accounts().cloned(),
+        txs,
+        &crate::state::friendly_names(book),
+    )
+    .with_account_types(&crate::state::account_types(book));
+    let commodity = crate::books::primary_commodity(book, &chart);
+    let archived = crate::reserves::archived_accounts(book, day);
+    let report = kabacus_core::cash_on_hand(&chart, txs, &commodity, as_of);
     let balance = |a: &kabacus_core::funds::AccountBalance| AccountBalanceDto {
         account: a.account.to_string(),
         display_name: a.display_name.clone(),
@@ -1345,8 +1357,8 @@ pub async fn cash_on_hand(
     };
     let amount = |m: Money| AmountDto::from(&Amount::new(&commodity, m));
     let change = compare_to.map(|d| {
-        let now = kabacus_core::reports::cash_totals(&chart, &txs, &commodity, as_of);
-        let then = kabacus_core::reports::cash_totals(&chart, &txs, &commodity, Some(d));
+        let now = kabacus_core::reports::cash_totals(&chart, txs, &commodity, as_of);
+        let then = kabacus_core::reports::cash_totals(&chart, txs, &commodity, Some(d));
         let c = now.change_since(&then);
         CashChangeDto {
             compare_to: d.format("%Y-%m-%d").to_string(),
@@ -1392,6 +1404,7 @@ pub async fn cash_on_hand(
         funds: report
             .funds
             .iter()
+            .filter(|f| !f.balance.money.is_zero() || !archived.contains(f.account.as_str()))
             .map(|f| FundDto {
                 account: f.account.to_string(),
                 display_name: f.display_name.clone(),
