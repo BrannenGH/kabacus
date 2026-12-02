@@ -57,10 +57,10 @@ def create(name, path):
     driver.click(name_field)
     driver.set_text(name_field, name)
     driver.click(driver.find(welcome, 'Create books', pyatspi.ROLE_PUSH_BUTTON))
-    result = driver.wait_for(name, lambda: frame(name + ' — Kabacus'))
-    driver.wait_for('Overview balance', lambda: driver.find(result, 'Available to spend'))
+    driver.wait_for('Overview window title', lambda: welcome.name == 'Overview — Kabacus')
+    driver.wait_for('Overview balance', lambda: driver.find(welcome, 'Available to spend'))
     assert path.is_file(), path
-    return result
+    return welcome
 
 
 with tempfile.TemporaryDirectory(prefix='kabacus-local-windows-') as folder:
@@ -71,21 +71,23 @@ with tempfile.TemporaryDirectory(prefix='kabacus-local-windows-') as folder:
     process = subprocess.Popen([binary, '--size=1280x800'], env=env, cwd=root)
     try:
         first = create('Cedar Household', root / 'Household.kabacus')
-        driver.click(driver.wait_for('book File menu', lambda: driver.find(first, 'Cedar Household', pyatspi.ROLE_PUSH_BUTTON)))
+        driver.click(driver.wait_for('File menu', lambda: driver.find(first, 'File', pyatspi.ROLE_MENU_BAR)))
         menu=driver.wait_for('New Window', lambda: driver.find(first, 'New Window'))
         driver.click(menu)
         second = create('Cedar Studio', root / 'Studio.kabacus')
         driver.click(driver.find(second, 'Transactions', pyatspi.ROLE_LIST_ITEM))
         driver.wait_for('Transactions accounts', lambda: driver.find(second, 'Checking', pyatspi.ROLE_LIST_ITEM))
         state = root / 'config' / 'kabacus-windows.json'
-        driver.wait_for('two saved windows', lambda: state.exists() and len(json.loads(state.read_text())['windows']) == 2 and any(w['page'] == 'Accounts' for w in json.loads(state.read_text())['windows']))
+        driver.wait_for('two saved windows', lambda: state.exists() and {
+            w['source']['name']: w['page'] for w in json.loads(state.read_text())['windows']
+        } == {'Cedar Household': 'Overview', 'Cedar Studio': 'Accounts'})
     finally:
         process.terminate()
         process.wait(timeout=10)
     process = subprocess.Popen([binary, '--size=1280x800'], env=env, cwd=root)
     try:
-        driver.wait_for('restored household', lambda: frame('Cedar Household — Kabacus'))
-        restored = driver.wait_for('restored studio', lambda: frame('Cedar Studio — Kabacus'))
+        restored = driver.wait_for('restored Transactions window', lambda: frame('Transactions — Kabacus'))
+        driver.wait_for('restored Overview window', lambda: frame('Overview — Kabacus'))
         driver.wait_for('restored Transactions accounts', lambda: driver.find(restored, 'Checking', pyatspi.ROLE_LIST_ITEM))
         print('Local Welcome → New Books → Overview and two-window restoration passed')
     finally:
