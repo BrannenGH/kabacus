@@ -183,8 +183,10 @@ export function App({ auth, book, onFileAction, deployment }) {
     else setOperationForm({ kind: { "settle.record": "settle", "card.pay": "payment", "split.record": "split", "transaction.split": "split", "transaction.transfer": "transfer", "transaction.postings": "postings" }[command.id], account });
   };
   const rememberedAccount = accountWorkspace ? workspaceAccount : openedAccount;
-  useEffect(() => { book?.remember?.({ page, account: rememberedAccount, selected: selectedRow }); },
-    [page, rememberedAccount, selectedRow, book?.id]);
+  const windowTitle = deployment?.name || `${t(pageLabels[page] || "More")} — Kabacus`;
+  useEffect(() => { document.title = windowTitle; }, [windowTitle]);
+  useEffect(() => { book?.remember?.({ page, account: rememberedAccount, selected: selectedRow }, windowTitle); },
+    [page, rememberedAccount, selectedRow, book?.id, windowTitle]);
   const latest = useRef();
   latest.current = { data, error, go, beginAdd, bookMenu };
   useEffect(() => {
@@ -333,7 +335,7 @@ export function App({ auth, book, onFileAction, deployment }) {
       <aside>
         {deployment ? <div className="brand deployment-brand">
           <img className="brand-icon" src={deployment.logo || icon} alt="" /><span>{deployment.name}<small>{serverHost}</small></span>
-        </div> : <button className="brand quiet" aria-haspopup="menu" aria-expanded={bookMenu} onClick={() => setBookMenu(!bookMenu)}>
+        </div> : !window.__KABACUS_NATIVE_MENU__ && <button className="brand quiet" aria-haspopup="menu" aria-expanded={bookMenu} onClick={() => setBookMenu(!bookMenu)}>
           <img className="brand-icon" src={icon} alt="" /><span>{book?.name || "Kabacus"}<small>{book?.filename || location.host}</small></span><Icon name="Chevron" />
         </button>}
         {bookMenu && <div className="book-menu" role="menu">{[

@@ -29,7 +29,7 @@ from pathlib import Path
 import tempfile
 
 
-def require_window(process, expected):
+def require_window(process, expected, title=None):
     deadline = time.monotonic() + 40
     last = []
     while time.monotonic() < deadline:
@@ -37,7 +37,7 @@ def require_window(process, expected):
             raise RuntimeError(f"Native window exited: {process.returncode}")
         last = list(walk(pyatspi.Registry.getDesktop(0)))
         names = {name.strip() for name, _ in last}
-        if expected <= names:
+        if expected <= names and (title is None or (title, "frame") in last):
             return
         time.sleep(0.25)
     raise RuntimeError(f"Native UI was not accessible: {last!r}")
@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory(prefix="kabacus-native-smoke-") as folder:
     subprocess.run([str(sidecars[0]), "new", str(books), "--name", "Cedar Household"], check=True, stdout=subprocess.DEVNULL)
     process = subprocess.Popen([binary, str(books)], env=dict(env, RUST_LOG="debug"))
     try:
-        require_window(process, {"Overview", "Available to spend", "On this computer"})
+        require_window(process, {"Overview", "Available to spend", "On this computer"}, "Overview — Kabacus")
         print("Native WebKit Welcome and real local books rendered successfully")
     finally:
         stop(process)
