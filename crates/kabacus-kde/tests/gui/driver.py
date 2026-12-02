@@ -947,7 +947,7 @@ def main():
             time.sleep(0.02)
         key(0xFF0D)  # Return
         wait_for("reviewed transaction", lambda: find(app(), "Harbor Street Cafe"))
-        press(wait_for("Import", lambda: find(app(), "Import", pyatspi.ROLE_PUSH_BUTTON)))
+        click(wait_for("Import", lambda: find(app(), "Import", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
         press(wait_for("Categorize", lambda: find(app(), "Categorize", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("uncategorized transaction", lambda: label_starting("Harbor Street Cafe"))
     elif command == "reconcile":

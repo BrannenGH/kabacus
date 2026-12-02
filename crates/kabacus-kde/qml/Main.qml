@@ -440,7 +440,12 @@ Kirigami.ApplicationWindow {
         handleVisible: false
         collapsible: true
         collapsed: !root.wide
-        preferredSize: Kirigami.Units.gridUnit * 13
+        Binding {
+            // Kirigami 6.16 uses its default drawer width.
+            target: "preferredSize" in drawer ? drawer : null
+            property: "preferredSize"
+            value: Kirigami.Units.gridUnit * 13
+        }
         footer: Controls.Pane {
             // Long server URLs and paths must not widen the drawer.
             implicitWidth: 0
