@@ -25,8 +25,8 @@ FROM ${BASE} AS dev
 # Refresh and try again before the image build fails.
 RUN set -e; \
     for attempt in 1 2 3; do \
-      zypper -n refresh; \
-      if zypper -n install --no-recommends rust cargo gcc gcc-c++ git-core \
+      if zypper -n refresh \
+          && zypper -n install --no-recommends rust cargo gcc gcc-c++ git-core \
           poppler-tools postgresql-server timezone ca-certificates gdb; then \
         break; \
       fi; \
