@@ -60,6 +60,8 @@ impl Snapshot {
 #[derive(Debug, Default)]
 pub struct BooksCache {
     entries: std::sync::Mutex<VecDeque<(LedgerId, Revision, Arc<Snapshot>)>>,
+    #[cfg(not(target_arch = "wasm32"))]
+    load_lock: tokio::sync::Mutex<()>,
     loads: AtomicU64,
 }
 
@@ -96,6 +98,13 @@ impl Service {
             Some(r) => r,
             None => self.store.revision(self.ledger).await?,
         };
+        if let Some(snapshot) = self.books_cache.get(self.ledger, revision).await {
+            return Ok(snapshot);
+        }
+        // A request and the recurring worker can miss the same revision.
+        #[cfg(not(target_arch = "wasm32"))]
+        let _load = self.books_cache.load_lock.lock().await;
+        #[cfg(not(target_arch = "wasm32"))]
         if let Some(snapshot) = self.books_cache.get(self.ledger, revision).await {
             return Ok(snapshot);
         }

@@ -359,7 +359,6 @@ Kirigami.ScrollablePage {
                     }
                     Flow {
                         Layout.fillWidth: true
-                        implicitHeight: childrenRect.height
                         spacing: Kirigami.Units.smallSpacing * 2
                         Repeater {
                             model: activityCard.labels
