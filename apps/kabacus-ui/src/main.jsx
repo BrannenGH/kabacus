@@ -33,6 +33,7 @@ const today = () => {
 };
 const name = (account) => account.display_name || account.account;
 const uncategorizedAccount = "expenses:uncategorized";
+const accountWorkspaces = ["Funds", "Recurring"];
 function Empty({ children }) {
   return <p className="empty">{children}</p>;
 }
@@ -47,22 +48,43 @@ export function App({ auth, book, onFileAction, deployment }) {
   const [form, setForm] = useState(null);
   const [operationForm, setOperationForm] = useState(null);
   const [bankStatus, setBankStatus] = useState(null);
-  const [bankSyncProblem, setBankSyncProblem] = useState("");
-  const [openedAccount, setOpenedAccount] = useState(book?.state?.account || "");
+  const [bankSyncProblem, setBankSyncProblem] = useState(null);
+  const [replacingBankConnection, setReplacingBankConnection] = useState(false);
+  const [openedAccount, setOpenedAccount] = useState(() =>
+    accountWorkspaces.includes(book?.state?.page) ? "" : book?.state?.account || "");
+  const [workspaceAccount, setWorkspaceAccount] = useState(() =>
+    accountWorkspaces.includes(book?.state?.page) ? book?.state?.account || "" : "");
   const [selectedRow,setSelectedRow]=useState(book?.state?.selected||"");
   const [chooser, setChooser] = useState(false);
   const [bookMenu, setBookMenu] = useState(false);
   const controller = useRef();
+  const [toolbar, setToolbar] = useState(null);
+  const accountWorkspace = accountWorkspaces.includes(page);
+  const accountDetail = phone && accountWorkspace && workspaceAccount;
+  const accountTitle = accountDetail && (
+    data?.accounts.find(item => item.account === workspaceAccount)?.display_name
+    || data?.cash.cards.find(item => item.card === workspaceAccount)?.display_name || workspaceAccount
+  );
+  const accountHeading = useRef(null);
+  const selectWorkspaceAccount = account => {
+    if (phone) navigate(page, "", false, account);
+    else setWorkspaceAccount(account);
+  };
+  useEffect(() => {
+    if (!phone || !accountWorkspace) return;
+    accountHeading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [phone, page, workspaceAccount]);
   const [phoneSearch, setPhoneSearch] = useState(false);
   const [registerQuery, setRegisterQuery] = useState("");
-  const [registerOpen, setRegisterOpen] = useState(!!book?.state?.account);
+  const [registerOpen, setRegisterOpen] = useState(book?.state?.page === "Register" && !!book.state.account);
   const categorizing = openedAccount === uncategorizedAccount;
   const registerTitle = categorizing ? t("Categorize") : openedAccount
     ? name(data?.accounts.find(a => a.account === openedAccount) || { account: openedAccount })
     : t("All transactions");
   useEffect(() => {
     if (!phone) return;
-    const state = { kabacus: true, page, account: openedAccount, registerOpen };
+    const state = { kabacus: true, page, account: openedAccount, registerOpen, workspaceAccount };
     history.replaceState(state, "");
     const back = (event) => {
       if (!event.state?.kabacus) return;
@@ -70,15 +92,18 @@ export function App({ auth, book, onFileAction, deployment }) {
         history.pushState(state, ""); return;
       }
       setForm(null); setOperationForm(null); setChooser(false); setBookMenu(false);
+      setReplacingBankConnection(false);
       setPage(event.state.page); setOpenedAccount(event.state.account); setRegisterOpen(event.state.registerOpen);
+      setWorkspaceAccount(event.state.workspaceAccount || "");
       setPhoneSearch(false); setRegisterQuery("");
     };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
   }, [phone, book?.id]);
-  const navigate = (destination, account = "", register = false) => {
-    if (phone) history.pushState({ kabacus: true, page: destination, account, registerOpen: register }, "");
-    setPage(destination); setOpenedAccount(account); setRegisterOpen(register); setPhoneSearch(false); setRegisterQuery("");
+  const navigate = (destination, account = "", register = false, workspace = "") => {
+    if (phone) history.pushState({ kabacus: true, page: destination, account, registerOpen: register, workspaceAccount: workspace }, "");
+    setPage(destination); setOpenedAccount(account); setRegisterOpen(register);
+    setWorkspaceAccount(workspace); setPhoneSearch(false); setRegisterQuery("");
   };
   const openRegister = (account) => navigate("Register", account, true);
   const retry = useRef();
@@ -135,9 +160,11 @@ export function App({ auth, book, onFileAction, deployment }) {
     };
   }, [api]);
   useEffect(()=>{if(book?.activity?.expires_at)latestRefresh.current();},[book?.activity?.expires_at]);
-  const go = (destination) => {
+  const go = (destination, replaceBankConnection = false) => {
     if (keepsUnsavedChange()) return;
-    setForm(null); setOperationForm(null); navigate(destination, phone ? "" : openedAccount);
+    setReplacingBankConnection(replaceBankConnection);
+    setForm(null); setOperationForm(null);
+    navigate(destination, phone ? "" : openedAccount);
   };
   const fixWarning = (warning) => {
     if (warning.code === "uncategorized") {
@@ -150,11 +177,14 @@ export function App({ auth, book, onFileAction, deployment }) {
   };
   const choose = (command) => {
     setChooser(false);
+    const account = page === "Funds" ? workspaceAccount : openedAccount;
     const kind = { "transaction.spent": "transaction", "transaction.received": "received", "reserve.setAside": "allocation" }[command.id];
-    if (kind) setForm(kind === "received" ? {kind, to: openedAccount} : { kind, from: openedAccount });
-    else setOperationForm({ kind: { "settle.record": "settle", "card.pay": "payment", "split.record": "split", "transaction.split": "split", "transaction.transfer": "transfer", "transaction.postings": "postings" }[command.id], account: openedAccount });
+    if (kind) setForm(kind === "received" ? {kind, to: account} : { kind, from: account });
+    else setOperationForm({ kind: { "settle.record": "settle", "card.pay": "payment", "split.record": "split", "transaction.split": "split", "transaction.transfer": "transfer", "transaction.postings": "postings" }[command.id], account });
   };
-  useEffect(() => { book?.remember?.({ page, account: openedAccount, selected:selectedRow }); }, [page, openedAccount, selectedRow, book?.id]);
+  const rememberedAccount = accountWorkspace ? workspaceAccount : openedAccount;
+  useEffect(() => { book?.remember?.({ page, account: rememberedAccount, selected: selectedRow }); },
+    [page, rememberedAccount, selectedRow, book?.id]);
   const latest = useRef();
   latest.current = { data, error, go, beginAdd, bookMenu };
   useEffect(() => {
@@ -206,7 +236,7 @@ export function App({ auth, book, onFileAction, deployment }) {
   }, [api, simplefinOffered]);
 
   useEffect(() => {
-    setBankSyncProblem("");
+    setBankSyncProblem(null);
     if (!auth.signedIn || !automaticBankSync) return;
     const abort = new AbortController();
     let syncing = false;
@@ -219,11 +249,11 @@ export function App({ auth, book, onFileAction, deployment }) {
           method: "POST", head, body: { automatic: true }, signal: abort.signal,
         });
         if (!abort.signal.aborted) {
-          if (!result.skipped) setBankSyncProblem("");
+          if (!result.skipped) setBankSyncProblem(null);
           reloadBankStatus(abort.signal);
         }
       } catch (error) {
-        if (!abort.signal.aborted && error.status !== 409 && error.status !== 403) setBankSyncProblem(error.message);
+        if (!abort.signal.aborted && error.status !== 409 && error.status !== 403) setBankSyncProblem(error);
       } finally {
         syncing = false;
       }
@@ -272,12 +302,12 @@ export function App({ auth, book, onFileAction, deployment }) {
   return (
     <div className="shell">
       {phone && <header className="phone-appbar">
-        {registerOpen || ["Loans", "People", "Reports", "Activity", "Recurring", "Settings"].includes(page)
-          ? <><button className="quiet" aria-label={t("Back")} title={t("Back")} onClick={() => history.back()}><Icon name="Back" /></button><strong>{registerOpen ? registerTitle : t(pageLabels[page])}</strong></>
+        {registerOpen || accountDetail || ["Loans", "People", "Reports", "Activity", "Recurring", "Settings"].includes(page)
+          ? <><button className="quiet" aria-label={t("Back")} title={t("Back")} onClick={() => history.back()}><Icon name="Back" /></button><strong>{registerOpen ? registerTitle : accountTitle || t(pageLabels[page])}</strong></>
           : deployment
             ? <span className="phone-books-name deployment-brand"><img className="brand-icon" src={deployment.logo || icon} alt="" /><span>{deployment.name}</span></span>
             : <button className="quiet phone-books-name" aria-haspopup="dialog" onClick={() => setBookMenu(true)}><span>{book?.name || "Kabacus"}</span><Icon name="Chevron" /></button>}
-        <button className="quiet" aria-label={t("Search")} title={t("Search")} aria-expanded={phoneSearch && page === "Register"} onClick={() => {
+        {!accountWorkspace && <button className="quiet" aria-label={t("Search")} title={t("Search")} aria-expanded={phoneSearch && page === "Register"} onClick={() => {
           if (!registerOpen || page !== "Register") {
             if (keepsUnsavedChange()) return;
             openRegister("");
@@ -286,7 +316,7 @@ export function App({ auth, book, onFileAction, deployment }) {
             if (phoneSearch) setRegisterQuery("");
             setPhoneSearch(!phoneSearch);
           }
-        }}><Icon name="Search" /></button>
+        }}><Icon name="Search" /></button>}
         {/* A native popover closes on Esc, a tap outside or a choice. */}
         <button className="quiet overflow-button" aria-label={t("More")} title={t("More")} popoverTarget="phone-overflow"><Icon name="Overflow" /></button>
         <div id="phone-overflow" className="phone-overflow" popover="auto" onClick={(event) => { if (event.target.closest("button")) event.currentTarget.hidePopover(); }}>
@@ -337,11 +367,12 @@ export function App({ auth, book, onFileAction, deployment }) {
           <div className="page-heading">
             <div>
 
-              <h1>{page === "More" ? t("More") : t(pageLabels[page])}</h1>
+              <h1 ref={accountHeading} tabIndex={phone && accountWorkspace ? -1 : undefined}>{accountTitle || (page === "More" ? t("More") : t(pageLabels[page]))}</h1>
 
             </div>
             <div className="header-actions">
-              <button disabled={!data || loading || !!error} data-action="add" aria-label={t("Add")} onClick={beginAdd}><Icon name="Add" />{t("Add")} <Key>{window.__TAURI_INTERNALS__?"Ctrl+N":"N"}</Key></button>
+              {accountWorkspace && !phone && <div ref={setToolbar} />}
+              {!accountWorkspace && <button disabled={!data || loading || !!error} data-action="add" aria-label={t("Add")} onClick={beginAdd}><Icon name="Add" />{t("Add")} <Key>{window.__TAURI_INTERNALS__?"Ctrl+N":"N"}</Key></button>}
               <button className="secondary" data-action="refresh" aria-label={t("Refresh")} onClick={refresh} disabled={loading}><Icon name="Refresh" />{loading ? t("Loading…") : t("Refresh")} <Key>{window.__TAURI_INTERNALS__?"F5":"R"}</Key></button>
             </div>
           </div>
@@ -373,7 +404,7 @@ export function App({ auth, book, onFileAction, deployment }) {
             <Settings
               data={data}
               api={api}
-              auth={auth} book={book} deployment={deployment} bankStatus={bankStatus} bankSyncProblem={bankSyncProblem} onBankChanged={() => { reloadBankStatus(); refresh(); }} onBankSync={openBankSync}
+              auth={auth} book={book} deployment={deployment} bankStatus={bankStatus} bankSyncProblem={bankSyncProblem?.message} replacingBankConnection={replacingBankConnection} onBankChanged={() => { setBankSyncProblem(null); reloadBankStatus(); refresh(); }} onBankSync={openBankSync}
             />
           )}
           {!data ? (
@@ -391,14 +422,12 @@ export function App({ auth, book, onFileAction, deployment }) {
                     </button>
                   </div>
                 ))}
-              {page === "Overview" && <>
-                <div aria-live="polite">
-                  {bankStatus?.pending_count > 0 && <button className="banner warning pending-import" onClick={openPendingImport}>
-                    {t("Transactions to import (%1)", bankStatus.pending_count)}
-                  </button>}
-                </div>
-                <Overview data={data} api={api} onFix={fixWarning} onAccount={openRegister} onReserve={(fund)=>setForm({kind:"allocation",from:fund?.home,to:fund?.account})} onReserves={() => go("Funds")} onCredit={()=>go("Cards")} />
-              </>}
+              {page === "Overview" && <Overview data={data} api={api} onFix={fixWarning}
+                onAccount={openRegister} onReserve={(fund)=>setForm({kind:"allocation",from:fund?.home,to:fund?.account})}
+                onReserves={() => go("Funds")} onCredit={() => go("Cards")}
+                pending={bankStatus?.pending_count} onReviewImports={openPendingImport}
+                reconnect={bankSyncProblem?.code === "simplefin_reconnect" ? bankSyncProblem.message : null}
+                onReconnect={() => go("Settings", true)} />}
               {page === "Loans" && (
                 <Loans data={data} onOpen={openRegister} />
               )}
@@ -419,8 +448,10 @@ export function App({ auth, book, onFileAction, deployment }) {
                   }
                 />}</div>
               )}
-              {page === "Recurring" && <Recurring api={api} accounts={data.accounts} revision={data.version?.head} onSaved={saved} />}
-              {page === "Funds" && <Reserves api={api} accounts={data.accounts} transactions={data.transactions} legacyFunds={data.cash.funds} revision={data.version?.head}
+              {page === "Recurring" && <Recurring api={api} accounts={data.accounts} commodity={data.cash.cash_on_hand.commodity} revision={data.version?.head}
+                onSaved={saved} phone={phone} account={workspaceAccount} onAccount={selectWorkspaceAccount} toolbar={toolbar} />}
+              {page === "Funds" && <Reserves api={api} accounts={data.accounts} cash={data.cash} revision={data.version?.head}
+                phone={phone} account={workspaceAccount} onAccount={selectWorkspaceAccount} toolbar={toolbar} onCredit={() => go("Cards")}
                 onSaved={saved} onAllocate={fund => setForm(fund ? { kind: "allocation", from: fund.home, to: fund.account } : "allocation")} onPayment={id => {
                   const tx = data.transactions.find(item => String(item.id) === String(id));
                   if (tx) setOperationForm({ kind: "edit", tx });

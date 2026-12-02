@@ -3,6 +3,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { t } from "./i18n";
+import { AccountWorkspace, WorkspaceActions } from "./account-workspace";
+import { useDialogHistory } from "./phone-history";
 
 const periods = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", yearly: "Yearly", specific_dates: "Specific dates" };
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -41,10 +43,11 @@ function definition(form, period, dayType, endType) {
     category: value("category") || null, target: value("target") || null, first_due: value("firstDue"), rule, end };
 }
 
-export function Recurring({ api, accounts, revision, onSaved }) {
+export function Recurring({ api, accounts, revision, onSaved, phone, account, onAccount, toolbar, commodity }) {
   const [data, setData] = useState(null);
   const [editor, setEditor] = useState(null);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     api.request("/recurring", { signal: controller.signal }).then(setData).catch(failure => {
@@ -52,25 +55,44 @@ export function Recurring({ api, accounts, revision, onSaved }) {
     });
     return () => controller.abort();
   }, [api, revision]);
+  const homes = accounts.filter(item => item.kind === "money");
+  const entries = homes.map(item => ({ account: item.account, label: item.display_name || item.account,
+    amounts: item.balance_inclusive || item.balances, group: "Bank & cash" }));
+  const home = phone ? account : homes.find(item => item.account === account)?.account
+    || data?.schedules[0]?.definition.home || homes[0]?.account;
+  const current = entries.find(entry => entry.account === home);
+  const items = (data?.schedules || []).filter(item => !home || item.definition.home === home);
+  const needle = query.trim().toLocaleLowerCase();
+  const visible = items.filter(item => item.definition.name.toLocaleLowerCase().includes(needle));
   const open = next => { setError(""); setEditor(next); };
-  return <section className="panel bill-reserves">
-    <div className="panel-heading">
-      <h2>{t("Recurring")}</h2>
-      <button disabled={!data || !accounts.some(account => account.kind === "money")} onClick={() => open({ action: "create" })}>{t("New schedule")}</button>
-    </div>
+  return <>
+    <WorkspaceActions toolbar={toolbar}>
+      <button disabled={!data || !homes.length} onClick={() => open({ action: "create", home })}>{t("New schedule")}</button>
+    </WorkspaceActions>
     {error && <p role="alert">{error}</p>}
-    {data?.schedules.map(item => <article className="list-row bill-reserve" key={item.id}>
-      <div>
-        <h3>{item.definition.name}</h3>
-        <p>{summary(item.definition.rule)}</p>
-        <small>{item.next_creation ? t("Next creation %1", item.next_creation) : t(statuses[item.status])}</small>
-      </div>
-      <div className="bill-reserve-actions">
-        <label><input type="checkbox" role="switch" checked={item.active} disabled={item.status === "ended"}
-          onChange={event => open({ action: "set_active", item, active: event.target.checked })} /> {t("Active")}</label>
-        <button className="secondary" onClick={() => open({ action: "update", item })}>{t("Edit")}</button>
-      </div>
-    </article>)}
+    <AccountWorkspace phone={phone} selected={home} entries={entries} onSelect={next => {
+      setQuery("");
+      onAccount(next);
+    }}>
+      <section className="panel bill-reserves account-workspace-detail">
+        {!phone && <div className="panel-heading"><h2>{current?.label || t("Recurring")}</h2></div>}
+        <input type="search" className="reserve-search" aria-label={t("Search")} placeholder={t("Search")}
+          value={query} onChange={event => setQuery(event.target.value)} />
+        {visible.map(item => <article className="list-row bill-reserve" key={item.id}>
+          <div>
+            <h3>{item.definition.name}</h3>
+            <p>{summary(item.definition.rule)}</p>
+            {item.definition.target && <p className="amount">{item.definition.target} {commodity}</p>}
+            <small>{item.next_creation ? t("Next creation %1", item.next_creation) : t(statuses[item.status])}</small>
+          </div>
+          <div className="bill-reserve-actions">
+            <label><input type="checkbox" role="switch" checked={item.active} disabled={item.status === "ended"}
+              onChange={event => open({ action: "set_active", item, active: event.target.checked })} /> {t("Active")}</label>
+            <button className="secondary" onClick={() => open({ action: "update", item })}>{t("Edit")}</button>
+          </div>
+        </article>)}
+      </section>
+    </AccountWorkspace>
     {editor && <ScheduleEditor api={api} accounts={accounts} editor={editor} head={data.head}
       close={() => setEditor(null)} saved={result => {
         const item = result.details.schedule;
@@ -79,11 +101,11 @@ export function Recurring({ api, accounts, revision, onSaved }) {
         setEditor(null);
         onSaved();
       }} />}
-  </section>;
+  </>;
 }
 
 function ScheduleEditor({ api, accounts, editor, head, close, saved }) {
-  const { action, item, active } = editor;
+  const { action, item, active, home } = editor;
   const current = item?.definition;
   const [period, setPeriod] = useState(current?.rule.type || "monthly");
   const [dayType, setDayType] = useState(current?.rule.day?.type || "numbered");
@@ -92,8 +114,10 @@ function ScheduleEditor({ api, accounts, editor, head, close, saved }) {
   const [reviewHead, setReviewHead] = useState(head);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const dialog = useRef(null);
   useEffect(() => { dialog.current.showModal(); }, []);
+  useDialogHistory({ onClose: close, preview, setPreview, dirty, busy });
   const toggling = action === "set_active";
   async function submit(event) {
     event.preventDefault();
@@ -127,11 +151,12 @@ function ScheduleEditor({ api, accounts, editor, head, close, saved }) {
     onCancel={event => { event.preventDefault(); if (!busy) close(); }}>
     <h2 id="schedule-editor-title">{t(toggling ? (active ? "Resume schedule" : "Pause schedule")
       : action === "update" ? "Edit schedule" : "New schedule")}</h2>
-    <form className="bill-reserve-form" onSubmit={submit} onChange={() => setPreview(null)}>
+    <form className="bill-reserve-form" data-dirty={dirty} onSubmit={submit}
+      onChange={() => { setPreview(null); setDirty(true); }}>
       {toggling ? <p>{current.name}</p> : <fieldset disabled={busy}>
         <label>{t("Name")}<input name="name" required defaultValue={current?.name} /></label>
         <label>{t("Reserve name")}<input name="reserveName" required defaultValue={current?.reserve_name} /></label>
-        <label>{t("Account")}<select name="home" defaultValue={current?.home}>
+        <label>{t("Account")}<select name="home" defaultValue={current?.home || home}>
           {accounts.filter(account => account.kind === "money").map(account => <option key={account.account} value={account.account}>{account.display_name || account.account}</option>)}
         </select></label>
         <label>{t("Category")}<select name="category" defaultValue={current?.category || ""}>

@@ -109,6 +109,8 @@ async function setup(page, conflict = false, shownTransaction = transaction, sup
       return route.continue();
     if (path === "/reserves" && route.request().method() === "GET")
       return route.fulfill({ json: { head: currentVersion.head, commodity: "USD", schedules: [], bills: [] } });
+    if (path === "/recurring" && route.request().method() === "GET")
+      return route.fulfill({ json: { head: currentVersion.head, schedules: [] } });
     if (simplefin && path === "/simplefin/connection") {
       if (route.request().method() === "GET") return route.fulfill({ json: { connected: bankConnected, automatic_sync: bankConnected, host: bank.host, remaining: 19, pending_count: bankPending } });
       const body = route.request().postDataJSON();
@@ -1486,6 +1488,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     test("reserves name their bank account", async ({ page }) => {
       await setup(page);
       await page.locator('[data-destination="Funds"]:visible').click();
+      if (phone) await page.getByRole("button", { name: /^Checking/ }).click();
       const row = page.locator(".reserve-row").filter({ hasText: "Travel" });
       await expect(row.locator("small")).toHaveText("Checking");
     });
@@ -1514,7 +1517,7 @@ test("a transaction row leads with its payee and the book status has no stray se
 });
 
 const accessLint = createRequire(import.meta.url).resolve("@accesslint/core/iife");
-const everyPage = ["Overview", "Register", "Funds", "Cards", "Loans", "People", "Reports", "Activity", "Settings"];
+const everyPage = ["Overview", "Register", "Funds", "Cards", "Loans", "People", "Reports", "Activity", "Recurring", "Settings"];
 async function visit(page, destination, phone) {
   if (phone && !["Overview", "Register", "Funds", "Cards"].includes(destination))
     await page.locator('nav.phone-tabs [data-destination="More"]').click();
@@ -1842,10 +1845,24 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await expect(page.getByRole("button", { name: "Sync", exact: true })).toHaveCount(0);
   });
 
+  test(`Overview offers connection replacement after an expired SimpleFIN link on ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await setup(page, false, transaction, accounts, { symbol: "USD", places: 2 }, "pending");
+    await page.route("**/simplefin/sync", route => route.fulfill({ status: 422, json: {
+      code: "simplefin_reconnect", message: "Reconnect to SimpleFIN to continue",
+    } }));
+    await page.reload();
+    const banner = page.locator(".overview-warnings");
+    await expect(banner).toContainText("Reconnect to SimpleFIN to continue");
+    await banner.getByRole("button", { name: "Replace connection", exact: true }).click();
+    await expect(page.getByRole("region", { name: "Bank connections" }).getByLabel("Setup token")).toBeVisible();
+  });
+
   test(`Overview opens the background import queue on ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const writes = await setup(page, false, transaction, accounts, { symbol: "USD", places: 2 }, "pending");
-    const banner = page.getByRole("button", { name: "Transactions to import (1)", exact: true });
+    const banner = page.getByRole("button", { name: "Review", exact: true }).and(page.locator(".overview-warnings button"));
+    await expect(page.getByText("Transactions to import (1)", { exact: true })).toBeVisible();
     await expect(banner).toBeVisible();
     expect(writes.every(write => write.body.automatic)).toBe(true);
     await banner.click();
@@ -1925,6 +1942,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         } });
       });
       await page.locator('[data-destination="Funds"]:visible').click();
+      if (viewport.width < 600) await page.getByRole("button", { name: /^Checking/ }).click();
       const row = page.locator(".reserve-row").filter({ hasText: "Electric bill" });
       await expect(row.getByText("3.00 USD set aside")).toBeVisible();
       await expect(row.getByRole("button", { name: "Record payment" })).toHaveCount(0);
@@ -1963,6 +1981,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         return route.fulfill({ json: { head: "42" } });
       });
       await page.locator('[data-destination="Funds"]:visible').click();
+      if (viewport.width < 600) await page.getByRole("button", { name: /^Checking/ }).click();
       await expect(page.getByRole("button", { name: "Record payment" })).toHaveCount(0);
       await expect(page.locator(".reserve-row")).toHaveCount(80);
       const row = page.locator(".reserve-row").first();
@@ -2072,6 +2091,57 @@ test.describe("reserve time zone", () => {
 });
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test.describe(`account workspaces at ${viewport.width}px`, () => {
+    test.use({ viewport });
+    const phone = viewport.width < 600;
+    for (const destination of ["Funds", "Recurring"]) {
+      test(`${destination} opens and filters an account detail`, async ({ page }) => {
+        const savings = { account: "assets:bank:savings", display_name: "Rainy Day Savings", kind: "money" };
+        await setup(page, false, transaction, [...accounts, savings]);
+        const names = ["Electric bill", "Property tax"];
+        const homes = [accounts[0].account, savings.account];
+        if (destination === "Funds") {
+          await page.route("**/reserves", route => route.fulfill({ json: {
+            head: "42", commodity: "USD", bills: names.map((name, i) => ({
+              id: `municipal-${i}`, home: homes[i], funded: "20.00", plan: { name },
+            })),
+          } }));
+        } else {
+          await page.route("**/recurring", route => route.fulfill({ json: {
+            head: "42", schedules: names.map((name, i) => ({
+              id: `municipal-${i}`, active: true, status: "active", next_creation: "2093-06-06",
+              definition: { name, home: homes[i], rule: { type: "daily", interval: 14 } },
+            })),
+          } }));
+        }
+        await visit(page, destination, phone);
+        if (phone) {
+          await expect(page.getByRole("heading", { name: names[0] })).toHaveCount(0);
+          await page.getByRole("searchbox").fill("Rainy");
+          await expect(page.getByRole("button", { name: /^Checking/ })).toHaveCount(0);
+        } else {
+          await expect(page.getByRole("heading", { name: names[0] })).toBeVisible();
+        }
+        await page.getByRole("button", { name: /^Rainy Day Savings/ }).click();
+        await expect(page.getByRole("heading", { name: names[1] })).toBeVisible();
+        await expect(page.getByRole("heading", { name: names[0] })).toHaveCount(0);
+        await page.getByRole("searchbox").fill("Electric");
+        await expect(page.getByRole("heading", { name: names[1] })).toHaveCount(0);
+        await page.getByRole("searchbox").clear();
+        await page.getByRole("button", { name: destination === "Funds" ? "New reserve" : "New schedule" }).click();
+        const editor = page.getByRole("dialog");
+        await expect(editor.getByRole("combobox", { name: "Account", exact: true })).toHaveValue(savings.account);
+        await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+        if (phone) {
+          await page.getByRole("button", { name: "Back", exact: true }).click();
+          await expect(page.getByRole("button", { name: /^Rainy Day Savings/ })).toBeVisible();
+        }
+      });
+    }
+  });
+}
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
   test.describe(`recurring schedules at ${viewport.width}px`, () => {
     test.use({ viewport });
     test("reviews a weekly rule and pauses using the schedule ID", async ({ page }) => {
@@ -2090,6 +2160,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       });
       if (viewport.width < 600) await page.getByRole("button", { name: "More", exact: true }).last().click();
       await page.locator('[data-destination="Recurring"]:visible').click();
+      if (viewport.width < 600) await page.getByRole("button", { name: /^Checking/ }).click();
       await page.getByRole("button", { name: "New schedule" }).click();
       const editor = page.getByRole("dialog");
       await editor.getByLabel("Name", { exact: true }).fill("Electric bills");

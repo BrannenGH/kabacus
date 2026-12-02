@@ -504,28 +504,6 @@ footer {
   background: #fef1e4;
   color: #a34d00;
 }
-button.pending-import {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  width: 100%;
-  margin-bottom: 16px;
-  text-align: start;
-  border: 1px solid currentColor;
-}
-button.pending-import::after {
-  content: "";
-  flex: 0 0 8px;
-  height: 8px;
-  border-block-start: 2px solid;
-  border-inline-end: 2px solid;
-  transform: rotate(45deg);
-}
-button.pending-import:dir(rtl)::after {
-  transform: rotate(-45deg);
-}
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -1099,7 +1077,7 @@ th { background: #efead8; color: var(--muted); font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition: none !important; animation: none !important; } }
 @media (--compact) { aside { width: 200px; } .workspace { margin-inline-start: 200px; width: calc(100% - 200px); } .transactions-workspace { grid-template-columns: 1fr; } }
 @media (--phone) { aside { position: static; width: 100%; } .shell { display: block; } .workspace { margin: 0; width: 100%; } .choice-grid { grid-template-columns: 1fr; } }
-.overview-layout { display:grid; grid-template-columns: 1.3fr 1fr; grid-template-areas: "cash free" "warnings warnings" "reserves credit" "trend trend"; gap:16px; align-items:start; }
+.overview-layout { display:grid; grid-template-columns: 1.3fr 1fr; grid-template-areas: "cash free" "reserves credit" "trend trend"; gap:16px; align-items:start; }
 .cash-summary { grid-area:cash; padding:24px; position:relative; overflow:visible; }
 .free-accounts { grid-area:free; padding:20px; }
 .overview-credit { grid-area:credit; padding:20px; }
@@ -1235,7 +1213,7 @@ tr.agent-changed { outline:2px solid var(--gold);outline-offset:-2px; }
   .bookkeeping-dialog .dialog-actions>button:last-child { flex:1; }
   .bookkeeping-dialog input[name="amount"],.bookkeeping-dialog input[name="total"] { font-size:32px; }
   .bookkeeping-dialog .preview { padding:16px; border:1px solid var(--border); border-radius:12px; }
-  .overview-layout { grid-template-columns:1fr; grid-template-areas:"cash" "warnings" "free" "credit" "reserves" "trend"; }
+  .overview-layout { grid-template-columns:1fr; grid-template-areas:"cash" "free" "credit" "reserves" "trend"; }
   .workspace-dialog[open] { align-items:end; }
   .workspace-dialog-body { width:100%; max-height:90dvh; overflow:auto; border-radius:20px 20px 0 0; padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
 }
@@ -1412,7 +1390,6 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
     outline: 3px solid Highlight;
   }
 }
-.reserve-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
 .reserve-search { display: block; width: calc(100% - 32px); margin: 16px 16px 8px; }
 .reserve-row {
   display: grid;
@@ -1474,7 +1451,6 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
 }
 @media (max-width: 680px) {
-  .reserve-toolbar { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .reserve-row {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "main menu" "amount amount";
@@ -1484,4 +1460,43 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
   .reserve-main { grid-area: main; }
   .reserve-row .amount { grid-area: amount; width: auto; text-align: start; }
   .reserve-menu-button { grid-area: menu; align-self: start; }
+}
+
+.account-workspace {
+  display: grid;
+  grid-template-columns: minmax(12rem, 17.5rem) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.account-workspace .account-list button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.account-workspace .account-list button > span:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.workspace-account-amounts { display: grid; text-align: end; }
+.account-workspace .account-list button small { display: block; color: var(--muted); }
+.account-workspace .workspace-accounts-heading { margin-block-start: 4px; color: inherit; font-size: 14px; }
+.account-workspace .account-list input { width: 100%; }
+.account-workspace-detail { min-width: 0; }
+.account-workspace-detail .panel-heading { align-items: start; overflow-wrap: anywhere; }
+.account-workspace-detail details, .reserve-card-detail { padding: 8px 16px 16px; }
+.account-workspace-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (--desktop) {
+  .overview-layout:has(.overview-warnings .banner) { grid-template-areas: "warnings warnings" "cash free" "reserves credit" "trend trend"; }
+}
+@media (--tablet) {
+  .overview-layout:has(.overview-warnings .banner) { grid-template-areas: "warnings" "cash" "free" "credit" "reserves" "trend"; }
+}
+.overview-warnings:not(:has(.banner)) { grid-area: auto; position: absolute; }
+.overview-warnings > div:empty { position: absolute; }
+.overview-warnings .banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block: 0; }
+@media (--phone) {
+  .overview-layout:has(.overview-warnings .banner) { grid-template-areas: "cash" "warnings" "free" "credit" "reserves" "trend"; }
+  .account-workspace { display: block; }
+  .account-workspace .account-list button:has(.line-icon) { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .account-workspace .account-list .line-icon { grid-column: 3; margin: 0; }
+  .account-workspace-actions { margin-block-end: 16px; }
 }

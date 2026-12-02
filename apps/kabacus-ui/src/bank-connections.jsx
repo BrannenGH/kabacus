@@ -13,14 +13,14 @@ function bankError(error) {
 
 const newAccountPrefixes = { money: "assets:bank:", "revolving-debt": "liabilities:credit-card:" };
 
-export function BankConnections({ data, api, status, automaticProblem, onChanged, onSync, local }) {
+export function BankConnections({ data, api, status, automaticProblem, startSetup, onChanged, onSync, local }) {
   const [token, setToken] = useState("");
   const [confirmed, setConfirmed] = useState(null);
   const [remote, setRemote] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [problem, setProblem] = useState("");
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(!!startSetup);
   const [newAccount, setNewAccount] = useState(null);
   const helpLink = useRef(null);
   const setupButton = useRef(null);
