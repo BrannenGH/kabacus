@@ -530,7 +530,7 @@ msgctxt "@action money between funds"
 msgid "Move"
 msgstr "جابه‌جایی"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Accounts"
 msgstr "حساب‌ها"
@@ -603,12 +603,6 @@ msgstr "تازه‌سازی"
 #, kde-format
 msgid "Overview"
 msgstr "نمای کلی"
-
-#: crates/kabacus-kde/qml/Main.qml
-#, kde-format
-msgctxt "destination: the accounts and their transactions"
-msgid "Transactions"
-msgstr "تراکنش‌ها"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2402,32 +2396,6 @@ msgctxt "accounts group"
 msgid "Other"
 msgstr "دیگر"
 
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgctxt "%1 is the free money, %2 how many reserves (“2 reserves”), %3 how many card reserves (“1 card reserve”)"
-msgid "Free %1 · %2 · %3"
-msgstr "آزاد %1 · %2 · %3"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgid "%1 reserve"
-msgid_plural "%1 reserves"
-msgstr[0] "%1 ذخیره"
-msgstr[1] "%1 ذخیره"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgid "%1 card reserve"
-msgid_plural "%1 card reserves"
-msgstr[0] "%1 ذخیرهٔ کارت"
-msgstr[1] "%1 ذخیرهٔ کارت"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgctxt "%1 is the card's reserve"
-msgid "Reserve %1"
-msgstr "ذخیرهٔ %1"
-
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Owes you"
@@ -3036,6 +3004,33 @@ msgstr "مطابقت با تراکنش %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "درخواست های باقی مانده امروز: %1"
+
+#, kde-format
+#~ msgctxt "destination: the accounts and their transactions"
+#~ msgid "Transactions"
+#~ msgstr "تراکنش‌ها"
+
+#, kde-format
+#~ msgctxt "%1 is the free money, %2 how many reserves (“2 reserves”), %3 how many card reserves (“1 card reserve”)"
+#~ msgid "Free %1 · %2 · %3"
+#~ msgstr "آزاد %1 · %2 · %3"
+
+#, kde-format
+#~ msgid "%1 reserve"
+#~ msgid_plural "%1 reserves"
+#~ msgstr[0] "%1 ذخیره"
+#~ msgstr[1] "%1 ذخیره"
+
+#, kde-format
+#~ msgid "%1 card reserve"
+#~ msgid_plural "%1 card reserves"
+#~ msgstr[0] "%1 ذخیرهٔ کارت"
+#~ msgstr[1] "%1 ذخیرهٔ کارت"
+
+#, kde-format
+#~ msgctxt "%1 is the card's reserve"
+#~ msgid "Reserve %1"
+#~ msgstr "ذخیرهٔ %1"
 
 #, kde-format
 #~ msgid "Cash on Hand over time"

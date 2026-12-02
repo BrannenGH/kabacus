@@ -267,8 +267,8 @@ def goto(name):
 
 
 def books_loaded():
-    """The books are there: Transactions lists the testkit's account."""
-    goto("Transactions")
+    """The books are there: Accounts lists the testkit's account."""
+    goto("Accounts")
     wait_for("the accounts list", lambda: find(app(), "Everyday Checking", pyatspi.ROLE_LIST_ITEM))
 
 
@@ -323,7 +323,7 @@ def recurring_reserve():
 
 def open_row(account, payee, date):
     """Open one transaction in the edit form from its account's register."""
-    goto("Transactions")
+    goto("Accounts")
     click(wait_for(f"the {account} account", lambda: find(app(), account, pyatspi.ROLE_LIST_ITEM)))
     click(wait_for(f"the {payee!r} row", lambda: row(payee, date)))
     wait_for("the edit form", lambda: label_starting("Edit transaction"))
@@ -383,8 +383,12 @@ def main():
         wait_for("Add restored", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
         goto("Activity")
         wait_for("Activity window title", lambda: app().name == "Activity — Kabacus")
-        goto("Transactions")
-        wait_for("Transactions window title", lambda: app().name == "Transactions — Kabacus")
+        goto("Accounts")
+        wait_for("Accounts window title", lambda: app().name == "Accounts — Kabacus")
+        wait_for("Visa in Accounts", lambda: find(app(), "Visa", pyatspi.ROLE_LIST_ITEM))
+        for reserve in ("Insurance", "Gifts"):
+            if find(app(), reserve, pyatspi.ROLE_LIST_ITEM):
+                fail(f"{reserve} is listed in Accounts")
         for destination, action in [("Reserves", "New reserve"), ("Recurring", "New schedule")]:
             goto(destination)
             click(wait_for("the Checking account", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM)))
@@ -426,7 +430,7 @@ def main():
         print("ok")
         return
     if command == "phone-navigation":
-        labels = ["Overview", "Transactions", "Reserves", "Credit", "More"]
+        labels = ["Overview", "Accounts", "Reserves", "Credit", "More"]
         tabs = [wait_for(f"the {label} tab", lambda label=label: find_any(label, {pyatspi.ROLE_PAGE_TAB})) for label in labels]
         bounds = [tab.queryComponent().getExtents(pyatspi.DESKTOP_COORDS) for tab in tabs]
         if [b.x for b in bounds] != sorted(b.x for b in bounds):
@@ -452,7 +456,7 @@ def main():
             (field := find(app(), "Search", pyatspi.ROLE_TEXT))
             and field.getState().contains(pyatspi.STATE_FOCUSED)
         ))
-        goto("Transactions")
+        goto("Accounts")
         books_loaded()
         click(wait_for("the account", lambda: find(app(), "Everyday Checking", pyatspi.ROLE_LIST_ITEM)))
         wait_for("the register", lambda: find(app(), "Everyday Checking", pyatspi.ROLE_LABEL))
@@ -510,14 +514,14 @@ def main():
         return
     if command == "language":
         # The app in another language: the Overview and its Cash on Hand
-        # (QML's i18n), then Transactions and its Money heading (Rust's i18n!),
+        # (QML's i18n), then Accounts and its Money heading (Rust's i18n!),
         # each named as given, and none of it left in English. `direction`
         # (ltr or rtl) is which way the language is written: the app
         # mirrors for rtl.
         overview, cash, accounts, money, account, direction = args
         wait_for(f"the {overview!r} page", lambda: find(app(), overview))
         wait_for(f"the {cash!r} label", lambda: find(app(), cash))
-        for english in ("Overview", "Cash on Hand", "Transactions"):
+        for english in ("Overview", "Cash on Hand", "Accounts"):
             if find(app(), english):
                 fail(f"{english!r} isn't translated")
         # A bottom tab on a phone, else the drawer or its icon rail.
@@ -828,7 +832,7 @@ def main():
         # All transactions lists real ones across accounts; fund transfers
         # come back with their switch.
         real, transfer = args
-        goto("Transactions")
+        goto("Accounts")
         open_list_item("All transactions", lambda: find(app(), "All transactions", pyatspi.ROLE_LIST_ITEM),
                  lambda: row(real))
         if row(transfer):
@@ -839,10 +843,10 @@ def main():
         if not row(real):
             fail(f"{real!r} went missing with fund transfers on")
     elif command == "categorize":
-        goto("Transactions")
+        goto("Accounts")
         open_list_item("All transactions", lambda: find(app(), "All transactions", pyatspi.ROLE_LIST_ITEM),
                        lambda: row("Coffee Roasters"))
-        goto("Transactions")
+        goto("Accounts")
         wait_for("the category warning", lambda: label_starting("2 transactions need a category"))
         press(wait_for("Fix", lambda: find(app(), "Fix", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("the uncategorized purchase", lambda: row("Harbor Street Cafe", "2026-09-12"))
@@ -853,7 +857,7 @@ def main():
         # A cleared transaction says so to a screen reader; the filled dot
         # alone only shows it to the eye.
         cleared, uncleared = args
-        goto("Transactions")
+        goto("Accounts")
         open_list_item("All transactions", lambda: find(app(), "All transactions", pyatspi.ROLE_LIST_ITEM),
                  lambda: row(cleared))
         if row(cleared).description != "Cleared":
@@ -945,7 +949,7 @@ def main():
             fail("Overview offers manual SimpleFIN sync")
     elif command == "statement-import":
         account, path = args
-        goto("Transactions")
+        goto("Accounts")
         open_list_item(f"the {account} account", lambda: find(app(), account, pyatspi.ROLE_LIST_ITEM),
                        lambda: find_any(account, {pyatspi.ROLE_HEADING, pyatspi.ROLE_LABEL, pyatspi.ROLE_PAGE_TAB, pyatspi.ROLE_PANEL}))
         if not find(app(), "Import statement…"):
@@ -972,13 +976,13 @@ def main():
         if find_any("Reconcile", {pyatspi.ROLE_LIST_ITEM}):
             fail("Reconcile is still a destination")
         reconcile = "Reconcile…"
-        goto("Transactions")
+        goto("Accounts")
         open_list_item(f"the {spending} account", lambda: find(app(), spending, pyatspi.ROLE_LIST_ITEM),
                  lambda: find(app(), "Add transaction", pyatspi.ROLE_PUSH_BUTTON))
         time.sleep(1)
         if find(app(), reconcile, pyatspi.ROLE_PUSH_BUTTON):
             fail(f"Reconcile is offered for {spending}")
-        goto("Transactions")
+        goto("Accounts")
         open_list_item(f"the {account} account", lambda: find(app(), account, pyatspi.ROLE_LIST_ITEM),
                  lambda: find(app(), reconcile, pyatspi.ROLE_PUSH_BUTTON))
         press(find(app(), reconcile, pyatspi.ROLE_PUSH_BUTTON))
@@ -987,7 +991,7 @@ def main():
         wait_for("the match", lambda: label_starting("Matched: "), 30)
     elif command == "account-type":
         account, target = args
-        goto("Transactions")
+        goto("Accounts")
         open_list_item(f"the {account} account", lambda: find(app(), account, pyatspi.ROLE_LIST_ITEM),
                        lambda: find(app(), "More Actions"))
         click(wait_for("register actions", lambda: find(app(), "More Actions")))

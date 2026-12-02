@@ -75,8 +75,8 @@ with tempfile.TemporaryDirectory(prefix='kabacus-local-windows-') as folder:
         menu=driver.wait_for('New Window', lambda: driver.find(first, 'New Window'))
         driver.click(menu)
         second = create('Cedar Studio', root / 'Studio.kabacus')
-        driver.click(driver.find(second, 'Transactions', pyatspi.ROLE_LIST_ITEM))
-        driver.wait_for('Transactions accounts', lambda: driver.find(second, 'Checking', pyatspi.ROLE_LIST_ITEM))
+        driver.click(driver.find(second, 'Accounts', pyatspi.ROLE_LIST_ITEM))
+        driver.wait_for('Accounts accounts', lambda: driver.find(second, 'Checking', pyatspi.ROLE_LIST_ITEM))
         state = root / 'config' / 'kabacus-windows.json'
         driver.wait_for('two saved windows', lambda: state.exists() and {
             w['source']['name']: w['page'] for w in json.loads(state.read_text())['windows']
@@ -86,9 +86,9 @@ with tempfile.TemporaryDirectory(prefix='kabacus-local-windows-') as folder:
         process.wait(timeout=10)
     process = subprocess.Popen([binary, '--size=1280x800'], env=env, cwd=root)
     try:
-        restored = driver.wait_for('restored Transactions window', lambda: frame('Transactions — Kabacus'))
+        restored = driver.wait_for('restored Accounts window', lambda: frame('Accounts — Kabacus'))
         driver.wait_for('restored Overview window', lambda: frame('Overview — Kabacus'))
-        driver.wait_for('restored Transactions accounts', lambda: driver.find(restored, 'Checking', pyatspi.ROLE_LIST_ITEM))
+        driver.wait_for('restored Accounts accounts', lambda: driver.find(restored, 'Checking', pyatspi.ROLE_LIST_ITEM))
         print('Local Welcome → New Books → Overview and two-window restoration passed')
     finally:
         process.terminate()

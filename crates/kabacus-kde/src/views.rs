@@ -8,7 +8,7 @@
 //! only arranges them, so the app and MCP never disagree.
 
 use crate::model::ModelError;
-use crate::{i18n, i18nc, i18np};
+use crate::{i18n, i18nc};
 use chrono::{Datelike, Months, NaiveDate};
 use kabacus_client::types::{
     AccountView, AmountView, CashOnHandView, PostingView, TransactionView,
@@ -443,7 +443,6 @@ async fn monthly_activity(client: &KabacusClient) -> Result<Vec<ActivityChart>, 
 pub struct AccountGroup {
     pub kind: String,
     pub title: String,
-    pub total: Option<Shown>,
     pub rows: Vec<AccountRow>,
 }
 
@@ -451,11 +450,8 @@ pub struct AccountGroup {
 pub struct AccountRow {
     pub account: String,
     pub name: String,
-    /// A second line: a money account's split, a card's reserve.
     pub detail: String,
     pub balance: Shown,
-    /// Something needs attention (a card's reserve is short).
-    pub warn: bool,
 }
 
 const GROUPS: [&str; 8] = [
@@ -499,16 +495,8 @@ fn group_of(kind: &str) -> &'static str {
     }
 }
 
-/// Every account grouped by kind, funds and reserves folded into
-/// their home. A money account shows what the bank shows (inclusive) and
-/// how it splits.
 pub async fn accounts(client: &KabacusClient) -> Result<Vec<AccountGroup>, ModelError> {
-    let (accounts, coh) = tokio::join!(
-        client.list_accounts(None),
-        client.cash_on_hand(None, "summary")
-    );
-    let (accounts, coh) = (accounts?, coh?);
-    Ok(group_accounts(&accounts, &coh))
+    Ok(group_accounts(&client.list_accounts(None).await?))
 }
 
 /// The loans (term liabilities), as the Accounts page lists them. A
@@ -523,24 +511,12 @@ pub async fn loans(client: &KabacusClient) -> Result<Vec<AccountRow>, ModelError
         .unwrap_or_default())
 }
 
-fn group_accounts(accounts: &[AccountView], coh: &CashOnHandView) -> Vec<AccountGroup> {
+fn group_accounts(accounts: &[AccountView]) -> Vec<AccountGroup> {
     let mut groups: Vec<AccountGroup> = GROUPS
         .iter()
         .map(|kind| AccountGroup {
             kind: kind.to_string(),
             title: group_title(kind),
-            total: coh
-                .by_kind
-                .iter()
-                .find(|g| g.kind == *kind && *kind == "money")
-                .map(|_| {
-                    // A money group's total is what the banks show.
-                    let sum = coh.homes.iter().fold(Money::zero(), |acc, h| {
-                        acc.checked_add(&Shown::of(&h.inclusive).money())
-                            .unwrap_or(acc)
-                    });
-                    Shown::from_exact(&sum.to_string(), None)
-                }),
             rows: vec![],
         })
         .collect();
@@ -559,50 +535,10 @@ fn group_accounts(accounts: &[AccountView], coh: &CashOnHandView) -> Vec<Account
         } else {
             a.display_name.clone()
         };
-        let (balance, detail, warn) = match a.kind.as_str() {
-            "money" => {
-                let home = coh.homes.iter().find(|h| h.account == a.account);
-                let funds = coh.funds.iter().filter(|f| f.home == a.account).count();
-                let reserves = coh
-                    .cards
-                    .iter()
-                    .filter(|c| {
-                        accounts
-                            .iter()
-                            .any(|x| x.account == c.reserve && x.home == a.account)
-                    })
-                    .count();
-                let detail = match home {
-                    // One sentence for translators, not three joined pieces:
-                    // the order and the separator are theirs to choose.
-                    Some(h) if funds + reserves > 0 => i18nc!(
-                        "%1 is the free money, %2 how many reserves (“2 reserves”), %3 how many card reserves (“1 card reserve”)",
-                        "Free %1 · %2 · %3",
-                        Shown::of(&h.free).text,
-                        i18np!("%1 reserve", "%1 reserves", funds),
-                        i18np!("%1 card reserve", "%1 card reserves", reserves)
-                    ),
-                    _ => String::new(),
-                };
-                (first(&a.balance_inclusive), detail, false)
-            }
-            "revolving-debt" => {
-                let card = coh.cards.iter().find(|c| c.card == a.account);
-                let detail = card
-                    .map(|c| {
-                        i18nc!(
-                            "%1 is the card's reserve",
-                            "Reserve %1",
-                            Shown::of(&c.reserve_balance).text
-                        )
-                    })
-                    .unwrap_or_default();
-                let warn = card.is_some_and(|c| !Shown::of(&c.difference).money().is_zero());
-                (first(&a.balance_inclusive), detail, warn)
-            }
-            "receivable" => (first(&a.balances), i18n!("Owes you"), false),
-            "payable" => (first(&a.balances), i18n!("You owe"), false),
-            _ => (first(&a.balance_inclusive), String::new(), false),
+        let (balance, detail) = match a.kind.as_str() {
+            "receivable" => (first(&a.balances), i18n!("Owes you")),
+            "payable" => (first(&a.balances), i18n!("You owe")),
+            _ => (first(&a.balance_inclusive), String::new()),
         };
         // Zero-balance people accounts are noise.
         if group == "people" && balance.tone == "zero" {
@@ -621,7 +557,6 @@ fn group_accounts(accounts: &[AccountView], coh: &CashOnHandView) -> Vec<Account
                 name,
                 detail,
                 balance,
-                warn,
             });
         }
     }

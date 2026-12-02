@@ -23,7 +23,7 @@ import { Overview } from "./overview";
 import { Activity } from "./activity";
 import { CardDetails } from "./card-details";
 import icon from "./icon.svg";
-import { destinations, pageLabels, Icon, Key, AddChooser, AccountList, BooksSheet } from "./navigation";
+import { destinations, pageLabels, Icon, Key, AddChooser, AccountList, BooksSheet, isReserveAccount } from "./navigation";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -416,6 +416,9 @@ export function App({ auth, book, onFileAction, deployment }) {
             <>
               {page !== "Overview" && data.cash.warnings
                 .filter(warning => warning.code !== "uncategorized" || page !== "Register" || !categorizing)
+                .filter(warning => page !== "Register" || warning.code !== "duplicate-display-name" ||
+                  !warning.accounts?.length || !warning.accounts.every(id => data.accounts.some(account =>
+                    account.account === id && isReserveAccount(account))))
                 .map((warning, i) => (
                   <div className="banner warning" key={i}>
                     {warning.message}

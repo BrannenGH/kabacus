@@ -530,7 +530,7 @@ msgctxt "@action money between funds"
 msgid "Move"
 msgstr "നീക്കുക"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Accounts"
 msgstr "അക്കൗണ്ടുകൾ"
@@ -603,12 +603,6 @@ msgstr "പുതുക്കുക"
 #, kde-format
 msgid "Overview"
 msgstr "അവലോകനം"
-
-#: crates/kabacus-kde/qml/Main.qml
-#, kde-format
-msgctxt "destination: the accounts and their transactions"
-msgid "Transactions"
-msgstr "ഇടപാടുകൾ"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2402,32 +2396,6 @@ msgctxt "accounts group"
 msgid "Other"
 msgstr "മറ്റുള്ളവ"
 
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgctxt "%1 is the free money, %2 how many reserves (“2 reserves”), %3 how many card reserves (“1 card reserve”)"
-msgid "Free %1 · %2 · %3"
-msgstr "സ്വതന്ത്രം %1 · %2 · %3"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgid "%1 reserve"
-msgid_plural "%1 reserves"
-msgstr[0] "%1 കരുതൽ"
-msgstr[1] "%1 കരുതലുകൾ"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgid "%1 card reserve"
-msgid_plural "%1 card reserves"
-msgstr[0] "%1 കാർഡ് കരുതൽ"
-msgstr[1] "%1 കാർഡ് കരുതലുകൾ"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgctxt "%1 is the card's reserve"
-msgid "Reserve %1"
-msgstr "കരുതൽ %1"
-
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Owes you"
@@ -3036,6 +3004,33 @@ msgstr "ഇടപാട് %1-മായി പൊരുത്തപ്പെട�
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "ഇന്ന് ശേഷിക്കുന്ന അഭ്യർത്ഥനകൾ: %1"
+
+#, kde-format
+#~ msgctxt "destination: the accounts and their transactions"
+#~ msgid "Transactions"
+#~ msgstr "ഇടപാടുകൾ"
+
+#, kde-format
+#~ msgctxt "%1 is the free money, %2 how many reserves (“2 reserves”), %3 how many card reserves (“1 card reserve”)"
+#~ msgid "Free %1 · %2 · %3"
+#~ msgstr "സ്വതന്ത്രം %1 · %2 · %3"
+
+#, kde-format
+#~ msgid "%1 reserve"
+#~ msgid_plural "%1 reserves"
+#~ msgstr[0] "%1 കരുതൽ"
+#~ msgstr[1] "%1 കരുതലുകൾ"
+
+#, kde-format
+#~ msgid "%1 card reserve"
+#~ msgid_plural "%1 card reserves"
+#~ msgstr[0] "%1 കാർഡ് കരുതൽ"
+#~ msgstr[1] "%1 കാർഡ് കരുതലുകൾ"
+
+#, kde-format
+#~ msgctxt "%1 is the card's reserve"
+#~ msgid "Reserve %1"
+#~ msgstr "കരുതൽ %1"
 
 #, kde-format
 #~ msgid "Cash on Hand over time"

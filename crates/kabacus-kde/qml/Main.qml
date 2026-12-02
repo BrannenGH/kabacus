@@ -210,12 +210,10 @@ Kirigami.ApplicationWindow {
     })
     // What each destination is called, wherever it's shown (the drawer,
     // the bottom tabs, More, the Go menu, the page's title). The keys
-    // are the books' own terms; people see Transactions for the accounts
-    // and their registers, Reserves for funds (card reserves are reserves
-    // for paying a card), and Credit for the credit cards.
+    // also identify each destination in the app.
     readonly property var labels: ({
         "Overview": i18n("Overview"),
-        "Accounts": i18nc("destination: the accounts and their transactions", "Transactions"),
+        "Accounts": i18n("Accounts"),
         "Recurring": i18n("Recurring"),
         "Funds": i18nc("destination: money set aside for later", "Reserves"),
         "Loans": i18nc("destination: loans and mortgages", "Loans"),
