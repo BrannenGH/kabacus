@@ -7,10 +7,10 @@ name: CI
 # A pull request proves the fast gate: format, lint, unit and property
 # tests, the store suite, the local-and-remote books contract, the web
 # unit tests and production build, licensing and dependency licences.
-# Master, a version tag, and a manual run also prove the thin end-to-end
-# suites (API and MCP through the workspace tests, desktop GUI, browser)
-# and the Tauri smoke test. Package builds and the server image are the
-# Release and RPM repository workflows, on master, not on a pull request.
+# Pull requests also run server cache, HTTP and MCP tests, browser
+# end-to-end tests, and a KDE startup and navigation test.
+# Master, version tags and manual runs cover the full workspace and KDE
+# GUI suites and the Tauri smoke test. Release and RPM build packages.
 # Tests run in the openSUSE Tumbleweed containers from the Containerfile
 # (scripts/dev), the same ones used locally, with the runner's podman.
 on:
@@ -55,7 +55,7 @@ jobs:
           && PATH="$CARGO_HOME/bin:$PATH" cargo deny check licenses'
 
   rust:
-    name: fmt, clippy, tests, design check
+    name: Rust checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -70,10 +70,7 @@ jobs:
       - name: cargo clippy
         run: scripts/dev cargo clippy --workspace --all-targets -- -D warnings
 
-      # A pull request runs unit and property tests (inside each library),
-      # the store suite on SQLite and PostgreSQL, and the local-and-remote
-      # books contract. Master and a manual run also run the API and MCP
-      # end-to-end tests. Line tables only: backtraces keep file and line,
+      # Line tables only: backtraces keep file and line,
       # and each test binary is under half the size.
       - name: cargo test
         env:
@@ -84,6 +81,7 @@ jobs:
             if [ "$EVENT" = pull_request ]; then
               cargo test --workspace --exclude kabacus-server --exclude kabacus-kde --exclude kabacus-client
               cargo test -p kabacus-server --lib --bins
+              cargo test -p kabacus-server --test cache_e2e --test http_e2e --test mcp_e2e
               cargo test -p kabacus-kde --lib
               cargo test -p kabacus-client --lib --test books_contract
             else
@@ -115,18 +113,19 @@ jobs:
       - name: qmllint
         run: scripts/dev --gui scripts/qmllint
 
-  # The app built against the container's Qt 6 and Kirigami,
-  # driven through AT-SPI on Xvfb. Not on a pull request: the view
-  # model is already covered by the library tests, and this walk is slow.
+  # Loading the QML at runtime catches errors qmllint can miss.
   gui-e2e:
     name: GUI e2e
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/free-disk-space
       - name: GUI e2e
+        if: github.event_name != 'pull_request'
         run: scripts/gui-e2e
+      - name: KDE startup and navigation smoke test
+        if: github.event_name == 'pull_request'
+        run: scripts/gui-e2e sidebar_keeps_settings_accessible_and_status_out_of_the_rail --exact
 
   web:
     name: React unit tests and build
@@ -144,7 +143,6 @@ jobs:
   # the screens send; this job checks a few realistic paths in a browser.
   web-e2e:
     name: browser end-to-end
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -180,6 +178,22 @@ jobs:
           && cargo build --manifest-path src-tauri/Cargo.toml --locked
           && WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 GTK_A11Y=always
           dbus-run-session -- xvfb-run -a python3 tests/native_smoke.py src-tauri/target/debug/kabacus-desktop'
+
+  # Keep the existing required check name while the jobs run in parallel.
+  required:
+    name: fmt, clippy, tests, design check
+    if: always()
+    needs: [rust, gui-e2e, web-e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify required jobs passed
+        env:
+          RUST_RESULT: ${{ needs.rust.result }}
+          GUI_RESULT: ${{ needs.gui-e2e.result }}
+          BROWSER_RESULT: ${{ needs.web-e2e.result }}
+        run: |
+          printf 'Rust: %s\nKDE: %s\nBrowser: %s\n' "$RUST_RESULT" "$GUI_RESULT" "$BROWSER_RESULT"
+          test "$RUST_RESULT" = success && test "$GUI_RESULT" = success && test "$BROWSER_RESULT" = success
 
   failure-details:
     name: Failure details

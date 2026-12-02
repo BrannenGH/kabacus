@@ -95,11 +95,12 @@ Hard rules:
   fast gate: format, clippy, qmllint, unit and property tests, the store
   suite on SQLite and PostgreSQL, the local-and-remote books contract,
   the web unit tests and production build, the design check, reuse lint,
-  dependency licences, and attribution. Master, a version tag, and a
-  manual run also prove the thin end-to-end set (API, MCP, desktop GUI
-  via AT-SPI, browser) and the Tauri smoke test. Package builds, the
-  server image, and the other operating systems run on master, not on a
-  pull request. Write the test first; a bug
+  dependency licences, and attribution. Pull requests also run the server
+  cache, HTTP and MCP tests, browser end-to-end tests, and a KDE startup
+  and navigation test via AT-SPI. Master, a version tag, and a manual run
+  also prove the full workspace and KDE GUI suites and the Tauri smoke
+  test. Package builds, the server image, and the other operating systems
+  run on master, not on a pull request. Write the test first; a bug
   fix starts with a failing test. Fixtures are synthetic only; never
   commit real financial data. Synthetic still looks and feels realistic:
   plausible payees, amounts, usernames and client ids, not `foo`,
@@ -118,7 +119,7 @@ Hard rules:
 - **NOT Every Test needs to be ran locally** The amount of CPU and memory used by
   tests needs to be monitored to not be excessive. Prefer writing code and waiting
   for the pull request's fast gate, and run only small targeted tests
-  locally. The long end-to-end jobs and the package builds run on master
+  locally. The full KDE GUI suite and the package builds run on master
   after merge.
 
 - **The KDE app and the web app keep parity.** A feature, fix or screen

@@ -24,14 +24,15 @@ fn has_id(txs: &[kabacus_core::Transaction], id: u64) -> bool {
 async fn unchanged_books_are_read_once() {
     let server = spawn_server_with_journal("", |_| {}).await;
     let state = &server.state;
-    let first = ops::read_all_transactions(state).await.unwrap();
-    let declared = state.declared_accounts().await.unwrap();
-    let loads = state.books_cache.loads();
+    let (first, declared) =
+        tokio::join!(ops::read_all_transactions(state), state.declared_accounts());
+    let first = first.unwrap();
+    let declared = declared.unwrap();
     for _ in 0..5 {
         assert_eq!(ops::read_all_transactions(state).await.unwrap(), first);
         assert_eq!(state.declared_accounts().await.unwrap(), declared);
     }
-    assert_eq!(state.books_cache.loads(), loads);
+    assert_eq!(state.books_cache.loads(), 1);
 }
 
 /// Another server writing to the same store: each of its writes is seen
