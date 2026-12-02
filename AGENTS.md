@@ -91,16 +91,14 @@ Hard rules:
   the apps, `kabacus-cli` and the server behave identically. Local and
   remote books are proven equal by one suite run against both.
 
-- **Done means proven by automated tests.** A pull request proves the
-  fast gate: format, clippy, qmllint, unit and property tests, the store
-  suite on SQLite and PostgreSQL, the local-and-remote books contract,
-  the web unit tests and production build, the design check, reuse lint,
-  dependency licences, and attribution. Pull requests also run the server
-  cache, HTTP and MCP tests, browser end-to-end tests, and a KDE startup
-  and navigation test via AT-SPI. Master, a version tag, and a manual run
-  also prove the full workspace and KDE GUI suites and the Tauri smoke
-  test. Package builds, the server image, and the other operating systems
-  run on master, not on a pull request. Write the test first; a bug
+- **Done means proven by automated tests.** Pull requests, master, version
+  tags and manual runs use the same CI suites: format, clippy, qmllint,
+  workspace tests (including the SQLite and PostgreSQL store suite,
+  local-and-remote books contract, API and MCP), web unit tests and
+  production build, KDE GUI via AT-SPI, browser end-to-end, the Tauri
+  smoke test, design check, reuse lint and dependency licences. Pull
+  requests also check attribution and sign-off. Package publishing and
+  distribution run in separate workflows. Write the test first; a bug
   fix starts with a failing test. Fixtures are synthetic only; never
   commit real financial data. Synthetic still looks and feels realistic:
   plausible payees, amounts, usernames and client ids, not `foo`,
@@ -118,9 +116,8 @@ Hard rules:
 
 - **NOT Every Test needs to be ran locally** The amount of CPU and memory used by
   tests needs to be monitored to not be excessive. Prefer writing code and waiting
-  for the pull request's fast gate, and run only small targeted tests
-  locally. The full KDE GUI suite and the package builds run on master
-  after merge.
+  for the pull request's CI checks, and run only small targeted tests
+  locally.
 
 - **The KDE app and the web app keep parity.** A feature, fix or screen
   that changes one changes the other in the same change, with the same

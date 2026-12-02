@@ -276,7 +276,7 @@ def open_add(kind):
     """Add (the Overview's group, or the floating button), then a kind."""
     goto("Overview")
     press(wait_for("the Add button", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON)))
-    click(wait_for(f"the {kind} choice", lambda: find(app(), kind)))
+    click(wait_for(f"the {kind} choice", lambda: find(app(), kind, pyatspi.ROLE_LIST_ITEM)))
     wait_for("the form", lambda: find(app(), "Amount", pyatspi.ROLE_TEXT))
 
 
@@ -642,7 +642,7 @@ def main():
         time.sleep(1)
         press(find(app(), "Add transaction", pyatspi.ROLE_PUSH_BUTTON)
               or find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
-        click(wait_for(f"the {kind} choice", lambda: find(app(), kind)))
+        click(wait_for(f"the {kind} choice", lambda: find(app(), kind, pyatspi.ROLE_LIST_ITEM)))
         wait_for("the form", lambda: find(app(), "Amount", pyatspi.ROLE_TEXT))
 
         def shows():
