@@ -943,22 +943,22 @@ async fn the_app_speaks_the_users_language_on_every_form_factor() {
             "eo",
             "eo.UTF-8",
             "ltr",
-            ["Superrigardo", "Elspezebla mono", "Transakcioj", "Mono"],
+            ["Superrigardo", "Elspezebla mono", "Kontoj", "Mono"],
         ),
         (
             "vi",
             "vi_VN.UTF-8",
             "ltr",
-            ["Tổng quan", "Tiền có thể tiêu", "Giao dịch", "Tiền"],
+            ["Tổng quan", "Tiền có thể tiêu", "Tài khoản", "Tiền"],
         ),
         (
             "he",
             "he_IL.UTF-8",
             "rtl",
-            ["סקירה", "כסף זמין", "תנועות", "כסף"],
+            ["סקירה", "כסף זמין", "חשבונות", "כסף"],
         ),
     ];
-    for (language, locale, direction, [overview, cash, transactions, money]) in languages {
+    for (language, locale, direction, [overview, cash, accounts, money]) in languages {
         for (i, size) in [DESKTOP].into_iter().enumerate() {
             let name = format!("language-{language}{i}");
             let server = books(&name).await;
@@ -976,13 +976,7 @@ async fn the_app_speaks_the_users_language_on_every_form_factor() {
                 size,
             );
             drive(&[
-                "language",
-                overview,
-                cash,
-                transactions,
-                money,
-                "Checking",
-                direction,
+                "language", overview, cash, accounts, money, "Checking", direction,
             ])
             .await;
         }
