@@ -249,11 +249,11 @@ Kirigami.ApplicationWindow {
 
     function leaveFor(name, props) {
         const fromMore = narrow && current === "More" && ["Loans", "People", "Reports", "Activity", "Recurring"].includes(name)
-        current = name
         ledger.check()
         while (pageStack.layers.depth > 1) pageStack.layers.pop()
         if (!fromMore) pageStack.clear()
         pageStack.push(pages[name], props || {})
+        current = name
     }
 
     // An account's register beside the list (wide) or over it.
