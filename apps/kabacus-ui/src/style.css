@@ -536,8 +536,8 @@ select {
   font-size: 13px;
   width: 100%;
 }
-/* WebKit date controls otherwise keep their intrinsic width inside a grid. */
-input[type="date"] {
+/* WebKit date and month controls otherwise keep their intrinsic width inside a grid. */
+input[type="date"], input[type="month"] {
   appearance: none;
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -786,7 +786,10 @@ dialog .banner {
   }
   .filters {
     flex-direction: column;
+    align-items: stretch;
   }
+  .filters label:has(input[type="search"]) { flex-basis: auto; }
+  .filters label.checkbox { white-space: normal; }
   button,
   nav button,
   .page-heading button {

@@ -1625,6 +1625,7 @@ pub async fn pay_card(
 #[derive(Debug, Clone, Serialize)]
 pub struct CounterpartyDto {
     pub name: String,
+    pub display_name: String,
     pub net: AmountDto,
     pub label: String,
 }
@@ -1635,10 +1636,11 @@ pub async fn counterparties(
     principal: &dyn Caller,
 ) -> Result<Vec<CounterpartyDto>, ApiError> {
     require(principal, Role::Read)?;
-    let txs = ops::read_all_transactions(state).await?;
+    let books = state.books_snapshot().await.map_err(ApiError::Internal)?;
+    let names = crate::state::friendly_names(&books.book);
     let today = chrono::Utc::now().date_naive();
     let commodity = books_commodity(state).await?;
-    let nets = kabacus_core::list_counterparties(&txs, &commodity, today);
+    let nets = kabacus_core::list_counterparties(&books.transactions, &commodity, today);
     Ok(nets
         .into_iter()
         .map(|c| {
@@ -1650,7 +1652,13 @@ pub async fn counterparties(
             } else {
                 format!("Owes you {}", format_money(&c.net))
             };
+            let display_name = names
+                .get(&format!("assets:receivable:{}", c.name))
+                .or_else(|| names.get(&format!("liabilities:payable:{}", c.name)))
+                .cloned()
+                .unwrap_or_else(|| kabacus_core::kinds::humanize(&c.name));
             CounterpartyDto {
+                display_name,
                 name: c.name,
                 net: AmountDto::from(&c.net),
                 label,
@@ -1802,7 +1810,7 @@ pub struct AccountDto {
     pub account: String,
     pub simplefin_linked: bool,
     pub simplefin_served: Option<bool>,
-    /// From the declaration's `ynab-account` / `ynab-envelope` tag.
+    /// From the declaration's display name metadata.
     pub friendly_name: Option<String>,
     /// The friendly name or readable leaf, with a kind qualifier
     /// where two accounts would otherwise share it.

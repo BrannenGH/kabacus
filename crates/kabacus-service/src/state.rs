@@ -118,8 +118,7 @@ impl Service {
         Ok(self.books_snapshot().await?.commodities.clone())
     }
 
-    /// Account path -> friendly name, from the `ynab-account` /
-    /// `ynab-envelope` tags on account declarations.
+    /// Account path -> friendly name, from account declaration metadata.
     pub async fn friendly_account_names(&self) -> anyhow::Result<HashMap<String, String>> {
         Ok(friendly_names(&self.books_snapshot().await?.book))
     }

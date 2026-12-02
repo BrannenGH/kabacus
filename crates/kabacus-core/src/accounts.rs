@@ -5,7 +5,8 @@
 //! Account declarations and the account picker.
 //!
 //! Friendly names come from tags on `account` directives:
-//! `ynab-account:` for YNAB accounts and `ynab-envelope:` for YNAB
+//! `display-name:` for an explicit name, `ynab-account:` for YNAB accounts
+//! and `ynab-envelope:` for YNAB
 //! categories, e.g. `account expenses:food:groceries  ; ynab-envelope:Groceries`.
 //! An account's kind (fund, card reserve, ...) comes from its path, never a
 //! tag.
@@ -34,14 +35,16 @@ impl AccountDeclaration {
         }
     }
 
-    /// The YNAB account or YNAB category name, if the declaration has one.
+    /// The explicit display name or the original YNAB account or category name.
     pub fn friendly_name(&self) -> Option<&str> {
-        ["ynab-account", "ynab-envelope"].iter().find_map(|wanted| {
-            self.tags
-                .iter()
-                .find(|(name, value)| name == wanted && !value.is_empty())
-                .map(|(_, value)| value.as_str())
-        })
+        ["display-name", "ynab-account", "ynab-envelope"]
+            .iter()
+            .find_map(|wanted| {
+                self.tags
+                    .iter()
+                    .find(|(name, value)| name == wanted && !value.is_empty())
+                    .map(|(_, value)| value.as_str())
+            })
     }
 }
 
