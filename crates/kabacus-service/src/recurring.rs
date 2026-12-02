@@ -257,6 +257,11 @@ impl Definition {
         }
     }
 
+    fn covers(&self, due: NaiveDate) -> bool {
+        self.rule.on_or_after(self.first_due, due) == Some(due)
+            && !matches!(self.end, Some(End::Date { due: end }) if due > end)
+    }
+
     fn validate(&mut self, wc: &WorkingCopy) -> Result<(), OpError> {
         if let Rule::SpecificDates { dates } = &mut self.rule {
             dates.sort_unstable();
@@ -355,7 +360,7 @@ pub enum Action {
         definition: Definition,
         active: bool,
     },
-    /// Change defaults and future dates using a schedule ID.
+    /// Change defaults and dates using a schedule ID.
     Update { id: String, definition: Definition },
     /// Pause or resume using a schedule ID.
     SetActive { id: String, active: bool },
@@ -412,16 +417,29 @@ fn save(wc: &mut WorkingCopy, location: &str, schedule: &Schedule) -> Result<(),
     Ok(())
 }
 
+fn create_occurrence(
+    wc: &mut WorkingCopy,
+    schedule: &mut Schedule,
+    due: NaiveDate,
+) -> Result<(), OpError> {
+    reserves::create(
+        wc,
+        &schedule.definition.home,
+        schedule.definition.plan(Some(due)),
+        None,
+        Some(reserves::Occurrence {
+            schedule: schedule.id.clone(),
+            due,
+        }),
+    )?;
+    schedule.last_due = Some(schedule.last_due.map_or(due, |last| last.max(due)));
+    schedule.created = schedule.created.saturating_add(1);
+    Ok(())
+}
+
 fn generate(wc: &mut WorkingCopy, schedule: &mut Schedule) -> Result<(), OpError> {
     if let Some(due) = schedule.next(schedule.last_due, schedule.created) {
-        reserves::create(
-            wc,
-            &schedule.definition.home,
-            schedule.definition.plan(Some(due)),
-            None,
-        )?;
-        schedule.last_due = Some(due);
-        schedule.created += 1;
+        create_occurrence(wc, schedule, due)?;
     }
     if schedule.next(schedule.last_due, schedule.created).is_none() {
         schedule.active = false;
@@ -429,11 +447,77 @@ fn generate(wc: &mut WorkingCopy, schedule: &mut Schedule) -> Result<(), OpError
     Ok(())
 }
 
+fn revise_occurrences(
+    wc: &mut WorkingCopy,
+    location: &str,
+    schedule: &Schedule,
+    definition: &Definition,
+    today: NaiveDate,
+    warnings: &mut Vec<String>,
+) -> Result<bool, OpError> {
+    let bills: Vec<_> = reserves::reserves(&wc.book)
+        .map(|(account, bill)| (account.to_owned(), bill))
+        .collect();
+    let mut replaced_latest = false;
+    for (account, mut bill) in bills {
+        if bill.archived.is_some() {
+            continue;
+        }
+        let home = account.rsplit_once(':').map(|(parent, _)| parent);
+        let Some(source) = &bill.source else {
+            if home == Some(location)
+                && bill.plan.name == schedule.definition.reserve_name
+                && bill.plan.due.is_some_and(|due| {
+                    schedule.last_due.is_some_and(|last| due <= last)
+                        && schedule.definition.covers(due)
+                })
+            {
+                warnings.push(format!("Reserve {} may belong to this schedule. Review it separately because its schedule was never recorded.", bill.id));
+            }
+            continue;
+        };
+        if source.schedule != schedule.id {
+            continue;
+        }
+        let due = source.due;
+        if !definition.covers(due) {
+            if bill.plan.due == Some(due)
+                && reserves::can_archive(&wc.book, &account, &bill.id, today)
+            {
+                bill.archived = Some(today);
+                reserves::save_reserve(wc, &account, &bill)?;
+                replaced_latest |= schedule.last_due == Some(due);
+            } else {
+                warnings.push(format!(
+                    "Reserve {} is outside the updated schedule and was kept.",
+                    bill.id
+                ));
+            }
+        } else if home == Some(definition.home.as_str())
+            && reserves::can_archive(&wc.book, &account, &bill.id, today)
+        {
+            let old = &schedule.definition;
+            if old.reserve_name != definition.reserve_name {
+                bill.plan.name.clone_from(&definition.reserve_name);
+            }
+            if old.target != definition.target {
+                bill.plan.target.clone_from(&definition.target);
+            }
+            if old.category != definition.category {
+                bill.plan.category.clone_from(&definition.category);
+            }
+            reserves::save_reserve(wc, &account, &bill)?;
+        }
+    }
+    Ok(replaced_latest)
+}
+
 pub(crate) fn apply(
     wc: &mut WorkingCopy,
     action: Action,
     today: NaiveDate,
 ) -> Result<Applied, OpError> {
+    let mut warnings = Vec::new();
     let (location, mut schedule, generate_now) = match action {
         Action::Create {
             mut definition,
@@ -465,11 +549,27 @@ pub(crate) fn apply(
         Action::Update { id, mut definition } => {
             definition.validate(wc)?;
             let (location, mut schedule) = find(&wc.book, &id)?;
+            let replaced_latest =
+                revise_occurrences(wc, &location, &schedule, &definition, today, &mut warnings)?;
+            let earlier = definition.first_due < schedule.definition.first_due;
             schedule.definition = definition;
+            if schedule.active && earlier {
+                if let Some(due) = schedule.next(None, schedule.created).filter(|due| {
+                    schedule.last_due.is_some_and(|last| *due < last)
+                        && !reserves::reserves(&wc.book).any(|(_, bill)| {
+                            bill.source.as_ref().is_some_and(|source| {
+                                source.schedule == schedule.id && source.due == *due
+                            })
+                        })
+                }) {
+                    create_occurrence(wc, &mut schedule, due)?;
+                }
+            }
             if schedule.next(schedule.last_due, schedule.created).is_none() {
                 schedule.active = false;
             }
-            (location, schedule, false)
+            let generate_now = schedule.active && replaced_latest;
+            (location, schedule, generate_now)
         }
         Action::SetActive { id, active } => {
             let (location, mut schedule) = find(&wc.book, &id)?;
@@ -487,8 +587,12 @@ pub(crate) fn apply(
     }
     save(wc, &location, &schedule)?;
     let mut applied = Applied::new(None, "schedule", schedule.definition.name.clone());
-    applied.details =
-        serde_json::json!({ "schedule": schedule.view(today), "due_dates": due_dates });
+    applied.details = serde_json::json!({
+        "schedule": schedule.view(today),
+        "due_dates": due_dates,
+        "warnings": warnings,
+        "scheduler_due": eligible(&schedule, today),
+    });
     Ok(applied)
 }
 

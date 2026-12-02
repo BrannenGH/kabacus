@@ -126,6 +126,9 @@ register. The due date, target, and default expense category are optional.
 Payment uses the reserve balance first and the funding account's free cash
 for any shortfall. Cash left after payment stays in the reserve. Use
 `free_reserve` with the individual reserve ID to release the balance.
+Use `manage_reserve` with `action: "archive"` to remove an empty reserve
+from the active lists when it has no payments or future postings. Its
+account and transaction history remain available.
 Preview each write and use its current head to save.
 
 ## Recurring schedules
@@ -135,6 +138,13 @@ creation dates. Use `manage_schedule` to create a schedule, edit its
 future defaults or rule, or switch it between active and paused. The
 preview shows upcoming due dates. An active schedule creates its first
 reserve immediately. After a pause, activation skips elapsed due dates.
+Edits refresh linked, empty reserves without payments or future postings
+and archive eligible reserves whose dates the new rule drops. Check
+`details.warnings` for reserves that need review, including possible
+matches from older schedules. Moving the first due date earlier can
+create the newly added first reserve during the edit. When
+`details.scheduler_due` is true, background creation can advance the
+head before your next write.
 
 Schedules support daily intervals, weekly intervals with selected
 weekdays, monthly intervals with a numbered day, last day or ordinal

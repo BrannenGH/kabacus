@@ -39,6 +39,8 @@ pub enum Action {
         id: String,
         plan: Plan,
     },
+    /// Archive an empty reserve with no payment history.
+    Archive { id: String },
     Fund {
         /// Individual reserve ID from list_reserves.
         id: String,
@@ -86,9 +88,19 @@ pub struct WriteBody {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-struct Reserve {
-    id: String,
-    plan: Plan,
+pub(crate) struct Reserve {
+    pub id: String,
+    pub plan: Plan,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Occurrence>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archived: Option<NaiveDate>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub(crate) struct Occurrence {
+    pub schedule: String,
+    pub due: NaiveDate,
 }
 
 #[derive(Deserialize)]
@@ -131,7 +143,7 @@ pub(crate) fn today() -> NaiveDate {
     chrono::Local::now().date_naive()
 }
 
-fn reserves(book: &Book) -> impl Iterator<Item = (&str, Reserve)> {
+pub(crate) fn reserves(book: &Book) -> impl Iterator<Item = (&str, Reserve)> {
     book.accounts.values().flat_map(|account| {
         let mut entries = read_tags::<Reserve>(&account.tags, BILL);
         for (key, value) in kabacus_core::declared_tags(&account.tags) {
@@ -155,6 +167,8 @@ fn reserves(book: &Book) -> impl Iterator<Item = (&str, Reserve)> {
                     entries.push(Reserve {
                         id: entry.id,
                         plan: entry.plan,
+                        source: None,
+                        archived: None,
                     });
                 }
             }
@@ -206,6 +220,7 @@ pub async fn list(state: &Service, caller: &dyn Caller) -> Result<serde_json::Va
     let commodity = crate::books::primary_commodity(book, &state.kind_rules_chart());
     let today = today();
     let mut bills: Vec<_> = reserves(book)
+        .filter(|(_, bill)| bill.archived.is_none())
         .map(|(location, bill)| {
             let account = if read_tags::<Reserve>(&book.accounts[location].tags, BILL)
                 .iter()
@@ -295,7 +310,11 @@ pub(crate) fn validate_home(wc: &WorkingCopy, home: &str) -> Result<(), OpError>
     Ok(())
 }
 
-fn save_reserve(wc: &mut WorkingCopy, account: &str, reserve: &Reserve) -> Result<(), OpError> {
+pub(crate) fn save_reserve(
+    wc: &mut WorkingCopy,
+    account: &str,
+    reserve: &Reserve,
+) -> Result<(), OpError> {
     let comment = wc
         .book
         .accounts
@@ -317,6 +336,7 @@ pub(crate) fn create(
     home: &str,
     plan: Plan,
     adopt: Option<String>,
+    source: Option<Occurrence>,
 ) -> Result<String, OpError> {
     validate(wc, &plan)?;
     validate_home(wc, home)?;
@@ -349,7 +369,16 @@ pub(crate) fn create(
         }
         account
     } else {
-        let account = fund_path(home, &id);
+        let default = fund_path(home, &id);
+        let chart = wc.chart();
+        let account = source
+            .as_ref()
+            .and_then(|source| {
+                let name = plan.name.replace(|ch: char| !ch.is_alphanumeric(), " ");
+                kabacus_core::new_fund_account(home, &format!("{name} {} {id}", source.due)).ok()
+            })
+            .filter(|path| chart.get(path).is_none())
+            .unwrap_or(default);
         kabacus_core::check_new_fund(&wc.chart(), home, &account)
             .map_err(|error| invalid(error.to_string()))?;
         account
@@ -360,6 +389,8 @@ pub(crate) fn create(
         &Reserve {
             id: id.clone(),
             plan,
+            source,
+            archived: None,
         },
     )?;
     Ok(id)
@@ -367,7 +398,7 @@ pub(crate) fn create(
 
 fn materialize(wc: &mut WorkingCopy, id: &str) -> Result<(String, Reserve), OpError> {
     let (location, bill) = reserves(&wc.book)
-        .find(|(_, bill)| bill.id == id)
+        .find(|(_, bill)| bill.id == id && bill.archived.is_none())
         .map(|(account, bill)| (account.to_string(), bill))
         .ok_or_else(|| OpError::NotFound(id.into()))?;
     if read_tags::<Reserve>(&wc.book.accounts[&location].tags, BILL)
@@ -381,6 +412,43 @@ fn materialize(wc: &mut WorkingCopy, id: &str) -> Result<(String, Reserve), OpEr
         .map_err(|error| invalid(error.to_string()))?;
     save_reserve(wc, &account, &bill)?;
     Ok((account, bill))
+}
+
+pub(crate) fn can_archive(book: &Book, account: &str, id: &str, day: NaiveDate) -> bool {
+    let mut balances = std::collections::BTreeMap::<&str, Money>::new();
+    for tx in &book.transactions {
+        if tx
+            .tags
+            .iter()
+            .any(|(key, value)| key == PAYMENT && value == id)
+        {
+            return false;
+        }
+        for posting in &tx.postings {
+            if posting.account.as_str() == account {
+                if tx.date > day {
+                    return false;
+                }
+                let balance = balances
+                    .entry(&posting.amount.commodity)
+                    .or_insert_with(Money::zero);
+                *balance = balance.clone() + posting.amount.money.clone();
+            }
+        }
+    }
+    balances.values().all(Money::is_zero)
+}
+
+pub(crate) fn archived_accounts(book: &Book, day: NaiveDate) -> std::collections::HashSet<&str> {
+    book.accounts
+        .values()
+        .filter_map(|account| {
+            read_tags::<Reserve>(&account.tags, BILL)
+                .iter()
+                .any(|bill| bill.archived.is_some_and(|date| date <= day))
+                .then_some(account.name.as_str())
+        })
+        .collect()
 }
 
 fn allocate(
@@ -407,15 +475,30 @@ pub(crate) fn apply(wc: &mut WorkingCopy, action: Action) -> Result<Applied, OpE
     match action {
         Action::Create { home, plan, adopt } => {
             let mut applied = Applied::new(None, "reserve", plan.name.clone());
-            let id = create(wc, &home, plan, adopt)?;
+            let id = create(wc, &home, plan, adopt, None)?;
             applied.details = serde_json::json!({ "reserve": id });
             Ok(applied)
         }
         Action::Update { id, plan } => {
             validate(wc, &plan)?;
-            let (account, _) = materialize(wc, &id)?;
+            let (account, mut bill) = materialize(wc, &id)?;
             let applied = Applied::new(None, "reserve", plan.name.clone());
-            save_reserve(wc, &account, &Reserve { id, plan })?;
+            bill.plan = plan;
+            save_reserve(wc, &account, &bill)?;
+            Ok(applied)
+        }
+        Action::Archive { id } => {
+            let (account, mut bill) = materialize(wc, &id)?;
+            let day = today();
+            if !can_archive(&wc.book, &account, &id, day) {
+                return Err(invalid(
+                    "Only empty reserves with no payments or future postings can be archived",
+                ));
+            }
+            bill.archived = Some(day);
+            save_reserve(wc, &account, &bill)?;
+            let mut applied = Applied::new(None, "reserve", bill.plan.name);
+            applied.details = serde_json::json!({ "archived_reserve": id });
             Ok(applied)
         }
         Action::Fund {

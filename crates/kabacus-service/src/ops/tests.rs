@@ -1346,3 +1346,122 @@ async fn inactive_schedule_creates_only_eligible_dates_and_can_be_extended() {
     assert_eq!(data["bills"][1]["home"], "assets:bank:savings");
     assert!(data["bills"][1]["plan"]["target"].is_null());
 }
+
+#[tokio::test]
+async fn schedule_edits_reconcile_generated_reserves() {
+    use crate::recurring::{Action, Definition, Rule};
+
+    let state = state("account assets:bank:checking\n\n2026-01-01 Opening\n    assets:bank:checking  1000.00 USD\n    equity:opening\n").await;
+    let caller = local();
+    let date = |value: &str| value.parse::<NaiveDate>().unwrap();
+    let today = date("2093-12-02");
+    let december = date("2093-12-01");
+    let january = date("2094-01-01");
+    let mut definition = Definition {
+        name: "Heating".into(),
+        home: "assets:bank:checking".into(),
+        reserve_name: "Heating bill".into(),
+        category: None,
+        target: None,
+        first_due: january,
+        rule: Rule::Monthly {
+            interval: 1,
+            day: crate::recurring::MonthlyDay::Numbered { day: 1 },
+        },
+        end: None,
+    };
+    let apply = |action, head: String| {
+        let state = &state;
+        let caller = &caller;
+        async move {
+            write(
+                state,
+                caller,
+                WriteOp::Schedule { action, today },
+                &head,
+                false,
+            )
+            .await
+            .unwrap()
+        }
+    };
+    let created = apply(
+        Action::Create {
+            definition: definition.clone(),
+            active: true,
+        },
+        head(&state).await,
+    )
+    .await;
+    definition.first_due = december;
+    definition.reserve_name = "Gas bill".into();
+    definition.target = Some("80.00".into());
+    let update = |definition| Action::Update {
+        id: "s1".into(),
+        definition,
+    };
+    let earlier = apply(update(definition.clone()), created.head).await;
+    let bills = crate::reserves::list(&state, &caller).await.unwrap();
+    assert_eq!(bills["bills"].as_array().unwrap().len(), 2);
+    assert_eq!(bills["bills"][0]["plan"]["due"], "2093-12-01");
+    assert_eq!(bills["bills"][1]["plan"]["name"], "Gas bill");
+    assert_eq!(bills["bills"][1]["plan"]["target"], "80.00");
+    assert!(bills["bills"][0]["account"]
+        .as_str()
+        .unwrap()
+        .contains("gas-bill"));
+
+    definition.first_due = january;
+    let later = apply(update(definition), earlier.head).await;
+    let bills = crate::reserves::list(&state, &caller).await.unwrap();
+    assert_eq!(bills["bills"].as_array().unwrap().len(), 1);
+    assert_eq!(bills["bills"][0]["plan"]["due"], "2094-01-01");
+
+    let id = bills["bills"][0]["id"].as_str().unwrap().to_owned();
+    let fund_date = crate::reserves::today();
+    let funded = write(
+        &state,
+        &caller,
+        WriteOp::Reserve(crate::reserves::Action::Fund {
+            id: id.clone(),
+            amount: "80.00".into(),
+            date: fund_date,
+        }),
+        &later.head,
+        false,
+    )
+    .await
+    .unwrap();
+    let archive = || {
+        WriteOp::Reserve(
+            serde_json::from_value(serde_json::json!({ "action": "archive", "id": id })).unwrap(),
+        )
+    };
+    assert!(write(&state, &caller, archive(), &funded.head, false)
+        .await
+        .is_err());
+    let released = write(
+        &state,
+        &caller,
+        WriteOp::Reserve(crate::reserves::Action::Free {
+            id: id.clone(),
+            date: fund_date,
+        }),
+        &funded.head,
+        false,
+    )
+    .await
+    .unwrap();
+    let before = books(&state).await.transactions;
+    let removed = write(&state, &caller, archive(), &released.head, false)
+        .await
+        .unwrap();
+    let bills = crate::reserves::list(&state, &caller).await.unwrap();
+    assert_eq!(bills["head"], removed.head);
+    assert_eq!(bills["bills"], serde_json::json!([]));
+    assert_eq!(books(&state).await.transactions, before);
+    assert!(cash_on_hand(&state, Some(today.to_string()))
+        .await
+        .funds
+        .is_empty());
+}

@@ -808,7 +808,7 @@ impl KabacusMcp {
     }
 
     #[tool(
-        description = "Create a schedule, edit future occurrences, or set Active using a schedule ID. Rules are daily, weekly on selected weekdays, monthly on a numbered day, last day or ordinal weekday, yearly on a month/day, or specific dates. End on an inclusive due date, after a positive occurrence count, or run indefinitely. Active creation saves the first reserve immediately. Defaults to preview and returns upcoming due dates.",
+        description = "Create a schedule, edit future occurrences, or set Active using a schedule ID. Rules are daily, weekly on selected weekdays, monthly on a numbered day, last day or ordinal weekday, yearly on a month/day, or specific dates. End on an inclusive due date, after a positive occurrence count, or run indefinitely. Active creation saves the first reserve immediately. Edits update eligible existing reserves and report warnings for reserves needing review. If scheduler_due is true, the background scheduler can advance the head. Defaults to preview.",
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn manage_schedule(
@@ -846,7 +846,7 @@ impl KabacusMcp {
     }
 
     #[tool(
-        description = "Create or edit a reserve, set money aside, or record or link a payment. Updates, funding and payments use an individual reserve ID. Targets and due dates are optional. Defaults to preview.",
+        description = "Create or edit a reserve, set money aside, record or link a payment, or archive an empty reserve with no payments or future postings. Use an individual reserve ID for an existing reserve. Targets and due dates are optional. Defaults to preview.",
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn manage_reserve(
