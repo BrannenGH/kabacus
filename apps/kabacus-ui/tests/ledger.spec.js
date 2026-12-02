@@ -204,9 +204,10 @@ async function setup(page, conflict = false, shownTransaction = transaction, sup
       "/accounts": currentAccounts,
       "/transactions": Array.isArray(shownTransaction) ? shownTransaction : [shownTransaction],
       "/counterparties": [
-        { name: "jordan", net: amount("42.08"), label: "Owes you" },
+        { name: "jordan-rivera", display_name: "Jordan de Rivera", net: amount("42.08"), label: "Owes you" },
+        { name: "casey-ng", net: amount("12.00"), label: "Owes you" },
       ],
-      "/counterparties/jordan/statement": {
+      "/counterparties/jordan-rivera/statement": {
         name: "Jordan Rivera",
         opening_balance: amount("0.00"),
         closing_balance: amount("42.08"),
@@ -644,15 +645,18 @@ test("people statements use dates and open-item filters and export authenticated
     .getByRole("navigation")
     .getByRole("button", { name: "People", exact: true })
     .click();
-  await page.getByRole("button", { name: "jordan", exact: true }).click();
+  const people = page.getByRole("combobox", { name: "People", exact: true });
+  await expect(people.locator('option[value="jordan-rivera"]')).toHaveText("Jordan de Rivera");
+  await expect(page.getByRole("button", { name: "Casey Ng", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Jordan de Rivera", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Jordan Rivera" }),
+    page.getByRole("heading", { name: "Jordan de Rivera" }),
   ).toBeVisible();
   await expect(
     page.getByRole("cell", { name: "Maple Market shared groceries" }),
   ).toBeVisible();
   await page.getByLabel("Open items only").check();
-  await page.route("**/counterparties/jordan/statement?**", (route) => {
+  await page.route("**/counterparties/jordan-rivera/statement?**", (route) => {
     const url = new URL(route.request().url());
     if (url.searchParams.get("format") === "csv")
       return route.fulfill({
@@ -1718,6 +1722,25 @@ for (const width of [390, 1280]) {
     await expect(form.locator(".account-balance")).toHaveText(["$3900.75"]);
   });
 }
+
+test("People and Reports filters fill the phone panel evenly", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page);
+  for (const screen of ["People", "Reports"]) {
+    await visit(page, screen, true);
+    const select = page.getByRole("combobox", { name: screen, exact: true });
+    const filters = select.locator("xpath=../..");
+    const panel = await filters.boundingBox();
+    const field = await select.boundingBox();
+    expect(field.x - panel.x).toBeCloseTo(panel.x + panel.width - field.x - field.width);
+    if (screen === "Reports") {
+      await select.selectOption("income-statement");
+      const date = await page.getByLabel("Date", { exact: true }).boundingBox();
+      expect(date.x).toBeCloseTo(field.x);
+      expect(date.width).toBeCloseTo(field.width);
+    }
+  }
+});
 
 test("phone date field fits the form", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

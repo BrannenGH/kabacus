@@ -50,6 +50,14 @@ export function Loans({ data, onOpen }) {
     </section>
   );
 }
+function personDisplayName(person) {
+  return person.display_name || person.name
+    .split(/[-_ ]+/)
+    .filter(Boolean)
+    .map((word) => word.replace(/^./u, (first) => first.toUpperCase()))
+    .join(" ");
+}
+
 export function People({ api }) {
   const [people, setPeople] = useState(null);
   const [person, setPerson] = useState("");
@@ -71,6 +79,7 @@ export function People({ api }) {
       });
     return () => c.abort();
   }, [api]);
+  const selected = people?.find((p) => p.name === person);
   const query = new URLSearchParams({ from, to, open_items: String(open) });
   const path = person
     ? `/counterparties/${encodeURIComponent(person)}/statement?${query}`
@@ -104,7 +113,7 @@ export function People({ api }) {
             <option value="">{t("All")}</option>
             {people?.map((p) => (
               <option key={p.name} value={p.name}>
-                {p.name}
+                {personDisplayName(p)}
               </option>
             ))}
           </select>
@@ -150,7 +159,7 @@ export function People({ api }) {
             .map((p) => (
               <div className="list-row" key={p.name}>
                 <button className="quiet" onClick={() => setPerson(p.name)}>
-                  {p.name}
+                  {personDisplayName(p)}
                 </button>
                 <span className="amount">{p.net.formatted}</span>
                 <span>{p.label}</span>
@@ -162,7 +171,7 @@ export function People({ api }) {
       ) : statement ? (
         <>
           <div className="panel-heading">
-            <h2>{statement.name}</h2>
+            <h2>{selected ? personDisplayName(selected) : statement.name}</h2>
             <button className="secondary" onClick={() => download("csv")}>
               CSV
             </button>

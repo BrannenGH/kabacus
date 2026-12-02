@@ -933,7 +933,7 @@ pub async fn cards(client: &KabacusClient) -> Result<Vec<CardDetail>, ModelError
 pub struct Person {
     /// The counterparty, as the server knows it (statements are by this).
     pub name: String,
-    /// As Accounts shows it: `alex` is `Alex`.
+    /// The display name, with a fallback for older servers.
     pub display: String,
     /// "Owes you", "You owe" or "Settled".
     pub label: String,
@@ -947,7 +947,11 @@ pub async fn people(client: &KabacusClient) -> Result<Vec<Person>, ModelError> {
         .await?
         .into_iter()
         .map(|c| Person {
-            display: kabacus_core::kinds::humanize(&c.name),
+            display: if c.display_name.is_empty() {
+                kabacus_core::kinds::humanize(&c.name)
+            } else {
+                c.display_name
+            },
             name: c.name,
             label: person_label(c.label),
             net: Shown::of(&c.net),

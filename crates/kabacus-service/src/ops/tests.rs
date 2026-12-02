@@ -71,6 +71,41 @@ fn local() -> LocalCaller {
     LocalCaller
 }
 
+#[tokio::test]
+async fn people_use_stored_display_names_with_a_legacy_fallback() {
+    let state = state(
+        "account assets:receivable:jordan-rivera  ; display-name:Jordan de Rivera, ynab-account:Jordan Rivera
+account liabilities:payable:casey-ng  ; ynab-account:Casey Ng
+account assets:receivable:morgan-reed
+
+2026-02-01 Shared groceries
+    assets:receivable:jordan-rivera  42.08 USD
+    assets:receivable:morgan-reed  10.00 USD
+    assets:checking
+
+2026-02-02 Shared lunch
+    expenses:groceries  12.00 USD
+    liabilities:payable:casey-ng
+",
+    )
+    .await;
+    let people = crate::service::counterparties(&state, &local())
+        .await
+        .unwrap();
+    let names: BTreeMap<_, _> = people
+        .iter()
+        .map(|p| (p.name.as_str(), p.display_name.as_str()))
+        .collect();
+    assert_eq!(
+        names,
+        BTreeMap::from([
+            ("jordan-rivera", "Jordan de Rivera"),
+            ("casey-ng", "Casey Ng"),
+            ("morgan-reed", "Morgan Reed"),
+        ])
+    );
+}
+
 fn usd(cents: i128) -> Amount {
     Amount::new("USD", Money::from_decimal(cents, 2))
 }

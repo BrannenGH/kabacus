@@ -73,8 +73,9 @@ Kirigami.ScrollablePage {
         spacing: 0
         Controls.ToolBar {
             Layout.fillWidth: true
-            RowLayout {
-                anchors.fill: parent
+            leftPadding: page.app.narrow ? Kirigami.Units.largeSpacing : 0
+            rightPadding: leftPadding
+            contentItem: RowLayout {
                 spacing: Kirigami.Units.mediumSpacing
                 // Arrows point the way the language reads: mirrored, the
                 // previous month is to the right.

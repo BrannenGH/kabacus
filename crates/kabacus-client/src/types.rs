@@ -206,6 +206,8 @@ pub struct CommitView {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CounterpartyView {
     pub name: String,
+    #[serde(default)]
+    pub display_name: String,
     pub net: AmountView,
     pub label: String,
 }

@@ -431,6 +431,27 @@ account expenses:dining   ; ynab-envelope:Dining
     liabilities:credit-card:visa  -20.00 USD
 ";
 
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
+async fn people_open_a_statement_under_the_stored_name_on_desktop_and_phone() {
+    let journal = format!(
+        "{BOOKS}
+account assets:receivable:jordan-rivera  ; display-name:Jordan de Rivera
+
+2026-09-12 Shared groceries
+    assets:receivable:jordan-rivera  42.08 USD
+    assets:bank:checking
+"
+    );
+    for (index, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
+        let name = format!("people{index}");
+        let socket = socket_path(&name);
+        let server = spawn_server_with_journal(&journal, |c| c.socket_path = socket.clone()).await;
+        let _app = launch_sized(&server.socket_path, &config_dir(&name), size);
+        drive(&["people-display-name"]).await;
+    }
+}
+
 async fn books(name: &str) -> kabacus_testkit::TestServer {
     let socket = socket_path(name);
     kabacus_testkit::spawn_server_with_journal(BOOKS, |c| c.socket_path = socket.clone()).await

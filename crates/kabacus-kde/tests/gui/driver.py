@@ -341,6 +341,12 @@ def main():
     if command == "deployment":
         APP_TITLE = args[0]
     wait_for("the Kabacus window", app)
+    if command == "people-display-name":
+        goto("People")
+        person = wait_for("stored person name", lambda: find(app(), "Jordan de Rivera"))
+        click(person)
+        wait_for("the person's statement", lambda: find(app(), "Shared groceries 2026-09-12"))
+        return
     if command == "window-toolbar":
         desktop = args[0] == "1280x800"
         goto("Overview")
