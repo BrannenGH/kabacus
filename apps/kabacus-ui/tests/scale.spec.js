@@ -121,10 +121,7 @@ test("hundreds of reserves and thousands of transactions stay usable", async ({ 
     return el.clientWidth - pad >= text && document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
   });
   expect(fits).toBe(true);
-  const name = page.locator(".account-list button", { hasText: "cottage" }).locator("span").first();
-  await expect(name).toBeVisible();
-  const clipped = await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 || getComputedStyle(el).textOverflow === "ellipsis");
-  expect(clipped).toBe(true);
+  await expect(page.locator(".account-list button", { hasText: "cottage" })).toHaveCount(0);
 
   await page.locator('[data-destination="Overview"]:visible').click();
   await reservePreview.getByRole("button", { name: "Reserves", exact: true }).click();

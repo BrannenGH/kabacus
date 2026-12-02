@@ -192,31 +192,28 @@ account liabilities:mortgage:home   ; ynab-account:Home Mortgage
     assert_eq!(loaded[1]["name"], "Home Mortgage", "{loaded}");
 }
 
-/// Accounts are grouped by kind; funds and reserves fold into their home,
-/// whose row shows what the bank shows and how it splits.
+/// Bank balances include money set aside, while Accounts shows only the
+/// bank and credit balances for those accounts.
 #[tokio::test]
-async fn accounts_are_grouped_by_kind_with_funds_under_their_home() {
+async fn accounts_show_balances_without_reserves() {
     let (_server, client) = books().await;
     let groups = views::accounts(&client).await.unwrap();
     let kinds: Vec<&str> = groups.iter().map(|g| g.kind.as_str()).collect();
     assert_eq!(kinds[..2], ["money", "revolving-debt"], "{kinds:?}");
-    let money = &groups[0];
-    let checking = money.rows.iter().find(|r| r.account == CHECKING).unwrap();
+    let checking = groups[0].rows.iter().find(|r| r.account == CHECKING).unwrap();
     assert_eq!(checking.name, "Checking");
     assert_eq!(checking.balance.exact, "2000.00");
-    assert!(
-        checking.detail.starts_with("Free $1,700.00"),
-        "{checking:?}"
-    );
+    assert!(checking.detail.is_empty(), "{checking:?}");
     assert!(
         groups
             .iter()
-            .all(|g| g.rows.iter().all(|r| r.account != INSURANCE)),
-        "funds aren't top-level rows"
+            .flat_map(|g| &g.rows)
+            .all(|r| ![INSURANCE, GIFTS, RESERVE].contains(&r.account.as_str()))
     );
     let visa = &groups[1].rows[0];
+    assert_eq!(visa.balance.exact, "-20.00");
     assert_eq!(visa.balance.tone, "neg");
-    assert!(visa.warn, "reserve short: {visa:?}");
+    assert!(visa.detail.is_empty(), "{visa:?}");
 }
 
 /// The register lists real transactions; moves between a fund and its

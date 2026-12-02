@@ -2,9 +2,6 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Transactions: every account grouped by kind, each opening its
-// register. Funds and card reserves are under their bank account
-// (Reserves), not more rows here.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -19,7 +16,6 @@ Kirigami.ScrollablePage {
 
     required property var app
     readonly property var ledger: app.ledger
-    readonly property var tokens: Theme.of(Kirigami.Theme.backgroundColor)
     // An account to open right away (from an Overview warning).
     property string open: ""
     property bool searchOnOpen: false
@@ -168,13 +164,6 @@ Kirigami.ScrollablePage {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                }
-                Kirigami.Icon {
-                    visible: accountDelegate.modelData.warn
-                    source: "data-warning"
-                    color: accountDelegate.highlighted ? Kirigami.Theme.highlightedTextColor : page.tokens.warningText
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
-                    Layout.preferredHeight: Layout.preferredWidth
                 }
                 Money { visible: accountDelegate.modelData.balance !== null; amount: accountDelegate.modelData.balance; highlighted: accountDelegate.highlighted }
             }

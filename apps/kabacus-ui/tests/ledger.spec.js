@@ -292,7 +292,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await overviewFix.click();
     await expectFiltered();
     if (viewport.width === 390) await page.getByRole("button", { name: "Back", exact: true }).click();
-    await page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "Transactions", exact: true }).click();
+    await page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "Accounts", exact: true }).click();
 
     const all = main.getByRole("button", { name: "All transactions", exact: true });
     await all.click();
@@ -304,6 +304,31 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     if (viewport.width === 390) await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(all).toHaveClass(/\bpanel\b/);
     await expect(all.locator("svg[aria-hidden=true]")).toBeVisible();
+  });
+}
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`Accounts shows bank and credit balances without reserve rows (${viewport.width})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await setup(page, false, transaction, [
+      { ...accounts[0], balances: [amount("3900.75")], balance_inclusive: [amount("6200.75")] },
+      ...accounts.slice(1),
+      { ...accounts[1], account: "assets:bank:savings:travel", home: "assets:bank:savings" },
+      { account: "liabilities:card:everyday", display_name: "Everyday card", kind: "revolving-debt", balances: [amount("-500.00")] },
+    ]);
+    const warning = "2 accounts are all called Travel (fund)";
+    await page.route("**/cash-on-hand?*", route => route.fulfill({ json: {
+      ...cash, warnings: [{ code: "duplicate-display-name", message: warning, accounts: [accounts[1].account, "assets:bank:savings:travel"] }],
+    } }));
+    await page.reload();
+    await expect(page.locator(".banner.warning").filter({ hasText: warning })).toBeVisible();
+    await page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "Accounts", exact: true }).click();
+    const list = page.locator(".account-list");
+    await expect(list.getByRole("button", { name: "Checking $6200.75" })).toBeVisible();
+    await expect(list.getByRole("button", { name: "Everyday card -$500.00", exact: true })).toBeVisible();
+    await expect(page.locator(".banner.warning").filter({ hasText: warning })).toHaveCount(0);
+    await expect(list.getByRole("button", { name: /Travel|Everyday card reserve/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "All transactions", exact: true })).toBeVisible();
   });
 }
 
@@ -322,7 +347,7 @@ async function fillTransaction(page) {
 for (const target of [accounts[0], accounts[1]]) {
   test(`account register converts ${target.display_name} after preview`, async ({ page }) => {
     const writes = await setup(page);
-    await page.getByRole("navigation").getByRole("button", { name: "Transactions", exact: true }).click();
+    await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
     await page.getByRole("combobox", { name: "Account", exact: true }).selectOption(target.account);
     for (const synthetic of [!target.synthetic, target.synthetic]) {
       const value = String(synthetic);
@@ -345,7 +370,7 @@ for (const target of [accounts[0], accounts[1]]) {
 
 test("account type conflicts keep the edit open without changing the displayed type", async ({ page }) => {
   const writes = await setup(page, true);
-  await page.getByRole("navigation").getByRole("button", { name: "Transactions", exact: true }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
   await page.getByRole("combobox", { name: "Account", exact: true }).selectOption(accounts[0].account);
   await page.getByRole("button", { name: "Account type", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -382,7 +407,7 @@ test("desktop navigation and account register", async ({ page }) => {
   await page.screenshot({ path: "test-results/overview.png", fullPage: true });
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Transactions", exact: true })
+    .getByRole("button", { name: "Accounts", exact: true })
     .click();
   await page.getByLabel("Search", { exact: true }).fill("Maple");
   await expect(page.getByText("Maple Market", { exact: true })).toBeVisible();
@@ -568,7 +593,7 @@ test("reconciliation is opened from a register and freezes the reviewed head", a
   const writes = await setup(page);
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Transactions", exact: true })
+    .getByRole("button", { name: "Accounts", exact: true })
     .click();
   await page
     .getByRole("combobox", { name: "Account", exact: true })
@@ -604,8 +629,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   test(`statement import reviews and saves on ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const writes = await setup(page);
-    await page.locator("nav").getByRole("button", { name: "Transactions", exact: true }).click();
-    await expect(page).toHaveTitle("Transactions — Kabacus");
+    await page.locator("nav").getByRole("button", { name: "Accounts", exact: true }).click();
+    await expect(page).toHaveTitle("Accounts — Kabacus");
     if (viewport.width === 390) {
       await page.getByRole("button", { name: new RegExp(accounts[0].display_name) }).first().click();
       await page.getByRole("banner").getByRole("button", { name: "More", exact: true }).click();
@@ -616,7 +641,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     const dialog = page.getByRole("dialog");
     await dialog.locator('input[type="file"]').setInputFiles({ name: "October.qfx", mimeType: "application/x-ofx", buffer: Buffer.from("<OFX>Harbor Street Cafe</OFX>") });
     await expect(dialog.getByText("Harbor Street Cafe", { exact: true })).toBeVisible();
-    await expect(page).toHaveTitle("Transactions — Kabacus");
+    await expect(page).toHaveTitle("Accounts — Kabacus");
     await dialog.getByRole("button", { name: "Import", exact: true }).click();
     await expect(dialog.getByRole("button", { name: "Categorize", exact: true })).toBeVisible();
     expect(writes.map(write => write.body.dry_run)).toEqual([true, false]);
@@ -701,7 +726,7 @@ test("returning from preview keeps a changed transaction draft", async ({
   await setup(page);
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Transactions", exact: true })
+    .getByRole("button", { name: "Accounts", exact: true })
     .click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -720,7 +745,7 @@ test("returning from preview keeps a changed transaction draft", async ({
 
 test("an edit can be viewed as raw postings", async ({ page }) => {
   await setup(page);
-  await page.getByRole("navigation").getByRole("button", { name: "Transactions", exact: true }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "View as raw postings", exact: true }).click();
@@ -1004,7 +1029,7 @@ test.describe("phone layout", () => {
   test("shared tabs, More, Books and register Back", async ({ page }) => {
     await setup(page);
     const tabs = page.getByRole("navigation", { name: "Go" });
-    await expect(tabs.getByRole("button")).toHaveText(["Overview", "Transactions", "Reserves", "Credit", "More"]);
+    await expect(tabs.getByRole("button")).toHaveText(["Overview", "Accounts", "Reserves", "Credit", "More"]);
     for (const tab of await tabs.getByRole("button").all()) {
       const box = await tab.boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(48);
@@ -1021,7 +1046,7 @@ test.describe("phone layout", () => {
     for (const label of ["New Window", "Close Window", "Quit"])
       await expect(books.getByRole("button", { name: label, exact: true })).toHaveCount(0);
     await books.getByRole("button", { name: "Close", exact: true }).click();
-    await tabs.getByRole("button", { name: "Transactions", exact: true }).click();
+    await tabs.getByRole("button", { name: "Accounts", exact: true }).click();
     await page.getByRole("button", { name: /Checking/ }).first().click();
     await expect(page.locator(".phone-register")).toBeVisible();
     await page.goBack();
@@ -1051,7 +1076,7 @@ test.describe("phone layout", () => {
   });
   test("Void stays in the edit overflow and previews before writing", async ({ page }) => {
     const writes = await setup(page);
-    await page.getByRole("navigation").getByRole("button", {name:"Transactions",exact:true}).click();
+    await page.getByRole("navigation").getByRole("button", {name:"Accounts",exact:true}).click();
     await page.locator(".account-list button").filter({hasText:"Checking"}).first().click();
     await page.locator(".register-row").first().click();
     const form = page.getByRole("dialog");
@@ -1074,7 +1099,7 @@ test.describe("phone layout", () => {
       {account:"liabilities:card:everyday",display_name:"Everyday card",kind:"revolving-debt"},
     ]);
     await page.route("**/register/**", route => route.fulfill({json:[]}));
-    await page.getByRole("navigation").getByRole("button", {name:"Transactions",exact:true}).click();
+    await page.getByRole("navigation").getByRole("button", {name:"Accounts",exact:true}).click();
     await page.locator(".account-list").getByRole("button", {name:label,exact:true}).click();
     await page.getByRole("button", {name:"Add",exact:true}).click();
     await page.locator(".add-chooser button[data-choice]").filter({hasText:kind}).click();
@@ -1114,7 +1139,7 @@ test.describe("phone layout", () => {
   });
   test("the overflow menu views an edit as raw postings", async ({ page }) => {
     await setup(page);
-    await page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "Transactions", exact: true }).tap();
+    await page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "Accounts", exact: true }).tap();
     await page.getByRole("button", { name: "All transactions", exact: true }).tap();
     await page.locator(".register-row").filter({ hasText: "Maple Market" }).tap();
     const dialog = page.getByRole("dialog");
@@ -1165,7 +1190,7 @@ test("desktop split editing previews every posting and preserves the reviewed dr
     { account: "assets:bank:checking", status: "*", amount: amount("-84.25") },
   ] };
   const writes = await setup(page, false, split);
-  await page.getByRole("navigation").getByRole("button", { name: "Transactions", exact: true }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
   const amounts = dialog.getByLabel("Amount", { exact: true });
@@ -1197,7 +1222,7 @@ test("remote books reopen in the PWA window after session storage is lost", asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await setup(page);
   await page.locator('[data-destination="Register"]').click();
-  await expect(page.getByRole('heading', { name: 'Transactions', exact: true, level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Accounts', exact: true, level: 1 })).toBeVisible();
   const rememberedPage = () => page.evaluate(() => new Promise((resolve, reject) => {
     const request = indexedDB.open('kabacus-local-books', 1);
     request.onerror = () => reject(request.error);
@@ -1215,13 +1240,13 @@ test("remote books reopen in the PWA window after session storage is lost", asyn
   let navigations = 0;
   page.on('request', request => { if (request.isNavigationRequest()) navigations++; });
   await page.getByRole('button', { name: 'Reopen', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Transactions', exact: true, level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Accounts', exact: true, level: 1 })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(navigations).toBe(0);
   expect(context.pages()).toHaveLength(1);
   await expect.poll(rememberedPage).toBe('Register');
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Transactions', exact: true, level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Accounts', exact: true, level: 1 })).toBeVisible();
 });
 
 test.describe("mobile exploration regressions", () => {
@@ -1523,7 +1548,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
 test("a transaction row leads with its payee and the book status has no stray separator", async ({ page }) => {
   await setup(page);
   await expect(page.locator(".sidebar-bottom .location small")).toHaveText("All changes saved");
-  await page.getByRole("navigation").getByRole("button", { name: "Transactions", exact: true }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
   const cell = page.locator("tbody tr").first().locator("td").nth(1);
   await expect(cell).toHaveText(/^Maple Market/);
 });
@@ -1568,7 +1593,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
 }
 test("a transaction row is selected from the keyboard as well as by pointer", async ({ page }) => {
   await setup(page);
-  await page.getByRole("navigation").getByRole("button", { name: "Transactions", exact: true }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
   const row = page.locator("tbody tr").first();
   await expect(row).toHaveAttribute("aria-selected", "false");
   await row.getByRole("button", { name: "Edit", exact: true }).focus();
@@ -1648,7 +1673,7 @@ test.describe("typographic restraint", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
   test("account groups are labelled in sentence case and dialogs carry no label above their title", async ({ page }) => {
     await setup(page);
-    await page.getByRole("navigation").getByRole("button", { name: "Transactions", exact: true }).click();
+    await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
     const heading = page.locator(".account-list h2").first();
     await expect(heading).toHaveCSS("text-transform", "none");
     await expect(heading).toHaveCSS("letter-spacing", "normal");
@@ -2241,7 +2266,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   });
 }
 
-test("phone search is scoped to Transactions and reopens from another destination", async ({ page }) => {
+test("phone search is scoped to Accounts and reopens from another destination", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await setup(page);
   const search = page.getByRole("button", { name: "Search", exact: true });

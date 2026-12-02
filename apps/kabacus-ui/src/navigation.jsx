@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { t } from "./i18n";
 import { useDialogHistory } from "./phone-history";
 
 export const destinations = ["Overview", "Register", "Funds", "Cards", "Loans", "People", "Reports", "Activity", "Recurring"];
-export const pageLabels = { Overview: "Overview", Register: "Transactions", Funds: "Reserves", Recurring: "Recurring", Cards: "Credit", Loans: "Loans", People: "People", Reports: "Reports", Activity: "Activity", Settings: "Settings" };
+export const pageLabels = { Overview: "Overview", Register: "Accounts", Funds: "Reserves", Recurring: "Recurring", Cards: "Credit", Loans: "Loans", People: "People", Reports: "Reports", Activity: "Activity", Settings: "Settings" };
 const paths = {
   Overview: "M3 10l9-7 9 7M5 9v12h14V9M9 21v-8h6v8",
   Register: "M4 4h16v16H4zM8 8h8M8 12h8M8 16h5",
@@ -64,24 +64,26 @@ export function AddChooser({ commands, onChoose, onClose }) {
   </Sheet>;
 }
 
+export function isReserveAccount(account) {
+  return account.kind === "pre-allocation" || account.kind === "debt-reserve";
+}
+
 export function AccountList({ data, selected, onSelect }) {
   const groups = [["money", "Bank & cash"], ["revolving-debt", "Credit"], ["term-liability", "Loans"], ["receivable", "People"], ["payable", "People"], ["expense", "Spending"], ["income", "Income"], ["non-liquid", "Investments"], ["unclassified", "Other"]];
   const neutral = account => account.kind === "income" || account.account.startsWith("equity:");
-  const children = new Map();
-  for (const c of data.accounts) if (c.home && c.home !== c.account) children.set(c.home, [...(children.get(c.home) || []), c]);
-  const amount = (account) => (account.balance_inclusive || account.balances || []).map((b) => neutral(account) && b.exact.startsWith("-") ? b.formatted.replace(/^-/, "") : b.formatted).join(" / ");
+  const balances = account => account.balance_inclusive || account.balances || [];
+  const amount = account => balances(account).map(b => neutral(account) && b.exact.startsWith("-") ? b.formatted.replace(/^-/, "") : b.formatted).join(" / ");
   return <div className="account-sidebar">
     <button className={`panel all-transactions${selected === "" ? " selected" : ""}`} aria-current={selected === "" || undefined} onClick={() => onSelect("")}>
       {t("All transactions")}<Icon name="Forward" />
     </button>
     <div className="account-list panel" aria-label={t("Accounts")}>
       {groups.map(([kind, label]) => {
-        const accounts = data.accounts.filter((a) => (a.account.startsWith("equity:") ? "unclassified" : a.kind) === kind);
+        const accounts = data.accounts.filter((a) => !isReserveAccount(a) && (a.account.startsWith("equity:") ? "unclassified" : a.kind) === kind);
         if (!accounts.length) return null;
-        return <section key={kind}><h2>{t(label)}</h2>{accounts.map((a) => <React.Fragment key={a.account}>
-          <button className={selected === a.account ? "selected" : ""} onClick={() => onSelect(a.account)}><span>{a.display_name || a.account}</span><span className={!neutral(a) && (a.balance_inclusive || []).some((b) => b.exact.startsWith("-")) ? "amount negative" : "amount"}>{amount(a)}</span></button>
-          {(children.get(a.account) || []).map((c) => <button key={c.account} className={`account-child ${selected === c.account ? "selected" : ""}`} onClick={() => onSelect(c.account)}><span>{c.display_name || c.account}</span><span className="amount">{amount(c)}</span></button>)}
-        </React.Fragment>)}</section>;
+        return <section key={kind}><h2>{t(label)}</h2>{accounts.map((a) =>
+          <button key={a.account} className={selected === a.account ? "selected" : ""} onClick={() => onSelect(a.account)}><span>{a.display_name || a.account}</span><span className={!neutral(a) && balances(a).some(b => b.exact.startsWith("-")) ? "amount negative" : "amount"}>{amount(a)}</span></button>
+        )}</section>;
       })}
     </div>
   </div>;

@@ -529,7 +529,7 @@ msgctxt "@action money between funds"
 msgid "Move"
 msgstr "이동"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Accounts"
 msgstr "계좌"
@@ -602,12 +602,6 @@ msgstr "새로 고침"
 #, kde-format
 msgid "Overview"
 msgstr "개요"
-
-#: crates/kabacus-kde/qml/Main.qml
-#, kde-format
-msgctxt "destination: the accounts and their transactions"
-msgid "Transactions"
-msgstr "거래"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2399,30 +2393,6 @@ msgctxt "accounts group"
 msgid "Other"
 msgstr "기타"
 
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgctxt "%1 is the free money, %2 how many reserves (“2 reserves”), %3 how many card reserves (“1 card reserve”)"
-msgid "Free %1 · %2 · %3"
-msgstr "자유 %1 · %2 · %3"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgid "%1 reserve"
-msgid_plural "%1 reserves"
-msgstr[0] "준비금 %1개"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgid "%1 card reserve"
-msgid_plural "%1 card reserves"
-msgstr[0] "카드 준비금 %1개"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgctxt "%1 is the card's reserve"
-msgid "Reserve %1"
-msgstr "준비금 %1"
-
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Owes you"
@@ -3029,6 +2999,31 @@ msgstr "거래 %1와 일치"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "오늘 남은 요청: %1"
+
+#, kde-format
+#~ msgctxt "destination: the accounts and their transactions"
+#~ msgid "Transactions"
+#~ msgstr "거래"
+
+#, kde-format
+#~ msgctxt "%1 is the free money, %2 how many reserves (“2 reserves”), %3 how many card reserves (“1 card reserve”)"
+#~ msgid "Free %1 · %2 · %3"
+#~ msgstr "자유 %1 · %2 · %3"
+
+#, kde-format
+#~ msgid "%1 reserve"
+#~ msgid_plural "%1 reserves"
+#~ msgstr[0] "준비금 %1개"
+
+#, kde-format
+#~ msgid "%1 card reserve"
+#~ msgid_plural "%1 card reserves"
+#~ msgstr[0] "카드 준비금 %1개"
+
+#, kde-format
+#~ msgctxt "%1 is the card's reserve"
+#~ msgid "Reserve %1"
+#~ msgstr "준비금 %1"
 
 #, kde-format
 #~ msgid "Cash on Hand over time"

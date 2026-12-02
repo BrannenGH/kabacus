@@ -531,7 +531,7 @@ msgctxt "@action money between funds"
 msgid "Move"
 msgstr "Presunúť"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Accounts"
 msgstr "Účty"
@@ -604,12 +604,6 @@ msgstr "Obnoviť"
 #, kde-format
 msgid "Overview"
 msgstr "Prehľad"
-
-#: crates/kabacus-kde/qml/Main.qml
-#, kde-format
-msgctxt "destination: the accounts and their transactions"
-msgid "Transactions"
-msgstr "Transakcie"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2405,34 +2399,6 @@ msgctxt "accounts group"
 msgid "Other"
 msgstr "Ostatné"
 
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgctxt "%1 is the free money, %2 how many reserves (“2 reserves”), %3 how many card reserves (“1 card reserve”)"
-msgid "Free %1 · %2 · %3"
-msgstr "Voľné %1 · %2 · %3"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgid "%1 reserve"
-msgid_plural "%1 reserves"
-msgstr[0] "%1 rezerva"
-msgstr[1] "%1 rezervy"
-msgstr[2] "%1 rezerv"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgid "%1 card reserve"
-msgid_plural "%1 card reserves"
-msgstr[0] "%1 rezerva karty"
-msgstr[1] "%1 rezervy kariet"
-msgstr[2] "%1 rezerv kariet"
-
-#: crates/kabacus-kde/src/views.rs
-#, kde-format
-msgctxt "%1 is the card's reserve"
-msgid "Reserve %1"
-msgstr "Rezerva %1"
-
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Owes you"
@@ -3043,6 +3009,35 @@ msgstr "Zhoda s transakciou %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Počet zostávajúcich žiadostí dnes: %1"
+
+#, kde-format
+#~ msgctxt "destination: the accounts and their transactions"
+#~ msgid "Transactions"
+#~ msgstr "Transakcie"
+
+#, kde-format
+#~ msgctxt "%1 is the free money, %2 how many reserves (“2 reserves”), %3 how many card reserves (“1 card reserve”)"
+#~ msgid "Free %1 · %2 · %3"
+#~ msgstr "Voľné %1 · %2 · %3"
+
+#, kde-format
+#~ msgid "%1 reserve"
+#~ msgid_plural "%1 reserves"
+#~ msgstr[0] "%1 rezerva"
+#~ msgstr[1] "%1 rezervy"
+#~ msgstr[2] "%1 rezerv"
+
+#, kde-format
+#~ msgid "%1 card reserve"
+#~ msgid_plural "%1 card reserves"
+#~ msgstr[0] "%1 rezerva karty"
+#~ msgstr[1] "%1 rezervy kariet"
+#~ msgstr[2] "%1 rezerv kariet"
+
+#, kde-format
+#~ msgctxt "%1 is the card's reserve"
+#~ msgid "Reserve %1"
+#~ msgstr "Rezerva %1"
 
 #, kde-format
 #~ msgid "Cash on Hand over time"
