@@ -62,7 +62,7 @@ export function AddChooser({ commands, onChoose, onSetup, onClose }) {
     <div className="choice-grid">{commands.map((command, i) => <button data-choice data-autofocus={i === 0 || undefined} key={command.id} onClick={() => onChoose(command)}>
       <Icon name={choices[command.id]?.[0] || "Register"} /><span><strong>{t(command.label)}</strong>{choices[command.id] && <small>{t(choices[command.id][1])}</small>}</span><Key>{i + 1}</Key>
     </button>)}
-      <button data-choice onClick={onSetup}><Icon name="Register" /><strong>{t("Set up accounts")}</strong></button>
+      <button onClick={onSetup}><Icon name="Register" /><strong>{t("Set up accounts")}</strong></button>
     </div>
   </Sheet>;
 }
