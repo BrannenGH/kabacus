@@ -17,7 +17,7 @@ msgctxt "@label a form field's name"
 msgid "%1:"
 msgstr "%1:"
 
-#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Back"
 msgstr "戻る"
@@ -38,6 +38,56 @@ msgstr "%1 の問題: %2"
 msgctxt "%1 is the closest account to what was typed"
 msgid "Use %1"
 msgstr "%1 を使う"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set up accounts"
+msgstr "口座を設定"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Close"
+msgstr "閉じる"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Import transactions"
+msgstr "取引をインポート"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Accounts"
+msgstr "口座"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No accounts"
+msgstr "口座がありません"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Account"
+msgstr "口座"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Bank connections"
+msgstr "銀行接続"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Continue"
+msgstr "続ける"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Sync bank transactions"
+msgstr "銀行取引を同期する"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Import statement…"
+msgstr "銀行取引明細書をインポート…"
 
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -63,11 +113,6 @@ msgstr "サインインしていません"
 #, kde-format
 msgid "Can't reach kabacus-server"
 msgstr "kabacus-server に接続できません"
-
-#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "No accounts"
-msgstr "口座がありません"
 
 #: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -205,11 +250,6 @@ msgstr "仕訳"
 #, kde-format
 msgid "Any two accounts"
 msgstr "任意の 2 つの口座"
-
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Bank connections"
-msgstr "銀行接続"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -379,11 +419,6 @@ msgstr "取引を開く"
 msgid "History"
 msgstr "歴史"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Account"
-msgstr "口座"
-
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Category"
@@ -528,11 +563,6 @@ msgstr "取り崩す"
 msgctxt "@action money between funds"
 msgid "Move"
 msgstr "移動"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Accounts"
-msgstr "口座"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -839,11 +869,6 @@ msgstr "もう一度プレビュー"
 #, kde-format
 msgid "Books"
 msgstr "帳簿"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Close"
-msgstr "閉じる"
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1373,11 +1398,6 @@ msgctxt "@action compare an account with its statement"
 msgid "Reconcile…"
 msgstr "照合…"
 
-#: crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Import statement…"
-msgstr "銀行取引明細書をインポート…"
-
 #: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Search payee, memo, account"
@@ -1620,11 +1640,6 @@ msgstr "ソースコードを開く"
 #, kde-format
 msgid "Import complete"
 msgstr "インポートが完了しました"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Sync bank transactions"
-msgstr "銀行取引を同期する"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml
 #, kde-format

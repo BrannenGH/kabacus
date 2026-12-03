@@ -21,6 +21,7 @@ import { Loans, People } from "./accounts";
 import { Settings } from "./settings";
 import { Overview } from "./overview";
 import { Activity } from "./activity";
+import { AccountSetup } from "./account-setup";
 import { CardDetails } from "./card-details";
 import icon from "./icon.svg";
 import { destinations, pageLabels, Icon, Key, AddChooser, AccountList, BooksSheet, isReserveAccount } from "./navigation";
@@ -56,6 +57,7 @@ export function App({ auth, book, onFileAction, deployment }) {
     accountWorkspaces.includes(book?.state?.page) ? book?.state?.account || "" : "");
   const [selectedRow,setSelectedRow]=useState(book?.state?.selected||"");
   const [chooser, setChooser] = useState(false);
+  const [accountSetup, setAccountSetup] = useState(!!book?.setup);
   const [bookMenu, setBookMenu] = useState(false);
   const controller = useRef();
   const [toolbar, setToolbar] = useState(null);
@@ -195,7 +197,7 @@ export function App({ auth, book, onFileAction, deployment }) {
       const { data, error, go, beginAdd } = latest.current;
       if (event.key.length === 1 || event.key === "Tab") document.documentElement.classList.add("hardware-keyboard");
       const editing = event.target.closest("input, textarea, select, [contenteditable=true]");
-      if (document.querySelector(".workspace-dialog[open]")) return;
+      if (document.querySelector(".workspace-dialog[open], .account-setup[open]")) return;
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
         const form = document.querySelector(".bookkeeping-dialog form");
         if (form?.checkValidity()) { event.preventDefault(); form.requestSubmit(); }
@@ -287,6 +289,14 @@ export function App({ auth, book, onFileAction, deployment }) {
       document.removeEventListener("visibilitychange", wake);
     };
   }, [auth.signedIn]);
+  useEffect(() => {
+    if (!auth.signedIn || !data || book?.local || !auth.identity) return;
+    const key = JSON.stringify(["kabacus.account-setup", book?.source?.url || serverHost, auth.identity]);
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "shown");
+    setAccountSetup(true);
+  }, [auth.signedIn, auth.identity, data, book?.local, book?.source?.url, serverHost]);
+
   if (!auth.signedIn)
     return (
       <main className="signin">
@@ -554,7 +564,14 @@ export function App({ auth, book, onFileAction, deployment }) {
         <nav className="phone-tabs" aria-label={t("Go")}>{["Overview", "Register", "Funds", "Cards", "More"].map(item => <button key={item} data-destination={item} aria-label={t(item === "More" ? "More" : pageLabels[item])} aria-current={(item === page || (item === "More" && ["Loans", "People", "Reports", "Activity", "Recurring", "Settings"].includes(page))) ? "page" : undefined} onClick={() => go(item)}><Icon name={item} /><span>{t(item === "More" ? "More" : pageLabels[item])}</span></button>)}</nav>
         {!["More", "Reports", "Activity", "Recurring", "Settings"].includes(page) && <button className="phone-fab" aria-label={t("Add")} title={t("Add")} disabled={!data || loading || !!error} onClick={beginAdd}><Icon name="Add" /></button>}
       </>}
-      {chooser && data?.commands?.add && <AddChooser commands={data.commands.add} onChoose={choose} onClose={() => setChooser(false)} />}
+      {chooser && data?.commands?.add && <AddChooser commands={data.commands.add} onChoose={choose}
+        onSetup={() => { setChooser(false); setAccountSetup(true); }}
+        onClose={() => setChooser(false)} />}
+      {accountSetup && data && <AccountSetup
+        active={!operationForm} data={data} api={api} status={bankStatus} local={book?.local}
+        disabled={!!error || loading}
+        onBankChanged={() => { reloadBankStatus(); refresh(); }}
+        onImport={setOperationForm} onClose={() => setAccountSetup(false)} />}
       {operationForm && (
         <OperationDialog
           key={`${operationForm.kind}:${operationForm.tx?.id || ""}`}
@@ -566,7 +583,7 @@ export function App({ auth, book, onFileAction, deployment }) {
           onClose={() => setOperationForm(null)}
           onSaved={(result) => { setOperationForm(null); saved(result); }}
           onUpdated={() => { saved(); if (operationForm.kind === "bank-sync") reloadBankStatus(); }}
-          onCategorize={() => { setOperationForm(null); openRegister(uncategorizedAccount); }}
+          onCategorize={() => { setOperationForm(null); setAccountSetup(false); openRegister(uncategorizedAccount); }}
           onSwitch={(values) => {
             setOperationForm(null);
             setForm({ kind: "transaction", keepSpent: true, from: values.card, to: values.category, description: values.description, memo: values.memo, amount: values.amount });

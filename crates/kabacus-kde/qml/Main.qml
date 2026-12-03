@@ -8,6 +8,7 @@
 // tabs and a floating Add button; dialogs become pages.
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtCore as Core
 import QtQml.Models
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
@@ -63,6 +64,7 @@ Kirigami.ApplicationWindow {
         else error = ledger.saveSettings("remote", "", source.url, source.private_ca || "")
         if (error !== "") { showPassiveNotification(error, "long"); return }
         if (source.kind === "local") { const info = JSON.parse(ledger.localBooksInfo()); if (info && info.name) source.name = info.name }
+        while (pageStack.layers.depth > 1) pageStack.layers.pop()
         bookSource = source
         if (active) WindowManager.lastActive = root
         current = "Overview"
@@ -304,7 +306,7 @@ Kirigami.ApplicationWindow {
             root.bankSyncTicket = root.ledger.startRequest(JSON.stringify({method:"GET", path:"/version"}))
         }
     }
-    function openBankConnections() { pageStack.layers.push(bankConnectionsPage) }
+    function openBankConnections(setup) { pageStack.layers.push(bankConnectionsPage, { setup: setup === true }) }
     function openBankSync() {
         if (bankStatus?.connected) pageStack.layers.push(statementImportPage, {account:"", accountName:"", syncMode:true})
         else openBankConnections()
@@ -360,6 +362,30 @@ Kirigami.ApplicationWindow {
             return
         }
         open()
+    }
+
+    readonly property string accountSetupKey: ready && serverBooks && bookSource?.url && auth.status === "signed_in" && auth.username
+        ? encodeURIComponent(JSON.stringify([bookSource.url, auth.username])) : ""
+    Core.Settings {
+        id: accountSetupSettings
+        location: "file://" + Core.StandardPaths.writableLocation(Core.StandardPaths.AppConfigLocation) + "/account-setup.ini"
+    }
+    Fetch {
+        id: firstSetupAccounts
+        ledger: root.ledger
+        view: root.accountSetupKey !== "" ? "picker" : ""
+        onValueChanged: Qt.callLater(root.offerAccountSetup)
+    }
+    onAccountSetupKeyChanged: Qt.callLater(offerAccountSetup)
+    function offerAccountSetup() {
+        if (accountSetupKey === "" || !canWrite || firstSetupAccounts.value === null || pageStack.layers.depth !== 1
+            || accountSetupSettings.value(accountSetupKey, false) === true) return
+        accountSetupSettings.setValue(accountSetupKey, true)
+        openAccountSetup()
+    }
+    function openAccountSetup() {
+        chooser.close()
+        pageStack.layers.push(accountSetupPage)
     }
 
     // The Add chooser, then the form for what happened. From a
@@ -1036,6 +1062,7 @@ Kirigami.ApplicationWindow {
     Component { id: peoplePage; PeoplePage { app: root } }
     Component { id: reportsPage; ReportsPage { app: root } }
     Component { id: reconcilePage; ReconcilePage { app: root } }
+    Component { id: accountSetupPage; AccountSetupPage { app: root } }
     Component { id: bankConnectionsPage; BankConnectionsPage { app: root } }
     Component { id: statementImportPage; StatementImportPage { app: root } }
     Component { id: activityPage; ActivityPage { app: root } }
@@ -1241,7 +1268,15 @@ Kirigami.ApplicationWindow {
             Controls.Button { text: i18n("Create books"); enabled: booksName.text !== "" && currency.text !== "" && firstAccount.text !== ""; onClicked: {
                 const error = root.ledger.newBooks(setupDialog.path, booksName.text, currency.text, firstAccount.text)
                 if (error) { setupDialog.problem = error; return }
-                setupDialog.problem = ""; setupDialog.close(); root.bookSource = { kind: "local", path: setupDialog.path, name: booksName.text }; root.current = "Overview"; root.pageStack.clear(); root.pageStack.push(overviewPage); root.remember()
+                setupDialog.problem = ""
+                setupDialog.close()
+                while (root.pageStack.layers.depth > 1) root.pageStack.layers.pop()
+                root.bookSource = { kind: "local", path: setupDialog.path, name: booksName.text }
+                root.current = "Overview"
+                root.pageStack.clear()
+                root.pageStack.push(overviewPage)
+                root.remember()
+                root.openAccountSetup()
             } }
         }
     }

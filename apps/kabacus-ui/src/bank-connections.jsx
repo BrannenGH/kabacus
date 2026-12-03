@@ -94,7 +94,7 @@ export function BankConnections({ data, api, status, automaticProblem, startSetu
       <p>{status.host}</p>
       <p className="muted">{t("Requests remaining today: %1", status.remaining)}</p>
       <div className="bank-controls">
-        <button disabled={busy} onClick={onSync}>{t("Sync")}</button>
+        {onSync && <button disabled={busy} onClick={onSync}>{t("Sync")}</button>}
         <button className="secondary" disabled={busy} onClick={() => perform(async () => { setRemote(await api.request("/simplefin/accounts?refresh=true")); setNewAccount(null); onChanged(); })}>{t("Refresh accounts")}</button>
         <button ref={setupButton} className="quiet" disabled={busy} onClick={() => setEditing(true)}>{t("Replace connection")}</button>
         <button className="quiet" disabled={busy} onClick={() => perform(async () => {
