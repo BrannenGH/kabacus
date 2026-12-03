@@ -11,6 +11,7 @@ test('local books use the real engine, save a revision, reopen and download a po
  await page.getByRole('button',{name:'New Books…',exact:true}).click();
  await page.getByLabel('Name',{exact:true}).fill('Cedar Household');
  await page.getByRole('button',{name:'Create books',exact:true}).click();
+ await page.getByRole('dialog',{name:'Set up accounts'}).getByRole('button',{name:'Close',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Overview',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Add',exact:true})).toBeEnabled();
  await page.keyboard.press('n');
@@ -52,6 +53,7 @@ test.describe('phone local books', () => {
   await page.getByRole('button',{name:'New Books…',exact:true}).tap();
   await page.getByLabel('Name',{exact:true}).fill('Cedar Household');
   await page.getByRole('button',{name:'Create books',exact:true}).tap();
+  await page.getByRole('dialog',{name:'Set up accounts'}).getByRole('button',{name:'Close',exact:true}).tap();
   await expect(page.locator('.overview-layout')).toBeVisible();
   await page.getByRole('button',{name:'Add',exact:true}).tap();
   await page.getByRole('button',{name:/^Received/}).tap();

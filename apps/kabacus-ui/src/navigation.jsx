@@ -33,7 +33,7 @@ const directional = new Set(["Back", "Forward"]);
 export function Icon({ name }) { return <svg className={directional.has(name) ? "line-icon directional" : "line-icon"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] || paths.Register} /></svg>; }
 export function Key({ children }) { return <kbd>{children}</kbd>; }
 // A modal sheet: its title, a close button, and Back or Esc to close it.
-function Sheet({ id, className, title, close, onClose, onKeyDown, children }) {
+export function Sheet({ id, className, title, close, onClose, onKeyDown, children }) {
   useDialogHistory({ onClose });
   const ref = useRef();
   useEffect(() => { ref.current.showModal(); ref.current.querySelector("[data-autofocus]")?.focus(); }, []);
@@ -53,14 +53,17 @@ const choices = {
   "settle.record": ["People", "Money you paid them or they paid you"],
   "transaction.postings": ["Register", "Any two accounts"],
 };
-export function AddChooser({ commands, onChoose, onClose }) {
+export function AddChooser({ commands, onChoose, onSetup, onClose }) {
   return <Sheet id="add-title" className="add-chooser" title={t("Add — what happened?")} close={<>{t("Cancel")} <Key>Esc</Key></>} onClose={onClose} onKeyDown={(e) => {
-    if (/^[1-8]$/.test(e.key)) { e.preventDefault(); onChoose(commands[Number(e.key) - 1]); }
+    const command = commands[Number(e.key) - 1];
+    if (/^[1-8]$/.test(e.key) && command) { e.preventDefault(); onChoose(command); }
   }}>
     <p>{t("Choose what happened. The form fills in the lines; you see what changes before you save.")}</p>
     <div className="choice-grid">{commands.map((command, i) => <button data-choice data-autofocus={i === 0 || undefined} key={command.id} onClick={() => onChoose(command)}>
       <Icon name={choices[command.id]?.[0] || "Register"} /><span><strong>{t(command.label)}</strong>{choices[command.id] && <small>{t(choices[command.id][1])}</small>}</span><Key>{i + 1}</Key>
-    </button>)}</div>
+    </button>)}
+      <button onClick={onSetup}><Icon name="Register" /><strong>{t("Set up accounts")}</strong></button>
+    </div>
   </Sheet>;
 }
 

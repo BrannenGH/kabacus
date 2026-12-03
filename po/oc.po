@@ -17,7 +17,7 @@ msgctxt "@label a form field's name"
 msgid "%1:"
 msgstr "%1 :"
 
-#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountPicker.qml crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Back"
 msgstr "Tornar"
@@ -38,6 +38,56 @@ msgstr "Problèma dins %1 : %2"
 msgctxt "%1 is the closest account to what was typed"
 msgid "Use %1"
 msgstr "Utilizar %1"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set up accounts"
+msgstr "Configurar los comptes"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Close"
+msgstr "Tampar"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Import transactions"
+msgstr "Importar las transaccions"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Accounts"
+msgstr "Comptes"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No accounts"
+msgstr "Cap de compte"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Account"
+msgstr "Compte"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Bank connections"
+msgstr "Connexions bancàrias"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Continue"
+msgstr "Contunhar"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Sync bank transactions"
+msgstr "Sincronizar las transaccions bancàrias"
+
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Import statement…"
+msgstr "Importar un extrach bancari..."
 
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -63,11 +113,6 @@ msgstr "Pas connectat"
 #, kde-format
 msgid "Can't reach kabacus-server"
 msgstr "Impossible de jónher kabacus-server"
-
-#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "No accounts"
-msgstr "Cap de compte"
 
 #: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -205,11 +250,6 @@ msgstr "Escrituras"
 #, kde-format
 msgid "Any two accounts"
 msgstr "Dos comptes quins que sián"
-
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Bank connections"
-msgstr "Connexions bancàrias"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -379,11 +419,6 @@ msgstr "Dobrir l’operacion"
 msgid "History"
 msgstr "Istòria"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Account"
-msgstr "Compte"
-
 #: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Category"
@@ -529,11 +564,6 @@ msgstr "Liberar"
 msgctxt "@action money between funds"
 msgid "Move"
 msgstr "Desplaçar"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Accounts"
-msgstr "Comptes"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -840,11 +870,6 @@ msgstr "Tornar previsualizar"
 #, kde-format
 msgid "Books"
 msgstr "Libres"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Close"
-msgstr "Tampar"
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1374,11 +1399,6 @@ msgctxt "@action compare an account with its statement"
 msgid "Reconcile…"
 msgstr "Conciliar…"
 
-#: crates/kabacus-kde/qml/RegisterPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Import statement…"
-msgstr "Importar un extrach bancari..."
-
 #: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Search payee, memo, account"
@@ -1621,11 +1641,6 @@ msgstr "Dobrir lo còdi font"
 #, kde-format
 msgid "Import complete"
 msgstr "Importacion completa"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Sync bank transactions"
-msgstr "Sincronizar las transaccions bancàrias"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml
 #, kde-format

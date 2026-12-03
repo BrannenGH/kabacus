@@ -94,6 +94,7 @@ fn main() {
             "qml/ReviewPage.qml",
             "qml/StatementImportPage.qml",
             "qml/BankConnectionsPage.qml",
+            "qml/AccountSetupPage.qml",
         ];
         for page in pages
             .iter()

@@ -95,6 +95,13 @@ Item {
                 }
             }
         }
+        Controls.ItemDelegate {
+            Layout.fillWidth: true
+            Layout.minimumHeight: Kirigami.Units.gridUnit * 3
+            text: i18n("Set up accounts")
+            icon.name: "view-list-details"
+            onClicked: chooser.app.openAccountSetup()
+        }
     }
     }
 }

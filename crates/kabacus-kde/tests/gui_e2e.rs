@@ -315,19 +315,19 @@ async fn signing_in_through_the_browser_is_remembered_across_restarts() {
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
 async fn branded_windows_sign_in_to_the_pinned_backend_at_both_sizes() {
     let remote = spawn_remote_server().await;
-    let config = config_dir("deployment");
-    let (path, browser) = fake_browser(&config);
-    let ca = config.join("cedar-ca.pem");
-    std::fs::write(&ca, &remote.pki.ca_pem).unwrap();
-    let profile_path = config.join("cedar.json");
     let mut profile: serde_json::Value = serde_json::from_str(include_str!(
         "../../../apps/kabacus-ui/tests/fixtures/deployment.json"
     ))
     .unwrap();
     profile["server"] = remote.url.clone().into();
-    std::fs::write(&profile_path, profile.to_string()).unwrap();
 
-    for size in [DESKTOP, "390x844"] {
+    for (index, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
+        let config = config_dir(&format!("deployment{index}"));
+        let (path, browser) = fake_browser(&config);
+        let ca = config.join("cedar-ca.pem");
+        std::fs::write(&ca, &remote.pki.ca_pem).unwrap();
+        let profile_path = config.join("cedar.json");
+        std::fs::write(&profile_path, profile.to_string()).unwrap();
         let _app = App(app_command(&remote.server.socket_path, &config, size)
             .arg(config.join("Unrelated Household.kabacus"))
             .env("KABACUS_DEPLOYMENT_FILE", &profile_path)

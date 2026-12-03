@@ -102,8 +102,8 @@ export function Workspace({Application,hosted}){
  },[book]);
  useEffect(()=>{const keyboard=e=>{if(modal.current?.open||!(e.ctrlKey||e.metaKey))return;const key=e.key.toLowerCase();let action;if(key==="o")action="open";if(e.shiftKey&&key==="n")action="new-window";if(e.shiftKey&&key==="s")action="save-copy";if(e.shiftKey&&key==="w")action="close";if(key==="q")action="quit";if(action){e.preventDefault();fileAction(action).catch(e=>setError(String(e.message||e)));}};window.addEventListener("keydown",keyboard);return()=>window.removeEventListener("keydown",keyboard);},[book]);
  async function setup(event){event.preventDefault();const form=Object.fromEntries(new FormData(event.currentTarget));setBusy(true);setError("");try{
-  if(native()){const metadata=await invoke("new_books",{path:dialog.path,name:form.name,currency:form.currency,account:form.account});current(metadata,new NativeApi());}
-  else{const api=await BrowserApi.create({...form,handle:dialog.handle});current({id:api.record.id,name:form.name,filename:api.record.filename,local:true,location:dialog.handle?api.record.filename:t("Browser storage"),source:{kind:"browser",id:api.record.id}},api);}
+  if(native()){const metadata=await invoke("new_books",{path:dialog.path,name:form.name,currency:form.currency,account:form.account});current({...metadata,setup:true},new NativeApi());}
+  else{const api=await BrowserApi.create({...form,handle:dialog.handle});current({id:api.record.id,setup:true,name:form.name,filename:api.record.filename,local:true,location:dialog.handle?api.record.filename:t("Browser storage"),source:{kind:"browser",id:api.record.id}},api);}
   await list();
  }catch(e){setError(String(e.message||e));}finally{setBusy(false);}}
  async function connect(event){event.preventDefault();const form=Object.fromEntries(new FormData(event.currentTarget));try{

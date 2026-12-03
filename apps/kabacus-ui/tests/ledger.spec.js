@@ -96,10 +96,21 @@ const cash = {
   unreserved_count: 0,
   warnings: [],
 };
-async function setup(page, conflict = false, shownTransaction = transaction, suppliedAccounts = accounts, suppliedCommodity = { symbol: "USD", places: 2 }, simplefin = false) {
+async function setup(page, conflict = false, shownTransaction = transaction, suppliedAccounts = accounts, suppliedCommodity = { symbol: "USD", places: 2 }, simplefin = false, signedIn = false) {
   const writes = [];
   const currentAccounts = structuredClone(suppliedAccounts);
   const currentVersion = { ...version };
+  if (signedIn) {
+    const issuer = "https://login.cedar.example";
+    const clientId = "cedar-books-web";
+    currentVersion.auth = { mode: "oauth", issuer, app_client_id: clientId };
+    await page.addInitScript(({ issuer, clientId }) => {
+      localStorage.setItem(`oidc.user:${issuer}:${clientId}`, JSON.stringify({
+        access_token: "cedar-demo-token", expires_at: Math.floor(Date.now() / 1000) + 600,
+        token_type: "Bearer", profile: { sub: "rivera", preferred_username: "jordan.rivera" },
+      }));
+    }, { issuer, clientId });
+  }
   let bankConnected = simplefin === "pending";
   let bankPending = 0;
   const bank = { host: "bridge.simplefin.org", connections: [{ conn_id: "Cedar Bank", name: "Cedar Bank" }], accounts: [
@@ -2286,3 +2297,40 @@ test("the book popup leaves Quit to the application menu and shortcut", async ({
   await page.locator("button.brand").click();
   await expect(page.getByRole("menuitem", { name: /Quit/ })).toHaveCount(0);
 });
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`account setup links an account and opens statement review at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const writes = await setup(page, false, transaction, accounts, undefined, true, true);
+    const firstRun = page.getByRole("dialog", { name: "Set up accounts" });
+    await firstRun.getByRole("button", { name: "Close", exact: true }).click();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Add", exact: true })).toBeEnabled();
+    await expect(firstRun).toBeHidden();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Set up accounts", exact: true }).click();
+    const wizard = page.getByRole("dialog", { name: "Set up accounts" });
+    await wizard.getByRole("button", { name: "Bank connections", exact: true }).click();
+    await wizard.getByRole("button", { name: "Connect SimpleFIN", exact: true }).click();
+    await wizard.getByLabel("Setup token").fill("cedar-setup-token");
+    await wizard.getByRole("button", { name: "Connect SimpleFIN", exact: true }).click();
+    await wizard.getByRole("button", { name: "Connect", exact: true }).click();
+    await wizard.getByLabel(/Everyday Checking/).selectOption(accounts[0].account);
+    await expect.poll(() => writes.some(write => write.path.endsWith("/simplefin-link"))).toBe(true);
+    await wizard.getByRole("button", { name: "Back", exact: true }).click();
+    await wizard.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(wizard.getByRole("button", { name: "Sync bank transactions", exact: true })).toBeEnabled();
+    await wizard.getByRole("combobox", { name: "Account", exact: true }).selectOption(accounts[0].account);
+    await wizard.getByRole("button", { name: "Import statement…", exact: true }).click();
+    const importer = page.getByRole("dialog", { name: "Import statement…" });
+    await importer.locator('input[type="file"]').setInputFiles({
+      name: "October.qfx", mimeType: "application/x-ofx", buffer: Buffer.from("<OFX>Harbor Street Cafe</OFX>"),
+    });
+    await expect(page.getByRole("dialog").getByText("Harbor Street Cafe", { exact: true })).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(wizard.getByRole("button", { name: "Import statement…", exact: true })).toBeEnabled();
+    await wizard.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(wizard).toBeHidden();
+    expect(writes.filter(write => write.path.endsWith("/import")).map(write => write.body.dry_run)).toEqual([true]);
+  });
+}

@@ -24,6 +24,7 @@ Kirigami.ScrollablePage {
     property string phase: ""
     property int ticket: 0
     property bool replacing: false
+    property bool setup: false
     globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
 
     property Fetch accounts: Fetch { ledger: page.ledger; view: "picker" }
@@ -107,6 +108,13 @@ Kirigami.ScrollablePage {
 
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
+        Controls.Button {
+            visible: page.setup
+            text: i18n("Back")
+            enabled: !page.busy
+            Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
+            onClicked: page.app.goBack()
+        }
         Kirigami.Heading { text: i18n("Your bank connection"); visible: page.app.serverBooks; level: 2 }
         Controls.Label { text: page.problem || page.app.bankSyncProblem; visible: text !== ""; textFormat: Text.PlainText; color: Kirigami.Theme.negativeTextColor; wrapMode: Text.Wrap; Layout.fillWidth: true }
         Controls.Label { text: page.notice; visible: text !== ""; textFormat: Text.PlainText; wrapMode: Text.Wrap; Layout.fillWidth: true }
@@ -120,7 +128,7 @@ Kirigami.ScrollablePage {
                 spacing: Kirigami.Units.smallSpacing
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
-                Controls.Button { height: page.app.narrow ? 48 : implicitHeight; text: i18n("Sync"); enabled: !page.busy; highlighted: true; onClicked: page.app.openBankSync() }
+                Controls.Button { height: page.app.narrow ? 48 : implicitHeight; text: i18n("Sync"); visible: !page.setup; enabled: !page.busy; highlighted: true; onClicked: page.app.openBankSync() }
                 Controls.Button { height: page.app.narrow ? 48 : implicitHeight; text: i18n("Refresh accounts"); enabled: !page.busy; onClicked: page.request("GET", "/simplefin/accounts?refresh=true", null, "list") }
             }
             Flow {
