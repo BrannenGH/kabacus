@@ -1195,11 +1195,11 @@ async fn schedules_keep_independent_reserves_and_skip_only_when_paused() {
         &caller,
         WriteOp::Reserve(reserves::Action::Update {
             id: bill,
-            plan: reserves::Plan {
-                name: "Water bill".into(),
-                due: Some(date("2093-05-31")),
+            plan: reserves::PlanUpdate {
+                name: None,
+                due: Some(Some(date("2093-05-31"))),
                 target: None,
-                category: Some("expenses:utilities".into()),
+                category: None,
             },
         }),
         &paid.head,
