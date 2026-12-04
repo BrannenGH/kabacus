@@ -27,6 +27,42 @@ pub struct Plan {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct PlanUpdate {
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    #[schemars(with = "String")]
+    pub name: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    pub category: Option<Option<String>>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    pub target: Option<Option<String>>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    pub due: Option<Option<NaiveDate>>,
+}
+
+// Preserve the distinction between omitted fields and explicit nulls.
+fn present<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(
+    deserializer: D,
+) -> Result<Option<T>, D::Error> {
+    T::deserialize(deserializer).map(Some)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "action", rename_all = "snake_case")]
 pub enum Action {
     Create {
@@ -37,7 +73,8 @@ pub enum Action {
     Update {
         /// Individual reserve ID from list_reserves.
         id: String,
-        plan: Plan,
+        /// Omit plan fields to keep their current values. Send null to clear category, target or due.
+        plan: PlanUpdate,
     },
     /// Archive an empty reserve with no payment history.
     Archive { id: String },
@@ -480,10 +517,15 @@ pub(crate) fn apply(wc: &mut WorkingCopy, action: Action) -> Result<Applied, OpE
             Ok(applied)
         }
         Action::Update { id, plan } => {
-            validate(wc, &plan)?;
             let (account, mut bill) = materialize(wc, &id)?;
-            let applied = Applied::new(None, "reserve", plan.name.clone());
-            bill.plan = plan;
+            bill.plan = Plan {
+                name: plan.name.unwrap_or(bill.plan.name),
+                category: plan.category.unwrap_or(bill.plan.category),
+                target: plan.target.unwrap_or(bill.plan.target),
+                due: plan.due.unwrap_or(bill.plan.due),
+            };
+            validate(wc, &bill.plan)?;
+            let applied = Applied::new(None, "reserve", bill.plan.name.clone());
             save_reserve(wc, &account, &bill)?;
             Ok(applied)
         }

@@ -46,6 +46,53 @@ fn groceries(head: &str, dry_run: bool) -> Value {
     })
 }
 
+#[tokio::test]
+async fn reserve_update_preserves_omitted_plan_fields() {
+    let server =
+        kabacus_testkit::spawn_server_with_journal("account assets:bank:checking\n", |_| {}).await;
+    let client = connect(&server).await;
+    let plan = json!({
+        "name": "Holiday groceries",
+        "category": "expenses:groceries",
+        "target": "150.00",
+        "due": "2027-01-07",
+    });
+    let (created, head) = support::commit(
+        &client,
+        "manage_reserve",
+        json!({
+            "operation": {"action": "create", "home": "assets:bank:checking", "plan": plan},
+            "head": store_head(&server).await,
+        }),
+    )
+    .await;
+    let id = &created["details"]["reserve"];
+    let mut update = json!({
+        "operation": {"action": "update", "id": id, "plan": {"name": "January groceries"}},
+        "head": head,
+    });
+
+    call(&client, "manage_reserve", update.clone()).await;
+    let bills = call(&client, "list_reserves", json!({})).await;
+    assert_eq!(bills["head"], head);
+    assert_eq!(bills["bills"][0]["plan"], plan);
+
+    let (_, head) = support::commit(&client, "manage_reserve", update.clone()).await;
+    let mut expected = plan;
+    expected["name"] = json!("January groceries");
+    let bills = call(&client, "list_reserves", json!({})).await;
+    assert_eq!(bills["bills"][0]["plan"], expected);
+
+    update["head"] = json!(head);
+    update["operation"]["plan"] = json!({"target": null, "due": null});
+    support::commit(&client, "manage_reserve", update).await;
+    expected["target"] = Value::Null;
+    expected["due"] = Value::Null;
+    let bills = call(&client, "list_reserves", json!({})).await;
+    assert_eq!(bills["bills"][0]["plan"], expected);
+    client.cancel().await.unwrap();
+}
+
 /// A server whose rewrite gates are open for the local principal.
 async fn spawn_rewrite_server() -> TestServer {
     spawn_server(support::rewrites).await
