@@ -57,7 +57,10 @@ async fn snapshot_async() -> String {
         Ok(Ok(auth)) => auth,
         _ => return status("unavailable"),
     };
-    if matches!(auth.view().status, AuthStatus::SignedOut | AuthStatus::Expired) {
+    if matches!(
+        auth.view().status,
+        AuthStatus::SignedOut | AuthStatus::Expired
+    ) {
         return status("sign_in");
     }
     let client = auth.client(base);

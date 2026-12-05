@@ -27,10 +27,14 @@ ListDetail {
         accessible: person.display,
     }))
     onOpened: (row) => app.showDetail(statementPage, { person: row.key, displayName: row.title })
-    actions: [
-        Kirigami.Action { text: i18nc("@action split a cost with someone", "Split"); icon.name: "split"; enabled: page.app.canWrite; onTriggered: page.app.openForm("split") },
-        page.app.refreshAction
-    ]
+    actions: [splitAction, page.app.refreshAction]
+    Kirigami.Action {
+        id: splitAction
+        text: i18nc("@action split a cost with someone", "Split")
+        icon.name: "split"
+        enabled: page.app.canWrite
+        onTriggered: page.app.openForm("split")
+    }
 
     Component {
         id: statementPage
