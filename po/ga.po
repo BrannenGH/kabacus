@@ -54,7 +54,7 @@ msgstr "Dún"
 msgid "Import transactions"
 msgstr "Iompórtáil idirbhearta"
 
-#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Accounts"
 msgstr "Cuntais"
@@ -94,16 +94,6 @@ msgstr "Iompórtáil ráiteas bainc…"
 msgid "All transactions"
 msgstr "Gach idirbheart"
 
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add transaction"
-msgstr "Cuir idirbheart leis"
-
-#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Fix"
-msgstr "Deisigh"
-
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/LoansPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Not signed in"
@@ -113,6 +103,16 @@ msgstr "Níl tú logáilte isteach"
 #, kde-format
 msgid "Can't reach kabacus-server"
 msgstr "Ní féidir kabacus-server a shroicheadh"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add transaction"
+msgstr "Cuir idirbheart leis"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Fix"
+msgstr "Deisigh"
 
 #: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -211,7 +211,7 @@ msgstr "Aistriú"
 msgid "Between two bank accounts"
 msgstr "Idir dhá chuntas bainc"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "Cuir i leataobh"
@@ -413,7 +413,7 @@ msgstr "%1 de %2 curtha ar leataobh don bhille"
 msgid "%1 set aside"
 msgstr "%1 curtha ar leataobh"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml
 #, kde-format
 msgctxt "%1 is a fund"
 msgid "Set aside for %1"
@@ -469,50 +469,40 @@ msgstr "Sábháil"
 msgid "Review"
 msgstr "Athbhreithnigh"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgid "Can't load cards"
-msgstr "Ní féidir na cártaí a lódáil"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "No credit cards"
-msgstr "Níl aon chárta creidmheasa ann"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Record purchase"
 msgstr "Taifead ceannach"
 
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Pay card"
 msgstr "Íoc an cárta"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
 msgctxt "what a card owes"
 msgid "Owes"
 msgstr "Dlite"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
 msgctxt "a card's reserve"
 msgid "Reserve"
 msgstr "Cúlchiste"
 
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Still to reserve"
 msgstr "Le cur i gcúlchiste fós"
 
-#: crates/kabacus-kde/qml/CardsPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/ReportsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
 msgctxt "%1 is a label, %2 an amount"
 msgid "%1 %2"
 msgstr "%1 %2"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
 msgid "%1 transaction moves the card without moving its reserve."
 msgid_plural "%1 transactions move the card without moving its reserve."
@@ -522,32 +512,42 @@ msgstr[2] "Bogann %1 idirbheart an cárta gan a chúlchiste a bhogadh."
 msgstr[3] "Bogann %1 n-idirbheart an cárta gan a chúlchiste a bhogadh."
 msgstr[4] "Bogann %1 idirbheart an cárta gan a chúlchiste a bhogadh."
 
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add all reserve lines"
 msgstr "Cuir na línte cúlchiste ar fad leis"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
 msgctxt "%1 is a transaction"
 msgid "%1 unreserved"
 msgstr "%1 gan chúlchiste"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
 msgctxt "%1 is an amount"
 msgid "Missing reserve %1"
 msgstr "Cúlchiste in easnamh %1"
 
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add reserve lines"
 msgstr "Cuir línte cúlchiste leis"
 
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "What the reserve holds"
 msgstr "Cad atá sa chúlchiste"
+
+#: crates/kabacus-kde/qml/CardsPage.qml
+#, kde-format
+msgid "Can't load cards"
+msgstr "Ní féidir na cártaí a lódáil"
+
+#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No credit cards"
+msgstr "Níl aon chárta creidmheasa ann"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -566,17 +566,50 @@ msgctxt "%1 is a screen, %2 the problem"
 msgid "Couldn't update %1: %2"
 msgstr "Níorbh fhéidir %1 a nuashonrú: %2"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money out of a fund"
 msgid "Release"
 msgstr "Scaoil"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money between funds"
 msgid "Move"
 msgstr "Bog"
+
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "in the bank"
+msgstr "sa bhanc"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "free money"
+msgid "Free"
+msgstr "Saor"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set Aside for Credit Card Payments"
+msgstr "Curtha ar leataobh le haghaidh íocaíochtaí cártaí creidmheasa"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "%1 is a card"
+msgid "%1 reserve"
+msgstr "Cúlchiste %1"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgid "Covers the card"
+msgstr "Clúdaíonn sé an cárta"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
+#, kde-format
+msgctxt "%1 is an amount"
+msgid "%1 still to reserve"
+msgstr "%1 le cur i gcúlchiste fós"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -587,39 +620,6 @@ msgstr "Ní féidir na cúlchistí a lódáil"
 #, kde-format
 msgid "No bank accounts with reserves yet"
 msgstr "Níl cuntas bainc ar bith le cúlchistí fós"
-
-#: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "in the bank"
-msgstr "sa bhanc"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "Saor"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Set Aside for Credit Card Payments"
-msgstr "Curtha ar leataobh le haghaidh íocaíochtaí cártaí creidmheasa"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a card"
-msgid "%1 reserve"
-msgstr "Cúlchiste %1"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgid "Covers the card"
-msgstr "Clúdaíonn sé an cárta"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml
-#, kde-format
-msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "%1 le cur i gcúlchiste fós"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
@@ -670,7 +670,7 @@ msgctxt "destination: credit cards"
 msgid "Credit"
 msgstr "Creidmheas"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/PeoplePage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "People"
 msgstr "Daoine"
@@ -679,6 +679,11 @@ msgstr "Daoine"
 #, kde-format
 msgid "Reports"
 msgstr "Tuairiscí"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Transactions to import (%1)"
+msgstr "Idirbhearta le hiompórtáil (%1)"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -914,11 +919,6 @@ msgstr "Tástáil an ceangal"
 msgid "Switch Books…"
 msgstr "Athraigh leabhair…"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Transactions to import (%1)"
-msgstr "Idirbhearta le hiompórtáil (%1)"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
 msgid "Can't load Cash on Hand"
@@ -1055,12 +1055,6 @@ msgstr "Caiteachas"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
-msgctxt "@action split a cost with someone"
-msgid "Split"
-msgstr "Roinn"
-
-#: crates/kabacus-kde/qml/PeoplePage.qml
-#, kde-format
 msgid "Can't load people"
 msgstr "Ní féidir na daoine a lódáil"
 
@@ -1068,6 +1062,12 @@ msgstr "Ní féidir na daoine a lódáil"
 #, kde-format
 msgid "Nobody owes or is owed anything"
 msgstr "Níl aon duine i bhfiacha agus níl aon fhiach dlite d'aon duine"
+
+#: crates/kabacus-kde/qml/PeoplePage.qml
+#, kde-format
+msgctxt "@action split a cost with someone"
+msgid "Split"
+msgstr "Roinn"
 
 #: crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format

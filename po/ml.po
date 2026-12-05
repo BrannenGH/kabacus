@@ -54,7 +54,7 @@ msgstr "അടയ്ക്കുക"
 msgid "Import transactions"
 msgstr "ഇടപാടുകൾ ഇമ്പോർട്ട് ചെയ്യുക"
 
-#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Accounts"
 msgstr "അക്കൗണ്ടുകൾ"
@@ -94,16 +94,6 @@ msgstr "ഒരു ബാങ്ക് സ്റ്റേറ്റ്മെൻ്�
 msgid "All transactions"
 msgstr "എല്ലാ ഇടപാടുകളും"
 
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add transaction"
-msgstr "ഇടപാട് ചേർക്കുക"
-
-#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Fix"
-msgstr "ശരിയാക്കുക"
-
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/LoansPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Not signed in"
@@ -113,6 +103,16 @@ msgstr "സൈൻ ഇൻ ചെയ്തിട്ടില്ല"
 #, kde-format
 msgid "Can't reach kabacus-server"
 msgstr "kabacus-server-ൽ എത്താൻ കഴിയുന്നില്ല"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add transaction"
+msgstr "ഇടപാട് ചേർക്കുക"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Fix"
+msgstr "ശരിയാക്കുക"
 
 #: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -211,7 +211,7 @@ msgstr "കൈമാറ്റം"
 msgid "Between two bank accounts"
 msgstr "രണ്ട് ബാങ്ക് അക്കൗണ്ടുകൾക്കിടയിൽ"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "മാറ്റിവയ്ക്കുക"
@@ -413,7 +413,7 @@ msgstr "ബില്ലിനായി നീക്കിവച്ചിരി�
 msgid "%1 set aside"
 msgstr "%1 മാറ്റിവെച്ചു"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml
 #, kde-format
 msgctxt "%1 is a fund"
 msgid "Set aside for %1"
@@ -469,6 +469,73 @@ msgstr "സംരക്ഷിക്കുക"
 msgid "Review"
 msgstr "പരിശോധിക്കുക"
 
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Record purchase"
+msgstr "വാങ്ങൽ രേഖപ്പെടുത്തുക"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Pay card"
+msgstr "കാർഡ് അടയ്ക്കുക"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "what a card owes"
+msgid "Owes"
+msgstr "കുടിശ്ശിക"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "a card's reserve"
+msgid "Reserve"
+msgstr "കരുതൽ"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Still to reserve"
+msgstr "ഇനിയും കരുതേണ്ടത്"
+
+#: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
+#, kde-format
+msgctxt "%1 is a label, %2 an amount"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgid "%1 transaction moves the card without moving its reserve."
+msgid_plural "%1 transactions move the card without moving its reserve."
+msgstr[0] "%1 ഇടപാട് കാർഡിനെ മാറ്റുന്നു, പക്ഷേ അതിന്റെ കരുതലിനെ മാറ്റുന്നില്ല."
+msgstr[1] "%1 ഇടപാടുകൾ കാർഡിനെ മാറ്റുന്നു, പക്ഷേ അതിന്റെ കരുതലിനെ മാറ്റുന്നില്ല."
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add all reserve lines"
+msgstr "എല്ലാ കരുതൽ വരികളും ചേർക്കുക"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "%1 is a transaction"
+msgid "%1 unreserved"
+msgstr "%1 കരുതലില്ലാതെ"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "%1 is an amount"
+msgid "Missing reserve %1"
+msgstr "കരുതൽ കുറവ് %1"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add reserve lines"
+msgstr "കരുതൽ വരികൾ ചേർക്കുക"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "What the reserve holds"
+msgstr "കരുതലിൽ എന്തുണ്ട്"
+
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
 msgid "Can't load cards"
@@ -478,73 +545,6 @@ msgstr "കാർഡുകൾ ലോഡ് ചെയ്യാൻ കഴിയു
 #, kde-format
 msgid "No credit cards"
 msgstr "ക്രെഡിറ്റ് കാർഡുകളൊന്നുമില്ല"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Record purchase"
-msgstr "വാങ്ങൽ രേഖപ്പെടുത്തുക"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Pay card"
-msgstr "കാർഡ് അടയ്ക്കുക"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "what a card owes"
-msgid "Owes"
-msgstr "കുടിശ്ശിക"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "കരുതൽ"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Still to reserve"
-msgstr "ഇനിയും കരുതേണ്ടത്"
-
-#: crates/kabacus-kde/qml/CardsPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "%1 is a label, %2 an amount"
-msgid "%1 %2"
-msgstr "%1 %2"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "%1 ഇടപാട് കാർഡിനെ മാറ്റുന്നു, പക്ഷേ അതിന്റെ കരുതലിനെ മാറ്റുന്നില്ല."
-msgstr[1] "%1 ഇടപാടുകൾ കാർഡിനെ മാറ്റുന്നു, പക്ഷേ അതിന്റെ കരുതലിനെ മാറ്റുന്നില്ല."
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add all reserve lines"
-msgstr "എല്ലാ കരുതൽ വരികളും ചേർക്കുക"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "%1 is a transaction"
-msgid "%1 unreserved"
-msgstr "%1 കരുതലില്ലാതെ"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "%1 is an amount"
-msgid "Missing reserve %1"
-msgstr "കരുതൽ കുറവ് %1"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add reserve lines"
-msgstr "കരുതൽ വരികൾ ചേർക്കുക"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "കരുതലിൽ എന്തുണ്ട്"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -563,17 +563,50 @@ msgctxt "%1 is a screen, %2 the problem"
 msgid "Couldn't update %1: %2"
 msgstr "%1 പുതുക്കാൻ കഴിഞ്ഞില്ല: %2"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money out of a fund"
 msgid "Release"
 msgstr "വിടുവിക്കുക"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money between funds"
 msgid "Move"
 msgstr "നീക്കുക"
+
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "in the bank"
+msgstr "ബാങ്കിൽ"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "free money"
+msgid "Free"
+msgstr "സ്വതന്ത്രം"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set Aside for Credit Card Payments"
+msgstr "ക്രെഡിറ്റ് കാർഡ് പേയ്‌മെന്റുകൾക്കായി മാറ്റിവെച്ചത്"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "%1 is a card"
+msgid "%1 reserve"
+msgstr "%1 കരുതൽ"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgid "Covers the card"
+msgstr "കാർഡിന്റെ കുടിശ്ശിക നികത്തുന്നു"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
+#, kde-format
+msgctxt "%1 is an amount"
+msgid "%1 still to reserve"
+msgstr "%1 ഇനിയും കരുതേണ്ടത്"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -584,39 +617,6 @@ msgstr "കരുതലുകൾ ലോഡ് ചെയ്യാനായില�
 #, kde-format
 msgid "No bank accounts with reserves yet"
 msgstr "കരുതലുകളുള്ള ബാങ്ക് അക്കൗണ്ടുകൾ ഇതുവരെ ഇല്ല"
-
-#: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "in the bank"
-msgstr "ബാങ്കിൽ"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "സ്വതന്ത്രം"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Set Aside for Credit Card Payments"
-msgstr "ക്രെഡിറ്റ് കാർഡ് പേയ്‌മെന്റുകൾക്കായി മാറ്റിവെച്ചത്"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a card"
-msgid "%1 reserve"
-msgstr "%1 കരുതൽ"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgid "Covers the card"
-msgstr "കാർഡിന്റെ കുടിശ്ശിക നികത്തുന്നു"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml
-#, kde-format
-msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "%1 ഇനിയും കരുതേണ്ടത്"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
@@ -667,7 +667,7 @@ msgctxt "destination: credit cards"
 msgid "Credit"
 msgstr "ക്രെഡിറ്റ്"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/PeoplePage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "People"
 msgstr "ആളുകൾ"
@@ -676,6 +676,11 @@ msgstr "ആളുകൾ"
 #, kde-format
 msgid "Reports"
 msgstr "റിപ്പോർട്ടുകൾ"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Transactions to import (%1)"
+msgstr "ഇറക്കുമതി ചെയ്യാനുള്ള ഇടപാടുകൾ (%1)"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -911,11 +916,6 @@ msgstr "കണക്ഷൻ പരിശോധിക്കുക"
 msgid "Switch Books…"
 msgstr "കണക്കുപുസ്തകങ്ങൾ മാറ്റുക…"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Transactions to import (%1)"
-msgstr "ഇറക്കുമതി ചെയ്യാനുള്ള ഇടപാടുകൾ (%1)"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
 msgid "Can't load Cash on Hand"
@@ -1052,12 +1052,6 @@ msgstr "ചെലവ്"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
-msgctxt "@action split a cost with someone"
-msgid "Split"
-msgstr "പങ്കിടുക"
-
-#: crates/kabacus-kde/qml/PeoplePage.qml
-#, kde-format
 msgid "Can't load people"
 msgstr "ആളുകളെ ലോഡ് ചെയ്യാൻ കഴിയുന്നില്ല"
 
@@ -1065,6 +1059,12 @@ msgstr "ആളുകളെ ലോഡ് ചെയ്യാൻ കഴിയുന
 #, kde-format
 msgid "Nobody owes or is owed anything"
 msgstr "ആരും ആർക്കും ഒന്നും തരാനില്ല"
+
+#: crates/kabacus-kde/qml/PeoplePage.qml
+#, kde-format
+msgctxt "@action split a cost with someone"
+msgid "Split"
+msgstr "പങ്കിടുക"
 
 #: crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format

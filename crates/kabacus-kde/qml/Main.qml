@@ -260,8 +260,9 @@ Kirigami.ApplicationWindow {
     // its own page under a fund's register.
     function showDetail(component, props) {
         ledger.check()
-        const current = pageStack.currentItem
-        if (!(narrow && current && current.stackRegister)) {
+        // A phone reserve stays under the register opened from one of its funds.
+        const fund = pageStack.currentItem as FundDetail
+        if (!(narrow && fund && fund.stackRegister)) {
             while (pageStack.depth > 1) pageStack.pop()
         }
         return pageStack.push(component, props || {})
@@ -1054,8 +1055,8 @@ Kirigami.ApplicationWindow {
         Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
         onClicked: {
             const register = root.pageStack.currentItem as RegisterPage
-            const reserves = root.pageStack.currentItem as FundsPage
-            root.openChooser(register?.account ?? reserves?.account ?? "")
+            const fund = root.pageStack.currentItem as FundDetail
+            root.openChooser(register?.account ?? fund?.account ?? "")
         }
     }
 
