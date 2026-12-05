@@ -15,6 +15,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 const IMPORT_ID: &str = "import-id";
 const IMPORT_TARGET: &str = "import-target";
 const SIMPLEFIN_FEED: &str = "simplefin-feed";
+const SIMPLEFIN_TARGET_FEED: &str = "simplefin-target-feed";
 
 /// Record the target separately from the public import ID so another posting
 /// in the transaction cannot make the same ID a duplicate in a second account.
@@ -31,12 +32,19 @@ pub struct SimplefinFeed {
 }
 
 impl SimplefinFeed {
-    pub fn tag(&self) -> Tag {
-        (SIMPLEFIN_FEED.into(), self.key.clone())
+    pub fn tag(&self, target: &str) -> Tag {
+        (
+            SIMPLEFIN_TARGET_FEED.into(),
+            format!("{}/{}", encode_id(target), self.key),
+        )
     }
 
-    pub fn matches(&self, tx: &Transaction) -> bool {
-        tx.tag(SIMPLEFIN_FEED)
+    pub fn matches(&self, tx: &Transaction, target_prefix: &str) -> bool {
+        tx.tags
+            .iter()
+            .filter(|(name, _)| name == SIMPLEFIN_TARGET_FEED)
+            .find_map(|(_, value)| value.strip_prefix(target_prefix))
+            .or_else(|| tx.tag(SIMPLEFIN_FEED))
             .map_or(self.accept_legacy, |key| key == self.key)
     }
 }
@@ -128,13 +136,10 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
     let target_prefix = format!("{}/", encode_id(target));
     let source_prefix = format!("{}:", source.name());
     let mut ids = HashSet::new();
-    let mut eligible: HashMap<&Money, BTreeMap<NaiveDate, Vec<u64>>> = HashMap::new();
+    let mut eligible: HashMap<Money, BTreeMap<NaiveDate, Vec<u64>>> = HashMap::new();
     for tx in transactions {
-        // Match cash that hit this feed account, including postings to its
-        // funds/reserves. Skip moves that stay inside those accounts only.
-        let target_amounts = match cash_effect_amounts(chart, tx, &account.account, commodity) {
-            Some(amounts) if !amounts.is_empty() => amounts,
-            _ => continue,
+        let Some(amount) = cash_effect(chart, tx, &account.account, commodity) else {
+            continue;
         };
         let scoped: HashSet<_> = tx
             .tags
@@ -142,27 +147,26 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
             .filter(|(key, _)| key == IMPORT_TARGET)
             .filter_map(|(_, value)| value.split_once('/').map(|(_, id)| id))
             .collect();
-        if simplefin_feed.is_none_or(|feed| feed.matches(tx)) {
-            for (key, value) in &tx.tags {
-                if key == IMPORT_TARGET {
-                    if let Some(id) = value.strip_prefix(&target_prefix) {
-                        ids.insert(id.to_owned());
-                    }
-                } else if key == IMPORT_ID && !scoped.contains(value.as_str()) {
-                    ids.insert(value.clone());
+        let same_feed = simplefin_feed.is_none_or(|feed| feed.matches(tx, &target_prefix));
+        let mut imported = false;
+        for (key, value) in &tx.tags {
+            let id = if key == IMPORT_TARGET {
+                value.strip_prefix(&target_prefix)
+            } else if key == IMPORT_ID && !scoped.contains(value.as_str()) {
+                Some(value.as_str())
+            } else {
+                None
+            };
+            if let Some(id) = id {
+                imported |= id.starts_with(&source_prefix);
+                if same_feed {
+                    ids.insert(id.to_owned());
                 }
             }
         }
-        if tx
-            .tags
-            .iter()
-            .any(|(key, value)| key == IMPORT_ID && value.starts_with(&source_prefix))
-        {
-            continue;
-        }
-        for money in target_amounts {
+        if !imported {
             eligible
-                .entry(money)
+                .entry(amount)
                 .or_default()
                 .entry(tx.date)
                 .or_default()
@@ -252,15 +256,14 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
         .collect()
 }
 
-/// Amounts posted under `target`'s physical home that also leave that home.
 /// Pure fund/reserve reallocations have no bank-feed cash effect.
-fn cash_effect_amounts<'a>(
+fn cash_effect(
     chart: &Chart,
-    tx: &'a Transaction,
+    tx: &Transaction,
     target: &AccountName,
     commodity: &str,
-) -> Option<HashSet<&'a Money>> {
-    let mut amounts = HashSet::new();
+) -> Option<Money> {
+    let mut total = None;
     let mut external = false;
     for p in &tx.postings {
         if p.kind != PostingKind::Real || p.amount.commodity != commodity {
@@ -268,10 +271,11 @@ fn cash_effect_amounts<'a>(
         }
         match chart.physical_home(p.account.as_str()) {
             Some(home) if &home == target => {
-                amounts.insert(&p.amount.money);
+                let amount = &p.amount.money;
+                total = Some(total.map_or_else(|| amount.clone(), |sum| sum + amount));
             }
             _ => external = true,
         }
     }
-    external.then_some(amounts)
+    total.filter(|_| external)
 }

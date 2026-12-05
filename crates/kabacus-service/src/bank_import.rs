@@ -376,7 +376,7 @@ pub(crate) fn apply_statement(
                     comment: String::new(),
                     tags: core::import_tags(target, &row.import_id)
                         .into_iter()
-                        .chain(simplefin_feed.map(SimplefinFeed::tag))
+                        .chain(simplefin_feed.map(|feed| feed.tag(target)))
                         .collect(),
                     postings: tx
                         .postings
@@ -400,7 +400,7 @@ pub(crate) fn apply_statement(
                 let index = wc.find(id).ok_or_else(|| Error::NotFound(id.to_string()))?;
                 let mut tx = wc.tx(index).clone();
                 tx.tags.extend(core::import_tags(target, &row.import_id));
-                tx.tags.extend(simplefin_feed.map(SimplefinFeed::tag));
+                tx.tags.extend(simplefin_feed.map(|feed| feed.tag(target)));
                 tx.status = Status::Cleared;
                 wc.replace(index, tx)?;
                 ("matched", Some(id))
