@@ -11,6 +11,18 @@ use cxx_qt_lib::{QQmlApplicationEngine, QString, QUrl};
 extern crate kabacus_kde;
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--panel") {
+        cxx_qt::init_crate!(kabacus_kde);
+        kabacus_kde::logging::init();
+        let mut app = kabacus_kde::translation::application();
+        kabacus_kde::translation::init();
+        kabacus_kde::translation::serve_panel();
+        if let Some(app) = app.as_mut() {
+            app.exec();
+        }
+        return;
+    }
+
     if std::env::args().nth(1).as_deref() == Some("cli") {
         let cli = if cfg!(windows) {
             "kabacus-cli.exe"

@@ -54,7 +54,7 @@ msgstr "أغلق"
 msgid "Import transactions"
 msgstr "استيراد المعاملات"
 
-#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Accounts"
 msgstr "الحسابات"
@@ -94,16 +94,6 @@ msgstr "استيراد كشف حساب بنكي..."
 msgid "All transactions"
 msgstr "كل العمليات"
 
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add transaction"
-msgstr "أضف عملية"
-
-#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Fix"
-msgstr "أصلح"
-
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/LoansPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Not signed in"
@@ -113,6 +103,16 @@ msgstr "لم تُسجّل الدخول"
 #, kde-format
 msgid "Can't reach kabacus-server"
 msgstr "تعذّر الوصول إلى kabacus-server"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add transaction"
+msgstr "أضف عملية"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Fix"
+msgstr "أصلح"
 
 #: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -211,7 +211,7 @@ msgstr "تحويل"
 msgid "Between two bank accounts"
 msgstr "بين حسابين مصرفيين"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "ادّخر جانبًا"
@@ -413,7 +413,7 @@ msgstr "تم تخصيص %1 من %2 للفاتورة"
 msgid "%1 set aside"
 msgstr "%1 جانبا"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml
 #, kde-format
 msgctxt "%1 is a fund"
 msgid "Set aside for %1"
@@ -469,50 +469,40 @@ msgstr "احفظ"
 msgid "Review"
 msgstr "راجِع"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgid "Can't load cards"
-msgstr "تعذّر تحميل البطاقات"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "No credit cards"
-msgstr "لا بطاقات ائتمان"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Record purchase"
 msgstr "سجّل شراءً"
 
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Pay card"
 msgstr "سدّد البطاقة"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
 msgctxt "what a card owes"
 msgid "Owes"
 msgstr "المستحق"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
 msgctxt "a card's reserve"
 msgid "Reserve"
 msgstr "الاحتياطي"
 
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Still to reserve"
 msgstr "ما زال للاحتياط"
 
-#: crates/kabacus-kde/qml/CardsPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/ReportsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
 msgctxt "%1 is a label, %2 an amount"
 msgid "%1 %2"
 msgstr "%1 %2"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
 msgid "%1 transaction moves the card without moving its reserve."
 msgid_plural "%1 transactions move the card without moving its reserve."
@@ -523,32 +513,42 @@ msgstr[3] "%1 عمليات تحرّك البطاقة دون أن تحرّك اح
 msgstr[4] "%1 عملية تحرّك البطاقة دون أن تحرّك احتياطيها."
 msgstr[5] "%1 عملية تحرّك البطاقة دون أن تحرّك احتياطيها."
 
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add all reserve lines"
 msgstr "أضف كل أسطر الاحتياطي"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
 msgctxt "%1 is a transaction"
 msgid "%1 unreserved"
 msgstr "%1 بلا احتياطي"
 
-#: crates/kabacus-kde/qml/CardsPage.qml
+#: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
 msgctxt "%1 is an amount"
 msgid "Missing reserve %1"
 msgstr "احتياطي ناقص %1"
 
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add reserve lines"
 msgstr "أضف أسطر الاحتياطي"
 
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "What the reserve holds"
 msgstr "مما يتكوّن الاحتياطي"
+
+#: crates/kabacus-kde/qml/CardsPage.qml
+#, kde-format
+msgid "Can't load cards"
+msgstr "تعذّر تحميل البطاقات"
+
+#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No credit cards"
+msgstr "لا بطاقات ائتمان"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -567,17 +567,50 @@ msgctxt "%1 is a screen, %2 the problem"
 msgid "Couldn't update %1: %2"
 msgstr "تعذّر تحديث %1: %2"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money out of a fund"
 msgid "Release"
 msgstr "حرّر"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money between funds"
 msgid "Move"
 msgstr "انقل"
+
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "in the bank"
+msgstr "في المصرف"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "free money"
+msgid "Free"
+msgstr "حرّ"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set Aside for Credit Card Payments"
+msgstr "مبالغ مخصصة لسداد بطاقات الائتمان"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "%1 is a card"
+msgid "%1 reserve"
+msgstr "احتياطي %1"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgid "Covers the card"
+msgstr "يغطّي البطاقة"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
+#, kde-format
+msgctxt "%1 is an amount"
+msgid "%1 still to reserve"
+msgstr "ما زال %1 للاحتياط"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -588,39 +621,6 @@ msgstr "تعذّر تحميل الاحتياطيات"
 #, kde-format
 msgid "No bank accounts with reserves yet"
 msgstr "لا حسابات مصرفية فيها احتياطيات بعد"
-
-#: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "in the bank"
-msgstr "في المصرف"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "حرّ"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Set Aside for Credit Card Payments"
-msgstr "مبالغ مخصصة لسداد بطاقات الائتمان"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a card"
-msgid "%1 reserve"
-msgstr "احتياطي %1"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgid "Covers the card"
-msgstr "يغطّي البطاقة"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml
-#, kde-format
-msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "ما زال %1 للاحتياط"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
@@ -671,7 +671,7 @@ msgctxt "destination: credit cards"
 msgid "Credit"
 msgstr "الائتمان"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/PeoplePage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "People"
 msgstr "الأشخاص"
@@ -680,6 +680,11 @@ msgstr "الأشخاص"
 #, kde-format
 msgid "Reports"
 msgstr "التقارير"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Transactions to import (%1)"
+msgstr "المعاملات المطلوب استيرادها (%1)"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -915,11 +920,6 @@ msgstr "اختبر الاتصال"
 msgid "Switch Books…"
 msgstr "تبديل الدفاتر…"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Transactions to import (%1)"
-msgstr "المعاملات المطلوب استيرادها (%1)"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
 msgid "Can't load Cash on Hand"
@@ -1056,12 +1056,6 @@ msgstr "الإنفاق"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
-msgctxt "@action split a cost with someone"
-msgid "Split"
-msgstr "قسّم"
-
-#: crates/kabacus-kde/qml/PeoplePage.qml
-#, kde-format
 msgid "Can't load people"
 msgstr "تعذّر تحميل الأشخاص"
 
@@ -1069,6 +1063,12 @@ msgstr "تعذّر تحميل الأشخاص"
 #, kde-format
 msgid "Nobody owes or is owed anything"
 msgstr "لا أحد مدين ولا أحد دائن"
+
+#: crates/kabacus-kde/qml/PeoplePage.qml
+#, kde-format
+msgctxt "@action split a cost with someone"
+msgid "Split"
+msgstr "قسّم"
 
 #: crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format

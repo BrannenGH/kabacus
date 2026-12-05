@@ -54,7 +54,7 @@ msgstr "Aizvērt"
 msgid "Import transactions"
 msgstr "Importēt darījumus"
 
-#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Accounts"
 msgstr "Konti"
@@ -94,16 +94,6 @@ msgstr "Importēt bankas izrakstu…"
 msgid "All transactions"
 msgstr "Visi darījumi"
 
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add transaction"
-msgstr "Pievienot darījumu"
-
-#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Fix"
-msgstr "Salabot"
-
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/LoansPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Not signed in"
@@ -113,6 +103,16 @@ msgstr "Nav pieteicies"
 #, kde-format
 msgid "Can't reach kabacus-server"
 msgstr "Nevar sazināties ar kabacus-server"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add transaction"
+msgstr "Pievienot darījumu"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Fix"
+msgstr "Salabot"
 
 #: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -211,7 +211,7 @@ msgstr "Pārskaitījums"
 msgid "Between two bank accounts"
 msgstr "Starp diviem bankas kontiem"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "Atlikt"
@@ -413,7 +413,7 @@ msgstr "%1 no %2 atvēlēts rēķinam"
 msgid "%1 set aside"
 msgstr "%1 atlikts malā"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml
 #, kde-format
 msgctxt "%1 is a fund"
 msgid "Set aside for %1"
@@ -469,6 +469,74 @@ msgstr "Saglabāt"
 msgid "Review"
 msgstr "Pārskatīt"
 
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Record purchase"
+msgstr "Reģistrēt pirkumu"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Pay card"
+msgstr "Apmaksāt karti"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "what a card owes"
+msgid "Owes"
+msgstr "Parāds"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "a card's reserve"
+msgid "Reserve"
+msgstr "Rezerve"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Still to reserve"
+msgstr "Vēl jārezervē"
+
+#: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
+#, kde-format
+msgctxt "%1 is a label, %2 an amount"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgid "%1 transaction moves the card without moving its reserve."
+msgid_plural "%1 transactions move the card without moving its reserve."
+msgstr[0] "%1 darījums maina karti, nemainot tās rezervi."
+msgstr[1] "%1 darījumi maina karti, nemainot tās rezervi."
+msgstr[2] "%1 darījumu maina karti, nemainot tās rezervi."
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add all reserve lines"
+msgstr "Pievienot visas rezerves rindas"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "%1 is a transaction"
+msgid "%1 unreserved"
+msgstr "%1 bez rezerves"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "%1 is an amount"
+msgid "Missing reserve %1"
+msgstr "Trūkst rezerves %1"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add reserve lines"
+msgstr "Pievienot rezerves rindas"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "What the reserve holds"
+msgstr "No kā sastāv rezerve"
+
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
 msgid "Can't load cards"
@@ -478,74 +546,6 @@ msgstr "Nevar ielādēt kartes"
 #, kde-format
 msgid "No credit cards"
 msgstr "Nav kredītkaršu"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Record purchase"
-msgstr "Reģistrēt pirkumu"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Pay card"
-msgstr "Apmaksāt karti"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "what a card owes"
-msgid "Owes"
-msgstr "Parāds"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "Rezerve"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Still to reserve"
-msgstr "Vēl jārezervē"
-
-#: crates/kabacus-kde/qml/CardsPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "%1 is a label, %2 an amount"
-msgid "%1 %2"
-msgstr "%1 %2"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "%1 darījums maina karti, nemainot tās rezervi."
-msgstr[1] "%1 darījumi maina karti, nemainot tās rezervi."
-msgstr[2] "%1 darījumu maina karti, nemainot tās rezervi."
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add all reserve lines"
-msgstr "Pievienot visas rezerves rindas"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "%1 is a transaction"
-msgid "%1 unreserved"
-msgstr "%1 bez rezerves"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "%1 is an amount"
-msgid "Missing reserve %1"
-msgstr "Trūkst rezerves %1"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add reserve lines"
-msgstr "Pievienot rezerves rindas"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "No kā sastāv rezerve"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -564,17 +564,50 @@ msgctxt "%1 is a screen, %2 the problem"
 msgid "Couldn't update %1: %2"
 msgstr "Neizdevās atjaunināt “%1”: %2"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money out of a fund"
 msgid "Release"
 msgstr "Atbrīvot"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money between funds"
 msgid "Move"
 msgstr "Pārvietot"
+
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "in the bank"
+msgstr "bankā"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "free money"
+msgid "Free"
+msgstr "Brīvs"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set Aside for Credit Card Payments"
+msgstr "Atlikts kredītkaršu maksājumiem"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "%1 is a card"
+msgid "%1 reserve"
+msgstr "%1 rezerve"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgid "Covers the card"
+msgstr "Sedz karti"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
+#, kde-format
+msgctxt "%1 is an amount"
+msgid "%1 still to reserve"
+msgstr "Vēl jārezervē %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -585,39 +618,6 @@ msgstr "Nevar ielādēt rezerves"
 #, kde-format
 msgid "No bank accounts with reserves yet"
 msgstr "Vēl nav bankas kontu ar rezervēm"
-
-#: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "in the bank"
-msgstr "bankā"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "Brīvs"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Set Aside for Credit Card Payments"
-msgstr "Atlikts kredītkaršu maksājumiem"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a card"
-msgid "%1 reserve"
-msgstr "%1 rezerve"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgid "Covers the card"
-msgstr "Sedz karti"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml
-#, kde-format
-msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "Vēl jārezervē %1"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
@@ -668,7 +668,7 @@ msgctxt "destination: credit cards"
 msgid "Credit"
 msgstr "Kredīts"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/PeoplePage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "People"
 msgstr "Personas"
@@ -677,6 +677,11 @@ msgstr "Personas"
 #, kde-format
 msgid "Reports"
 msgstr "Atskaites"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Transactions to import (%1)"
+msgstr "Importējamie darījumi (%1)"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -912,11 +917,6 @@ msgstr "Pārbaudīt savienojumu"
 msgid "Switch Books…"
 msgstr "Pārslēgt grāmatas…"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Transactions to import (%1)"
-msgstr "Importējamie darījumi (%1)"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
 msgid "Can't load Cash on Hand"
@@ -1053,12 +1053,6 @@ msgstr "Izdevumi"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
-msgctxt "@action split a cost with someone"
-msgid "Split"
-msgstr "Sadalīt"
-
-#: crates/kabacus-kde/qml/PeoplePage.qml
-#, kde-format
 msgid "Can't load people"
 msgstr "Nevar ielādēt personas"
 
@@ -1066,6 +1060,12 @@ msgstr "Nevar ielādēt personas"
 #, kde-format
 msgid "Nobody owes or is owed anything"
 msgstr "Neviens nav nevienam neko parādā"
+
+#: crates/kabacus-kde/qml/PeoplePage.qml
+#, kde-format
+msgctxt "@action split a cost with someone"
+msgid "Split"
+msgstr "Sadalīt"
 
 #: crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format

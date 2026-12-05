@@ -54,7 +54,7 @@ msgstr "Zatvori"
 msgid "Import transactions"
 msgstr "Uvezi transakcije"
 
-#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Accounts"
 msgstr "Računi"
@@ -94,16 +94,6 @@ msgstr "Uvezite bankovni izvod…"
 msgid "All transactions"
 msgstr "Sve transakcije"
 
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add transaction"
-msgstr "Dodaj transakciju"
-
-#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Fix"
-msgstr "Popravi"
-
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/LoansPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Not signed in"
@@ -113,6 +103,16 @@ msgstr "Niste prijavljeni"
 #, kde-format
 msgid "Can't reach kabacus-server"
 msgstr "Ne mogu se povezati sa kabacus-server"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add transaction"
+msgstr "Dodaj transakciju"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Fix"
+msgstr "Popravi"
 
 #: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -211,7 +211,7 @@ msgstr "Prenos"
 msgid "Between two bank accounts"
 msgstr "Između dva bankovna računa"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "Odvoji"
@@ -413,7 +413,7 @@ msgstr "%1 od %2 izdvojeno za račun"
 msgid "%1 set aside"
 msgstr "%1 odloženo"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml
 #, kde-format
 msgctxt "%1 is a fund"
 msgid "Set aside for %1"
@@ -469,6 +469,74 @@ msgstr "Sačuvaj"
 msgid "Review"
 msgstr "Pregledaj"
 
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Record purchase"
+msgstr "Zabilježi kupovinu"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Pay card"
+msgstr "Plati karticu"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "what a card owes"
+msgid "Owes"
+msgstr "Duguje"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "a card's reserve"
+msgid "Reserve"
+msgstr "Rezerva"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Still to reserve"
+msgstr "Još za rezervisanje"
+
+#: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
+#, kde-format
+msgctxt "%1 is a label, %2 an amount"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgid "%1 transaction moves the card without moving its reserve."
+msgid_plural "%1 transactions move the card without moving its reserve."
+msgstr[0] "%1 transakcija mijenja karticu bez mijenjanja njene rezerve."
+msgstr[1] "%1 transakcije mijenjaju karticu bez mijenjanja njene rezerve."
+msgstr[2] "%1 transakcija mijenja karticu bez mijenjanja njene rezerve."
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add all reserve lines"
+msgstr "Dodaj sve redove rezerve"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "%1 is a transaction"
+msgid "%1 unreserved"
+msgstr "%1 bez rezerve"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "%1 is an amount"
+msgid "Missing reserve %1"
+msgstr "Nedostaje rezerva %1"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add reserve lines"
+msgstr "Dodaj redove rezerve"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "What the reserve holds"
+msgstr "Od čega se sastoji rezerva"
+
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
 msgid "Can't load cards"
@@ -478,74 +546,6 @@ msgstr "Ne mogu učitati kartice"
 #, kde-format
 msgid "No credit cards"
 msgstr "Nema kreditnih kartica"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Record purchase"
-msgstr "Zabilježi kupovinu"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Pay card"
-msgstr "Plati karticu"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "what a card owes"
-msgid "Owes"
-msgstr "Duguje"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "Rezerva"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Still to reserve"
-msgstr "Još za rezervisanje"
-
-#: crates/kabacus-kde/qml/CardsPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "%1 is a label, %2 an amount"
-msgid "%1 %2"
-msgstr "%1 %2"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "%1 transakcija mijenja karticu bez mijenjanja njene rezerve."
-msgstr[1] "%1 transakcije mijenjaju karticu bez mijenjanja njene rezerve."
-msgstr[2] "%1 transakcija mijenja karticu bez mijenjanja njene rezerve."
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add all reserve lines"
-msgstr "Dodaj sve redove rezerve"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "%1 is a transaction"
-msgid "%1 unreserved"
-msgstr "%1 bez rezerve"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "%1 is an amount"
-msgid "Missing reserve %1"
-msgstr "Nedostaje rezerva %1"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add reserve lines"
-msgstr "Dodaj redove rezerve"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "Od čega se sastoji rezerva"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -564,17 +564,50 @@ msgctxt "%1 is a screen, %2 the problem"
 msgid "Couldn't update %1: %2"
 msgstr "Ne mogu ažurirati „%1“: %2"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money out of a fund"
 msgid "Release"
 msgstr "Oslobodi"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money between funds"
 msgid "Move"
 msgstr "Premjesti"
+
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "in the bank"
+msgstr "u banci"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "free money"
+msgid "Free"
+msgstr "Slobodno"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set Aside for Credit Card Payments"
+msgstr "Odvojeno za plaćanja kreditnih kartica"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "%1 is a card"
+msgid "%1 reserve"
+msgstr "Rezerva za %1"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgid "Covers the card"
+msgstr "Pokriva karticu"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
+#, kde-format
+msgctxt "%1 is an amount"
+msgid "%1 still to reserve"
+msgstr "Još %1 za rezervisanje"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -585,39 +618,6 @@ msgstr "Ne mogu učitati rezerve"
 #, kde-format
 msgid "No bank accounts with reserves yet"
 msgstr "Još nema bankovnih računa s rezervama"
-
-#: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "in the bank"
-msgstr "u banci"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "Slobodno"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Set Aside for Credit Card Payments"
-msgstr "Odvojeno za plaćanja kreditnih kartica"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a card"
-msgid "%1 reserve"
-msgstr "Rezerva za %1"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgid "Covers the card"
-msgstr "Pokriva karticu"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml
-#, kde-format
-msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "Još %1 za rezervisanje"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
@@ -668,7 +668,7 @@ msgctxt "destination: credit cards"
 msgid "Credit"
 msgstr "Kredit"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/PeoplePage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "People"
 msgstr "Osobe"
@@ -677,6 +677,11 @@ msgstr "Osobe"
 #, kde-format
 msgid "Reports"
 msgstr "Izvještaji"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Transactions to import (%1)"
+msgstr "Transakcije za uvoz (%1)"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -912,11 +917,6 @@ msgstr "Isprobaj vezu"
 msgid "Switch Books…"
 msgstr "Promijeni knjige…"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Transactions to import (%1)"
-msgstr "Transakcije za uvoz (%1)"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
 msgid "Can't load Cash on Hand"
@@ -1053,12 +1053,6 @@ msgstr "Potrošnja"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
-msgctxt "@action split a cost with someone"
-msgid "Split"
-msgstr "Podijeli"
-
-#: crates/kabacus-kde/qml/PeoplePage.qml
-#, kde-format
 msgid "Can't load people"
 msgstr "Ne mogu učitati osobe"
 
@@ -1066,6 +1060,12 @@ msgstr "Ne mogu učitati osobe"
 #, kde-format
 msgid "Nobody owes or is owed anything"
 msgstr "Niko nikome ništa ne duguje"
+
+#: crates/kabacus-kde/qml/PeoplePage.qml
+#, kde-format
+msgctxt "@action split a cost with someone"
+msgid "Split"
+msgstr "Podijeli"
 
 #: crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format

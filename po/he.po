@@ -54,7 +54,7 @@ msgstr "סגירה"
 msgid "Import transactions"
 msgstr "ייבוא עסקאות"
 
-#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AccountSetupPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Accounts"
 msgstr "חשבונות"
@@ -94,16 +94,6 @@ msgstr "ייבוא דף חשבון בנק..."
 msgid "All transactions"
 msgstr "כל העסקאות"
 
-#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add transaction"
-msgstr "הוספת עסקה"
-
-#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Fix"
-msgstr "תיקון"
-
 #: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/LoansPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Not signed in"
@@ -113,6 +103,16 @@ msgstr "לא מחובר"
 #, kde-format
 msgid "Can't reach kabacus-server"
 msgstr "אין גישה ל־kabacus-server"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add transaction"
+msgstr "הוספת עסקה"
+
+#: crates/kabacus-kde/qml/AccountsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Fix"
+msgstr "תיקון"
 
 #: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -211,7 +211,7 @@ msgstr "העברה"
 msgid "Between two bank accounts"
 msgstr "בין שני חשבונות בנק"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set aside"
 msgstr "הפרשה"
@@ -413,7 +413,7 @@ msgstr "%1 מתוך %2 הוקצה עבור החשבון"
 msgid "%1 set aside"
 msgstr "%1 הנח בצד"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/FundDetail.qml
 #, kde-format
 msgctxt "%1 is a fund"
 msgid "Set aside for %1"
@@ -469,6 +469,75 @@ msgstr "שמירה"
 msgid "Review"
 msgstr "בדיקה"
 
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Record purchase"
+msgstr "רישום קנייה"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Pay card"
+msgstr "תשלום הכרטיס"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "what a card owes"
+msgid "Owes"
+msgstr "חוב"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "a card's reserve"
+msgid "Reserve"
+msgstr "רזרבה"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Still to reserve"
+msgstr "נותר להפריש"
+
+#: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
+#, kde-format
+msgctxt "%1 is a label, %2 an amount"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgid "%1 transaction moves the card without moving its reserve."
+msgid_plural "%1 transactions move the card without moving its reserve."
+msgstr[0] "%1 עסקה מזיזה את הכרטיס בלי להזיז את הרזרבה שלו."
+msgstr[1] "%1 עסקאות מזיזות את הכרטיס בלי להזיז את הרזרבה שלו."
+msgstr[2] "%1 עסקאות מזיזות את הכרטיס בלי להזיז את הרזרבה שלו."
+msgstr[3] "%1 עסקאות מזיזות את הכרטיס בלי להזיז את הרזרבה שלו."
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add all reserve lines"
+msgstr "הוספת כל שורות הרזרבה"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "%1 is a transaction"
+msgid "%1 unreserved"
+msgstr "%1 ללא רזרבה"
+
+#: crates/kabacus-kde/qml/CardDetail.qml
+#, kde-format
+msgctxt "%1 is an amount"
+msgid "Missing reserve %1"
+msgstr "חסרה רזרבה של %1"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Add reserve lines"
+msgstr "הוספת שורות רזרבה"
+
+#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "What the reserve holds"
+msgstr "ממה מורכבת הרזרבה"
+
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
 msgid "Can't load cards"
@@ -478,75 +547,6 @@ msgstr "אי אפשר לטעון את הכרטיסים"
 #, kde-format
 msgid "No credit cards"
 msgstr "אין כרטיסי אשראי"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Record purchase"
-msgstr "רישום קנייה"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Pay card"
-msgstr "תשלום הכרטיס"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "what a card owes"
-msgid "Owes"
-msgstr "חוב"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "רזרבה"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Still to reserve"
-msgstr "נותר להפריש"
-
-#: crates/kabacus-kde/qml/CardsPage.qml crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "%1 is a label, %2 an amount"
-msgid "%1 %2"
-msgstr "%1 %2"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "%1 עסקה מזיזה את הכרטיס בלי להזיז את הרזרבה שלו."
-msgstr[1] "%1 עסקאות מזיזות את הכרטיס בלי להזיז את הרזרבה שלו."
-msgstr[2] "%1 עסקאות מזיזות את הכרטיס בלי להזיז את הרזרבה שלו."
-msgstr[3] "%1 עסקאות מזיזות את הכרטיס בלי להזיז את הרזרבה שלו."
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add all reserve lines"
-msgstr "הוספת כל שורות הרזרבה"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "%1 is a transaction"
-msgid "%1 unreserved"
-msgstr "%1 ללא רזרבה"
-
-#: crates/kabacus-kde/qml/CardsPage.qml
-#, kde-format
-msgctxt "%1 is an amount"
-msgid "Missing reserve %1"
-msgstr "חסרה רזרבה של %1"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Add reserve lines"
-msgstr "הוספת שורות רזרבה"
-
-#: crates/kabacus-kde/qml/CardsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "ממה מורכבת הרזרבה"
 
 #: crates/kabacus-kde/qml/CommitPage.qml
 #, kde-format
@@ -565,17 +565,50 @@ msgctxt "%1 is a screen, %2 the problem"
 msgid "Couldn't update %1: %2"
 msgstr "אי אפשר לעדכן את %1: %2"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money out of a fund"
 msgid "Release"
 msgstr "שחרור"
 
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/TransactionForm.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "@action money between funds"
 msgid "Move"
 msgstr "העברה"
+
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "in the bank"
+msgstr "בבנק"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "free money"
+msgid "Free"
+msgstr "פנוי"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set Aside for Credit Card Payments"
+msgstr "כסף שהוקצה לתשלומי כרטיסי אשראי"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgctxt "%1 is a card"
+msgid "%1 reserve"
+msgstr "הרזרבה של %1"
+
+#: crates/kabacus-kde/qml/FundDetail.qml
+#, kde-format
+msgid "Covers the card"
+msgstr "מכסה את הכרטיס"
+
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
+#, kde-format
+msgctxt "%1 is an amount"
+msgid "%1 still to reserve"
+msgstr "נותרו %1 להפרשה"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
@@ -586,39 +619,6 @@ msgstr "לא ניתן לטעון את הרזרבות"
 #, kde-format
 msgid "No bank accounts with reserves yet"
 msgstr "עדיין אין חשבונות בנק עם רזרבות"
-
-#: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "in the bank"
-msgstr "בבנק"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "פנוי"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Set Aside for Credit Card Payments"
-msgstr "כסף שהוקצה לתשלומי כרטיסי אשראי"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgctxt "%1 is a card"
-msgid "%1 reserve"
-msgstr "הרזרבה של %1"
-
-#: crates/kabacus-kde/qml/FundsPage.qml
-#, kde-format
-msgid "Covers the card"
-msgstr "מכסה את הכרטיס"
-
-#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml
-#, kde-format
-msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "נותרו %1 להפרשה"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
@@ -669,7 +669,7 @@ msgctxt "destination: credit cards"
 msgid "Credit"
 msgstr "אשראי"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/PeoplePage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "People"
 msgstr "אנשים"
@@ -678,6 +678,11 @@ msgstr "אנשים"
 #, kde-format
 msgid "Reports"
 msgstr "דוחות"
+
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Transactions to import (%1)"
+msgstr "עסקאות לייבוא (%1)"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -913,11 +918,6 @@ msgstr "בדיקת החיבור"
 msgid "Switch Books…"
 msgstr "החלפת ספרים…"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Transactions to import (%1)"
-msgstr "עסקאות לייבוא (%1)"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
 msgid "Can't load Cash on Hand"
@@ -1054,12 +1054,6 @@ msgstr "הוצאות"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
-msgctxt "@action split a cost with someone"
-msgid "Split"
-msgstr "חלוקה"
-
-#: crates/kabacus-kde/qml/PeoplePage.qml
-#, kde-format
 msgid "Can't load people"
 msgstr "אי אפשר לטעון את האנשים"
 
@@ -1067,6 +1061,12 @@ msgstr "אי אפשר לטעון את האנשים"
 #, kde-format
 msgid "Nobody owes or is owed anything"
 msgstr "אף אחד לא חייב ולא חייבים לאף אחד"
+
+#: crates/kabacus-kde/qml/PeoplePage.qml
+#, kde-format
+msgctxt "@action split a cost with someone"
+msgid "Split"
+msgstr "חלוקה"
 
 #: crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format

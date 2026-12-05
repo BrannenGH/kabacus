@@ -190,6 +190,11 @@ pub mod qobject {
         #[cxx_name = "checkAmount"]
         fn check_amount(self: &Ledger, text: &QString, places: i32, positive: bool) -> QString;
 
+        /// A system notification. No-op when the session has no
+        /// notification service.
+        #[qinvokable]
+        fn notify(self: &Ledger, title: &QString, body: &QString);
+
         /// The connection settings as JSON, plus the default
         /// socket as `defaultSocket`.
         #[qinvokable]
@@ -734,6 +739,10 @@ impl qobject::Ledger {
     fn check_amount(&self, text: &QString, places: i32, positive: bool) -> QString {
         let places = u32::try_from(places).unwrap_or(0);
         QString::from(writes::amount_problem(&text.to_string(), places, positive).as_str())
+    }
+
+    fn notify(&self, title: &QString, body: &QString) {
+        crate::translation::notify(&title.to_string(), &body.to_string());
     }
 
     fn today(&self) -> QString {

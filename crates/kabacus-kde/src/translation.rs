@@ -27,6 +27,12 @@ mod ffi {
             count: i64,
             args: &[String],
         ) -> String;
+        fn kabacus_notify(title: &str, body: &str);
+        fn kabacus_serve_panel();
+    }
+
+    extern "Rust" {
+        fn kabacus_panel_snapshot() -> String;
     }
 }
 
@@ -70,6 +76,20 @@ pub fn init() {
 /// Before `engine` loads any QML.
 pub fn setup_qml(engine: std::pin::Pin<&mut QQmlApplicationEngine>) {
     ffi::kabacus_setup_qml(engine);
+}
+
+/// A freedesktop notification. Does nothing when the session has none.
+pub fn notify(title: &str, body: &str) {
+    ffi::kabacus_notify(title, body);
+}
+
+/// The panel helper: serves the same snapshot after the window closes.
+pub fn serve_panel() {
+    ffi::kabacus_serve_panel();
+}
+
+fn kabacus_panel_snapshot() -> String {
+    crate::panel::snapshot_json()
 }
 
 /// Application with platform menu support.

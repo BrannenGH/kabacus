@@ -71,28 +71,6 @@ export function isReserveAccount(account) {
   return account.kind === "pre-allocation" || account.kind === "debt-reserve";
 }
 
-export function AccountList({ data, selected, onSelect }) {
-  const groups = [["money", "Bank & cash"], ["revolving-debt", "Credit"], ["term-liability", "Loans"], ["receivable", "People"], ["payable", "People"], ["expense", "Spending"], ["income", "Income"], ["non-liquid", "Investments"], ["unclassified", "Other"]];
-  const neutral = account => account.kind === "income" || account.account.startsWith("equity:");
-  const balances = account => account.balance_inclusive || account.balances || [];
-  const amount = account => balances(account).map(b => neutral(account) && b.exact.startsWith("-") ? b.formatted.replace(/^-/, "") : b.formatted).join(" / ");
-  return <div className="account-sidebar">
-    <button className={`panel all-transactions${selected === "" ? " selected" : ""}`} aria-current={selected === "" || undefined} onClick={() => onSelect("")}>
-      {t("All transactions")}<Icon name="Forward" />
-    </button>
-    <div className="account-list panel" aria-label={t("Accounts")}>
-      {groups.map(([kind, label]) => {
-        const accounts = data.accounts.filter((a) => !isReserveAccount(a) && (a.account.startsWith("equity:") ? "unclassified" : a.kind) === kind);
-        if (!accounts.length) return null;
-        return <section key={kind}><h2>{t(label)}</h2>{accounts.map((a) =>
-          <button key={a.account} className={selected === a.account ? "selected" : ""} onClick={() => onSelect(a.account)}><span>{a.display_name || a.account}</span><span className={!neutral(a) && balances(a).some(b => b.exact.startsWith("-")) ? "amount negative" : "amount"}>{amount(a)}</span></button>
-        )}</section>;
-      })}
-    </div>
-  </div>;
-}
-
-
 export function BooksSheet({ book, onClose, onAction }) {
   return <Sheet id="books-title" className="books-sheet" title={t("Books")} close={t("Close")} onClose={onClose}>
     <div className="location"><strong>{book?.name || "Kabacus"}</strong><small>{book?.local ? t("On this computer") : location.host} · {book?.location || ""}</small></div>

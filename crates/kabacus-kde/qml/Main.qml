@@ -256,15 +256,21 @@ Kirigami.ApplicationWindow {
         current = name
     }
 
-    // An account's register beside the list (wide) or over it.
-    function showRegister(account, name) {
-        selectedAccount = account
+    // The detail beside the list (wide) or over it. A phone reserve keeps
+    // its own page under a fund's register.
+    function showDetail(component, props) {
         ledger.check()
-        const reserves = pageStack.currentItem as FundsPage
-        if (!narrow || !reserves?.account) {
+        // A phone reserve stays under the register opened from one of its funds.
+        const fund = pageStack.currentItem as FundDetail
+        if (!(narrow && fund && fund.stackRegister)) {
             while (pageStack.depth > 1) pageStack.pop()
         }
-        return pageStack.push(registerPage, { account: account, accountName: name })
+        return pageStack.push(component, props || {})
+    }
+
+    function showRegister(account, name) {
+        selectedAccount = account
+        return showDetail(registerPage, { account: account, accountName: name })
     }
 
     function findTransactions() {
@@ -296,6 +302,7 @@ Kirigami.ApplicationWindow {
         })
     }
 
+    property int importNotice: 0
     function loadBankStatus() {
         if (!canWrite) { bankStatus = null; return }
         bankStatusTicket = ledger.startRequest(JSON.stringify({method:"GET", path:"/simplefin/connection"}))
@@ -330,6 +337,10 @@ Kirigami.ApplicationWindow {
                 const response = JSON.parse(reply)
                 root.bankStatus = response.status === 200 ? response.body : null
                 if (!root.bankStatus?.connected) root.bankSyncProblem = ""
+                const waiting = root.bankStatus && typeof root.bankStatus.pending_count === "number" ? root.bankStatus.pending_count : 0
+                if (waiting > root.importNotice)
+                    root.ledger.notify("Kabacus", i18n("Transactions to import (%1)", waiting))
+                root.importNotice = waiting
             } else if (ticket === root.bankSyncTicket) {
                 root.bankSyncTicket = 0
                 const response = JSON.parse(reply)
@@ -525,7 +536,7 @@ Kirigami.ApplicationWindow {
             Kirigami.Action { text: root.labels.Overview; icon.name: "go-home"; checked: !root.settingsOpen && root.current === "Overview"; onTriggered: root.go("Overview") },
             Kirigami.Action { text: root.labels.Accounts; icon.name: "wallet-open"; checked: !root.settingsOpen && root.current === "Accounts"; onTriggered: root.go("Accounts") },
             Kirigami.Action { text: root.labels.Funds; icon.name: "folder-text"; checked: !root.settingsOpen && root.current === "Funds"; onTriggered: root.go("Funds") },
-            Kirigami.Action { text: root.labels.Cards; icon.name: "view-credit-card"; checked: !root.settingsOpen && root.current === "Cards"; onTriggered: root.go("Cards") },
+            Kirigami.Action { text: root.labels.Cards; icon.name: "view-financial-account-credit-card"; checked: !root.settingsOpen && root.current === "Cards"; onTriggered: root.go("Cards") },
             Kirigami.Action { text: root.labels.Loans; icon.name: "view-bank"; checked: !root.settingsOpen && root.current === "Loans"; onTriggered: root.go("Loans") },
             Kirigami.Action { text: root.labels.People; icon.name: "system-users"; checked: !root.settingsOpen && root.current === "People"; onTriggered: root.go("People") },
             Kirigami.Action { text: root.labels.Reports; icon.name: "office-chart-bar"; checked: !root.settingsOpen && root.current === "Reports"; onTriggered: root.go("Reports") },
@@ -606,7 +617,7 @@ Kirigami.ApplicationWindow {
                 Labs.MenuItem { text: root.labels.Accounts; icon.name: "wallet-open"; onTriggered: root.go("Accounts") }
                 Labs.MenuItem { text: root.labels.Funds; icon.name: "folder-text"; onTriggered: root.go("Funds") }
                 Labs.MenuItem { text: root.labels.Recurring; icon.name: "view-refresh"; onTriggered: root.go("Recurring") }
-                Labs.MenuItem { text: root.labels.Cards; icon.name: "view-credit-card"; onTriggered: root.go("Cards") }
+                Labs.MenuItem { text: root.labels.Cards; icon.name: "view-financial-account-credit-card"; onTriggered: root.go("Cards") }
                 Labs.MenuItem { text: root.labels.Loans; icon.name: "view-bank"; onTriggered: root.go("Loans") }
                 Labs.MenuItem { text: root.labels.People; icon.name: "system-users"; onTriggered: root.go("People") }
                 Labs.MenuItem { text: root.labels.Reports; icon.name: "office-chart-bar"; onTriggered: root.go("Reports") }
@@ -655,7 +666,7 @@ Kirigami.ApplicationWindow {
                 Controls.MenuItem { text: root.labels.Accounts; icon.name: "wallet-open"; onTriggered: root.go("Accounts") }
                 Controls.MenuItem { text: root.labels.Funds; icon.name: "folder-text"; onTriggered: root.go("Funds") }
                 Controls.MenuItem { text: root.labels.Recurring; icon.name: "view-refresh"; onTriggered: root.go("Recurring") }
-                Controls.MenuItem { text: root.labels.Cards; icon.name: "view-credit-card"; onTriggered: root.go("Cards") }
+                Controls.MenuItem { text: root.labels.Cards; icon.name: "view-financial-account-credit-card"; onTriggered: root.go("Cards") }
                 Controls.MenuItem { text: root.labels.Loans; icon.name: "view-bank"; onTriggered: root.go("Loans") }
                 Controls.MenuItem { text: root.labels.People; icon.name: "system-users"; onTriggered: root.go("People") }
                 Controls.MenuItem { text: root.labels.Reports; icon.name: "office-chart-bar"; onTriggered: root.go("Reports") }
@@ -776,7 +787,7 @@ Kirigami.ApplicationWindow {
             Kirigami.Action { text: root.labels.Overview; icon.name: "go-home"; checked: root.current === "Overview" && root.activePage?.objectName !== "register"; onTriggered: root.go("Overview") },
             Kirigami.Action { text: root.labels.Accounts; icon.name: "wallet-open"; checked: root.current === "Accounts" || root.activePage?.objectName === "register"; onTriggered: root.go("Accounts") },
             Kirigami.Action { text: root.labels.Funds; icon.name: "folder-text"; checked: root.current === "Funds"; onTriggered: root.go("Funds") },
-            Kirigami.Action { text: root.labels.Cards; icon.name: "view-credit-card"; checked: root.current === "Cards"; onTriggered: root.go("Cards") },
+            Kirigami.Action { text: root.labels.Cards; icon.name: "view-financial-account-credit-card"; checked: root.current === "Cards"; onTriggered: root.go("Cards") },
             Kirigami.Action {
                 text: i18nc("the other destinations", "More"); icon.name: "overflow-menu"
                 checked: ["More", "People", "Loans", "Reports", "Activity", "Recurring"].includes(root.current) && root.activePage?.objectName !== "register"
@@ -1044,8 +1055,8 @@ Kirigami.ApplicationWindow {
         Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
         onClicked: {
             const register = root.pageStack.currentItem as RegisterPage
-            const reserves = root.pageStack.currentItem as FundsPage
-            root.openChooser(register?.account ?? reserves?.account ?? "")
+            const fund = root.pageStack.currentItem as FundDetail
+            root.openChooser(register?.account ?? fund?.account ?? "")
         }
     }
 

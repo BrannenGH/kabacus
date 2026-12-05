@@ -9,6 +9,7 @@ pub mod auth;
 pub mod i18n;
 pub mod loads;
 pub mod model;
+pub mod panel;
 pub mod secrets;
 pub mod settings;
 pub mod views;
