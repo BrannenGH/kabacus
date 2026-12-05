@@ -84,6 +84,13 @@ Kirigami.ScrollablePage {
     readonly property list<Kirigami.Action> registerActions: [
         Kirigami.Action { text: i18n("Add transaction"); icon.name: "list-add"; displayHint: page.app.narrow ? Kirigami.DisplayHint.AlwaysHide : Kirigami.DisplayHint.KeepVisible; enabled: page.app.canWrite; onTriggered: page.app.openChooser(page.account) },
         Kirigami.Action {
+            text: i18n("Search")
+            icon.name: "search"
+            visible: !page.app.narrow
+            displayHint: Kirigami.DisplayHint.KeepVisible
+            onTriggered: page.openSearch()
+        },
+        Kirigami.Action {
             text: i18n("Account type")
             icon.name: "document-properties"
             displayHint: Kirigami.DisplayHint.AlwaysHide

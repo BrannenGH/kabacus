@@ -479,19 +479,8 @@ def main():
             field = search()
             return field if field and field.getState().contains(pyatspi.STATE_FOCUSED) else None
 
-        def find_shortcut():
-            field = focused_search()
-            if field:
-                return field
-            # Xvfb's Control_L and F keycodes. KEY_SYM can release modifiers.
-            pyatspi.Registry.generateKeyboardEvent(37, None, pyatspi.KEY_PRESS)
-            try:
-                pyatspi.Registry.generateKeyboardEvent(41, None, pyatspi.KEY_PRESSRELEASE)
-            finally:
-                pyatspi.Registry.generateKeyboardEvent(37, None, pyatspi.KEY_RELEASE)
-            return None
-
-        field = wait_for("focused register search after Ctrl+F", find_shortcut)
+        press(wait_for("Search in the current register", lambda: find(app(), "Search", pyatspi.ROLE_PUSH_BUTTON)))
+        field = wait_for("focused register search", focused_search)
         set_text(field, "  Cedar Ferry  ")
         wait_for("trimmed search with no matches", lambda: find(app(), "No transactions match “Cedar Ferry”"))
         click(wait_for("Clear search", lambda: find(app(), "Clear search", pyatspi.ROLE_PUSH_BUTTON)))
