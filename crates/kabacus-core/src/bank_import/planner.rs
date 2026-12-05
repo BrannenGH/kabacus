@@ -130,19 +130,12 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
     let mut ids = HashSet::new();
     let mut eligible: HashMap<&Money, BTreeMap<NaiveDate, Vec<u64>>> = HashMap::new();
     for tx in transactions {
-        let target_amounts: HashSet<_> = tx
-            .postings
-            .iter()
-            .filter(|p| {
-                p.account == account.account
-                    && p.kind == PostingKind::Real
-                    && p.amount.commodity == commodity
-            })
-            .map(|p| &p.amount.money)
-            .collect();
-        if target_amounts.is_empty() {
-            continue;
-        }
+        // Match cash that hit this feed account, including postings to its
+        // funds/reserves. Skip moves that stay inside those accounts only.
+        let target_amounts = match cash_effect_amounts(chart, tx, &account.account, commodity) {
+            Some(amounts) if !amounts.is_empty() => amounts,
+            _ => continue,
+        };
         let scoped: HashSet<_> = tx
             .tags
             .iter()
@@ -257,4 +250,28 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
             })
         })
         .collect()
+}
+
+/// Amounts posted under `target`'s physical home that also leave that home.
+/// Pure fund/reserve reallocations have no bank-feed cash effect.
+fn cash_effect_amounts<'a>(
+    chart: &Chart,
+    tx: &'a Transaction,
+    target: &AccountName,
+    commodity: &str,
+) -> Option<HashSet<&'a Money>> {
+    let mut amounts = HashSet::new();
+    let mut external = false;
+    for p in &tx.postings {
+        if p.kind != PostingKind::Real || p.amount.commodity != commodity {
+            continue;
+        }
+        match chart.physical_home(p.account.as_str()) {
+            Some(home) if &home == target => {
+                amounts.insert(&p.amount.money);
+            }
+            _ => external = true,
+        }
+    }
+    external.then_some(amounts)
 }
