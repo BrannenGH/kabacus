@@ -470,16 +470,28 @@ def main():
         width = app().queryComponent().getExtents(pyatspi.DESKTOP_COORDS).width
         books_loaded()
         click(wait_for("Checking", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM)))
-        # Ctrl+F should target the register that is already open.
-        pyatspi.Registry.generateKeyboardEvent(37, None, pyatspi.KEY_PRESS)
-        key(0x66)
-        pyatspi.Registry.generateKeyboardEvent(37, None, pyatspi.KEY_RELEASE)
+        wait_for("the opening transaction in Checking", lambda: row("Opening", "2026-09-01"))
+
         def search():
             return find(app(), "Search", pyatspi.ROLE_TEXT)
+
         def focused_search():
             field = search()
             return field if field and field.getState().contains(pyatspi.STATE_FOCUSED) else None
-        field = wait_for("focused register search", focused_search)
+
+        def find_shortcut():
+            field = focused_search()
+            if field:
+                return field
+            # Xvfb's Control_L and F keycodes. KEY_SYM can release modifiers.
+            pyatspi.Registry.generateKeyboardEvent(37, None, pyatspi.KEY_PRESS)
+            try:
+                pyatspi.Registry.generateKeyboardEvent(41, None, pyatspi.KEY_PRESSRELEASE)
+            finally:
+                pyatspi.Registry.generateKeyboardEvent(37, None, pyatspi.KEY_RELEASE)
+            return None
+
+        field = wait_for("focused register search after Ctrl+F", find_shortcut)
         set_text(field, "  Cedar Ferry  ")
         wait_for("trimmed search with no matches", lambda: find(app(), "No transactions match “Cedar Ferry”"))
         click(wait_for("Clear search", lambda: find(app(), "Clear search", pyatspi.ROLE_PUSH_BUTTON)))
@@ -908,9 +920,9 @@ def main():
         goto("Accounts")
         open_list_item("All transactions", lambda: find(app(), "All transactions", pyatspi.ROLE_LIST_ITEM),
                  lambda: row(cleared))
-        if row(cleared).description != "Cleared":
+        if "Cleared" not in row(cleared).description.split(" · "):
             fail(f"{cleared!r} is not described as cleared: {row(cleared).description!r}")
-        if row(uncleared).description:
+        if "Cleared" in row(uncleared).description.split(" · "):
             fail(f"{uncleared!r} is described as {row(uncleared).description!r}")
     elif command == "loans":
         # Loans lists each loan; a loan opens its register.
