@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import React, { useEffect, useRef, useState } from "react";
+import { formatReserveAmount } from "./amount-format";
 import { t } from "./i18n";
 import { reserveSections } from "./reserve-list";
 import { AccountWorkspace, WorkspaceActions } from "./account-workspace";
@@ -92,7 +93,7 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
   useDialogHistory({ active: !!editor, onClose: close, preview, setPreview, dirty, busy });
   const label = account => accounts.find(a => a.account === account)?.display_name || account;
   const categoryOptions = accounts.filter(a => a.kind === "expense");
-  const format = amount => data?.commodity ? `${amount} ${data.commodity}` : amount;
+  const format = amount => formatReserveAmount(amount, data?.commodity);
   const { action, entry } = editor || {};
   const editingPlan = action === "create" || action === "update";
   async function submit(event) {

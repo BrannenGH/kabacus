@@ -63,7 +63,16 @@ Item {
         }
     }
     function monthLabel(month) { return month ? Qt.formatDate(new Date(month + "T12:00:00"), "MMMM yyyy") : "" }
-    function money(amount) { return amount + " " + (reserveData?.commodity || "") }
+    function money(amount) {
+        const text = String(amount ?? "")
+        const commodity = reserveData?.commodity || ""
+        if (!commodity) return text
+        const negative = text.startsWith("-")
+        const digits = negative ? text.slice(1) : text
+        const symbols = { "USD": "$", "EUR": "€", "GBP": "£", "$": "$", "€": "€", "£": "£" }
+        const symbol = symbols[commodity]
+        return (negative ? "-" : "") + (symbol || (commodity + " ")) + digits
+    }
     function open(action, entry) {
         editor.action = action
         editor.entry = entry

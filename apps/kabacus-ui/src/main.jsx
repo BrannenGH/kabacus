@@ -24,7 +24,8 @@ import { Activity } from "./activity";
 import { AccountSetup } from "./account-setup";
 import { CardDetails } from "./card-details";
 import icon from "./icon.svg";
-import { destinations, pageLabels, Icon, Key, AddChooser, AccountList, BooksSheet, isReserveAccount } from "./navigation";
+import { destinations, pageLabels, Icon, Key, AddChooser, BooksSheet, isReserveAccount } from "./navigation";
+import { AccountWorkspace, registerEntries, workspaceCurrent } from "./account-workspace";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -37,6 +38,44 @@ const uncategorizedAccount = "expenses:uncategorized";
 const accountWorkspaces = ["Funds", "Recurring"];
 function Empty({ children }) {
   return <p className="empty">{children}</p>;
+}
+function CreditPage({ data, api, phone, selected, onSelect, disabled, onOperation }) {
+  const entries = data.cash.cards.map(card => ({
+    account: card.card,
+    label: card.display_name || card.card,
+    amounts: [card.owed].filter(Boolean),
+    group: "",
+  }));
+  const current = workspaceCurrent(phone, selected, entries);
+  const card = data.cash.cards.find(item => item.card === current);
+  return <AccountWorkspace phone={phone} selected={current} entries={entries} onSelect={onSelect} listLabel="Credit" fallback={false} emptyLabel="No credit cards">
+    {card && <section className="panel">
+      <div className="panel-heading card-actions">
+        <button onClick={() => onOperation({ kind: "purchase", card: card.card })} disabled={disabled}>{t("Record purchase")}</button>
+        <button className="secondary" onClick={() => onOperation({ kind: "payment", card: card.card })} disabled={disabled}>{t("Pay card")}</button>
+        {data.cash.unreserved_count > 0 && (
+          <button className="secondary" onClick={() => onOperation({ kind: "fix" })} disabled={disabled}>{t("Add all reserve lines")}</button>
+        )}
+      </div>
+      <div className="panel-heading">
+        <div>
+          <h2>{t("Set Aside for Credit Card Payments")}</h2>
+          <p>{t("Each card's reserve should equal what it owes.")}</p>
+        </div>
+        <span className="badge">{t("%1 unreserved", card.unreserved_count)}</span>
+      </div>
+      <article className="home">
+        <h3>{card.display_name || card.card}</h3>
+        <dl>
+          {[[t("Owes"), card.owed], [t("Reserve"), card.reserve_balance], [t("Still to reserve"), card.difference]].map(([label, value]) => (
+            <div key={label}><dt>{label}</dt><dd><Amount value={value} /></dd></div>
+          ))}
+        </dl>
+        <small>{t("%1 unreserved", card.unreserved_count)}</small>
+        <CardDetails card={card} api={api} onOperation={disabled ? undefined : onOperation} />
+      </article>
+    </section>}
+  </AccountWorkspace>;
 }
 export function App({ auth, book, onFileAction, deployment }) {
   const phone = useMedia(phoneQuery);
@@ -63,6 +102,12 @@ export function App({ auth, book, onFileAction, deployment }) {
   const [toolbar, setToolbar] = useState(null);
   const accountWorkspace = accountWorkspaces.includes(page);
   const accountDetail = phone && accountWorkspace && workspaceAccount;
+  const listDetailOpen = phone && ["Cards", "Loans", "People"].includes(page) && !!workspaceAccount;
+  const listDetailTitle = listDetailOpen && (
+    data?.accounts.find(item => item.account === workspaceAccount)?.display_name
+    || data?.cash.cards.find(item => item.card === workspaceAccount)?.display_name
+    || ""
+  );
   const accountTitle = accountDetail && (
     data?.accounts.find(item => item.account === workspaceAccount)?.display_name
     || data?.cash.cards.find(item => item.card === workspaceAccount)?.display_name || workspaceAccount
@@ -273,6 +318,17 @@ export function App({ auth, book, onFileAction, deployment }) {
     reloadBankStatus(abort.signal);
     return () => abort.abort();
   }, [api, simplefinOffered]);
+  const importNotice = useRef(0);
+  useEffect(() => {
+    const count = Number.isInteger(bankStatus?.pending_count) ? bankStatus.pending_count : 0;
+    if (count > importNotice.current && typeof Notification !== "undefined") {
+      const body = t("Transactions to import (%1)", count);
+      const show = () => { try { new Notification("Kabacus", { body }); } catch { /* the session has no notification service */ } };
+      if (Notification.permission === "granted") show();
+      else if (Notification.permission === "default") Notification.requestPermission().then(permission => { if (permission === "granted") show(); }).catch(() => {});
+    }
+    importNotice.current = count;
+  }, [bankStatus]);
 
   useEffect(() => {
     setBankSyncProblem(null);
@@ -349,8 +405,8 @@ export function App({ auth, book, onFileAction, deployment }) {
   return (
     <div className="shell">
       {phone && <header className="phone-appbar">
-        {registerOpen || accountDetail || ["Loans", "People", "Reports", "Activity", "Recurring", "Settings"].includes(page)
-          ? <><button className="quiet" aria-label={t("Back")} title={t("Back")} onClick={() => history.back()}><Icon name="Back" /></button><strong>{registerOpen ? registerTitle : accountTitle || t(pageLabels[page])}</strong></>
+        {registerOpen || accountDetail || listDetailOpen || ["Loans", "People", "Reports", "Activity", "Recurring", "Settings"].includes(page)
+          ? <><button className="quiet" aria-label={t("Back")} title={t("Back")} onClick={() => history.back()}><Icon name="Back" /></button><strong>{registerOpen ? registerTitle : listDetailTitle || accountTitle || t(pageLabels[page])}</strong></>
           : deployment
             ? <span className="phone-books-name deployment-brand"><img className="brand-icon" src={deployment.logo || icon} alt="" /><span>{deployment.name}</span></span>
             : <button className="quiet phone-books-name" aria-haspopup="dialog" onClick={() => setBookMenu(true)}><span>{book?.name || "Kabacus"}</span><Icon name="Chevron" /></button>}
@@ -470,25 +526,38 @@ export function App({ auth, book, onFileAction, deployment }) {
                 reconnect={bankSyncProblem?.code === "simplefin_reconnect" ? bankSyncProblem.message : null}
                 onReconnect={() => go("Settings", true)} />}
               {page === "Loans" && (
-                <Loans data={data} onOpen={openRegister} />
+                <Loans data={data} phone={phone} selected={workspaceAccount} onSelect={selectWorkspaceAccount}>
+                  {account => <Register
+                    key={account}
+                    phone={phone} query={registerQuery} onQuery={setRegisterQuery}
+                    searchRef={registerSearch} onSearchKey={onSearchKey}
+                    data={data} api={api} account={account} onAccountChange={selectWorkspaceAccount}
+                    selected={selectedRow} onSelect={setSelectedRow} activity={book?.activity}
+                    bankStatus={bankStatus} onBankSync={openBankSync}
+                    onOperation={!error && !loading ? setOperationForm : undefined}
+                  />}
+                </Loans>
               )}
-              {page === "People" && <People api={api} />}
+              {page === "People" && <People api={api} phone={phone} person={workspaceAccount} onPerson={selectWorkspaceAccount} />}
               {page === "Reports" && <Reports api={api} data={data} />}
               {page === "Register" && (
-                <div className="transactions-workspace">{(!phone || !registerOpen) && <AccountList data={data} selected={phone ? null : openedAccount} onSelect={phone ? openRegister : setOpenedAccount} />}{(!phone || registerOpen) && <Register
-                  key={categorizing ? "categorize" : "register"}
-                  phone={phone} query={registerQuery} onQuery={setRegisterQuery}
-                  searchRef={registerSearch} onSearchKey={onSearchKey}
-                  data={data}
-                  api={api}
-                  account={openedAccount}
-                  onAccountChange={setOpenedAccount}
-                  selected={selectedRow} onSelect={setSelectedRow} activity={book?.activity}
-                  bankStatus={bankStatus} onBankSync={openBankSync}
-                  onOperation={
-                    !error && !loading ? setOperationForm : undefined
-                  }
-                />}</div>
+                <AccountWorkspace className="transactions-workspace" phone={phone} selected={openedAccount}
+                  entries={registerEntries(data)} fallback={false} open={!phone || registerOpen}
+                  onSelect={account => phone ? openRegister(account) : setOpenedAccount(account)}
+                  leading={<button className={`panel all-transactions${openedAccount === "" ? " selected" : ""}`} aria-current={openedAccount === "" || undefined} onClick={() => phone ? openRegister("") : setOpenedAccount("")}>{t("All transactions")}<Icon name="Forward" /></button>}>
+                  {(!phone || registerOpen) && <Register
+                    key={categorizing ? "categorize" : "register"}
+                    phone={phone} query={registerQuery} onQuery={setRegisterQuery}
+                    searchRef={registerSearch} onSearchKey={onSearchKey}
+                    data={data}
+                    api={api}
+                    account={openedAccount}
+                    onAccountChange={setOpenedAccount}
+                    selected={selectedRow} onSelect={setSelectedRow} activity={book?.activity}
+                    bankStatus={bankStatus} onBankSync={openBankSync}
+                    onOperation={!error && !loading ? setOperationForm : undefined}
+                  />}
+                </AccountWorkspace>
               )}
               {page === "Recurring" && <Recurring api={api} accounts={data.accounts} commodity={data.cash.cash_on_hand.commodity} revision={data.version?.head}
                 onSaved={saved} phone={phone} account={workspaceAccount} onAccount={selectWorkspaceAccount} toolbar={toolbar} />}
@@ -499,85 +568,8 @@ export function App({ auth, book, onFileAction, deployment }) {
                   if (tx) setOperationForm({ kind: "edit", tx });
                 }} />}
               {page === "Cards" && (
-                <section className="panel">
-                  <div className="panel-heading card-actions">
-                    <button
-                      onClick={() =>
-                        setOperationForm({
-                          kind: "purchase",
-                        })
-                      }
-                      disabled={loading || !!error}
-                    >
-                      {t("Record purchase")}
-                    </button>
-                    <button
-                      className="secondary"
-                      onClick={() =>
-                        setOperationForm({
-                          kind: "payment",
-                        })
-                      }
-                      disabled={loading || !!error}
-                    >
-                      {t("Pay card")}
-                    </button>
-                    {data.cash.unreserved_count > 0 && (
-                      <button
-                        className="secondary"
-                        onClick={() =>
-                          setOperationForm({
-                            kind: "fix",
-                          })
-                        }
-                        disabled={loading || !!error}
-                      >
-                        {t("Add all reserve lines")}
-                      </button>
-                    )}
-                  </div>
-                  <div className="panel-heading">
-                    <div>
-                      <h2>{t("Set Aside for Credit Card Payments")}</h2>
-                      <p>
-                        {t("Each card's reserve should equal what it owes.")}
-                      </p>
-                    </div>
-                    <span className="badge">
-                      {t("%1 unreserved", data.cash.unreserved_count)}
-                    </span>
-                  </div>
-                  {data.cash.cards.map((card) => (
-                    <article className="home" key={card.card}>
-                      <h3>{card.display_name || card.card}</h3>
-                      <dl>
-                        {[
-                          [t("Owes"), card.owed],
-                          [t("Reserve"), card.reserve_balance],
-                          [t("Still to reserve"), card.difference],
-                        ].map(([label, value]) => (
-                          <div key={label}>
-                            <dt>{label}</dt>
-                            <dd>
-                              <Amount value={value} />
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                      <small>{t("%1 unreserved", card.unreserved_count)}</small>
-                      <CardDetails
-                        card={card}
-                        api={api}
-                        onOperation={
-                          !error && !loading ? setOperationForm : undefined
-                        }
-                      />
-                    </article>
-                  ))}
-                  {!data.cash.cards.length && (
-                    <Empty>{t("No credit cards")}</Empty>
-                  )}
-                </section>
+                <CreditPage data={data} api={api} phone={phone} selected={workspaceAccount} onSelect={selectWorkspaceAccount}
+                  disabled={loading || !!error} onOperation={setOperationForm} />
               )}
               {page === "Activity" && (
                 <Activity api={api} data={data} onOpen={setOperationForm} />

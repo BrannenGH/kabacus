@@ -31,7 +31,10 @@ PlasmoidItem {
     preferredRepresentation: compactRepresentation
 
     function refresh(): void {
-        if (request || !app.registered) return
+        if (request) return
+        // Call even when the name looks unregistered, so a stopped app is
+        // started by the session's service file and the last figures stay
+        // up through the handoff.
         request = DBus.SessionBus.asyncCall({
             service: app.watchedService,
             path: "/Panel",
@@ -42,26 +45,22 @@ PlasmoidItem {
         reply.finished.connect(function() {
             if (widget.request !== reply) return
             widget.request = null
-            widget.snapshot = reply.isError
-                ? { status: "unavailable" }
-                : JSON.parse(String(reply.value))
+            if (reply.isError) {
+                if (!widget.snapshot.available) widget.snapshot = { status: "unavailable" }
+                return
+            }
+            widget.snapshot = JSON.parse(String(reply.value))
         })
     }
 
     DBus.DBusServiceWatcher {
         id: app
         watchedService: "me.hallb.kabacus.Panel"
-        onRegisteredChanged: {
-            if (registered) widget.refresh()
-            else {
-                widget.request = null
-                widget.snapshot = { status: "closed" }
-            }
-        }
+        onRegisteredChanged: if (registered) widget.refresh()
     }
     Timer {
         interval: widget.snapshot.status === "loading" ? 750 : 5000
-        running: app.registered
+        running: true
         repeat: true
         triggeredOnStart: true
         onTriggered: widget.refresh()

@@ -751,10 +751,8 @@ test("people statements use dates and open-item filters and export authenticated
     .getByRole("navigation")
     .getByRole("button", { name: "People", exact: true })
     .click();
-  const people = page.getByRole("combobox", { name: "People", exact: true });
-  await expect(people.locator('option[value="jordan-rivera"]')).toHaveText("Jordan de Rivera");
-  await expect(page.getByRole("button", { name: "Casey Ng", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Jordan de Rivera", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^Casey Ng/ })).toBeVisible();
+  await page.getByRole("button", { name: /^Jordan de Rivera/ }).click();
   await expect(
     page.getByRole("heading", { name: "Jordan de Rivera" }),
   ).toBeVisible();
@@ -1093,6 +1091,7 @@ for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await setup(page);
     await page.getByRole("navigation").getByRole("button", { name: "Credit", exact: true }).click();
+    if (width < 600) await page.locator(".account-list button").first().click();
     const heading = page.locator(".panel-heading").first();
     await expectContained(heading);
     const panel = await heading.boundingBox();
@@ -1594,6 +1593,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     test("credit offers reserve lines only when a card needs them", async ({ page }) => {
       await setup(page);
       await page.locator('[data-destination="Cards"]:visible').click();
+      if (phone) await page.locator(".account-list button").first().click();
       await expect(page.getByRole("button", { name: "Record purchase", exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: "Add all reserve lines", exact: true })).toHaveCount(0);
       await page.route("**/cash-on-hand?**", route => route.fulfill({ json: {
@@ -1837,7 +1837,13 @@ for (const width of [390, 1280]) {
 test("People and Reports filters fill the phone panel evenly", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await setup(page);
-  for (const screen of ["People", "Reports"]) {
+  await visit(page, "People", true);
+  const person = page.locator(".account-list button").first();
+  const list = page.locator(".account-list");
+  const listBox = await list.boundingBox();
+  const personBox = await person.boundingBox();
+  expect(personBox.x - listBox.x).toBeCloseTo(listBox.x + listBox.width - personBox.x - personBox.width);
+  for (const screen of ["Reports"]) {
     await visit(page, screen, true);
     const select = page.getByRole("combobox", { name: screen, exact: true });
     const filters = select.locator("xpath=../..");
@@ -2080,7 +2086,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await page.locator('[data-destination="Funds"]:visible').click();
       if (viewport.width < 600) await page.getByRole("button", { name: /^Checking/ }).click();
       const row = page.locator(".reserve-row").filter({ hasText: "Electric bill" });
-      await expect(row.getByText("3.00 USD set aside")).toBeVisible();
+      await expect(row.getByText("$3.00 set aside")).toBeVisible();
       await expect(row.getByRole("button", { name: "Record payment" })).toHaveCount(0);
       await row.getByRole("button", { name: "Electric bill" }).click();
       await page.getByRole("menuitem", { name: "Free Reserve" }).click();
@@ -2139,7 +2145,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await editor.getByRole("button", { name: "Cancel" }).click();
       expect((await locked())[0]).not.toBe("hidden");
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
-      const targeted = page.locator(".reserve-row", { hasText: "of 100.00 USD" }).first();
+      const targeted = page.locator(".reserve-row", { hasText: "of $100.00" }).first();
       await targeted.scrollIntoViewIfNeeded();
       expect((await targeted.boundingBox()).height).toBeLessThan(120);
     });

@@ -39,6 +39,7 @@ test("all static React messages reuse the translated catalog vocabulary", () => 
     "workspace.jsx",
     "local-books.js",
     "navigation.jsx",
+    "account-workspace.jsx",
     "overview.jsx",
     "phone-picker.jsx",
     "phone-history.js",

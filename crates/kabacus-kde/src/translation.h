@@ -14,9 +14,14 @@
 #include <memory>
 
 #include <QtCore/QByteArray>
+#include <QtCore/QCoreApplication>
+#include <QtCore/QProcess>
 #include <QtCore/QString>
+#include <QtCore/QStringList>
+#include <QtCore/QVariantMap>
 #include <QtDBus/QDBusConnection>
 #include <QtDBus/QDBusConnectionInterface>
+#include <QtDBus/QDBusMessage>
 #include <QtDBus/QDBusServiceWatcher>
 #include <QtDBus/QDBusVirtualObject>
 #include <QtGui/QGuiApplication>
@@ -70,15 +75,28 @@ inline void kabacus_setup_menu_state(QQmlApplicationEngine &engine)
     update();
 }
 
+// The helper process calls this. Declared by the cxx bridge.
+::rust::String kabacus_panel_snapshot() noexcept;
+
+inline bool kabacus_claim_panel(QDBusConnectionInterface::ServiceQueueOptions queue,
+                                QDBusConnectionInterface::ServiceReplacementOptions replacement)
+{
+    auto *iface = QDBusConnection::sessionBus().interface();
+    if (!iface) return false;
+    return iface->registerService(QStringLiteral("me.hallb.kabacus.Panel"), queue, replacement).isValid();
+}
+
 class KabacusPanel : public QDBusVirtualObject
 {
 public:
     explicit KabacusPanel(QObject *state) : QDBusVirtualObject(state), state(state)
     {
         auto bus = QDBusConnection::sessionBus();
-        if (bus.registerService(QStringLiteral("me.hallb.kabacus.Panel"))) {
+        // Take the name from the helper, and don't let the helper take it back.
+        const bool claimed = kabacus_claim_panel(QDBusConnectionInterface::ReplaceExistingService,
+                                                  QDBusConnectionInterface::DontAllowReplacement);
+        if (claimed)
             bus.registerVirtualObject(QStringLiteral("/Panel"), this);
-        }
     }
 
     QString introspect(const QString &) const override
@@ -106,6 +124,103 @@ private:
     QObject *state;
 };
 
+// Keeps me.hallb.kabacus.Panel after the window process is gone, queued
+// behind the window while it runs. A second helper exits.
+class KabacusPanelHelper : public QDBusVirtualObject
+{
+public:
+    explicit KabacusPanelHelper(QObject *parent) : QDBusVirtualObject(parent)
+    {
+        auto bus = QDBusConnection::sessionBus();
+        auto *iface = bus.interface();
+        if (!iface) return;
+        // A newer app replaces this helper so the snapshot follows that
+        // app's books after it exits.
+        const auto helper = iface->registerService(QStringLiteral("me.hallb.kabacus.PanelHelper"),
+                                                    QDBusConnectionInterface::ReplaceExistingService,
+                                                    QDBusConnectionInterface::AllowReplacement);
+        if (!helper.isValid()) {
+            QMetaObject::invokeMethod(QCoreApplication::instance(), "quit", Qt::QueuedConnection);
+            return;
+        }
+        bus.registerVirtualObject(QStringLiteral("/Panel"), this);
+        claim();
+        auto *watcher = new QDBusServiceWatcher(QStringLiteral("me.hallb.kabacus.Panel"), bus,
+                                                QDBusServiceWatcher::WatchForOwnerChange, this);
+        QObject::connect(watcher, &QDBusServiceWatcher::serviceOwnerChanged, this,
+                         [this](const QString &, const QString &, const QString &newOwner) {
+                             if (newOwner != QDBusConnection::sessionBus().baseService())
+                                 claim();
+                         });
+        auto *replaced = new QDBusServiceWatcher(QStringLiteral("me.hallb.kabacus.PanelHelper"), bus,
+                                                 QDBusServiceWatcher::WatchForOwnerChange, this);
+        QObject::connect(replaced, &QDBusServiceWatcher::serviceOwnerChanged, this,
+                         [](const QString &, const QString &, const QString &newOwner) {
+                             if (newOwner != QDBusConnection::sessionBus().baseService())
+                                 QCoreApplication::quit();
+                         });
+    }
+
+    QString introspect(const QString &) const override
+    {
+        return QStringLiteral(
+            "<interface name='me.hallb.kabacus.Panel'>"
+            "<method name='Snapshot'><arg type='s' direction='out'/></method>"
+            "</interface>");
+    }
+
+    bool handleMessage(const QDBusMessage &message, const QDBusConnection &bus) override
+    {
+        if (message.interface() != QStringLiteral("me.hallb.kabacus.Panel")
+            || message.member() != QStringLiteral("Snapshot") || !message.arguments().isEmpty()) {
+            return false;
+        }
+        const rust::String snapshot = kabacus_panel_snapshot();
+        return bus.send(message.createReply(
+            QString::fromUtf8(snapshot.data(), qsizetype(snapshot.size()))));
+    }
+
+    void claim()
+    {
+        kabacus_claim_panel(QDBusConnectionInterface::QueueService,
+                            QDBusConnectionInterface::AllowReplacement);
+    }
+};
+
+inline void kabacus_serve_panel()
+{
+    new KabacusPanelHelper(QCoreApplication::instance());
+}
+
+// One helper per session, started with the window so it is already queued
+// when the window exits (including a kill, which runs no close handler).
+inline void kabacus_ensure_panel_helper()
+{
+    auto bus = QDBusConnection::sessionBus();
+    if (!bus.isConnected() || !bus.interface()) return;
+    QProcess::startDetached(QCoreApplication::applicationFilePath(), {QStringLiteral("--panel")});
+}
+
+inline void kabacus_notify(rust::Str title, rust::Str body)
+{
+    auto bus = QDBusConnection::sessionBus();
+    if (!bus.isConnected()) return;
+    auto message = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.Notifications"),
+        QStringLiteral("/org/freedesktop/Notifications"),
+        QStringLiteral("org.freedesktop.Notifications"),
+        QStringLiteral("Notify"));
+    message << QStringLiteral("Kabacus")
+            << quint32(0)
+            << QStringLiteral("kabacus")
+            << QString::fromUtf8(title.data(), qsizetype(title.size()))
+            << QString::fromUtf8(body.data(), qsizetype(body.size()))
+            << QStringList()
+            << QVariantMap()
+            << qint32(5000);
+    bus.call(message, QDBus::NoBlock);
+}
+
 // Gives QML i18n(), i18nc(), i18np() and i18ncp().
 inline void kabacus_setup_qml(QQmlApplicationEngine &engine)
 {
@@ -117,6 +232,7 @@ inline void kabacus_setup_qml(QQmlApplicationEngine &engine)
     engine.rootContext()->setContextObject(context);
     kabacus_setup_menu_state(engine);
     new KabacusPanel(engine.singletonInstance<QObject *>("me.hallb.kabacus", "WindowManager"));
+    kabacus_ensure_panel_helper();
 }
 
 inline QByteArray kabacus_bytes(rust::Str text)

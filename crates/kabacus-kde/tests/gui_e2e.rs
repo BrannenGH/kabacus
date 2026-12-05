@@ -1118,5 +1118,30 @@ async fn plasma_panel_reads_the_open_books() {
             assert_eq!(actual["amount"], expected.amount.text);
         }
         drop(app);
+        let mut after = serde_json::Value::Null;
+        for _ in 0..80 {
+            let reply = tokio::process::Command::new("dbus-send")
+                .args([
+                    "--session",
+                    "--print-reply=literal",
+                    "--reply-timeout=1000",
+                    "--dest=me.hallb.kabacus.Panel",
+                    "/Panel",
+                    "me.hallb.kabacus.Panel.Snapshot",
+                ])
+                .output()
+                .await
+                .unwrap();
+            if reply.status.success() {
+                after = serde_json::from_slice(&reply.stdout).unwrap_or(serde_json::Value::Null);
+                if after["available"] == balance && after["status"] == "ready" {
+                    break;
+                }
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(125)).await;
+        }
+        assert_eq!(after["available"], balance, "after close {size}: {after}");
+        let recent = after["recent"].as_array().unwrap();
+        assert_eq!(recent.len(), 5);
     }
 }
