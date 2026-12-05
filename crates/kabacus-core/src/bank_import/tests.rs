@@ -15,6 +15,7 @@ const CHECKING: &str = "assets:bank:checking";
 const SAVINGS: &str = "assets:bank:savings";
 const CARD: &str = "liabilities:credit-card:visa";
 const RESERVE: &str = "assets:bank:checking:card-visa";
+const FUND: &str = "assets:bank:checking:haircut";
 
 fn date(day: u32) -> NaiveDate {
     NaiveDate::from_ymd_opt(2026, 10, day).unwrap()
@@ -24,7 +25,7 @@ fn chart() -> Chart {
     Chart::from_books(
         default_kind_rules(),
         DEFAULT_RESERVE_TEMPLATE.into(),
-        [CHECKING, SAVINGS, CARD, RESERVE, UNCATEGORIZED].map(AccountName::new),
+        [CHECKING, SAVINGS, CARD, RESERVE, FUND, UNCATEGORIZED].map(AccountName::new),
         &[],
         &HashMap::new(),
     )
@@ -181,6 +182,170 @@ fn imported_descriptions_keep_the_journal_separator_unambiguous() {
     let text = statement_description("Oak|Harbor\tCafe; order", "Refund | | order 1846");
     assert_eq!(text, "Oak/Harbor Cafe, order | Refund / / order 1846");
     assert!(crate::check_description(&text).is_ok());
+}
+
+#[test]
+fn matches_payments_posted_to_funds_and_card_reserves() {
+    let card_payment = transaction(
+        date(1),
+        7439,
+        "Best Buy | Payment",
+        vec![
+            (AccountName::new(CARD), Money::from_decimal(76375, 2)),
+            (AccountName::new(RESERVE), Money::from_decimal(-76375, 2)),
+        ],
+    );
+    let fund_payment = transaction(
+        date(3),
+        7462,
+        "Salon North | Haircut",
+        vec![
+            (AccountName::new(FUND), Money::from_decimal(-1500, 2)),
+            (
+                AccountName::new("expenses:personal:haircut"),
+                Money::from_decimal(1500, 2),
+            ),
+        ],
+    );
+    let txs = vec![card_payment, fund_payment];
+    let rows = vec![
+        Row {
+            import_id: SourceKind::Simplefin.import_id("BESTBUY-261201"),
+            date: date(1),
+            amount: Money::from_decimal(-76375, 2),
+            description: "BEST BUY ONLINE PMT".into(),
+        },
+        Row {
+            import_id: SourceKind::Simplefin.import_id("VENMO-261203"),
+            date: date(3),
+            amount: Money::from_decimal(-1500, 2),
+            description: "Venmo".into(),
+        },
+    ];
+    let planned = plan(rows.clone(), CHECKING, &txs, &[]);
+    assert_eq!(planned[0].candidates, [7439]);
+    assert!(matches!(planned[0].outcome, Outcome::Matched(7439)));
+    assert_eq!(planned[1].candidates, [7462]);
+    assert!(matches!(planned[1].outcome, Outcome::Matched(7462)));
+
+    let decisions = [Decision {
+        import_id: rows[0].import_id.clone(),
+        action: Action::Match { transaction: 7439 },
+    }];
+    let chosen = plan(vec![rows[0].clone()], CHECKING, &txs, &decisions);
+    assert!(matches!(chosen[0].outcome, Outcome::Matched(7439)));
+
+    let card_row = Row {
+        import_id: SourceKind::Simplefin.import_id("CARD-PAY-261201"),
+        date: date(1),
+        amount: Money::from_decimal(76375, 2),
+        description: "Payment Thank You".into(),
+    };
+    let on_card = plan(vec![card_row], CARD, &txs, &[]);
+    assert_eq!(on_card[0].candidates, [7439]);
+    assert!(matches!(on_card[0].outcome, Outcome::Matched(7439)));
+}
+
+#[test]
+fn skips_internal_allocations_as_match_candidates() {
+    let payment = transaction(
+        date(2),
+        7406,
+        "Honda Finance | Payment",
+        vec![
+            (
+                AccountName::new("assets:bank:checking:honda"),
+                Money::from_decimal(-42052, 2),
+            ),
+            (
+                AccountName::new("expenses:auto:loan"),
+                Money::from_decimal(42052, 2),
+            ),
+        ],
+    );
+    let allocation = transaction(
+        date(2),
+        7451,
+        "Allocate | to Reserve R25",
+        vec![
+            (AccountName::new(CHECKING), Money::from_decimal(-42052, 2)),
+            (
+                AccountName::new("assets:bank:checking:reserve-r25"),
+                Money::from_decimal(42052, 2),
+            ),
+        ],
+    );
+    let release = transaction(
+        date(3),
+        7465,
+        "Release | from Haircut",
+        vec![
+            (AccountName::new(FUND), Money::from_decimal(-1500, 2)),
+            (AccountName::new(CHECKING), Money::from_decimal(1500, 2)),
+        ],
+    );
+    let fund_payment = transaction(
+        date(3),
+        7462,
+        "Salon North | Haircut",
+        vec![
+            (AccountName::new(FUND), Money::from_decimal(-1500, 2)),
+            (
+                AccountName::new("expenses:personal:haircut"),
+                Money::from_decimal(1500, 2),
+            ),
+        ],
+    );
+    let chart = Chart::from_books(
+        default_kind_rules(),
+        DEFAULT_RESERVE_TEMPLATE.into(),
+        [
+            CHECKING,
+            SAVINGS,
+            CARD,
+            RESERVE,
+            FUND,
+            "assets:bank:checking:honda",
+            "assets:bank:checking:reserve-r25",
+            UNCATEGORIZED,
+        ]
+        .map(AccountName::new),
+        &[],
+        &HashMap::new(),
+    );
+    let txs = vec![payment, allocation, release, fund_payment];
+    let rows = vec![
+        Row {
+            import_id: SourceKind::Simplefin.import_id("HONDA-261202"),
+            date: date(2),
+            amount: Money::from_decimal(-42052, 2),
+            description: "Honda Finance".into(),
+        },
+        Row {
+            import_id: SourceKind::Simplefin.import_id("VENMO-261203"),
+            date: date(3),
+            amount: Money::from_decimal(-1500, 2),
+            description: "Venmo".into(),
+        },
+    ];
+    let planned = plan_rows(
+        PlanInput {
+            chart: &chart,
+            transactions: &txs,
+            target: CHECKING,
+            commodity: "USD",
+            source: SourceKind::Simplefin,
+            simplefin_feed: None,
+            since: None,
+            decisions: &[],
+        },
+        rows,
+    )
+    .unwrap();
+    assert_eq!(planned[0].candidates, [7406]);
+    assert!(matches!(planned[0].outcome, Outcome::Matched(7406)));
+    assert_eq!(planned[1].candidates, [7462]);
+    assert!(matches!(planned[1].outcome, Outcome::Matched(7462)));
 }
 
 #[test]
