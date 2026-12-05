@@ -334,7 +334,6 @@ Kirigami.ScrollablePage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
             visible: register.count === 0
-            icon.name: page.fetch.busy ? "" : page.problem !== "" ? "dialog-error" : "edit-none"
             text: page.fetch.busy ? i18n("Loading…")
                 : page.problem !== "" ? i18n("Can't load this register")
                 : page.query !== "" ? i18nc("%1 is what was searched for", "No transactions match “%1”", page.query)

@@ -97,7 +97,6 @@ Kirigami.ScrollablePage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
             visible: list.count === 0
-            icon.name: page.fetch.busy ? "" : page.problem !== "" ? "dialog-error" : "edit-none"
             text: page.fetch.busy ? i18n("Loading…") : page.problem !== "" ? i18n("Can't load the history") : i18n("No changes")
             explanation: page.fetch.busy ? "" : page.problem
             helpfulAction: page.fetch.busy ? null : page.problem !== "" ? retryAction : page.actor !== "" ? allAction : null

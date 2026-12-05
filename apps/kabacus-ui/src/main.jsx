@@ -705,7 +705,7 @@ function Transactions({ transactions, onOperation, selected, onSelect, activity 
                 {onOperation && <div className="row-actions">
                   {[["edit", "Edit"], ["void", "Void"], ["status", "Review"]].map(([kind, label]) => (
                     <button key={kind} className="quiet" data-register-row={kind === "edit" || undefined}
-                      aria-description={kind === "edit" ? tx.payee : undefined}
+                      title={kind === "edit" ? tx.payee : undefined}
                       onClick={() => onOperation({ kind, tx })}>{t(label)}</button>
                   ))}
                 </div>}
@@ -986,7 +986,7 @@ function Register({ phone, query, onQuery, searchRef, onSearchKey, data, api, on
                         <button
                           className="quiet"
                           data-register-row
-                          aria-description={[line.amount?.formatted, line.memo, ["*", "cleared"].includes(byId.get(line.id)?.status) ? t("Cleared") : ""].filter(Boolean).join(" · ")}
+                          title={[line.amount?.formatted, line.memo, ["*", "cleared"].includes(byId.get(line.id)?.status) ? t("Cleared") : ""].filter(Boolean).join(" · ")}
                           onClick={() =>
                             onOperation({
                               kind: "edit",

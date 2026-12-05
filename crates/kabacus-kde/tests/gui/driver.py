@@ -499,12 +499,14 @@ def main():
             press(wait_for("Back from the transaction form", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON)))
             wait_for("the transaction form to close", lambda: not find(app(), "Payee", pyatspi.ROLE_TEXT))
         goto("Activity")
-        click(wait_for("MCP filter", lambda: find(app(), "MCP")))
-        wait_for("no MCP changes", lambda: find(app(), "No changes"))
+        open_list_item("the MCP filter",
+                       lambda: find(app(), "MCP", pyatspi.ROLE_CHECK_BOX),
+                       lambda: find(app(), "No changes", pyatspi.ROLE_HEADING))
         press(wait_for("clear the activity filter", lambda: find(app(), "All", pyatspi.ROLE_PUSH_BUTTON)))
         revision = "import: main.journal"
-        click(wait_for("Activity after clearing the filter", lambda: find(app(), revision, pyatspi.ROLE_LIST_ITEM)))
-        wait_for("the imported revision details", lambda: find(app(), revision, pyatspi.ROLE_LABEL))
+        details = lambda: find(app(), "2", pyatspi.ROLE_LABEL) or find(app(), "2", pyatspi.ROLE_HEADING)
+        open_list_item("the imported revision",
+                       lambda: find(app(), revision, pyatspi.ROLE_LIST_ITEM), details)
         if width < 600:
             press(wait_for("Back from revision details", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON)))
             wait_for("the same Activity list", lambda: find(app(), revision, pyatspi.ROLE_LIST_ITEM))
