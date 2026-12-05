@@ -178,6 +178,59 @@ fn ids_are_scoped_to_the_feed_account_even_with_multiple_postings() {
 }
 
 #[test]
+fn legacy_simplefin_match_only_claims_its_original_account() {
+    let mut transfer = transaction(
+        date(15),
+        41,
+        "Transfer to savings",
+        vec![
+            (AccountName::new(CHECKING), Money::from_decimal(-5460, 2)),
+            (AccountName::new(SAVINGS), Money::from_decimal(5460, 2)),
+        ],
+    );
+    let imported = SourceKind::Simplefin.import_id("CEDAR-498");
+    transfer.tags.extend(import_tags(CHECKING, &imported));
+    transfer.tags.push((
+        "simplefin-feed".into(),
+        "bridge.example/cedar/checking".into(),
+    ));
+    let plan = |target, feed: &str, amount| {
+        plan_rows(
+            PlanInput {
+                chart: &chart(),
+                transactions: std::slice::from_ref(&transfer),
+                target,
+                commodity: "USD",
+                source: SourceKind::Simplefin,
+                simplefin_feed: Some(&SimplefinFeed {
+                    key: format!("bridge.example/cedar/{feed}"),
+                    accept_legacy: true,
+                }),
+                since: None,
+                decisions: &[],
+            },
+            vec![
+                Row {
+                    import_id: imported.clone(),
+                    ..row("CEDAR-498", 15, amount)
+                },
+                Row {
+                    import_id: SourceKind::Simplefin.import_id("CEDAR-502"),
+                    ..row("CEDAR-502", 15, amount)
+                },
+            ],
+        )
+        .unwrap()
+    };
+    let checking = plan(CHECKING, "checking", -5460);
+    assert!(matches!(checking[0].outcome, Outcome::Duplicate));
+    assert!(matches!(checking[1].outcome, Outcome::New(_)));
+    let savings = plan(SAVINGS, "savings", 5460);
+    assert!(matches!(savings[0].outcome, Outcome::Matched(41)));
+    assert!(matches!(savings[1].outcome, Outcome::New(_)));
+}
+
+#[test]
 fn imported_descriptions_keep_the_journal_separator_unambiguous() {
     let text = statement_description("Oak|Harbor\tCafe; order", "Refund | | order 1846");
     assert_eq!(text, "Oak/Harbor Cafe, order | Refund / / order 1846");
@@ -244,6 +297,36 @@ fn matches_payments_posted_to_funds_and_card_reserves() {
     let on_card = plan(vec![card_row], CARD, &txs, &[]);
     assert_eq!(on_card[0].candidates, [7439]);
     assert!(matches!(on_card[0].outcome, Outcome::Matched(7439)));
+}
+
+#[test]
+fn matches_the_net_amount_of_a_split_fund_payment() {
+    let payment = transaction(
+        date(15),
+        42,
+        "Briar Salon | Payment",
+        vec![
+            (AccountName::new(CHECKING), Money::from_decimal(-2460, 2)),
+            (AccountName::new(FUND), Money::from_decimal(-3000, 2)),
+            (
+                AccountName::new("expenses:personal:haircut"),
+                Money::from_decimal(5460, 2),
+            ),
+        ],
+    );
+    let total = row("BRIAR-1510", 15, -5460);
+    let partial = row("CEDAR-498", 15, -2460);
+    let planned = plan(
+        vec![partial, total],
+        CHECKING,
+        &[payment],
+        &[Decision {
+            import_id: SourceKind::Ofx.import_id("BRIAR-1510"),
+            action: Action::Match { transaction: 42 },
+        }],
+    );
+    assert!(matches!(planned[0].outcome, Outcome::New(_)));
+    assert!(matches!(planned[1].outcome, Outcome::Matched(42)));
 }
 
 #[test]

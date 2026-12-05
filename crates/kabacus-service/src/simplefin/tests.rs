@@ -20,6 +20,7 @@ struct Bridge {
     unpaid: bool,
     recent: Option<(i64, bool)>,
     cedar_currency: Option<&'static str>,
+    transfer: bool,
 }
 
 impl Transport for Bridge {
@@ -72,7 +73,9 @@ impl Transport for Bridge {
                 json!([])
             };
             let rows = if syncing {
-                if let Some((posted, extra)) = self.recent {
+                if self.transfer {
+                    json!([{"id":"HH 2386","posted":1792022400,"amount":"-18.40","description":"Transfer to Savings"}])
+                } else if let Some((posted, extra)) = self.recent {
                     let mut recent = vec![
                         json!({"id":"HH 2388","posted":posted,"amount":"-18.40","description":"Harbor Street Cafe"}),
                     ];
@@ -86,11 +89,17 @@ impl Transport for Bridge {
             } else {
                 rows
             };
+            let savings = if syncing && self.transfer {
+                json!([{"id":"HH 2386","posted":1792022400,"amount":"18.40","description":"Transfer from Checking"}])
+            } else {
+                rows.clone()
+            };
+            let savings_balance = if self.transfer { "18.40" } else { "-18.40" };
             let body = json!({ "connections": [{"conn_id":"Cedar Bank","name":"Cedar Bank"},{"conn_id":"Harbor Bank","name":"Harbor Bank"}],
                 "errlist": [{"code":"gen.api","msg": format!("Window warning: {ACCESS}")},{"code":"act.missingdata","msg":"Listing is incomplete","account_id":"Everyday Account"}],
                 "accounts": [
                 {"id":"Everyday Account","conn_id":"Cedar Bank","name":"Checking","currency":self.cedar_currency.unwrap_or("USD"),"balance":"-18.40","balance-date":1792022400,"transactions": rows, "holdings":[]},
-                {"id":"Everyday Account","conn_id":"Harbor Bank","name":"Savings","currency":"USD","balance":"-18.40","balance-date":1792022400,"transactions": rows}
+                {"id":"Everyday Account","conn_id":"Harbor Bank","name":"Savings","currency":"USD","balance":savings_balance,"balance-date":1792022400,"transactions": savings}
             ]});
             Ok(Response {
                 status: 200,
@@ -262,6 +271,82 @@ async fn creates_and_links_a_card_in_one_revision() {
     .await
     .unwrap();
     assert_eq!(review["counts"]["new"], 1);
+}
+
+#[tokio::test]
+async fn simplefin_matches_both_sides_of_a_transfer_with_the_same_bank_id() {
+    let (state, dana, _) = scratch_with_history(
+        false,
+        &format!(
+            "\n2026-10-15 Transfer to savings\n    {TARGET}  USD-18.40\n    {SECOND}  USD18.40\n"
+        ),
+    )
+    .await;
+    let bridge = Bridge {
+        transfer: true,
+        ..Bridge::default()
+    };
+    connect(&state, &dana, &bridge, setup_request())
+        .await
+        .unwrap();
+    for (target, bank) in [(TARGET, "Cedar Bank"), (SECOND, "Harbor Bank")] {
+        link(
+            &state,
+            &dana,
+            &bridge,
+            target,
+            &current_head(&state).await,
+            mapping(bank, None),
+        )
+        .await
+        .unwrap();
+    }
+    let head = current_head(&state).await;
+    let request = json!({"since":"2026-10-01", "end_date":"2026-11-01"});
+    let preview = sync(&state, &dana, &bridge, &head, body(request.clone()))
+        .await
+        .unwrap();
+    assert_eq!(preview["counts"], json!({"new":0,"matched":2}));
+    let accounts = preview["accounts"].as_array().unwrap();
+    let transaction = accounts[0]["rows"][0]["transaction"].clone();
+    assert_eq!(accounts[1]["rows"][0]["transaction"], transaction);
+    let before = state.books_snapshot().await.unwrap();
+    let saved = sync(
+        &state,
+        &dana,
+        &bridge,
+        &head,
+        body(json!({
+            "dry_run":false, "snapshot":preview["snapshot"],
+            "decisions": {
+                TARGET: [{"import_id":"simplefin:HH%202386","action":"match","transaction":transaction}],
+                SECOND: [{"import_id":"simplefin:HH%202386","action":"match","transaction":transaction}]
+            }
+        })),
+    )
+    .await
+    .unwrap();
+    assert_eq!(saved["counts"], json!({"new":0,"matched":2}));
+    let after = state.books_snapshot().await.unwrap();
+    assert_eq!(after.book.transactions.len(), 1);
+    assert_eq!(
+        after.book.transactions[0].postings,
+        before.book.transactions[0].postings
+    );
+
+    let repeat = sync(
+        &state,
+        &dana,
+        &bridge,
+        saved["head"].as_str().unwrap(),
+        body(json!({"end_date":"2026-11-01"})),
+    )
+    .await
+    .unwrap();
+    for account in repeat["accounts"].as_array().unwrap() {
+        assert_eq!(account["counts"]["duplicate"], 1);
+        assert_eq!(account["since"], "2026-10-05");
+    }
 }
 
 #[tokio::test]

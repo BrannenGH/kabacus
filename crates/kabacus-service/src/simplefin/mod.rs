@@ -877,18 +877,19 @@ fn dates(
                 .unwrap_or_else(|| {
                     let feed = feed(wc, account, domain, key);
                     let account = AccountName::new(account);
-                    let prefix = format!(
-                        "{}/simplefin:",
+                    let target_prefix = format!(
+                        "{}/",
                         kabacus_core::bank_import::encode_id(account.as_str())
                     );
+                    let import_prefix = format!("{target_prefix}simplefin:");
                     let latest = wc
                         .book
                         .transactions
                         .iter()
                         .filter(|tx| {
-                            feed.matches(tx)
+                            feed.matches(tx, &target_prefix)
                                 && tx.tags.iter().any(|(name, value)| {
-                                    name == "import-target" && value.starts_with(&prefix)
+                                    name == "import-target" && value.starts_with(&import_prefix)
                                 })
                         })
                         .map(|tx| tx.date)
