@@ -40,18 +40,29 @@ Kirigami.ScrollablePage {
     readonly property real chipColumnWidth: Math.max(Kirigami.Units.gridUnit * 7,
         unreservedSizer.implicitWidth, moveSizer.implicitWidth)
 
-    // The search as last settled (typing waits 300 ms).
     property bool searchOpen: false
+    signal searchClosed()
     function openSearch() {
         searchOpen = true
-        Qt.callLater(() => search.forceActiveFocus())
+        Qt.callLater(() => search.forceActiveFocus(Qt.ShortcutFocusReason))
     }
-    function closeSearch() {
+    function clearSearch() {
+        searchTimer.stop()
         search.clear()
         query = ""
+    }
+    function closeSearch() {
+        clearSearch()
         searchOpen = false
+        searchClosed()
     }
     property string query: ""
+    function editRow(row: var) {
+        if (row && row.id !== "" && app.canWrite) {
+            app.selectedRow = String(row.id)
+            app.openEdit(row.id)
+        }
+    }
     property Fetch fetch: Fetch {
         ledger: page.ledger
         view: "register"
@@ -72,6 +83,13 @@ Kirigami.ScrollablePage {
     actions: [...registerActions, page.app.refreshAction]
     readonly property list<Kirigami.Action> registerActions: [
         Kirigami.Action { text: i18n("Add transaction"); icon.name: "list-add"; displayHint: page.app.narrow ? Kirigami.DisplayHint.AlwaysHide : Kirigami.DisplayHint.KeepVisible; enabled: page.app.canWrite; onTriggered: page.app.openChooser(page.account) },
+        Kirigami.Action {
+            text: i18n("Search")
+            icon.name: "search"
+            visible: !page.app.narrow
+            displayHint: Kirigami.DisplayHint.KeepVisible
+            onTriggered: page.openSearch()
+        },
         Kirigami.Action {
             text: i18n("Account type")
             icon.name: "document-properties"
@@ -115,11 +133,31 @@ Kirigami.ScrollablePage {
             Kirigami.SearchField {
                 id: search
                 Accessible.name: i18n("Search")
+                focusSequence: ""
+                autoAccept: false
                 placeholderText: i18n("Search payee, memo, account")
                 Layout.fillWidth: page.app.narrow
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 14
-                onAccepted: page.query = text
-                onTextChanged: searchTimer.restart()
+                onAccepted: {
+                    searchTimer.stop()
+                    page.query = text.trim()
+                }
+                onTextChanged: {
+                    if (text.trim() === "") {
+                        searchTimer.stop()
+                        page.query = ""
+                    } else searchTimer.restart()
+                }
+                Keys.priority: Keys.BeforeItem
+                Keys.onEscapePressed: event => {
+                    if (text !== "") page.clearSearch()
+                    else if (page.app.narrow) page.closeSearch()
+                    else event.accepted = false
+                }
+                Keys.onDownPressed: event => {
+                    if (register.count > 0) register.forceActiveFocus(Qt.TabFocusReason)
+                    else event.accepted = false
+                }
             }
             // Not shown: they measure the chips for chipColumnWidth.
             Kirigami.Chip { id: unreservedSizer; visible: false; closable: false; checkable: false; text: page.chipLabels.unreserved }
@@ -131,6 +169,7 @@ Kirigami.ScrollablePage {
                 onToggled: page.fundTransfers = checked
             }
             Controls.Switch {
+                id: unreservedSwitch
                 visible: !page.app.narrow
                 text: i18n("Unreserved only")
                 checked: page.unreservedOnly
@@ -140,21 +179,32 @@ Kirigami.ScrollablePage {
         Timer {
             id: searchTimer
             interval: 300
-            onTriggered: page.query = search.text
+            onTriggered: page.query = search.text.trim()
         }
     }
 
     ListView {
         id: register
+        activeFocusOnTab: count > 0
+        keyNavigationEnabled: true
+        onActiveFocusChanged: if (activeFocus && currentIndex < 0 && count > 0) currentIndex = 0
+        Keys.onReturnPressed: page.editRow(page.rows[currentIndex])
+        Keys.onEnterPressed: page.editRow(page.rows[currentIndex])
+        Keys.onSpacePressed: page.editRow(page.rows[currentIndex])
+        Accessible.role: Accessible.List
         // Room for the floating Add button on a phone.
         bottomMargin: page.app.narrow ? Kirigami.Units.gridUnit * 4 : 0
         model: page.rows
         spacing: page.app.narrow ? 8 : 0
-        delegate: ColumnLayout {
+        delegate: FocusScope {
             id: dayGroup
             required property var modelData
             required property int index
             width: ListView.view.width
+            height: dayLayout.implicitHeight
+            ColumnLayout {
+            id: dayLayout
+            anchors.fill: parent
             spacing: page.app.narrow ? 8 : 0
             Controls.Label {
                 visible: page.app.narrow && (dayGroup.index === 0 || page.rows[dayGroup.index - 1].date !== dayGroup.modelData.date)
@@ -168,13 +218,14 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             implicitHeight: Math.max(page.app.narrow ? 64 : 0, contentItem.implicitHeight + topPadding + bottomPadding)
             Accessible.name: i18nc("%1 is a payee, %2 a date", "%1 %2", modelData.payee, modelData.date)
-            Accessible.description: ["*", "cleared"].includes(modelData.status) ? i18n("Cleared") : ""
+            Accessible.description: [modelData.amount.text, modelData.memo,
+                ["*", "cleared"].includes(modelData.status) ? i18n("Cleared") : ""].filter(Boolean).join(" · ")
+            focus: true
+            focusPolicy: Qt.NoFocus
             background: Rectangle {
                 color: transactionDelegate.modelData.unreserved ? page.tokens.rowUnreserved : "transparent"
-                border.width: (page.app.agent.changed || []).indexOf(Number(transactionDelegate.modelData.id)) >= 0 ? 2 : 0
+                border.width: transactionDelegate.highlighted || transactionDelegate.changedByAgent ? 2 : 0
                 border.color: Kirigami.Theme.highlightColor
-                Controls.ToolTip.visible: transactionDelegate.hovered && border.width > 0
-                Controls.ToolTip.text: page.app.agent.changed_by || ""
                 Rectangle {
                     anchors.fill: parent
                     visible: transactionDelegate.down || transactionDelegate.hovered
@@ -182,10 +233,18 @@ Kirigami.ScrollablePage {
                     opacity: 0.2
                 }
             }
-            highlighted: page.app.selectedRow === String(modelData.id)
-            onClicked: if (modelData.id !== "" && page.app.canWrite) { page.app.selectedRow = String(modelData.id); page.app.openEdit(modelData.id) }
-            Keys.onReturnPressed: clicked()
-            Keys.onEnterPressed: clicked()
+            highlighted: page.app.selectedRow === String(modelData.id) || activeFocus
+            readonly property bool changedByAgent: (page.app.agent.changed || []).indexOf(Number(modelData.id)) >= 0
+            Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+            Controls.ToolTip.visible: (hovered || activeFocus)
+                && (payeeLabel.truncated || memoLabel.truncated || detailLabel.truncated || changedByAgent)
+            Controls.ToolTip.text: "<span>" + [payeeLabel.text, memoLabel.visible ? memoLabel.text : detailLabel.text,
+                changedByAgent ? page.app.agent.changed_by : ""].filter(Boolean).join("\n")
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>") + "</span>"
+            onClicked: {
+                register.currentIndex = dayGroup.index
+                page.editRow(modelData)
+            }
             contentItem: ColumnLayout {
                 spacing: 0
                 // Wide: one line. Narrow: payee and amount over date,
@@ -203,14 +262,18 @@ Kirigami.ScrollablePage {
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 5
                     }
                     Controls.Label {
+                        id: payeeLabel
                         text: transactionDelegate.modelData.payee
+                        textFormat: Text.PlainText
                         font.bold: true
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 8
                     }
                     Controls.Label {
+                        id: memoLabel
                         visible: page.oneLine
+                        textFormat: Text.PlainText
                         text: transactionDelegate.modelData.memo !== ""
                             ? i18nc("%1 is an account, %2 a memo", "%1 · %2", transactionDelegate.modelData.account, transactionDelegate.modelData.memo)
                             : transactionDelegate.modelData.account
@@ -232,6 +295,7 @@ Kirigami.ScrollablePage {
                             anchors.verticalCenter: parent.verticalCenter
                             closable: false
                             checkable: false
+                            focusPolicy: Qt.NoFocus
                             text: transactionDelegate.modelData.unreserved ? page.chipLabels.unreserved
                                 : page.chipLabels[transactionDelegate.modelData.kind] ?? ""
                             // A tap on the chip is a tap on its row.
@@ -255,7 +319,9 @@ Kirigami.ScrollablePage {
                 RowLayout {
                     visible: !page.oneLine
                     Controls.Label {
+                        id: detailLabel
                         text: page.app.narrow ? transactionDelegate.modelData.memo || transactionDelegate.modelData.account : i18nc("%1 is a date, %2 an account", "%1 · %2", transactionDelegate.modelData.date, transactionDelegate.modelData.account)
+                        textFormat: Text.PlainText
                         opacity: 0.7
                         elide: Text.ElideRight
                         font: Kirigami.Theme.smallFont
@@ -270,31 +336,43 @@ Kirigami.ScrollablePage {
             }
         }
         }
+        }
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
             visible: register.count === 0
-            text: page.fetch.pending ? i18n("Loading…")
+            text: page.fetch.busy ? i18n("Loading…")
                 : page.problem !== "" ? i18n("Can't load this register")
                 : page.query !== "" ? i18nc("%1 is what was searched for", "No transactions match “%1”", page.query)
                 : page.unreservedOnly ? i18n("No unreserved transactions") : i18n("No transactions")
-            explanation: page.fetch.pending ? "" : page.problem
+            explanation: page.fetch.busy ? "" : page.problem
             // With a search, clearing it is the way back.
-            helpfulAction: page.fetch.pending ? null : page.problem !== "" ? retryAction
-                : page.query !== "" ? clearAction : page.app.canWrite ? addAction : null
+            helpfulAction: page.fetch.busy ? null : page.problem !== "" ? retryAction
+                : page.query !== "" ? clearAction : page.unreservedOnly ? resetFilterAction
+                : page.app.canWrite ? addAction : null
             Kirigami.Action {
                 id: retryAction
                 text: i18n("Retry")
                 icon.name: "view-refresh"
-                onTriggered: page.ledger.refresh()
+                onTriggered: page.fetch.reload()
             }
             Kirigami.Action {
                 id: clearAction
                 text: i18n("Clear search")
                 icon.name: "edit-clear"
                 onTriggered: {
-                    search.text = ""
-                    page.query = ""
+                    page.clearSearch()
+                    page.openSearch()
+                }
+            }
+            Kirigami.Action {
+                id: resetFilterAction
+                text: i18n("All transactions")
+                icon.name: "view-filter"
+                onTriggered: {
+                    page.unreservedOnly = false
+                    if (unreservedSwitch.visible) unreservedSwitch.forceActiveFocus(Qt.ShortcutFocusReason)
+                    else register.forceActiveFocus(Qt.ShortcutFocusReason)
                 }
             }
             Kirigami.Action {

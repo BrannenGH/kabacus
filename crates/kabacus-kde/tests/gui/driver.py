@@ -466,6 +466,53 @@ def main():
         wait_for("accounts after Back", lambda: find(app(), "Everyday Checking", pyatspi.ROLE_LIST_ITEM))
         print("ok")
         return
+    if command == "register-search":
+        width = app().queryComponent().getExtents(pyatspi.DESKTOP_COORDS).width
+        books_loaded()
+        click(wait_for("Checking", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM)))
+        wait_for("the opening transaction in Checking", lambda: row("Opening", "2026-09-01"))
+
+        def search():
+            return find(app(), "Search", pyatspi.ROLE_TEXT)
+
+        def focused_search():
+            field = search()
+            return field if field and field.getState().contains(pyatspi.STATE_FOCUSED) else None
+
+        press(wait_for("Search in the current register", lambda: find(app(), "Search", pyatspi.ROLE_PUSH_BUTTON)))
+        field = wait_for("focused register search", focused_search)
+        set_text(field, "  Cedar Ferry  ")
+        wait_for("trimmed search with no matches", lambda: find(app(), "No transactions match “Cedar Ferry”"))
+        click(wait_for("Clear search", lambda: find(app(), "Clear search", pyatspi.ROLE_PUSH_BUTTON)))
+        wait_for("focus restored to search", focused_search)
+        wait_for("the same register", lambda: find(app(), "Checking", pyatspi.ROLE_LABEL))
+        wait_for("opening transaction", lambda: row("Opening", "2026-09-01"))
+        key(0xff54)  # Down from the search field enters the transaction list.
+        focused_row = wait_for("focused opening transaction", lambda: (
+            (item := row("Opening", "2026-09-01"))
+            and item.getState().contains(pyatspi.STATE_FOCUSED) and item
+        ))
+        if "2000" not in "".join(c for c in focused_row.description if c.isdigit()):
+            fail("the focused row doesn't describe its amount")
+        key(0xff0d)  # Enter opens the focused transaction.
+        wait_for("the transaction form", lambda: find(app(), "Payee", pyatspi.ROLE_TEXT))
+        if width < 600:
+            press(wait_for("Back from the transaction form", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON)))
+            wait_for("the transaction form to close", lambda: not find(app(), "Payee", pyatspi.ROLE_TEXT))
+        goto("Activity")
+        open_list_item("the MCP filter",
+                       lambda: find(app(), "MCP", pyatspi.ROLE_CHECK_BOX),
+                       lambda: find(app(), "No changes", pyatspi.ROLE_HEADING))
+        press(wait_for("clear the activity filter", lambda: find(app(), "All", pyatspi.ROLE_PUSH_BUTTON)))
+        revision = "import: main.journal"
+        details = lambda: find(app(), "2", pyatspi.ROLE_LABEL) or find(app(), "2", pyatspi.ROLE_HEADING)
+        open_list_item("the imported revision",
+                       lambda: find(app(), revision, pyatspi.ROLE_LIST_ITEM), details)
+        if width < 600:
+            press(wait_for("Back from revision details", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON)))
+            wait_for("the same Activity list", lambda: find(app(), revision, pyatspi.ROLE_LIST_ITEM))
+        print("ok")
+        return
     if command == "account-browse":
         # The picker browses groups, then lists matches from every group.
         open_add("Spent")
@@ -862,9 +909,9 @@ def main():
         goto("Accounts")
         open_list_item("All transactions", lambda: find(app(), "All transactions", pyatspi.ROLE_LIST_ITEM),
                  lambda: row(cleared))
-        if row(cleared).description != "Cleared":
+        if "Cleared" not in row(cleared).description.split(" · "):
             fail(f"{cleared!r} is not described as cleared: {row(cleared).description!r}")
-        if row(uncleared).description:
+        if "Cleared" in row(uncleared).description.split(" · "):
             fail(f"{uncleared!r} is described as {row(uncleared).description!r}")
     elif command == "loans":
         # Loans lists each loan; a loan opens its register.

@@ -154,6 +154,11 @@ msgctxt "%1 is who made a change, %2 its revision"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
+#: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/CommitPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Loading…"
+msgstr "Жүктелуде…"
+
 #: crates/kabacus-kde/qml/ActivityPage.qml
 #, kde-format
 msgid "Can't load the history"
@@ -163,6 +168,11 @@ msgstr "Тарихты жүктеу мүмкін емес"
 #, kde-format
 msgid "No changes"
 msgstr "Өзгерістер жоқ"
+
+#: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/CommitPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Retry"
+msgstr "Қайталау"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -798,11 +808,6 @@ msgctxt "%1 is why the server can't be reached, as one sentence"
 msgid "%1 Showing what was loaded; changes are off until it's back."
 msgstr "%1 Жүктелген көрсетілуде; байланыс қалпына келгенше өзгерістер сөндірулі."
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Retry"
-msgstr "Қайталау"
-
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Details"
@@ -914,11 +919,6 @@ msgstr "Импортталатын транзакциялар (%1)"
 #, kde-format
 msgid "Can't load Cash on Hand"
 msgstr "Жұмсауға болатын ақшаны жүктеу мүмкін емес"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Loading…"
-msgstr "Жүктелуде…"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1442,7 +1442,7 @@ msgctxt "%1 is a date, %2 an account"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
-#: crates/kabacus-kde/qml/RegisterPage.qml
+#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Can't load this register"
 msgstr "Бұл тізілімді жүктеу мүмкін емес"
@@ -1463,7 +1463,7 @@ msgstr "Резервсіз операциялар жоқ"
 msgid "No transactions"
 msgstr "Операциялар жоқ"
 
-#: crates/kabacus-kde/qml/RegisterPage.qml
+#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Clear search"
 msgstr "Іздеуді тазарту"
@@ -2784,6 +2784,11 @@ msgstr "Байланыс баптаулары сақталды"
 #, kde-format
 msgid "Who"
 msgstr "Кім"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No transactions match “%1”"
+msgstr "«%1» сәйкес операциялар жоқ"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

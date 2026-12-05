@@ -154,6 +154,11 @@ msgctxt "%1 is who made a change, %2 its revision"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
+#: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/CommitPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Loading…"
+msgstr "Wczytywanie…"
+
 #: crates/kabacus-kde/qml/ActivityPage.qml
 #, kde-format
 msgid "Can't load the history"
@@ -163,6 +168,11 @@ msgstr "Nie można wczytać historii"
 #, kde-format
 msgid "No changes"
 msgstr "Brak zmian"
+
+#: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/CommitPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Retry"
+msgstr "Ponów"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -800,11 +810,6 @@ msgctxt "%1 is why the server can't be reached, as one sentence"
 msgid "%1 Showing what was loaded; changes are off until it's back."
 msgstr "%1 Pokazano to, co zostało wczytane; zmiany są wyłączone do czasu przywrócenia połączenia."
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Retry"
-msgstr "Ponów"
-
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Details"
@@ -916,11 +921,6 @@ msgstr "Transakcje do zaimportowania (%1)"
 #, kde-format
 msgid "Can't load Cash on Hand"
 msgstr "Nie można wczytać dostępnych pieniędzy"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Loading…"
-msgstr "Wczytywanie…"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1444,7 +1444,7 @@ msgctxt "%1 is a date, %2 an account"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
-#: crates/kabacus-kde/qml/RegisterPage.qml
+#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Can't load this register"
 msgstr "Nie można wczytać tego rejestru"
@@ -1465,7 +1465,7 @@ msgstr "Brak operacji bez rezerwy"
 msgid "No transactions"
 msgstr "Brak operacji"
 
-#: crates/kabacus-kde/qml/RegisterPage.qml
+#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Clear search"
 msgstr "Wyczyść wyszukiwanie"
@@ -2794,6 +2794,11 @@ msgstr "Zapisano ustawienia połączenia"
 #, kde-format
 msgid "Who"
 msgstr "Kto"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No transactions match “%1”"
+msgstr "Brak operacji pasujących do „%1”"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

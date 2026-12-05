@@ -1,32 +1,32 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { t } from "./i18n";
 export function Activity({ api, data, onOpen }) {
   const [actor, setActor] = useState("");
+  const actorSelect = useRef(null);
   const [selected, setSelected] = useState("");
-  const [diff, setDiff] = useState("");
-  const [error, setError] = useState("");
+  const [result, setResult] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const current = result?.revision === selected && result.attempt === attempt ? result : null;
   useEffect(() => {
-    setDiff("");
-    setError("");
     if (!selected) return;
     const c = new AbortController();
     api
       .text(`/history/${encodeURIComponent(selected)}`, { signal: c.signal })
-      .then(setDiff)
+      .then(diff => { if (!c.signal.aborted) setResult({ revision: selected, attempt, diff }); })
       .catch((e) => {
-        if (e.name !== "AbortError") setError(e.message);
+        if (!c.signal.aborted) setResult({ revision: selected, attempt, error: e.message });
       });
     return () => c.abort();
-  }, [api, selected]);
+  }, [api, selected, attempt]);
   const changes = data.history.filter((change) => !actor || change.actor === actor);
   return (
     <section className="panel">
       <div className="filters">
         <label>
           {t("Activity")}
-          <select value={actor} onChange={(e) => setActor(e.target.value)}>
+          <select ref={actorSelect} value={actor} onChange={(e) => { setActor(e.target.value); setSelected(""); setResult(null); }}>
             {[
               ["", "All"],
               ["app", "This app"],
@@ -48,7 +48,12 @@ export function Activity({ api, data, onOpen }) {
               <h2 className="subheading">
                 <button
                   className="quiet"
-                  onClick={() => setSelected(change.hash)}
+                  onClick={() => {
+                    if (selected !== change.hash) {
+                      setResult(null);
+                      setSelected(change.hash);
+                    }
+                  }}
                 >
                   {change.summary}
                 </button>
@@ -72,16 +77,17 @@ export function Activity({ api, data, onOpen }) {
             )}
           </div>
         ))}
-      {!changes.length && <p className="empty">{t("No changes")}</p>}
-      {error && (
-        <p className="banner error" role="alert">
-          {error}
-        </p>
-      )}
+      {!changes.length && <div className="empty">
+        <p role="status">{t("No changes")}</p>
+        {actor && <button className="secondary" onClick={() => { setActor(""); actorSelect.current?.focus(); }}>{t("All")}</button>}
+      </div>}
       {selected && (
         <div className="preview">
           <h2 className="subheading">{t("What changes")}</h2>
-          <pre>{diff || t("Loading…")}</pre>
+          {current?.error ? <>
+            <p className="banner error" role="alert">{current.error}</p>
+            <button className="secondary" onClick={() => setAttempt(attempt + 1)}>{t("Retry")}</button>
+          </> : current ? <pre>{current.diff}</pre> : <p role="status">{t("Loading…")}</p>}
         </div>
       )}
     </section>

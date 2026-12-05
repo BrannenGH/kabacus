@@ -154,6 +154,11 @@ msgctxt "%1 is who made a change, %2 its revision"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
+#: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/CommitPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Loading…"
+msgstr "Á lódáil…"
+
 #: crates/kabacus-kde/qml/ActivityPage.qml
 #, kde-format
 msgid "Can't load the history"
@@ -163,6 +168,11 @@ msgstr "Ní féidir an stair a lódáil"
 #, kde-format
 msgid "No changes"
 msgstr "Níl aon athrú ann"
+
+#: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/CommitPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Retry"
+msgstr "Bain triail eile as"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -802,11 +812,6 @@ msgctxt "%1 is why the server can't be reached, as one sentence"
 msgid "%1 Showing what was loaded; changes are off until it's back."
 msgstr "%1 Tá an méid a lódáladh á thaispeáint; tá athruithe múchta go dtí go bhfillfidh an ceangal."
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Retry"
-msgstr "Bain triail eile as"
-
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Details"
@@ -918,11 +923,6 @@ msgstr "Idirbhearta le hiompórtáil (%1)"
 #, kde-format
 msgid "Can't load Cash on Hand"
 msgstr "Ní féidir an t-airgead le caitheamh a lódáil"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Loading…"
-msgstr "Á lódáil…"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1446,7 +1446,7 @@ msgctxt "%1 is a date, %2 an account"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
-#: crates/kabacus-kde/qml/RegisterPage.qml
+#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Can't load this register"
 msgstr "Ní féidir an mórleabhar seo a lódáil"
@@ -1467,7 +1467,7 @@ msgstr "Níl aon idirbheart gan chúlchiste"
 msgid "No transactions"
 msgstr "Níl aon idirbheart ann"
 
-#: crates/kabacus-kde/qml/RegisterPage.qml
+#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Clear search"
 msgstr "Glan an cuardach"
@@ -2804,6 +2804,11 @@ msgstr "Sábháladh na socruithe ceangail"
 #, kde-format
 msgid "Who"
 msgstr "Cé"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No transactions match “%1”"
+msgstr "Níl aon idirbheart a mheaitseálann “%1”"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

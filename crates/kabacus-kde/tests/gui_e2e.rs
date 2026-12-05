@@ -1015,6 +1015,20 @@ async fn phone_navigation_sheets_and_register_back() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
+async fn register_search_recovers_on_desktop_and_phone() {
+    let server = books("register-search").await;
+    for size in [DESKTOP, "390x844"] {
+        let _app = launch_sized(
+            &server.socket_path,
+            &config_dir(&format!("register-search-{size}")),
+            size,
+        );
+        drive(&["register-search"]).await;
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
 async fn phone_account_picker_browses_groups_then_searches() {
     let server = books("account-browse").await;
     let _app = launch_sized(

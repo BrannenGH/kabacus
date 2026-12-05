@@ -448,6 +448,75 @@ test("desktop navigation and account register", async ({ page }) => {
     page.getByRole("heading", { name: "Recorded Maple Market" }),
   ).toBeVisible();
 });
+for (const width of [1280, 390]) {
+  test(`register search and recovery at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+    await setup(page);
+    let failRegister = true;
+    await page.route("**/register/assets%3Abank%3Achecking", route => failRegister
+      ? route.fulfill({ status: 503, json: { message: "Checking is temporarily unavailable." } })
+      : route.fallback());
+    await page.locator('[data-destination="Register"]:visible').click();
+    if (width === 390) await page.getByRole("button", { name: /Checking/ }).first().click();
+    else await page.getByRole("combobox", { name: "Account", exact: true }).selectOption(accounts[0].account);
+    await expect(page.getByText("Can't load this register", { exact: true })).toBeVisible();
+    await expect(page.getByText("Loading…", { exact: true })).toHaveCount(0);
+    failRegister = false;
+    await page.getByRole("button", { name: "Retry", exact: true }).click();
+    const register = page.locator(".transactions-workspace > section");
+    await expect(register.getByText("Maple Market", { exact: true })).toBeVisible();
+
+    await page.keyboard.press("Control+f");
+    const search = page.getByRole("searchbox", { name: "Search", exact: true });
+    await expect(search).toBeFocused();
+    await search.fill("  Maple Market  ");
+    await expect(register.getByText("Maple Market", { exact: true })).toBeVisible();
+    await search.fill("Cedar Ferry");
+    await expect(register.getByText("No transactions match “Cedar Ferry”")).toBeVisible();
+    await register.getByRole("button", { name: "Clear search" }).click();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("");
+    await expect(register.getByText("Maple Market", { exact: true })).toBeVisible();
+    await search.press("ArrowDown");
+    await expect(register.getByRole("button", { name: /Maple Market/ }).first()).toBeFocused();
+    await page.keyboard.press("Control+f");
+    if (width === 390) {
+      await search.press("Escape");
+      await expect(page.getByRole("button", { name: "Search", exact: true })).toBeFocused();
+      await expect(page.locator(".phone-appbar")).toContainText("Checking");
+    } else {
+      await expect(page.getByRole("combobox", { name: "Account", exact: true })).toHaveValue(accounts[0].account);
+      await page.getByLabel("Unreserved only", { exact: true }).check();
+      await expect(register.getByText("No unreserved transactions")).toBeVisible();
+      await register.getByRole("button", { name: "All transactions" }).click();
+      await expect(register.getByText("Maple Market", { exact: true })).toBeVisible();
+    }
+  });
+
+  test(`activity filter and revision retry at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+    await setup(page);
+    if (width === 390) await page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("button", { name: "Activity", exact: true }).click();
+    const actor = page.getByRole("combobox", { name: "Activity", exact: true });
+    await actor.selectOption("mcp");
+    await expect(page.getByText("No changes", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "All", exact: true }).click();
+    await expect(actor).toBeFocused();
+    const revision = page.getByRole("button", { name: "Recorded Maple Market" });
+    let failRevision = true;
+    await page.route("**/history/42", route => failRevision
+      ? route.fulfill({ status: 503, json: { message: "History is temporarily unavailable." } })
+      : route.fulfill({ contentType: "text/plain", body: "+ Maple Market" }));
+    await revision.click();
+    await expect(page.getByRole("alert")).toContainText("History is temporarily unavailable.");
+    await expect(page.getByText("Loading…", { exact: true })).toHaveCount(0);
+    failRevision = false;
+    await page.getByRole("button", { name: "Retry", exact: true }).click();
+    await expect(page.getByText("+ Maple Market", { exact: true })).toBeVisible();
+  });
+}
+
 test("requires a preview before saving exact balanced postings", async ({
   page,
 }) => {
