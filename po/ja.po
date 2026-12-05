@@ -154,6 +154,11 @@ msgctxt "%1 is who made a change, %2 its revision"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
+#: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/CommitPage.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Loading…"
+msgstr "読み込み中…"
+
 #: crates/kabacus-kde/qml/ActivityPage.qml
 #, kde-format
 msgid "Can't load the history"
@@ -163,6 +168,11 @@ msgstr "履歴を読み込めません"
 #, kde-format
 msgid "No changes"
 msgstr "変更はありません"
+
+#: crates/kabacus-kde/qml/ActivityPage.qml crates/kabacus-kde/qml/CommitPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Retry"
+msgstr "再試行"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -798,11 +808,6 @@ msgctxt "%1 is why the server can't be reached, as one sentence"
 msgid "%1 Showing what was loaded; changes are off until it's back."
 msgstr "%1 読み込み済みの内容を表示しています。接続が戻るまで変更はできません。"
 
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Retry"
-msgstr "再試行"
-
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Details"
@@ -914,11 +919,6 @@ msgstr "インポートする取引 (%1 件)"
 #, kde-format
 msgid "Can't load Cash on Hand"
 msgstr "使えるお金を読み込めません"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/RegisterPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Loading…"
-msgstr "読み込み中…"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1442,7 +1442,7 @@ msgctxt "%1 is a date, %2 an account"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
-#: crates/kabacus-kde/qml/RegisterPage.qml
+#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Can't load this register"
 msgstr "この元帳を読み込めません"
@@ -1463,7 +1463,7 @@ msgstr "引当なしの取引はありません"
 msgid "No transactions"
 msgstr "取引はありません"
 
-#: crates/kabacus-kde/qml/RegisterPage.qml
+#: crates/kabacus-kde/qml/RegisterPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Clear search"
 msgstr "検索をクリア"
@@ -2784,6 +2784,11 @@ msgstr "接続設定を保存しました"
 #, kde-format
 msgid "Who"
 msgstr "誰"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No transactions match “%1”"
+msgstr "「%1」に一致する取引はありません"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

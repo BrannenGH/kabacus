@@ -39,14 +39,24 @@ Kirigami.ScrollablePage {
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
-        Controls.Label { text: page.commit ? page.commit.summary : ""; font.bold: true; wrapMode: Text.Wrap; Layout.fillWidth: true }
+        Controls.Label { text: page.commit ? page.commit.summary : ""; textFormat: Text.PlainText; font.bold: true; wrapMode: Text.Wrap; Layout.fillWidth: true }
         Controls.Label { text: page.commit ? i18nc("%1 is who made a change, %2 when", "%1 · %2", page.commit.actor_label, page.commit.date) : ""; opacity: 0.7 }
 
         Kirigami.InlineMessage {
             Layout.fillWidth: true
-            visible: page.problem !== ""
+            visible: !page.fetch.pending && page.problem !== ""
             type: Kirigami.MessageType.Error
             text: page.problem
+            actions: [Kirigami.Action {
+                text: i18n("Retry")
+                icon.name: "view-refresh"
+                onTriggered: page.fetch.reload()
+            }]
+        }
+
+        Controls.Label {
+            visible: page.fetch.pending && page.fetch.value === null
+            text: i18n("Loading…")
         }
 
         DiffView {

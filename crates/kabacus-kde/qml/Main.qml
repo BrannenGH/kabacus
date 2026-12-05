@@ -267,6 +267,12 @@ Kirigami.ApplicationWindow {
         return pageStack.push(registerPage, { account: account, accountName: name })
     }
 
+    function findTransactions() {
+        const register = activePage as RegisterPage
+        if (register) register.openSearch()
+        else go("Accounts", { searchOnOpen: true })
+    }
+
     // Reconcile is something done to one account, so it opens from that
     // account's register rather than being a destination of its own.
     function openReconcile(account, name) {
@@ -838,11 +844,9 @@ Kirigami.ApplicationWindow {
                     onClicked: {
                         const register = root.pageStack.currentItem as RegisterPage
                         if (register && root.pageStack.layers.depth === 1) {
-                            if (register.searchOpen) {
-                                register.closeSearch()
-                                searchAction.forceActiveFocus()
-                            } else register.openSearch()
-                        } else root.go("Accounts", { searchOnOpen: true })
+                            if (register.searchOpen) register.closeSearch()
+                            else register.openSearch()
+                        } else root.findTransactions()
                     }
                 }
                 Controls.ToolButton {
@@ -1054,7 +1058,13 @@ Kirigami.ApplicationWindow {
     Component { id: revisionPage; CommitPage { app: root } }
     Component { id: overviewPage; OverviewPage { app: root } }
     Component { id: accountsPage; AccountsPage { app: root } }
-    Component { id: registerPage; RegisterPage { app: root } }
+    Component {
+        id: registerPage
+        RegisterPage {
+            app: root
+            onSearchClosed: if (root.narrow) searchAction.forceActiveFocus(Qt.ShortcutFocusReason)
+        }
+    }
     Component { id: recurringPage; RecurringPage { app: root } }
     Component { id: fundsPage; FundsPage { app: root } }
     Component { id: loansPage; LoansPage { app: root } }
@@ -1155,6 +1165,11 @@ Kirigami.ApplicationWindow {
     Shortcut { sequence: "Ctrl+Q"; enabled: !root.globalMenu; onActivated: WindowManager.quit() }
     Shortcut { sequence: StandardKey.HelpContents; enabled: root.desktopMenus && !root.globalMenu; onActivated: root.openHelp() }
     Shortcut { sequence: StandardKey.Preferences; enabled: root.hasBooks; onActivated: root.openSettings() }
+    Shortcut {
+        sequence: StandardKey.Find
+        enabled: root.hasBooks && root.pageStack.layers.depth === 1 && !chooser.opened && !booksSheet.drawerOpen
+        onActivated: root.findTransactions()
+    }
     Shortcut {
         sequence: StandardKey.New
         enabled: root.canWrite && root.pageStack.layers.depth === 1 && !chooser.opened

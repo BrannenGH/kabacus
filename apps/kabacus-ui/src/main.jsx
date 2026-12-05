@@ -79,6 +79,8 @@ export function App({ auth, book, onFileAction, deployment }) {
   }, [phone, page, workspaceAccount]);
   const [phoneSearch, setPhoneSearch] = useState(false);
   const [registerQuery, setRegisterQuery] = useState("");
+  const registerSearch = useRef(null);
+  const phoneSearchButton = useRef(null);
   const [registerOpen, setRegisterOpen] = useState(book?.state?.page === "Register" && !!book.state.account);
   const categorizing = openedAccount === uncategorizedAccount;
   const registerTitle = categorizing ? t("Categorize") : openedAccount
@@ -108,6 +110,33 @@ export function App({ auth, book, onFileAction, deployment }) {
     setWorkspaceAccount(workspace); setPhoneSearch(false); setRegisterQuery("");
   };
   const openRegister = (account) => navigate("Register", account, true);
+  function focusRegisterSearch() {
+    if (!data) return;
+    if (page !== "Register" || (phone && !registerOpen)) {
+      if (keepsUnsavedChange()) return;
+      openRegister("");
+    }
+    if (phone) setPhoneSearch(true);
+    requestAnimationFrame(() => registerSearch.current?.focus());
+  }
+  function closePhoneSearch() {
+    setRegisterQuery("");
+    setPhoneSearch(false);
+    phoneSearchButton.current?.focus();
+  }
+  function onSearchKey(event) {
+    if (event.key === "ArrowDown") {
+      const row = document.querySelector("[data-register-row]");
+      if (row) { event.preventDefault(); row.focus(); }
+      return;
+    }
+    if (event.key !== "Escape") return;
+    if (registerQuery) setRegisterQuery("");
+    else if (phone) closePhoneSearch();
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
   const retry = useRef();
   const serverHost = deployment ? new URL(deployment.server).host : location.host;
   const identity = deployment ? auth.identity : book?.location || auth.username;
@@ -190,7 +219,7 @@ export function App({ auth, book, onFileAction, deployment }) {
   useEffect(() => { book?.remember?.({ page, account: rememberedAccount, selected: selectedRow }, windowTitle); },
     [page, rememberedAccount, selectedRow, book?.id, windowTitle]);
   const latest = useRef();
-  latest.current = { data, error, go, beginAdd, bookMenu };
+  latest.current = { data, error, go, beginAdd, bookMenu, focusRegisterSearch };
   useEffect(() => {
     let goUntil = 0;
     const keys = (event) => {
@@ -201,6 +230,12 @@ export function App({ auth, book, onFileAction, deployment }) {
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
         const form = document.querySelector(".bookkeeping-dialog form");
         if (form?.checkValidity()) { event.preventDefault(); form.requestSubmit(); }
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f"
+        && data && !document.querySelector("dialog[open]")) {
+        event.preventDefault();
+        latest.current.focusRegisterSearch();
         return;
       }
       const native=!!window.__TAURI_INTERNALS__;
@@ -216,7 +251,7 @@ export function App({ auth, book, onFileAction, deployment }) {
       if (/^[1-9]$/.test(event.key) && Date.now() < goUntil) { event.preventDefault(); go(destinations[Number(event.key)-1]); goUntil = 0; }
       else if (event.key.toLowerCase() === "n" && data && !error) { event.preventDefault(); beginAdd(); }
       else if (event.key.toLowerCase() === "r") { event.preventDefault(); latestRefresh.current(); }
-      else if (event.key === "/") { event.preventDefault(); go("Register"); setTimeout(() => document.querySelector('input[type="search"], input[placeholder="' + t("Search payee, memo, account") + '"]')?.focus(), 0); }
+      else if (event.key === "/") { event.preventDefault(); latest.current.focusRegisterSearch(); }
     };
     window.addEventListener("keydown", keys); return () => window.removeEventListener("keydown", keys);
   }, []);
@@ -319,16 +354,7 @@ export function App({ auth, book, onFileAction, deployment }) {
           : deployment
             ? <span className="phone-books-name deployment-brand"><img className="brand-icon" src={deployment.logo || icon} alt="" /><span>{deployment.name}</span></span>
             : <button className="quiet phone-books-name" aria-haspopup="dialog" onClick={() => setBookMenu(true)}><span>{book?.name || "Kabacus"}</span><Icon name="Chevron" /></button>}
-        {!accountWorkspace && <button className="quiet" aria-label={t("Search")} title={t("Search")} aria-expanded={phoneSearch && page === "Register"} onClick={() => {
-          if (!registerOpen || page !== "Register") {
-            if (keepsUnsavedChange()) return;
-            openRegister("");
-            setPhoneSearch(true);
-          } else {
-            if (phoneSearch) setRegisterQuery("");
-            setPhoneSearch(!phoneSearch);
-          }
-        }}><Icon name="Search" /></button>}
+        {!accountWorkspace && <button ref={phoneSearchButton} className="quiet" aria-label={t("Search")} title={t("Search")} aria-expanded={phoneSearch && page === "Register"} onClick={phoneSearch ? closePhoneSearch : focusRegisterSearch}><Icon name="Search" /></button>}
         {/* A native popover closes on Esc, a tap outside or a choice. */}
         <button className="quiet overflow-button" aria-label={t("More")} title={t("More")} popoverTarget="phone-overflow"><Icon name="Overflow" /></button>
         <div id="phone-overflow" className="phone-overflow" popover="auto" onClick={(event) => { if (event.target.closest("button")) event.currentTarget.hidePopover(); }}>
@@ -339,7 +365,7 @@ export function App({ auth, book, onFileAction, deployment }) {
           {!deployment && <button className="quiet" onClick={() => setBookMenu(true)}>{t("Books")}</button>}
         </div>
       </header>}
-      {phone && phoneSearch && page === "Register" && <div className="phone-search"><input type="search" name="search" autoComplete="off" spellCheck={false} aria-label={t("Search")} placeholder={t("Search payee, memo, account")} value={registerQuery} onChange={e => setRegisterQuery(e.target.value)} autoFocus /></div>}
+      {phone && phoneSearch && page === "Register" && <div className="phone-search"><input ref={registerSearch} type="search" name="search" autoComplete="off" spellCheck={false} aria-label={t("Search")} placeholder={t("Search payee, memo, account")} value={registerQuery} onChange={e => setRegisterQuery(e.target.value)} onKeyDown={onSearchKey} autoFocus /></div>}
       {phone && bookMenu && <BooksSheet book={book} onClose={() => setBookMenu(false)} onAction={id => {setBookMenu(false); onFileAction?.(id);}} />}
       {!phone && <>
       <aside>
@@ -449,9 +475,10 @@ export function App({ auth, book, onFileAction, deployment }) {
               {page === "People" && <People api={api} />}
               {page === "Reports" && <Reports api={api} data={data} />}
               {page === "Register" && (
-                <div className="transactions-workspace">{(!phone || !registerOpen) && <AccountList data={registerQuery ? {...data, accounts: data.accounts.filter(a => `${a.display_name} ${a.account}`.toLowerCase().includes(registerQuery.toLowerCase()))} : data} selected={phone ? null : openedAccount} onSelect={phone ? openRegister : setOpenedAccount} />}{(!phone || registerOpen) && <Register
+                <div className="transactions-workspace">{(!phone || !registerOpen) && <AccountList data={data} selected={phone ? null : openedAccount} onSelect={phone ? openRegister : setOpenedAccount} />}{(!phone || registerOpen) && <Register
                   key={categorizing ? "categorize" : "register"}
-                  phone={phone} query={registerQuery}
+                  phone={phone} query={registerQuery} onQuery={setRegisterQuery}
+                  searchRef={registerSearch} onSearchKey={onSearchKey}
                   data={data}
                   api={api}
                   account={openedAccount}
@@ -669,14 +696,17 @@ function Transactions({ transactions, onOperation, selected, onSelect, activity 
         </thead>
         <tbody>
           {transactions.slice(slice.start, slice.end).map((tx) => (
-            <tr key={tx.id} aria-selected={selected===String(tx.id)} onClick={()=>onSelect?.(String(tx.id))} onFocus={()=>onSelect?.(String(tx.id))} className={activity?.changed?.includes(tx.id)?"agent-changed":""} title={activity?.changed?.includes(tx.id)?activity.changed_by:undefined}>
+            <tr key={tx.id} aria-selected={selected===String(tx.id)} onClick={()=>onSelect?.(String(tx.id))} onFocus={()=>onSelect?.(String(tx.id))} className={activity?.changed?.includes(tx.id)?"agent-changed":""} title={activity?.changed?.includes(tx.id)?activity.changed_by:undefined}
+              data-register-row={!onOperation || undefined} tabIndex={onOperation ? undefined : 0}>
               <td className="date">{tx.date}</td>
               <td>
-                <strong>{tx.payee || "—"}</strong>
-                <small className="block">{tx.memo}</small>
+                <strong title={tx.payee}>{tx.payee || "—"}</strong>
+                <small className="block" title={tx.memo}>{tx.memo}</small>
                 {onOperation && <div className="row-actions">
                   {[["edit", "Edit"], ["void", "Void"], ["status", "Review"]].map(([kind, label]) => (
-                    <button key={kind} className="quiet" onClick={() => onOperation({ kind, tx })}>{t(label)}</button>
+                    <button key={kind} className="quiet" data-register-row={kind === "edit" || undefined}
+                      aria-description={kind === "edit" ? tx.payee : undefined}
+                      onClick={() => onOperation({ kind, tx })}>{t(label)}</button>
                   ))}
                 </div>}
               </td>
@@ -779,28 +809,31 @@ function RegisterDays({ rows, row }) {
     {after > 0 && <div style={{ height: after }} />}
   </div>;
 }
-function Register({ phone, query: phoneQuery = "", data, api, onOperation, account = "", onAccountChange: setAccount, selected, onSelect, activity, bankStatus, onBankSync }) {
-  const [query, setQuery] = useState("");
+function Register({ phone, query, onQuery, searchRef, onSearchKey, data, api, onOperation, account = "", onAccountChange: setAccount, selected, onSelect, activity, bankStatus, onBankSync }) {
   const [unreserved, setUnreserved] = useState(false);
-  const [lines, setLines] = useState(null);
-  const [error, setError] = useState("");
+  const unreservedSwitch = useRef(null);
+  const [result, setResult] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const current = result?.account === account ? result : null;
+  const lines = current?.lines;
+  const error = current?.error;
   useEffect(() => {
-    setLines(null);
-    setError("");
+    setResult(null);
     if (!account) return;
     const controller = new AbortController();
     api
       .request(`/register/${encodeURIComponent(account)}`, {
         signal: controller.signal,
       })
-      .then(setLines)
+      .then(lines => { if (!controller.signal.aborted) setResult({ account, lines }); })
       .catch((e) => {
-        if (e.name !== "AbortError") setError(e.message);
+        if (!controller.signal.aborted) setResult({ account, error: e.message });
       });
     return () => controller.abort();
-  }, [account, data, api]);
+  }, [account, data, api, attempt]);
   // Filtering every transaction waits for typing to settle.
-  const searchQuery = useDeferredValue(phone ? phoneQuery : query).toLowerCase();
+  const settledQuery = useDeferredValue(query.trim());
+  const searchQuery = settledQuery.toLowerCase();
   const byId = useMemo(() => new Map(data.transactions.map((tx) => [tx.id, tx])), [data.transactions]);
   const transactions = useMemo(() => data.transactions.filter(
     (tx) =>
@@ -815,17 +848,27 @@ function Register({ phone, query: phoneQuery = "", data, api, onOperation, accou
       `${line.payee} ${line.memo} ${line.other_account}`.toLowerCase().includes(searchQuery),
   ), [lines, unreserved, searchQuery, byId]);
   const lineWindow = useSlice(visibleLines.length, 64);
+  const noRows = account ? !visibleLines.length : !transactions.length;
+  function onRowKey(event) {
+    if (!event.target.matches("[data-register-row]") || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+    const rows = Array.from(event.currentTarget.querySelectorAll("[data-register-row]"));
+    const next = rows[rows.indexOf(event.target) + (event.key === "ArrowUp" ? -1 : 1)];
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
+  }
   return (
-    <section className="panel">
+    <section className="panel" onKeyDown={onRowKey}>
       <div className="panel-heading">
         <div>
           <h2>{t(account === uncategorizedAccount ? "Categorize" : "Transactions")}</h2>
-          <p>{t("Search payee, memo, account")}</p>
         </div>
       </div>
       <div className="filters" hidden={phone}>
         <label className="checkbox">
           <input
+            ref={unreservedSwitch}
             type="checkbox"
             checked={unreserved}
             onChange={(e) => setUnreserved(e.target.checked)}
@@ -866,12 +909,14 @@ function Register({ phone, query: phoneQuery = "", data, api, onOperation, accou
         <label>
           {t("Search")}
           <input
+            ref={phone ? null : searchRef}
             type="search"
             name="search"
             autoComplete="off"
             spellCheck={false}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => onQuery(e.target.value)}
+            onKeyDown={onSearchKey}
             placeholder={t("Search payee, memo, account")}
           />
         </label>
@@ -887,23 +932,31 @@ function Register({ phone, query: phoneQuery = "", data, api, onOperation, accou
           </select>
         </label>
       </div>
-      {error && (
-        <p role="alert" className="banner error">
-          {error}
-        </p>
-      )}
-      {phone && !account ? <RegisterDays rows={transactions} row={tx => <button key={tx.id} className="register-row quiet" onClick={() => onOperation?.({kind:"edit",tx})}><ClearedMark status={tx.status} /><span className="grow"><strong>{tx.payee}</strong><small>{tx.memo}</small></span><Amount value={tx.postings[0]?.amount} /></button>} /> : !account ? (
+      {error ? (
+        <div className="empty">
+          <div role="alert">
+            <strong>{t("Can't load this register")}</strong>
+            <p>{error}</p>
+          </div>
+          <button className="secondary" onClick={() => { setResult(null); setAttempt(attempt + 1); }}>{t("Retry")}</button>
+        </div>
+      ) : account && !lines ? (
+        <p className="empty" role="status">{t("Loading…")}</p>
+      ) : noRows ? (
+        <div className="empty">
+          <p role="status">{settledQuery ? t("No transactions match “%1”", settledQuery)
+            : t(unreserved ? "No unreserved transactions" : "No transactions")}</p>
+          {settledQuery ? <button className="secondary" onClick={() => { onQuery(""); searchRef.current?.focus(); }}>{t("Clear search")}</button>
+            : unreserved && <button className="secondary" onClick={() => { setUnreserved(false); unreservedSwitch.current?.focus(); }}>{t("All transactions")}</button>}
+        </div>
+      ) : phone && !account ? <RegisterDays rows={transactions} row={tx => <button key={tx.id} className="register-row quiet" data-register-row onClick={() => onOperation?.({kind:"edit",tx})}><ClearedMark status={tx.status} /><span className="grow"><strong>{tx.payee}</strong><small>{tx.memo}</small></span><Amount value={tx.postings[0]?.amount} /></button>} /> : !account ? (
         <Transactions
           transactions={[...transactions].reverse()}
           onOperation={onOperation}
           selected={selected} onSelect={onSelect} activity={activity}
         />
-      ) : !lines ? (
-        <Empty>{t("Loading…")}</Empty>
-      ) : account === uncategorizedAccount && !lines.length ? (
-        <Empty>{t("No transactions")}</Empty>
       ) : (
-        phone ? <RegisterDays rows={visibleLines} row={(line, i) => <button className="register-row quiet" key={`${line.id}-${i}`} onClick={() => {onSelect?.(String(line.id)); const tx = byId.get(line.id); if (tx && onOperation) onOperation({kind: "edit", tx});}}>
+        phone ? <RegisterDays rows={visibleLines} row={(line, i) => <button className="register-row quiet" data-register-row key={`${line.id}-${i}`} onClick={() => {onSelect?.(String(line.id)); const tx = byId.get(line.id); if (tx && onOperation) onOperation({kind: "edit", tx});}}>
             <ClearedMark status={byId.get(line.id)?.status} />
             <span className="grow"><strong>{line.payee}</strong><small>{line.memo || line.other_account}</small></span><span><Amount value={line.amount} /><small><Amount value={line.balance} /></small></span>
           </button>} /> :
@@ -923,13 +976,17 @@ function Register({ phone, query: phoneQuery = "", data, api, onOperation, accou
               {visibleLines.slice(lineWindow.start, lineWindow.end).map((line, offset) => {
                 const i = lineWindow.start + offset;
                 return (
-                  <tr key={`${line.id}-${i}`} aria-selected={selected===String(line.id)} onClick={()=>onSelect?.(String(line.id))} onFocus={()=>onSelect?.(String(line.id))} className={activity?.changed?.includes(line.id)?"agent-changed":""} title={activity?.changed?.includes(line.id)?activity.changed_by:undefined}>
+                  <tr key={`${line.id}-${i}`} aria-selected={selected===String(line.id)} onClick={()=>onSelect?.(String(line.id))} onFocus={()=>onSelect?.(String(line.id))} className={activity?.changed?.includes(line.id)?"agent-changed":""} title={activity?.changed?.includes(line.id)?activity.changed_by:undefined}
+                    data-register-row={!(onOperation && byId.has(line.id)) || undefined}
+                    tabIndex={onOperation && byId.has(line.id) ? undefined : 0}>
                     <td>{line.date}</td>
                     <td>
                       {onOperation &&
                       byId.get(line.id) ? (
                         <button
                           className="quiet"
+                          data-register-row
+                          aria-description={[line.amount?.formatted, line.memo, ["*", "cleared"].includes(byId.get(line.id)?.status) ? t("Cleared") : ""].filter(Boolean).join(" · ")}
                           onClick={() =>
                             onOperation({
                               kind: "edit",
@@ -942,7 +999,7 @@ function Register({ phone, query: phoneQuery = "", data, api, onOperation, accou
                       ) : (
                         line.payee
                       )}
-                      <small className="block">{line.memo}</small>
+                      <small className="block" title={line.memo}>{line.memo}</small>
                     </td>
                     <td>{line.other_account}</td>
                     <td>
@@ -957,7 +1014,6 @@ function Register({ phone, query: phoneQuery = "", data, api, onOperation, accou
             </tbody>
           </table>
           <BlockSpacer height={lineWindow.after} />
-          {!lines.length && <Empty>{t("No transactions")}</Empty>}
         </div>
       )}
     </section>
