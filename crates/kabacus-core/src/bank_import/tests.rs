@@ -231,6 +231,121 @@ fn legacy_simplefin_match_only_claims_its_original_account() {
 }
 
 #[test]
+fn simplefin_card_payment_matches_both_sides_across_posting_dates() {
+    let amount = Money::from_decimal(81465, 2);
+    let mut txs = vec![transaction(
+        date(20),
+        61,
+        "Harbor Credit Union | Card payment",
+        vec![
+            (AccountName::new(RESERVE), -amount.clone()),
+            (AccountName::new(CARD), amount.clone()),
+        ],
+    )];
+    let checking = Row {
+        import_id: SourceKind::Simplefin.import_id("HARBOR-487"),
+        ..row("HARBOR-487", 20, -81465)
+    };
+    let card = Row {
+        import_id: SourceKind::Simplefin.import_id("CARD-236"),
+        ..row("CARD-236", 18, 81465)
+    };
+    let chart = chart();
+    let plan = |target: &str, txs: &[Transaction], row, decisions: &[Decision]| {
+        plan_rows(
+            PlanInput {
+                chart: &chart,
+                transactions: txs,
+                target,
+                commodity: "USD",
+                source: SourceKind::Simplefin,
+                simplefin_feed: None,
+                since: None,
+                decisions,
+            },
+            vec![row],
+        )
+        .unwrap()
+    };
+    let first = plan(CHECKING, &txs, checking.clone(), &[]);
+    assert!(matches!(first[0].outcome, Outcome::Matched(61)));
+    apply(first, CHECKING, &mut txs);
+
+    for days in [-31, -30, -2, 2, 30, 31] {
+        let posted = Row {
+            date: date(20) + chrono::TimeDelta::days(days),
+            ..card.clone()
+        };
+        let preview = plan(CARD, &txs, posted, &[]);
+        if (-30..=30).contains(&days) {
+            assert_eq!(preview[0].candidates, [61]);
+        } else {
+            assert!(preview[0].candidates.is_empty());
+        }
+    }
+    let decisions = [Decision {
+        import_id: card.import_id.clone(),
+        action: Action::Match { transaction: 61 },
+    }];
+    let second = plan(CARD, &txs, card.clone(), &decisions);
+    assert!(matches!(second[0].outcome, Outcome::Matched(61)));
+    apply(second, CARD, &mut txs);
+    assert_eq!(txs.len(), 1);
+    for (account, row) in [(CHECKING, checking), (CARD, card)] {
+        let repeated = plan(account, &txs, row, &[]);
+        assert!(matches!(repeated[0].outcome, Outcome::Duplicate));
+    }
+}
+
+#[test]
+fn simplefin_keeps_the_short_window_for_ordinary_purchases() {
+    let txs = [existing(20, 62, CHECKING, -1840)];
+    let chart = Chart::from_books(
+        default_kind_rules(),
+        DEFAULT_RESERVE_TEMPLATE.into(),
+        [AccountName::new(CHECKING)],
+        &txs,
+        &HashMap::new(),
+    );
+    let planned = plan_rows(
+        PlanInput {
+            chart: &chart,
+            transactions: &txs,
+            target: CHECKING,
+            commodity: "USD",
+            source: SourceKind::Simplefin,
+            simplefin_feed: None,
+            since: None,
+            decisions: &[],
+        },
+        vec![Row {
+            import_id: SourceKind::Simplefin.import_id("HARBOR-488"),
+            ..row("HARBOR-488", 18, -1840)
+        }],
+    )
+    .unwrap();
+    assert!(planned[0].candidates.is_empty());
+}
+
+#[test]
+fn bank_import_matches_the_replacement_instead_of_a_reversed_entry() {
+    let original = existing(15, 71, CHECKING, -1840);
+    let mut reversal = crate::build_reversal(&original, date(16));
+    reversal.id = 72;
+    let replacement = existing(16, 73, CHECKING, -1840);
+    let txs = [original, reversal, replacement];
+    let results = plan(
+        vec![row("HARBOR-489", 15, -1840), row("HARBOR-490", 16, 1840)],
+        CHECKING,
+        &txs,
+        &[],
+    );
+    assert_eq!(results[0].candidates, [73]);
+    assert!(matches!(results[0].outcome, Outcome::Matched(73)));
+    assert!(results[1].candidates.is_empty());
+}
+
+#[test]
 fn imported_descriptions_keep_the_journal_separator_unambiguous() {
     let text = statement_description("Oak|Harbor\tCafe; order", "Refund | | order 1846");
     assert_eq!(text, "Oak/Harbor Cafe, order | Refund / / order 1846");

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use super::{clean_text, encode_id, ImportError, Row, SourceKind};
+use crate::correction::reversal_pair_ids;
 use crate::funds::{card_and_reserve, UNCATEGORIZED};
 use crate::{
     plan_card_purchase, AccountKind, AccountName, Chart, Money, PlannedTransaction, PostingKind,
@@ -16,6 +17,12 @@ const IMPORT_ID: &str = "import-id";
 const IMPORT_TARGET: &str = "import-target";
 const SIMPLEFIN_FEED: &str = "simplefin-feed";
 const SIMPLEFIN_TARGET_FEED: &str = "simplefin-target-feed";
+const SIMPLEFIN_TRANSFER_DAYS: u64 = 30;
+
+struct Candidate {
+    id: u64,
+    transfer: bool,
+}
 
 /// Record the target separately from the public import ID so another posting
 /// in the transaction cannot make the same ID a duplicate in a second account.
@@ -136,9 +143,11 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
     let target_prefix = format!("{}/", encode_id(target));
     let source_prefix = format!("{}:", source.name());
     let mut ids = HashSet::new();
-    let mut eligible: HashMap<Money, BTreeMap<NaiveDate, Vec<u64>>> = HashMap::new();
+    let simplefin = matches!(source, SourceKind::Simplefin);
+    let reversal_ids = reversal_pair_ids(transactions);
+    let mut eligible: HashMap<Money, BTreeMap<NaiveDate, Vec<Candidate>>> = HashMap::new();
     for tx in transactions {
-        let Some(amount) = cash_effect(chart, tx, &account.account, commodity) else {
+        let Some((amount, transfer)) = cash_effect(chart, tx, &account.account, commodity) else {
             continue;
         };
         let scoped: HashSet<_> = tx
@@ -164,13 +173,16 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
                 }
             }
         }
-        if !imported {
+        if !imported && !reversal_ids.contains(&tx.id) {
             eligible
                 .entry(amount)
                 .or_default()
                 .entry(tx.date)
                 .or_default()
-                .push(tx.id);
+                .push(Candidate {
+                    id: tx.id,
+                    transfer: simplefin && transfer,
+                });
         }
     }
 
@@ -196,19 +208,29 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
                 Outcome::Skipped
             } else {
                 if let Some(dates) = eligible.get(&row.amount) {
+                    let (before, after) = if simplefin {
+                        (SIMPLEFIN_TRANSFER_DAYS, SIMPLEFIN_TRANSFER_DAYS)
+                    } else {
+                        (5, 1)
+                    };
                     let first = row
                         .date
-                        .checked_sub_days(Days::new(5))
+                        .checked_sub_days(Days::new(before))
                         .unwrap_or(NaiveDate::MIN);
-                    let last = row.date.succ_opt().unwrap_or(NaiveDate::MAX);
+                    let last = row
+                        .date
+                        .checked_add_days(Days::new(after))
+                        .unwrap_or(NaiveDate::MAX);
+                    let claimed = &claimed;
                     let mut matches: Vec<_> = dates
                         .range(first..=last)
-                        .flat_map(|(date, ids)| {
-                            ids.iter()
-                                .filter(|id| !claimed.contains(*id))
-                                .map(move |id| {
-                                    (row.date.signed_duration_since(*date).num_days().abs(), *id)
-                                })
+                        .flat_map(|(date, candidates)| {
+                            let days = date.signed_duration_since(row.date).num_days();
+                            candidates.iter().filter_map(move |candidate| {
+                                ((candidate.transfer || (-5..=1).contains(&days))
+                                    && !claimed.contains(&candidate.id))
+                                .then_some((days.abs(), candidate.id))
+                            })
                         })
                         .collect();
                     matches.sort_unstable();
@@ -262,9 +284,10 @@ fn cash_effect(
     tx: &Transaction,
     target: &AccountName,
     commodity: &str,
-) -> Option<Money> {
+) -> Option<(Money, bool)> {
     let mut total = None;
     let mut external = false;
+    let mut transfer = true;
     for p in &tx.postings {
         if p.kind != PostingKind::Real || p.amount.commodity != commodity {
             continue;
@@ -274,8 +297,19 @@ fn cash_effect(
                 let amount = &p.amount.money;
                 total = Some(total.map_or_else(|| amount.clone(), |sum| sum + amount));
             }
-            _ => external = true,
+            home => {
+                external = true;
+                transfer &= home
+                    .as_ref()
+                    .and_then(|home| chart.get(home.as_str()))
+                    .is_some_and(|account| {
+                        matches!(
+                            account.kind,
+                            AccountKind::Money | AccountKind::RevolvingDebt
+                        )
+                    });
+            }
         }
     }
-    total.filter(|_| external)
+    total.filter(|_| external).map(|amount| (amount, transfer))
 }
