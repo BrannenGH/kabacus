@@ -90,7 +90,7 @@ impl Transport for Bridge {
                 rows
             };
             let savings = if syncing && self.transfer {
-                json!([{"id":"HH 2386","posted":1792022400,"amount":"18.40","description":"Transfer from Checking"}])
+                json!([{"id":"HH 2386","posted":1791849600,"amount":"18.40","description":"Transfer from Checking"}])
             } else {
                 rows.clone()
             };
@@ -274,7 +274,7 @@ async fn creates_and_links_a_card_in_one_revision() {
 }
 
 #[tokio::test]
-async fn simplefin_matches_both_sides_of_a_transfer_with_the_same_bank_id() {
+async fn simplefin_matches_both_sides_of_a_transfer_with_the_same_bank_id_two_days_apart() {
     let (state, dana, _) = scratch_with_history(
         false,
         &format!(
@@ -310,6 +310,7 @@ async fn simplefin_matches_both_sides_of_a_transfer_with_the_same_bank_id() {
     let accounts = preview["accounts"].as_array().unwrap();
     let transaction = accounts[0]["rows"][0]["transaction"].clone();
     assert_eq!(accounts[1]["rows"][0]["transaction"], transaction);
+    assert_eq!(accounts[1]["rows"][0]["candidates"], json!([transaction]));
     let before = state.books_snapshot().await.unwrap();
     let saved = sync(
         &state,

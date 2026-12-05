@@ -8,6 +8,7 @@
 
 use crate::domain::{Posting, Status, Transaction};
 use chrono::NaiveDate;
+use std::collections::{HashMap, HashSet};
 
 /// Every posting with its amount negated, keeping accounts and status
 /// marks. A reversal never carries the original's balance assertion
@@ -30,6 +31,33 @@ pub fn reversal_note(original: &Transaction) -> String {
         original.id,
         original.date.format("%Y-%m-%d")
     )
+}
+
+pub(crate) fn reversal_pair_ids(transactions: &[Transaction]) -> HashSet<u64> {
+    let by_id: HashMap<_, _> = transactions.iter().map(|tx| (tx.id, tx)).collect();
+    transactions
+        .iter()
+        .filter_map(|reversal| {
+            let note = reversal.comment.lines().next()?;
+            let (id, _) = note.strip_prefix("Reverses #")?.split_once(" of ")?;
+            let original = by_id.get(&id.parse::<u64>().ok()?)?;
+            (original.id != reversal.id
+                && note == reversal_note(original)
+                && original.postings.len() == reversal.postings.len()
+                && original
+                    .postings
+                    .iter()
+                    .zip(&reversal.postings)
+                    .all(|(before, after)| {
+                        before.account == after.account
+                            && before.kind == after.kind
+                            && before.amount.commodity == after.amount.commodity
+                            && before.amount.money == -after.amount.money.clone()
+                    }))
+            .then_some([original.id, reversal.id])
+        })
+        .flatten()
+        .collect()
 }
 
 /// The reversal of `original`, dated `today`: every amount negated, so the
