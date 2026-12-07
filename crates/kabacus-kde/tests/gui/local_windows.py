@@ -57,7 +57,7 @@ def create(name, path):
     driver.click(name_field)
     driver.set_text(name_field, name)
     driver.click(driver.find(welcome, 'Create books', pyatspi.ROLE_PUSH_BUTTON))
-    driver.click(driver.wait_for('Close setup', lambda: driver.find(welcome, 'Close', pyatspi.ROLE_PUSH_BUTTON)))
+    driver.click(driver.wait_for('Close setup', lambda: driver.find(driver.app(), 'Close', pyatspi.ROLE_PUSH_BUTTON)))  # setup's own window
     driver.wait_for('Overview window title', lambda: welcome.name == 'Overview — Kabacus')
     driver.wait_for('Overview balance', lambda: driver.find(welcome, 'Available to spend'))
     assert path.is_file(), path

@@ -283,6 +283,14 @@ def goto(name):
     click(wait_for(f"the {name} destination", lambda: find_any(name, {pyatspi.ROLE_LIST_ITEM})))
 
 
+def find_last(root, name, role):
+    """The last showing match: with a list and its detail side by side,
+    the detail's header (both can offer the same action)."""
+    found = pyatspi.findAllDescendants(root, lambda n: n is not None and n.name == name and n.getRole() == role
+                                       and n.getState().contains(pyatspi.STATE_SHOWING))
+    return found[-1] if found else None
+
+
 def back():
     """Kirigami's own back button, in the page's header."""
     return find(app(), "Navigate Back", pyatspi.ROLE_PUSH_BUTTON)
@@ -515,7 +523,7 @@ def main():
         wait_for("trimmed search with no matches", lambda: find(app(), "No transactions match “Cedar Ferry”"))
         click(wait_for("Clear search", lambda: find(app(), "Clear search", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("focus restored to search", focused_search)
-        wait_for("the same register", lambda: find(app(), "Checking", pyatspi.ROLE_LABEL))
+        wait_for("the same register", lambda: find(app(), "Checking", pyatspi.ROLE_HEADING))
         wait_for("opening transaction", lambda: row("Opening", "2026-09-01"))
         key(0xff54)  # Down from the search field enters the transaction list.
         focused_row = wait_for("focused opening transaction", lambda: (
@@ -714,10 +722,11 @@ def main():
         # Add from a register presets its account.
         account, kind, field, expected = args
         click(wait_for(f"the {account} account", lambda: find(app(), account, pyatspi.ROLE_LIST_ITEM)))
-        wait_for("the register", lambda: find(app(), "Add transaction", pyatspi.ROLE_PUSH_BUTTON)
-                 or find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
+        wait_for("the register", lambda: find(app(), account, pyatspi.ROLE_HEADING))
         time.sleep(1)
-        press(find(app(), "Add transaction", pyatspi.ROLE_PUSH_BUTTON)
+        # The register's own Add (the account list beside it has one too);
+        # on a phone it's the floating Add.
+        press(find_last(app(), "Add transaction", pyatspi.ROLE_PUSH_BUTTON)
               or find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
         click(wait_for(f"the {kind} choice", lambda: find(app(), kind, pyatspi.ROLE_LIST_ITEM)))
         wait_for("the form", lambda: find(app(), "Amount", pyatspi.ROLE_TEXT))
