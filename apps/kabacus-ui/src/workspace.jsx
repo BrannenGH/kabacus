@@ -52,6 +52,15 @@ export function Workspace({Application,hosted}){
    await list();
   }catch(e){setError(String(e.message||e));}finally{setBusy(false);}
  }
+ // The browser lost this window's id (an installed app relaunch): reopen the latest window here unless that needs a click (file permission, or popups for several windows).
+ async function resume(state){
+  const single=matchMedia("(display-mode: standalone)").matches||navigator.standalone,item=state.windows.at(-1);
+  if(state.windows.length>1&&!single)return false;
+  if(item.source?.kind!=="remote"){const record=await stored("books","get",item.bookId);if(!record||record.handle&&(await record.handle.queryPermission({mode:"readwrite"}))!=="granted")return false;}
+  windowId.current=item.id;sessionStorage.setItem("kabacus.window",item.id);
+  if(state.windows.length>1)await stored("state","put","workspace",{...state,windows:[item]});
+  await open(item.source?.kind==="remote"?item.source:item.bookId,item);return true;
+ }
  useEffect(()=>{list().then(async state=>{
    const params=new URLSearchParams(location.search);
    const selected=params.get("books");
@@ -66,7 +75,7 @@ export function Workspace({Application,hosted}){
    if(state?.reopen&&state.windows?.length){
     if(native()){const restored=await invoke("restore_windows");if(restored?.source)await open(restored.source,restored);}
     else if(own?.source?.kind==="browser")await open(own.bookId,own);
-    else setDialog({kind:"reopen",windows:state.windows});
+    else if(!(await resume(state)))setDialog({kind:"reopen",windows:state.windows});
    }
  }).catch(e=>setError(String(e.message||e)));
  if("launchQueue"in window)window.launchQueue.setConsumer(async params=>{for(const handle of params.files||[]){const api=await importFile(await handle.getFile(),handle);current({id:api.record.id,name:api.record.name,filename:api.record.filename,local:true,source:{kind:"browser",id:api.record.id}},api);}});
