@@ -39,7 +39,14 @@ def fail(msg):
     shot = os.environ.get("KABACUS_GUI_SHOT")
     if shot:
         subprocess.run(["import", "-window", "root", shot], check=False)
-    print(f"FAIL: {msg}\nThe app's accessibility tree:", file=sys.stderr)
+    print(f"FAIL: {msg}", file=sys.stderr)
+    for a in pyatspi.Registry.getDesktop(0):
+        if a is not None and a.name.lower() in ("kabacus", APP_TITLE.lower()):
+            for frame in a:
+                if frame is not None:
+                    states = frame.getState()
+                    print(f"window {frame.getRoleName()} {frame.name!r} showing={states.contains(pyatspi.STATE_SHOWING)}", file=sys.stderr)
+    print("The app's accessibility tree:", file=sys.stderr)
     frame = app()
     if frame is not None:
         dump(frame)

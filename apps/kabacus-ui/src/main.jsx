@@ -435,12 +435,12 @@ export function App({ auth, book, onFileAction, deployment }) {
         ].map(([id, label, key]) => <button role="menuitem" key={id} onClick={() => { setBookMenu(false); onFileAction?.(id); }}>{t(label)}{key && <Key>{key}</Key>}</button>)}</div>}
         <form className="sidebar-search" role="search" onSubmit={event => {
           event.preventDefault();
-          const text = event.currentTarget.elements.search.value.trim();
+          const text = event.currentTarget.elements["sidebar-search"].value.trim();
           if (!data || keepsUnsavedChange()) return;
           event.currentTarget.reset();
           openRegister("");
           setRegisterQuery(text);
-        }}><input type="search" name="search" autoComplete="off" spellCheck={false} aria-label={t("Search payee, memo, account")} placeholder={t("Search payee, memo, account")} /></form>
+        }}><input type="search" name="sidebar-search" autoComplete="off" spellCheck={false} aria-label={t("Search payee, memo, account")} placeholder={t("Search payee, memo, account")} /></form>
         <div className="nav-spacer" />
         <nav aria-label={t("Go")}>
           {destinations.map((item, i) => (

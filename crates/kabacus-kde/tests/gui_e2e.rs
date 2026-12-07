@@ -74,6 +74,8 @@ fn app_command(socket: &std::path::Path, config: &std::path::Path, size: &str) -
     command
         .arg(format!("--size={size}"))
         .env("QT_LINUX_ACCESSIBILITY_ALWAYS_ON", "1")
+        // QML's warnings in the test log, not the journal.
+        .env("QT_FORCE_STDERR_LOGGING", "1")
         .env("KABACUS_SOCKET", socket)
         .env("XDG_CONFIG_HOME", config);
     command

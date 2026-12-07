@@ -346,7 +346,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
 async function fillTransaction(page) {
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByRole("button", { name: /^Spent/ }).click();
-  await page.getByLabel("Payee").fill("Maple Market");
+  await page.getByLabel("Payee", { exact: true }).fill("Maple Market");
   await page.getByLabel("From").selectOption(accounts[0].account);
   await page.getByRole("dialog").getByLabel("To").fill("expenses:groceries");
   await page.getByLabel("Amount (USD)").fill("84.25");
@@ -2233,7 +2233,7 @@ test.describe("reserve time zone", () => {
     await expect(past.first()).toContainText("Passport renewal");
     await past.getByRole("button", { name: "Electric bill" }).click();
     await page.getByRole("menuitem", { name: "Open transaction", exact: true }).click();
-    await expect(page.getByRole("dialog").getByLabel("Payee")).toHaveValue("Cedar Electric | July service");
+    await expect(page.getByRole("dialog").getByLabel("Payee", { exact: true })).toHaveValue("Cedar Electric | July service");
   });
 });
 
