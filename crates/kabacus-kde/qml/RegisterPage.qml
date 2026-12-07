@@ -41,9 +41,12 @@ Kirigami.ScrollablePage {
         unreservedSizer.implicitWidth, moveSizer.implicitWidth)
 
     property bool searchOpen: false
-    signal searchClosed()
-    function openSearch() {
+    function openSearch(text: string) {
         searchOpen = true
+        if (text) {
+            search.text = text
+            query = text
+        }
         Qt.callLater(() => search.forceActiveFocus(Qt.ShortcutFocusReason))
     }
     function clearSearch() {
@@ -54,7 +57,6 @@ Kirigami.ScrollablePage {
     function closeSearch() {
         clearSearch()
         searchOpen = false
-        searchClosed()
     }
     property string query: ""
     function editRow(row: var) {
@@ -86,9 +88,8 @@ Kirigami.ScrollablePage {
         Kirigami.Action {
             text: i18n("Search")
             icon.name: "search"
-            visible: !page.app.narrow
             displayHint: Kirigami.DisplayHint.KeepVisible
-            onTriggered: page.openSearch()
+            onTriggered: page.searchOpen && page.app.narrow ? page.closeSearch() : page.openSearch("")
         },
         Kirigami.Action {
             text: i18n("Account type")
@@ -122,22 +123,13 @@ Kirigami.ScrollablePage {
         visible: !page.app.narrow || page.searchOpen
         height: visible ? implicitHeight : 0
         contentItem: RowLayout {
-            Kirigami.Heading {
-                visible: !page.app.narrow
-                text: page.title
-                textFormat: Text.PlainText
-                elide: Text.ElideRight
-                level: 3
-                Layout.fillWidth: true
-            }
             Kirigami.SearchField {
                 id: search
                 Accessible.name: i18n("Search")
                 focusSequence: ""
                 autoAccept: false
                 placeholderText: i18n("Search payee, memo, account")
-                Layout.fillWidth: page.app.narrow
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 14
+                Layout.fillWidth: true
                 onAccepted: {
                     searchTimer.stop()
                     page.query = text.trim()
@@ -362,7 +354,7 @@ Kirigami.ScrollablePage {
                 icon.name: "edit-clear"
                 onTriggered: {
                     page.clearSearch()
-                    page.openSearch()
+                    page.openSearch("")
                 }
             }
             Kirigami.Action {

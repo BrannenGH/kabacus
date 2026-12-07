@@ -346,7 +346,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
 async function fillTransaction(page) {
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByRole("button", { name: /^Spent/ }).click();
-  await page.getByLabel("Payee").fill("Maple Market");
+  await page.getByLabel("Payee", { exact: true }).fill("Maple Market");
   await page.getByLabel("From").selectOption(accounts[0].account);
   await page.getByRole("dialog").getByLabel("To").fill("expenses:groceries");
   await page.getByLabel("Amount (USD)").fill("84.25");
@@ -416,6 +416,13 @@ for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) 
 test("desktop navigation and account register", async ({ page }) => {
   await setup(page);
   await page.screenshot({ path: "test-results/overview.png", fullPage: true });
+  // The sidebar's search finds transactions in every account.
+  const sidebarSearch = page.getByRole("searchbox", { name: "Search payee, memo, account", exact: true });
+  await sidebarSearch.fill("Maple");
+  await sidebarSearch.press("Enter");
+  await expect(sidebarSearch).toHaveValue("");
+  await expect(page.getByRole("searchbox", { name: "Search", exact: true })).toHaveValue("Maple");
+  await expect(page.locator(".transactions-workspace").getByText("Maple Market", { exact: true })).toBeVisible();
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Accounts", exact: true })
@@ -1210,7 +1217,7 @@ test.describe("phone layout", () => {
     await page.getByRole("button", { name: /^Spent/ }).tap();
     await page.locator('.bookkeeping-dialog input[name="to"]').tap();
     const picker = page.locator(".phone-picker");
-    await picker.getByRole("searchbox", { name: "Search" }).fill("groc");
+    await picker.getByRole("searchbox", { name: "Search", exact: true }).fill("groc");
     await expect(picker.getByRole("button", { name: "Groceries", exact: true })).toContainText("Expenses");
     await expect(picker.getByRole("button", { name: "Income ›" })).toHaveCount(0);
     await picker.getByRole("button", { name: "Groceries", exact: true }).tap();
@@ -1721,7 +1728,7 @@ test.describe("phone focus", () => {
     await setup(page);
     await page.locator('nav.phone-tabs [data-destination="Register"]').click();
     await page.getByRole("button", { name: "Search", exact: true }).click();
-    const search = page.getByRole("searchbox", { name: "Search" });
+    const search = page.getByRole("searchbox", { name: "Search", exact: true });
     await expect(search).toHaveAttribute("autocomplete", "off");
     await expect(search).toHaveAttribute("spellcheck", "false");
   });
@@ -2215,7 +2222,7 @@ test.describe("reserve time zone", () => {
     await expect(dialog.getByRole("button", { name: "Save" })).toBeVisible();
     expect(attempts).toEqual(['"42"', '"42"', '"43"']);
     await dialog.getByRole("button", { name: "Cancel" }).click();
-    const search = page.getByRole("searchbox", { name: "Search" });
+    const search = page.getByRole("searchbox", { name: "Search", exact: true });
     await search.fill("passport");
     await expect(page.locator(".reserve-row")).toHaveCount(1);
     await expect(page.locator(".reserve-row")).toContainText("Passport renewal");
@@ -2226,7 +2233,7 @@ test.describe("reserve time zone", () => {
     await expect(past.first()).toContainText("Passport renewal");
     await past.getByRole("button", { name: "Electric bill" }).click();
     await page.getByRole("menuitem", { name: "Open transaction", exact: true }).click();
-    await expect(page.getByRole("dialog").getByLabel("Payee")).toHaveValue("Cedar Electric | July service");
+    await expect(page.getByRole("dialog").getByLabel("Payee", { exact: true })).toHaveValue("Cedar Electric | July service");
   });
 });
 
@@ -2257,7 +2264,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         await visit(page, destination, phone);
         if (phone) {
           await expect(page.getByRole("heading", { name: names[0] })).toHaveCount(0);
-          await page.getByRole("searchbox").fill("Rainy");
+          await page.locator("main").getByRole("searchbox").fill("Rainy");
           await expect(page.getByRole("button", { name: /^Checking/ })).toHaveCount(0);
         } else {
           await expect(page.getByRole("heading", { name: names[0] })).toBeVisible();
@@ -2265,9 +2272,9 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         await page.getByRole("button", { name: /^Rainy Day Savings/ }).click();
         await expect(page.getByRole("heading", { name: names[1] })).toBeVisible();
         await expect(page.getByRole("heading", { name: names[0] })).toHaveCount(0);
-        await page.getByRole("searchbox").fill("Electric");
+        await page.locator("main").getByRole("searchbox").fill("Electric");
         await expect(page.getByRole("heading", { name: names[1] })).toHaveCount(0);
-        await page.getByRole("searchbox").clear();
+        await page.locator("main").getByRole("searchbox").clear();
         await page.getByRole("button", { name: destination === "Funds" ? "New reserve" : "New schedule" }).click();
         const editor = page.getByRole("dialog");
         await expect(editor.getByRole("combobox", { name: "Account", exact: true })).toHaveValue(savings.account);

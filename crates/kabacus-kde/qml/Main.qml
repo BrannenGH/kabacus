@@ -35,7 +35,7 @@ Kirigami.ApplicationWindow {
     readonly property bool hasBooks: deployment ? auth.status === "signed_in" : bookSource !== null || connection.socket_path !== ""
     onHasBooksChanged: {
         if (!ready || !deployment) return
-        while (pageStack.layers.depth > 1) pageStack.layers.pop()
+        closeDialogs()
         current = "Overview"
         pageStack.clear()
         pageStack.push(hasBooks ? overviewPage : welcomePage)
@@ -64,7 +64,7 @@ Kirigami.ApplicationWindow {
         else error = ledger.saveSettings("remote", "", source.url, source.private_ca || "")
         if (error !== "") { showPassiveNotification(error, "long"); return }
         if (source.kind === "local") { const info = JSON.parse(ledger.localBooksInfo()); if (info && info.name) source.name = info.name }
-        while (pageStack.layers.depth > 1) pageStack.layers.pop()
+        closeDialogs()
         bookSource = source
         if (active) WindowManager.lastActive = root
         current = "Overview"
@@ -78,7 +78,7 @@ Kirigami.ApplicationWindow {
     function connectServer() { if (!deployment) connectDialog.open() }
     function closeWindow() { runFileAction(function() { explicitClose = true; ledger.forgetWindow(windowId); root.close() }) }
     function runFileAction(action) {
-        if (unsavedForm() !== null) { discardDialog.pendingAction = action; discardDialog.open() }
+        if (unsavedForm() !== null) { discardDialog.pendingAction = action; prompt(discardDialog) }
         else action()
     }
     function localPath(url) { return decodeURIComponent(url.toString().replace(/^file:\/\//, "")) }
@@ -146,8 +146,8 @@ Kirigami.ApplicationWindow {
     property string current: "Overview"
     // Settings is a layer over the current page: only it is highlighted
     // in the sidebar then.
-    readonly property bool settingsOpen: pageStack.layers.currentItem !== null && pageStack.layers.currentItem.objectName === "settings"
-    readonly property string destinationTitle: settingsOpen ? activePage?.title ?? ""
+    readonly property bool settingsOpen: (dialogPage ?? pageStack.layers.currentItem)?.objectName === "settings"
+    readonly property string destinationTitle: settingsOpen && !dialogPage ? activePage?.title ?? ""
         : labels[current] ?? (pageStack.depth > 0 ? (pageStack.get(0) as Kirigami.Page)?.title ?? "" : "")
 
     Component.onCompleted: Qt.callLater(initialize)
@@ -227,11 +227,70 @@ Kirigami.ApplicationWindow {
 
     // An open form with something typed into it, or null.
     function unsavedForm() {
-        for (let i = pageStack.layers.depth - 1; i >= 1; i--) {
-            const form = pageStack.layers.get(i) as TransactionForm
-            if (form && form.dirty) return form
+        const dirty = page => { const form = page as TransactionForm; return form && form.dirty ? form : null }
+        const stacks = [pageStack]
+        if (dialogPage) stacks.push(stackOf(dialogPage))
+        for (const stack of stacks) {
+            for (let i = stack.layers.depth - 1; i >= 1; i--) {
+                if (dirty(stack.layers.get(i))) return stack.layers.get(i)
+            }
         }
-        return null
+        return dirty(dialogPage)
+    }
+
+    // Forms, Settings and the tools open in a window of their own on
+    // the desktop (Kirigami's dialog layer) and as a layer on a phone.
+    // One opened from such a window stays in that window.
+    property Kirigami.Page dialogPage: null
+    readonly property bool layered: pageStack.layers.depth > 1 || dialogPage !== null
+    // Closing on purpose (saved, discarded): the window doesn't ask.
+    property bool closingDialogs: false
+    function openPage(component, props) {
+        props = props || {}
+        if (dialogPage) return stackOf(dialogPage).layers.push(component, props)
+        if (narrow) return pageStack.layers.push(component, props)
+        dialogPage = pageStack.pushDialogLayer(component, props, {
+            title: Qt.binding(() => root.dialogPage?.title ?? ""),
+            width: Kirigami.Units.gridUnit * 60,
+            height: Kirigami.Units.gridUnit * 40,
+        }) as Kirigami.Page
+        return dialogPage
+    }
+    function closeDialogs() {
+        closingDialogs = true
+        if (dialogPage) {
+            const page = dialogPage
+            dialogPage = null
+            // Added by pushDialogLayer: closes its window.
+            page["closeDialog"]()
+        }
+        while (pageStack.layers.depth > 1) pageStack.layers.pop()
+        closingDialogs = false
+    }
+    // Back from a form, review or tool page to what's under it.
+    function closePage(page) {
+        const stack = stackOf(page)
+        if (stack.layers.depth > 1 && stack.layers.currentItem === page) stack.layers.pop()
+        else if (page === dialogPage) closeDialogs()
+    }
+    // The page row (this window's or a dialog window's) an item is in.
+    function stackOf(item) {
+        for (let p = item; p; p = p.parent) {
+            if (p instanceof Kirigami.PageRow) return p
+        }
+        return pageStack
+    }
+    // The topmost form, review or tool page, or null.
+    function topDialogPage() {
+        const stack = dialogPage ? stackOf(dialogPage) : pageStack
+        if (stack.layers.depth > 1) return stack.layers.currentItem as Kirigami.Page
+        return dialogPage
+    }
+    // A prompt shows in the window being worked in: the main window
+    // is blocked while a dialog window is open.
+    function prompt(dialog) {
+        dialog.parent = dialogPage ? stackOf(dialogPage) : root.contentItem
+        dialog.open()
     }
 
     // Switch to a top-level destination. Going elsewhere closes any open
@@ -241,7 +300,7 @@ Kirigami.ApplicationWindow {
             discardDialog.pendingAction = null
             discardDialog.destination = name
             discardDialog.destinationProps = props || {}
-            discardDialog.open()
+            prompt(discardDialog)
             return
         }
         leaveFor(name, props)
@@ -250,7 +309,7 @@ Kirigami.ApplicationWindow {
     function leaveFor(name, props) {
         const fromMore = narrow && current === "More" && ["Loans", "People", "Reports", "Activity", "Recurring"].includes(name)
         ledger.check()
-        while (pageStack.layers.depth > 1) pageStack.layers.pop()
+        closeDialogs()
         if (!fromMore) pageStack.clear()
         pageStack.push(pages[name], props || {})
         current = name
@@ -273,16 +332,24 @@ Kirigami.ApplicationWindow {
         return showDetail(registerPage, { account: account, accountName: name })
     }
 
-    function findTransactions() {
+    function findTransactions(text) {
         const register = activePage as RegisterPage
-        if (register) register.openSearch()
-        else go("Accounts", { searchOnOpen: true })
+        if (register) register.openSearch(text || "")
+        else go("Accounts", { searchOnOpen: true, searchText: text || "" })
+    }
+    // On a phone, where there's no sidebar to search from.
+    readonly property Kirigami.Action searchAction: Kirigami.Action {
+        text: i18n("Search")
+        icon.name: "search"
+        visible: root.narrow
+        displayHint: Kirigami.DisplayHint.KeepVisible | Kirigami.DisplayHint.IconOnly
+        onTriggered: root.findTransactions("")
     }
 
     // Reconcile is something done to one account, so it opens from that
     // account's register rather than being a destination of its own.
     function openReconcile(account, name) {
-        pageStack.layers.push(reconcilePage, { account: account, accountName: name })
+        openPage(reconcilePage, { account: account, accountName: name })
     }
 
     function showAccountPage(destination, account) {
@@ -290,13 +357,14 @@ Kirigami.ApplicationWindow {
     }
 
     function goBack() {
-        const review = activePage as ReviewPage
+        const top = topDialogPage()
+        const review = top as ReviewPage
         if (review) {
-            if (!review.saving) pageStack.layers.pop()
+            if (!review.saving) closePage(review)
             return
         }
         runFileAction(function() {
-            if (pageStack.layers.depth > 1) pageStack.layers.pop()
+            if (top) closePage(top)
             else if (pageStack.depth > 1) pageStack.pop()
             else if (narrow) go("More")
         })
@@ -312,20 +380,20 @@ Kirigami.ApplicationWindow {
         repeat: true
         triggeredOnStart: true
         running: root.active && !root.offline && root.canWrite && root.bankStatus?.automatic_sync === true
-            && typeof root.bankStatus?.pending_count === "number" && root.pageStack.layers.depth === 1
+            && typeof root.bankStatus?.pending_count === "number" && !root.layered
         onTriggered: {
             if (root.bankSyncTicket) return
             root.bankSyncNeedsHead = true
             root.bankSyncTicket = root.ledger.startRequest(JSON.stringify({method:"GET", path:"/version"}))
         }
     }
-    function openBankConnections(setup) { pageStack.layers.push(bankConnectionsPage, { setup: setup === true }) }
+    function openBankConnections(setup) { openPage(bankConnectionsPage, { setup: setup === true }) }
     function openBankSync() {
-        if (bankStatus?.connected) pageStack.layers.push(statementImportPage, {account:"", accountName:"", syncMode:true})
+        if (bankStatus?.connected) openPage(statementImportPage, {account:"", accountName:"", syncMode:true})
         else openBankConnections()
     }
     function openPendingImport() {
-        pageStack.layers.push(statementImportPage, {account:"", accountName:"", syncMode:true, pendingMode:true})
+        openPage(statementImportPage, {account:"", accountName:"", syncMode:true, pendingMode:true})
     }
     onCanWriteChanged: loadBankStatus()
     Connections {
@@ -364,21 +432,15 @@ Kirigami.ApplicationWindow {
     }
 
     function openStatementImport(account, name) {
-        pageStack.layers.push(statementImportPage, { account: account, accountName: name })
+        openPage(statementImportPage, { account: account, accountName: name })
     }
 
     function openSettings() {
         if (settingsOpen || (deployment && !hasBooks)) return
-        const open = () => {
-            while (pageStack.layers.depth > 1) pageStack.layers.pop()
-            pageStack.layers.push(settingsPage)
-        }
-        if (unsavedForm() !== null) {
-            discardDialog.pendingAction = open
-            discardDialog.open()
-            return
-        }
-        open()
+        runFileAction(function() {
+            root.closeDialogs()
+            root.openPage(settingsPage)
+        })
     }
 
     readonly property string accountSetupKey: ready && serverBooks && bookSource?.url && auth.status === "signed_in" && auth.username
@@ -395,14 +457,14 @@ Kirigami.ApplicationWindow {
     }
     onAccountSetupKeyChanged: Qt.callLater(offerAccountSetup)
     function offerAccountSetup() {
-        if (accountSetupKey === "" || !canWrite || firstSetupAccounts.value === null || pageStack.layers.depth !== 1
+        if (accountSetupKey === "" || !canWrite || firstSetupAccounts.value === null || layered
             || accountSetupSettings.value(accountSetupKey, false) === true) return
         accountSetupSettings.setValue(accountSetupKey, true)
         openAccountSetup()
     }
     function openAccountSetup() {
         chooser.close()
-        pageStack.layers.push(accountSetupPage)
+        openPage(accountSetupPage)
     }
 
     // The Add chooser, then the form for what happened. From a
@@ -415,7 +477,7 @@ Kirigami.ApplicationWindow {
 
     function openForm(kind, preset) {
         chooser.close()
-        pageStack.layers.push(formPage, { kind: kind, preset: preset || {} })
+        openPage(formPage, { kind: kind, preset: preset || {} })
     }
 
     // Clicking a transaction edits it in place; the form offers
@@ -456,13 +518,13 @@ Kirigami.ApplicationWindow {
             const failed = root.saveFailed
             root.saveFailed = null
             if (r.ok) {
-                while (root.pageStack.layers.depth > 1) root.pageStack.layers.pop()
+                root.closeDialogs()
                 return
             }
             if (r.error.kind === "conflict") {
                 conflict.who = r.error.who
                 conflict.what = r.error.what
-                conflict.open()
+                root.prompt(conflict)
             }
             if (failed) failed(r.error)
         }
@@ -482,6 +544,56 @@ Kirigami.ApplicationWindow {
         handleVisible: false
         collapsible: true
         collapsed: !root.wide
+        // Searching every account's transactions, the first thing in the
+        // sidebar; the icon rail has just the button.
+        header: Kirigami.AbstractApplicationHeader {
+            contentItem: [
+                Kirigami.SearchField {
+                    objectName: "sidebarSearch"
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !drawer.collapsed
+                    Accessible.name: placeholderText
+                    placeholderText: i18n("Search payee, memo, account")
+                    autoAccept: false
+                    onAccepted: {
+                        root.findTransactions(text.trim())
+                        clear()
+                    }
+                },
+                Controls.ToolButton {
+                    anchors.centerIn: parent
+                    visible: drawer.collapsed
+                    text: i18n("Search")
+                    icon.name: "search"
+                    display: Controls.AbstractButton.IconOnly
+                    Controls.ToolTip.text: text
+                    Controls.ToolTip.visible: hovered || visualFocus
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    onClicked: root.findTransactions("")
+                }
+            ]
+        }
+        topContent: [
+            DeploymentBrand {
+                visible: !!root.deployment
+                showName: !drawer.collapsed
+                Layout.fillWidth: true
+            },
+            Controls.ItemDelegate {
+                id: booksButton
+                visible: !root.deployment && !root.desktopMenus
+                Layout.fillWidth: true
+                text: root.bookSource ? root.bookSource.name : "Kabacus"
+                icon.name: "folder-open"
+                display: drawer.collapsed ? Controls.AbstractButton.IconOnly : Controls.AbstractButton.TextBesideIcon
+                Controls.ToolTip.text: text
+                Controls.ToolTip.visible: drawer.collapsed && (hovered || visualFocus)
+                Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                onClicked: filePopup.popup(booksButton, 0, booksButton.height)
+            }
+        ]
         Binding {
             // Kirigami 6.16 uses its default drawer width.
             target: "preferredSize" in drawer ? drawer : null
@@ -683,100 +795,6 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    header: Item {
-        id: desktopHeader
-        visible: !root.narrow && root.hasBooks
-        implicitHeight: desktopToolbar.implicitHeight
-
-        // Kirigami offsets the window header by the drawer's width.
-        Controls.ToolBar {
-            id: desktopToolbar
-            x: -desktopHeader.x
-            width: root.width
-            height: desktopHeader.height
-            padding: Kirigami.Units.smallSpacing
-
-            readonly property bool layered: root.pageStack.layers.depth > 1
-            readonly property Kirigami.Page basePage: root.pageStack.depth > 0 ? root.pageStack.get(0) as Kirigami.Page : null
-            readonly property Kirigami.Page parentPage: (root.pageStack.layers.depth > 2
-                ? root.pageStack.layers.get(root.pageStack.layers.depth - 2) : root.pageStack.currentItem) as Kirigami.Page
-
-            contentItem: RowLayout {
-                spacing: Kirigami.Units.mediumSpacing
-                Item {
-                    Layout.preferredWidth: Math.max(0, (root.globalDrawer?.width ?? 0) - desktopToolbar.leftPadding - Kirigami.Units.mediumSpacing)
-                    Layout.fillHeight: true
-                    implicitHeight: desktopBrand.visible ? desktopBrand.implicitHeight
-                        : tabletBooksButton.visible ? tabletBooksButton.implicitHeight : 0
-                    Controls.ToolButton {
-                        id: tabletBooksButton
-                        anchors.fill: parent
-                        visible: !root.deployment && !root.desktopMenus
-                        text: root.bookSource ? root.bookSource.name : "Kabacus"
-                        icon.name: "folder-open"
-                        display: Controls.AbstractButton.IconOnly
-                        Controls.ToolTip.text: text
-                        Controls.ToolTip.visible: hovered || visualFocus
-                        Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
-                        onClicked: filePopup.popup(tabletBooksButton, 0, tabletBooksButton.height)
-                    }
-                    DeploymentBrand {
-                        id: desktopBrand
-                        anchors.fill: parent
-                        visible: !!root.deployment
-                        showName: root.wide
-                    }
-                }
-                Controls.ToolSeparator {
-                    orientation: Qt.Vertical
-                    Layout.fillHeight: true
-                    Layout.topMargin: Kirigami.Units.smallSpacing
-                    Layout.bottomMargin: Kirigami.Units.smallSpacing
-                }
-                Controls.ToolButton {
-                    visible: (desktopToolbar.layered || root.pageStack.depth > 1)
-                        && !(root.activePage instanceof TransactionForm) && !(root.activePage instanceof ReviewPage)
-                    text: i18n("Back")
-                    icon.name: desktopToolbar.LayoutMirroring.enabled ? "go-next" : "go-previous"
-                    display: Controls.AbstractButton.IconOnly
-                    Controls.ToolTip.text: text
-                    Controls.ToolTip.visible: hovered || visualFocus
-                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    onClicked: root.goBack()
-                }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.minimumWidth: Kirigami.Units.gridUnit * 5
-                    spacing: 0
-                    Controls.Label {
-                        visible: desktopToolbar.layered
-                        Layout.fillWidth: true
-                        font: Kirigami.Theme.smallFont
-                        text: desktopToolbar.parentPage?.title ?? ""
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                    }
-                    Kirigami.Heading {
-                        Layout.fillWidth: true
-                        maximumLineCount: 1
-                        text: (desktopToolbar.layered || !(root.activePage instanceof RegisterPage)
-                            ? root.activePage?.title : desktopToolbar.basePage?.title) ?? ""
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                    }
-                }
-                Kirigami.ActionToolBar {
-                    Layout.preferredWidth: desktopToolbar.availableWidth / 2
-                    Layout.fillWidth: false
-                    Layout.maximumWidth: Math.max(0, desktopToolbar.availableWidth
-                        - (root.globalDrawer?.width ?? 0) - Kirigami.Units.gridUnit * 10)
-                    alignment: Qt.AlignRight
-                    actions: root.activePage?.actions ?? []
-                }
-            }
-        }
-    }
-
     // The first four destinations and More stay in shared order.
     footer: Kirigami.NavigationTabBar {
         id: tabBar
@@ -797,8 +815,6 @@ Kirigami.ApplicationWindow {
     }
 
     // The app's state, above every page.
-    // Above the pages, beside the drawer (the window's own header would
-    // sit under it).
     ColumnLayout {
         id: banners
         anchors.top: parent.top
@@ -806,94 +822,6 @@ Kirigami.ApplicationWindow {
         anchors.right: parent.right
         z: 5
         spacing: 0
-
-        Controls.ToolBar {
-            visible: root.narrow && root.hasBooks
-            Layout.fillWidth: true
-            Layout.minimumHeight: 64
-            RowLayout {
-                anchors.fill: parent
-                spacing: Kirigami.Units.mediumSpacing
-                readonly property bool pushed: root.pageStack.layers.depth > 1 || root.pageStack.depth > 1 || ["Loans", "People", "Reports", "Activity", "Recurring"].includes(root.current)
-                Controls.ToolButton {
-                    visible: parent.pushed
-                    text: i18n("Back")
-                    icon.name: "go-previous"
-                    implicitHeight: 48
-                    onClicked: root.goBack()
-                }
-                Controls.ToolButton {
-                    visible: !parent.pushed && !root.deployment
-                    text: root.bookSource ? root.bookSource.name : "Kabacus"
-                    icon.name: "arrow-down"
-                    Layout.fillWidth: true
-                    implicitHeight: 48
-                    onClicked: root.openBooksSheet()
-                }
-                DeploymentBrand {
-                    visible: !parent.pushed && !!root.deployment
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Kirigami.Units.smallSpacing
-                }
-                Controls.Label {
-                    visible: parent.pushed
-                    text: root.activePage?.title ?? ""
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                    font.bold: true
-                }
-                Controls.ToolButton {
-                    id: searchAction
-                    text: i18n("Search")
-                    Accessible.name: text
-                    Controls.ToolTip.text: text
-                    Controls.ToolTip.visible: hovered || visualFocus
-                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    icon.name: "search"
-                    display: Controls.AbstractButton.IconOnly
-                    implicitWidth: 48; implicitHeight: 48
-                    onClicked: {
-                        const register = root.pageStack.currentItem as RegisterPage
-                        if (register && root.pageStack.layers.depth === 1) {
-                            if (register.searchOpen) register.closeSearch()
-                            else register.openSearch()
-                        } else root.findTransactions()
-                    }
-                }
-                Controls.ToolButton {
-                    visible: !parent.pushed && root.current === "Overview"
-                    action: root.refreshAction
-                    display: Controls.AbstractButton.IconOnly
-                    Accessible.name: text
-                    Controls.ToolTip.text: text
-                    Controls.ToolTip.visible: hovered || visualFocus
-                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    implicitWidth: 48
-                    implicitHeight: 48
-                }
-                Controls.ToolButton {
-                    visible: parent.pushed || root.current !== "Overview"
-                    text: i18nc("the other destinations", "More")
-                    Accessible.name: text
-                    Controls.ToolTip.text: text
-                    Controls.ToolTip.visible: (hovered || visualFocus) && !phoneActions.visible
-                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    icon.name: "overflow-menu"
-                    display: Controls.AbstractButton.IconOnly
-                    implicitWidth: 48; implicitHeight: 48
-                    onClicked: phoneActions.open()
-                    Controls.Menu {
-                        id: phoneActions
-                        Instantiator {
-                            model: root.activePage?.actions ?? []
-                            delegate: Controls.MenuItem { required property var modelData; action: modelData; visible: modelData.visible !== false; implicitHeight: 48 }
-                            onObjectAdded: function(index, object) { phoneActions.insertItem(index, object) }
-                            onObjectRemoved: function(index, object) { phoneActions.removeItem(object) }
-                        }
-                    }
-                }
-            }
-        }
 
         StatusBanner {
             id: authOff
@@ -1063,7 +991,6 @@ Kirigami.ApplicationWindow {
     pageStack.initialPage: welcomePage
     pageStack.anchors.topMargin: banners.height
     pageStack.defaultColumnWidth: Kirigami.Units.gridUnit * 20
-    pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.None
 
     Component { id: welcomePage; WelcomePage { app: root } }
     Component { id: revisionPage; CommitPage { app: root } }
@@ -1071,10 +998,7 @@ Kirigami.ApplicationWindow {
     Component { id: accountsPage; AccountsPage { app: root } }
     Component {
         id: registerPage
-        RegisterPage {
-            app: root
-            onSearchClosed: if (root.narrow) searchAction.forceActiveFocus(Qt.ShortcutFocusReason)
-        }
+        RegisterPage { app: root }
     }
     Component { id: recurringPage; RecurringPage { app: root } }
     Component { id: fundsPage; FundsPage { app: root } }
@@ -1147,7 +1071,7 @@ Kirigami.ApplicationWindow {
                 text: i18n("See their change")
                 icon.name: "view-history"
                 enabled: conflict.latest.value !== null && conflict.latest.value.length > 0
-                onTriggered: { conflict.close(); root.pageStack.layers.push(revisionPage, {commit:conflict.latest.value[0]}) }
+                onTriggered: { conflict.close(); root.openPage(revisionPage, {commit:conflict.latest.value[0]}) }
             },
             Kirigami.Action {
                 text: i18n("Keep editing")
@@ -1159,7 +1083,7 @@ Kirigami.ApplicationWindow {
                 icon.name: "view-refresh"
                 onTriggered: {
                     conflict.close()
-                    const top = root.pageStack.layers.currentItem
+                    const top = root.topDialogPage()
                     const form = top as TransactionForm
                     const review = top as ReviewPage
                     if (form) form.reviewAgain()
@@ -1296,7 +1220,7 @@ Kirigami.ApplicationWindow {
                 if (error) { setupDialog.problem = error; return }
                 setupDialog.problem = ""
                 setupDialog.close()
-                while (root.pageStack.layers.depth > 1) root.pageStack.layers.pop()
+                root.closeDialogs()
                 root.bookSource = { kind: "local", path: setupDialog.path, name: booksName.text }
                 root.current = "Overview"
                 root.pageStack.clear()

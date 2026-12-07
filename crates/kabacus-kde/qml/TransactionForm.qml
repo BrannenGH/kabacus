@@ -16,7 +16,6 @@ import org.kde.kirigami as Kirigami
 Kirigami.ScrollablePage {
     id: page
     objectName: "form"
-    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
 
     // spent, received, transfer, postings, card_purchase, set_aside,
     // pay_card, split, edit, fix_reserves, reconcile.
@@ -217,7 +216,7 @@ Kirigami.ScrollablePage {
     }
 
     function pushReview() {
-        app.pageStack.layers.push(reviewPage, { draft: draft(), preview: preview, form: page })
+        app.openPage(reviewPage, { draft: draft(), preview: preview, form: page })
     }
 
     function saveNow() {
@@ -234,6 +233,31 @@ Kirigami.ScrollablePage {
 
     // Something was typed or chosen: leaving now asks first (Main.go).
     property bool dirty: false
+    // So does closing its window, with the close button or Escape.
+    readonly property var window: Controls.ApplicationWindow.window
+    Connections {
+        target: page.window !== page.app ? page.window : null
+        function onClosing(close) {
+            if (page.app.closingDialogs || !page.dirty) return
+            close.accepted = false
+            page.app.runFileAction(page.app.closeDialogs)
+        }
+    }
+    // And the header's back button on a phone.
+    onBackRequested: event => {
+        if (!dirty || saving) {
+            event.accepted = saving
+            return
+        }
+        event.accepted = true
+        app.runFileAction(() => app.closePage(page))
+    }
+    // The main window's Refresh doesn't reach a form's own window.
+    Shortcut {
+        sequence: StandardKey.Refresh
+        enabled: page.window !== page.app
+        onActivated: page.ledger.refresh()
+    }
     // Filling the presets sets the pickers, which report it as an edit.
     property bool presetting: false
 
@@ -311,14 +335,14 @@ Kirigami.ScrollablePage {
 
     actions: [
         // Not while saving: the save closes the form when it's done.
-        Kirigami.Action { text: i18n("Cancel"); icon.name: "dialog-cancel"; enabled: !page.saving; onTriggered: page.app.runFileAction(function() { page.app.pageStack.layers.pop() }) },
+        Kirigami.Action { text: i18n("Cancel"); icon.name: "dialog-cancel"; enabled: !page.saving; onTriggered: page.app.runFileAction(function() { page.app.closePage(page) }) },
         Kirigami.Action {
             text: i18n("View as raw postings")
             icon.name: "view-list-details"
             visible: page.editing && !page.postingEdit && page.mode !== "void"
             enabled: !page.saving
             onTriggered: page.app.runFileAction(function() {
-                page.app.pageStack.layers.pop()
+                page.app.closePage(page)
                 page.app.openEdit(page.preset.id, page.mode, true)
             })
         },

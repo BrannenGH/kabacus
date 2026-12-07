@@ -74,6 +74,8 @@ fn app_command(socket: &std::path::Path, config: &std::path::Path, size: &str) -
     command
         .arg(format!("--size={size}"))
         .env("QT_LINUX_ACCESSIBILITY_ALWAYS_ON", "1")
+        // QML's warnings in the test log, not the journal.
+        .env("QT_FORCE_STDERR_LOGGING", "1")
         .env("KABACUS_SOCKET", socket)
         .env("XDG_CONFIG_HOME", config);
     command
@@ -873,8 +875,8 @@ async fn an_edit_can_be_viewed_as_raw_postings() {
     drive(&["edit-raw", "Visa", "Coffee Roasters", "2026-09-10"]).await;
 }
 
-// Leaving a form with a change typed in, by a bottom
-// tab or the drawer, asks first instead of dropping the change.
+// Cancelling a form with a change typed in asks first
+// instead of dropping the change.
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
 async fn leaving_an_edited_form_asks_first() {

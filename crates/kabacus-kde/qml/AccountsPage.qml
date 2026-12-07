@@ -16,6 +16,7 @@ ListDetail {
 
     property string open: ""
     property bool searchOnOpen: false
+    property string searchText: ""
     openFirst: !searchOnOpen && open === "" && !app.narrow
     readonly property var ledger: app.ledger
     readonly property string allTransactionsLabel: i18n("All transactions")
@@ -44,7 +45,7 @@ ListDetail {
         if (searchOnOpen) {
             Qt.callLater(() => {
                 page.selected = ""
-                page.app.showRegister("", page.allTransactionsLabel).openSearch()
+                page.app.showRegister("", page.allTransactionsLabel).openSearch(page.searchText)
             })
         } else if (open !== "") {
             selected = open
@@ -52,7 +53,7 @@ ListDetail {
         }
     }
 
-    actions: [addAction, page.app.refreshAction]
+    actions: [addAction, page.app.searchAction, page.app.refreshAction]
     Kirigami.Action {
         id: addAction
         text: i18n("Add transaction")

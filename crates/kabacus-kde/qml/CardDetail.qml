@@ -24,27 +24,21 @@ Kirigami.ScrollablePage {
     readonly property var c: cardData?.card || null
     title: c?.name || app.labels.Cards
 
+    actions: [
+        Kirigami.Action {
+            text: i18n("Record purchase"); icon.name: "list-add"; enabled: page.app.canWrite && page.c !== null
+            onTriggered: page.app.openForm("card_purchase", { card: page.cardId })
+        },
+        Kirigami.Action {
+            text: i18n("Pay card"); icon.name: "view-financial-account-credit-card"; enabled: page.app.canWrite && page.c !== null
+            onTriggered: page.app.openForm("pay_card", { card: page.cardId, amount: page.c?.owed.exact })
+        }
+    ]
+
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
         visible: page.cardData !== null
 
-        RowLayout {
-            Kirigami.Heading { level: 2; text: page.c?.name || ""; Layout.fillWidth: true }
-            Kirigami.ActionToolBar {
-                alignment: Qt.AlignRight
-                Layout.fillWidth: true
-                actions: [
-                    Kirigami.Action {
-                        text: i18n("Record purchase"); icon.name: "list-add"; enabled: page.app.canWrite
-                        onTriggered: page.app.openForm("card_purchase", { card: page.cardId })
-                    },
-                    Kirigami.Action {
-                        text: i18n("Pay card"); icon.name: "view-financial-account-credit-card"; enabled: page.app.canWrite
-                        onTriggered: page.app.openForm("pay_card", { card: page.cardId, amount: page.c?.owed.exact })
-                    }
-                ]
-            }
-        }
         GridLayout {
             columns: page.app.narrow ? 1 : 3
             columnSpacing: Kirigami.Units.gridUnit * 2

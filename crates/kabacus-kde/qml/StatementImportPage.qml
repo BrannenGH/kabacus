@@ -21,7 +21,6 @@ Kirigami.ScrollablePage {
     function targetName(account) {
         return (targets.value?.accounts || []).find(item => item.account === account)?.name || account
     }
-    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
 
     property bool syncMode: false
     property bool pendingMode: false
@@ -163,7 +162,7 @@ Kirigami.ScrollablePage {
                 enabled: !page.busy
                 onClicked: {
                     if (page.result && !page.pendingMode) page.result = null
-                    else page.app.pageStack.layers.pop()
+                    else page.app.closePage(page)
                 }
             }
             Item { Layout.fillWidth: true }

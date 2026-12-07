@@ -39,7 +39,14 @@ def fail(msg):
     shot = os.environ.get("KABACUS_GUI_SHOT")
     if shot:
         subprocess.run(["import", "-window", "root", shot], check=False)
-    print(f"FAIL: {msg}\nThe app's accessibility tree:", file=sys.stderr)
+    print(f"FAIL: {msg}", file=sys.stderr)
+    for a in pyatspi.Registry.getDesktop(0):
+        if a is not None and a.name.lower() in ("kabacus", APP_TITLE.lower()):
+            for frame in a:
+                if frame is not None:
+                    states = frame.getState()
+                    print(f"window {frame.getRoleName()} {frame.name!r} showing={states.contains(pyatspi.STATE_SHOWING)}", file=sys.stderr)
+    print("The app's accessibility tree:", file=sys.stderr)
     frame = app()
     if frame is not None:
         dump(frame)
@@ -81,13 +88,23 @@ APP_TITLE = "Kabacus"
 
 
 def app():
+    """The window being worked in: a form, Settings or tool's own window
+    while one is open (on the desktop they open in a window of their own,
+    titled with the page's title), else the main window."""
     for a in pyatspi.Registry.getDesktop(0):
         # The application is "kabacus" (its binary); the window is titled
         # with its display name, "Kabacus".
         if a is not None and a.name.lower() in ("kabacus", APP_TITLE.lower()):
+            main, dialogs = None, []
             for frame in a:
-                if frame is not None and (frame.name.lower() == APP_TITLE.lower() or frame.name.endswith("— " + APP_TITLE)):
-                    return frame
+                if frame is None:
+                    continue
+                if frame.name.lower() == APP_TITLE.lower() or frame.name.endswith("— " + APP_TITLE):
+                    main = main or frame
+                elif frame.getState().contains(pyatspi.STATE_SHOWING):
+                    dialogs.append(frame)
+            if main is not None:
+                return dialogs[-1] if dialogs else main
     return None
 
 
@@ -266,6 +283,26 @@ def goto(name):
     click(wait_for(f"the {name} destination", lambda: find_any(name, {pyatspi.ROLE_LIST_ITEM})))
 
 
+def find_last(root, name, role):
+    """The last showing match: with a list and its detail side by side,
+    the detail's header (both can offer the same action)."""
+    found = pyatspi.findAllDescendants(root, lambda n: n is not None and n.name == name and n.getRole() == role
+                                       and n.getState().contains(pyatspi.STATE_SHOWING))
+    return found[-1] if found else None
+
+
+def back():
+    """Kirigami's own back button, in the page's header."""
+    return find(app(), "Navigate Back", pyatspi.ROLE_PUSH_BUTTON)
+
+
+def close_form():
+    """Cancel an open form: its window closes, or its layer on a phone."""
+    press(wait_for("Cancel", lambda: find(app(), "Cancel", pyatspi.ROLE_PUSH_BUTTON)))
+    wait_for("the form to close", lambda: not find(app(), "Amount", pyatspi.ROLE_TEXT)
+              and not find(app(), "Payee", pyatspi.ROLE_TEXT))
+
+
 def books_loaded():
     """The books are there: Accounts lists the testkit's account."""
     goto("Accounts")
@@ -355,11 +392,15 @@ def main():
         if desktop:
             refresh = wait_for("Refresh", lambda: find(app(), "Refresh", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
             nav = wait_for("sidebar Overview", lambda: find(app(), "Overview", pyatspi.ROLE_LIST_ITEM))
-            _, add_y, _, add_height = add.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+            search = wait_for("the sidebar search", lambda: find(app(), "Search payee, memo, account", pyatspi.ROLE_TEXT))
+            add_x, add_y, _, _ = add.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
             _, refresh_y, _, _ = refresh.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
-            _, nav_y, _, _ = nav.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
-            if add_y != refresh_y or add_y + add_height > nav_y:
-                fail("Add and Refresh must share the header above the sidebar")
+            nav_x, nav_y, nav_width, _ = nav.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+            search_x, search_y, _, _ = search.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+            if add_y != refresh_y or add_x < nav_x + nav_width:
+                fail("Add and Refresh must share the page's header, beside the sidebar")
+            if search_y > nav_y or search_x > nav_x + nav_width:
+                fail("the search must head the sidebar")
             if find(app(), "Kabacus", pyatspi.ROLE_PUSH_BUTTON):
                 fail("the toolbar duplicates the File menu")
             click(wait_for("File", lambda: find_any("File", {pyatspi.ROLE_MENU_BAR, pyatspi.ROLE_MENU, pyatspi.ROLE_MENU_ITEM})))
@@ -374,12 +415,9 @@ def main():
         else:
             click(spent)
         wait_for("the Spent form", lambda: find(app(), "Amount", pyatspi.ROLE_TEXT))
-        if desktop:
-            wait_for("sidebar during the form", lambda: find(app(), "Overview", pyatspi.ROLE_LIST_ITEM))
-            dismiss = wait_for("Cancel", lambda: find(app(), "Cancel", pyatspi.ROLE_PUSH_BUTTON))
-        else:
-            dismiss = wait_for("Back", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON))
-        click(dismiss)
+        if desktop and app().name != "Spent":
+            fail(f"the form isn't in a window of its own: {app().name!r}")
+        close_form()
         wait_for("Add restored", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
         goto("Activity")
         wait_for("Activity window title", lambda: app().name == "Activity — Kabacus")
@@ -394,7 +432,7 @@ def main():
             click(wait_for("the Checking account", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM)))
             wait_for(action, lambda: find(app(), action, pyatspi.ROLE_PUSH_BUTTON, enabled=True))
             if not desktop:
-                click(wait_for("Back to accounts", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON)))
+                press(wait_for("Back to accounts", back))
                 wait_for("the account list to return", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM))
         return
     if command == "deployment":
@@ -462,7 +500,7 @@ def main():
         books_loaded()
         click(wait_for("the account", lambda: find(app(), "Everyday Checking", pyatspi.ROLE_LIST_ITEM)))
         wait_for("the register", lambda: find(app(), "Everyday Checking", pyatspi.ROLE_LABEL))
-        press(wait_for("Back", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON)))
+        press(wait_for("Back", back))
         wait_for("accounts after Back", lambda: find(app(), "Everyday Checking", pyatspi.ROLE_LIST_ITEM))
         print("ok")
         return
@@ -485,7 +523,7 @@ def main():
         wait_for("trimmed search with no matches", lambda: find(app(), "No transactions match “Cedar Ferry”"))
         click(wait_for("Clear search", lambda: find(app(), "Clear search", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("focus restored to search", focused_search)
-        wait_for("the same register", lambda: find(app(), "Checking", pyatspi.ROLE_LABEL))
+        wait_for("the same register", lambda: find(app(), "Checking", pyatspi.ROLE_HEADING))
         wait_for("opening transaction", lambda: row("Opening", "2026-09-01"))
         key(0xff54)  # Down from the search field enters the transaction list.
         focused_row = wait_for("focused opening transaction", lambda: (
@@ -496,9 +534,7 @@ def main():
             fail("the focused row doesn't describe its amount")
         key(0xff0d)  # Enter opens the focused transaction.
         wait_for("the transaction form", lambda: find(app(), "Payee", pyatspi.ROLE_TEXT))
-        if width < 600:
-            press(wait_for("Back from the transaction form", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON)))
-            wait_for("the transaction form to close", lambda: not find(app(), "Payee", pyatspi.ROLE_TEXT))
+        close_form()
         goto("Activity")
         open_list_item("the MCP filter",
                        lambda: find(app(), "MCP", pyatspi.ROLE_CHECK_BOX),
@@ -509,7 +545,7 @@ def main():
         open_list_item("the imported revision",
                        lambda: find(app(), revision, pyatspi.ROLE_LIST_ITEM), details)
         if width < 600:
-            press(wait_for("Back from revision details", lambda: find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON)))
+            press(wait_for("Back from revision details", back))
             wait_for("the same Activity list", lambda: find(app(), revision, pyatspi.ROLE_LIST_ITEM))
         print("ok")
         return
@@ -686,10 +722,11 @@ def main():
         # Add from a register presets its account.
         account, kind, field, expected = args
         click(wait_for(f"the {account} account", lambda: find(app(), account, pyatspi.ROLE_LIST_ITEM)))
-        wait_for("the register", lambda: find(app(), "Add transaction", pyatspi.ROLE_PUSH_BUTTON)
-                 or find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
+        wait_for("the register", lambda: find(app(), account, pyatspi.ROLE_HEADING))
         time.sleep(1)
-        press(find(app(), "Add transaction", pyatspi.ROLE_PUSH_BUTTON)
+        # The register's own Add (the account list beside it has one too);
+        # on a phone it's the floating Add.
+        press(find_last(app(), "Add transaction", pyatspi.ROLE_PUSH_BUTTON)
               or find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
         click(wait_for(f"the {kind} choice", lambda: find(app(), kind, pyatspi.ROLE_LIST_ITEM)))
         wait_for("the form", lambda: find(app(), "Amount", pyatspi.ROLE_TEXT))
@@ -756,11 +793,10 @@ def main():
         save_button = wait_for("the Save button", lambda: find(app(), "Save", pyatspi.ROLE_PUSH_BUTTON))
         if save_button.getState().contains(pyatspi.STATE_ENABLED):
             fail("Save is on with nothing to save")
-        # Settings opens over an unchanged form, replacing it.
-        goto("Settings")
-        wait_for("Settings", lambda: label_starting("Kabacus ") or find(app(), "Connection", pyatspi.ROLE_HEADING), 10)
-        if label_starting("Edit transaction"):
-            fail("the edit form is still open after choosing Settings")
+        # Leaving an unchanged form doesn't ask.
+        close_form()
+        if label_starting("Discard this change?"):
+            fail("leaving an unchanged form asked to discard")
     elif command == "edit-modes":
         # A recorded transaction is edited in place or voided; nothing else.
         account, payee, date = args
@@ -773,24 +809,23 @@ def main():
         if not field.getState().contains(pyatspi.STATE_ENABLED):
             fail("an edit's Date can't be changed")
     elif command == "discard-prompt":
-        # Going elsewhere with a change typed in asks first; Keep editing
-        # keeps it, Discard drops it and goes.
+        # Cancelling a form with a change typed in asks first; Keep
+        # editing keeps it, Discard drops it and closes the form.
         account, payee, date, amount = args
         open_row(account, payee, date)
         fill_fields(Amount=amount)
-        goto("Reserves")
+        press(find(app(), "Cancel", pyatspi.ROLE_PUSH_BUTTON))
         wait_for("the discard question", lambda: label_starting("Discard this change?"), 10)
         press(find(app(), "Keep editing", pyatspi.ROLE_PUSH_BUTTON))
         wait_for("the form, still open", lambda: label_starting("Edit transaction"), 10)
         typed = find(app(), "Amount", pyatspi.ROLE_TEXT).queryText().getText(0, -1)
         if typed != amount:
             fail(f"the typed amount is {typed!r}, not {amount!r}")
-        goto("Reserves")
+        press(find(app(), "Cancel", pyatspi.ROLE_PUSH_BUTTON))
         wait_for("the discard question again", lambda: label_starting("Discard this change?"), 10)
         press(find(app(), "Discard", pyatspi.ROLE_PUSH_BUTTON))
-        wait_for("the Reserves page", lambda: find(app(), "Set aside for Gifts", pyatspi.ROLE_PUSH_BUTTON), 20)
-        if label_starting("Edit transaction"):
-            fail("the form is still open after Discard")
+        wait_for("the form to close", lambda: not label_starting("Edit transaction"), 20)
+        wait_for("the register", lambda: row(payee, date))
     elif command == "new-fund":
         # Set aside into a fund that doesn't exist yet: the name typed in
         # To becomes a new fund, made by the save.
@@ -856,10 +891,7 @@ def main():
             return picker is not None and picker.description == f"{fund} · $300.00"
         wait_for(f"To preset to {fund}", lambda: to_is_fund() or None, 10)
 
-        # A phone's form hides the tabs; leave it before navigating.
-        back = find(app(), "Back", pyatspi.ROLE_PUSH_BUTTON)
-        if back:
-            press(back)
+        close_form()
         goto("Overview")
         open_list_item(f"{account}'s free money", lambda: pyatspi.findDescendant(
             app(), lambda n: n is not None and n.getRole() == pyatspi.ROLE_LIST_ITEM

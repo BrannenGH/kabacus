@@ -22,12 +22,12 @@ Kirigami.ScrollablePage {
     property var form: null
     property var problem: null
 
-    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
 
     required property var app
     readonly property var ledger: app.ledger
 
     readonly property bool saving: ledger.saving
+    onBackRequested: event => event.accepted = saving
     readonly property bool canSave: preview !== null && !preview.unchanged && app.canWrite && !saving && !checking
 
     // "Review again" re-runs the dry run on the new head, off the GUI
@@ -54,7 +54,7 @@ Kirigami.ScrollablePage {
     function saveIt() {
         app.save(draft, preview.head, err => {
             if (err.kind === "field" && page.form) {
-                page.app.pageStack.layers.pop()
+                page.app.closePage(page)
                 page.form.showError(err)
             } else if (err.kind !== "conflict") {
                 page.problem = err
@@ -63,7 +63,7 @@ Kirigami.ScrollablePage {
     }
 
     actions: [
-        Kirigami.Action { text: i18n("Back to edit"); icon.name: (page.LayoutMirroring.enabled ? "go-next" : "go-previous"); enabled: !page.saving; onTriggered: page.app.pageStack.layers.pop() },
+        Kirigami.Action { text: i18n("Back to edit"); icon.name: (page.LayoutMirroring.enabled ? "go-next" : "go-previous"); enabled: !page.saving; onTriggered: page.app.closePage(page) },
         Kirigami.Action { text: page.saving ? i18n("Saving…") : i18n("Save"); icon.name: "document-save"; enabled: page.canSave; onTriggered: page.saveIt() }
     ]
 
@@ -115,7 +115,7 @@ Kirigami.ScrollablePage {
             Kirigami.Action {
                 id: backAction
                 text: i18n("Change the transaction")
-                onTriggered: page.app.pageStack.layers.pop()
+                onTriggered: page.app.closePage(page)
             }
         }
 

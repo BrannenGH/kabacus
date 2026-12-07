@@ -35,7 +35,7 @@ Kirigami.ScrollablePage {
         else if (w.target === "settings") app.openSettings()
     }
 
-    actions: [addAction, page.app.refreshAction]
+    actions: [addAction, page.app.searchAction, page.app.refreshAction]
     Kirigami.Action {
         id: addAction
         text: i18n("Add")
@@ -47,12 +47,6 @@ Kirigami.ScrollablePage {
 
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
-
-        Kirigami.Heading {
-            visible: page.app.narrow
-            level: 1
-            text: page.title
-        }
 
         Controls.Button {
             id: pendingImport
