@@ -245,7 +245,7 @@ Kirigami.ApplicationWindow {
     readonly property bool layered: pageStack.layers.depth > 1 || dialogPage !== null
     // Closing on purpose (saved, discarded): the window doesn't ask.
     property bool closingDialogs: false
-    function openDialog(component, props) {
+    function openPage(component, props) {
         props = props || {}
         if (dialogPage) return stackOf(dialogPage).layers.push(component, props)
         if (narrow) return pageStack.layers.push(component, props)
@@ -349,7 +349,7 @@ Kirigami.ApplicationWindow {
     // Reconcile is something done to one account, so it opens from that
     // account's register rather than being a destination of its own.
     function openReconcile(account, name) {
-        openDialog(reconcilePage, { account: account, accountName: name })
+        openPage(reconcilePage, { account: account, accountName: name })
     }
 
     function showAccountPage(destination, account) {
@@ -387,13 +387,13 @@ Kirigami.ApplicationWindow {
             root.bankSyncTicket = root.ledger.startRequest(JSON.stringify({method:"GET", path:"/version"}))
         }
     }
-    function openBankConnections(setup) { openDialog(bankConnectionsPage, { setup: setup === true }) }
+    function openBankConnections(setup) { openPage(bankConnectionsPage, { setup: setup === true }) }
     function openBankSync() {
-        if (bankStatus?.connected) openDialog(statementImportPage, {account:"", accountName:"", syncMode:true})
+        if (bankStatus?.connected) openPage(statementImportPage, {account:"", accountName:"", syncMode:true})
         else openBankConnections()
     }
     function openPendingImport() {
-        openDialog(statementImportPage, {account:"", accountName:"", syncMode:true, pendingMode:true})
+        openPage(statementImportPage, {account:"", accountName:"", syncMode:true, pendingMode:true})
     }
     onCanWriteChanged: loadBankStatus()
     Connections {
@@ -432,14 +432,14 @@ Kirigami.ApplicationWindow {
     }
 
     function openStatementImport(account, name) {
-        openDialog(statementImportPage, { account: account, accountName: name })
+        openPage(statementImportPage, { account: account, accountName: name })
     }
 
     function openSettings() {
         if (settingsOpen || (deployment && !hasBooks)) return
         runFileAction(function() {
             root.closeDialogs()
-            root.openDialog(settingsPage)
+            root.openPage(settingsPage)
         })
     }
 
@@ -464,7 +464,7 @@ Kirigami.ApplicationWindow {
     }
     function openAccountSetup() {
         chooser.close()
-        openDialog(accountSetupPage)
+        openPage(accountSetupPage)
     }
 
     // The Add chooser, then the form for what happened. From a
@@ -477,7 +477,7 @@ Kirigami.ApplicationWindow {
 
     function openForm(kind, preset) {
         chooser.close()
-        openDialog(formPage, { kind: kind, preset: preset || {} })
+        openPage(formPage, { kind: kind, preset: preset || {} })
     }
 
     // Clicking a transaction edits it in place; the form offers
@@ -1071,7 +1071,7 @@ Kirigami.ApplicationWindow {
                 text: i18n("See their change")
                 icon.name: "view-history"
                 enabled: conflict.latest.value !== null && conflict.latest.value.length > 0
-                onTriggered: { conflict.close(); root.openDialog(revisionPage, {commit:conflict.latest.value[0]}) }
+                onTriggered: { conflict.close(); root.openPage(revisionPage, {commit:conflict.latest.value[0]}) }
             },
             Kirigami.Action {
                 text: i18n("Keep editing")

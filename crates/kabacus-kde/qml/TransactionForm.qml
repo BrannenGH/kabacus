@@ -216,7 +216,7 @@ Kirigami.ScrollablePage {
     }
 
     function pushReview() {
-        app.openDialog(reviewPage, { draft: draft(), preview: preview, form: page })
+        app.openPage(reviewPage, { draft: draft(), preview: preview, form: page })
     }
 
     function saveNow() {
