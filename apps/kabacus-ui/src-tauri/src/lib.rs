@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
 use kabacus_client::{
-    deployment::{Deployment, AUTH_REQUIRED, CONNECTION_LOCKED},
+    deployment::{self, Deployment, AUTH_REQUIRED, CONNECTION_LOCKED},
     oauth::{
         self,
         app::{BrowserSignIn, UserSession},
@@ -489,7 +489,7 @@ async fn open_deployment(
 ) -> Result<Option<Value>, String> {
     trust(&window)?;
     let deployment = state.deployment.as_ref().ok_or("No deployment profile")?;
-    let client = deployment.connect().map_err(|error| error.to_string())?;
+    let client = deployment::connect(deployment).map_err(|error| error.to_string())?;
     let session = match sign_in(&client, &deployment.server, interactive).await {
         Ok(session) => session,
         Err(_) if !interactive => return Ok(None),
@@ -878,7 +878,7 @@ fn init_logging(app: &tauri::AppHandle) {
 }
 
 fn setup_desktop(app: &mut tauri::App) -> Result<(), &'static str> {
-    let deployment = Deployment::for_app().map_err(|error| {
+    let deployment = deployment::for_app().map_err(|error| {
         log::error!("deployment profile: {error}");
         "load deployment profile"
     })?;
@@ -889,7 +889,7 @@ fn setup_desktop(app: &mut tauri::App) -> Result<(), &'static str> {
         .join(
             deployment
                 .as_ref()
-                .map_or_else(|| "windows.json".into(), Deployment::workspace_filename),
+                .map_or_else(|| "windows.json".into(), deployment::workspace_filename),
         );
     let mut workspace = Workspace::load(&path);
     let chosen = std::env::args()

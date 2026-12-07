@@ -43,6 +43,12 @@ pub struct Config {
     pub mcp: McpConfig,
     /// Built React bundle served at `/app/`; unset disables web hosting.
     pub web_dir: Option<PathBuf>,
+    /// A deployment profile (JSON) that turns the web app at `/app/` into
+    /// this server's sign-in-only app. Unset means the ordinary app.
+    pub deployment: Option<PathBuf>,
+    /// The profile `deployment` names. Set by [`Config::load_deployment`].
+    #[serde(skip)]
+    pub deployment_profile: Option<kabacus_core::deployment::Deployment>,
     /// The ordered rule table that gives every account its kind
     /// (`[[account_kinds]]` with `pattern` and `kind`); the first match
     /// wins. Kept here, outside the books, and re-read on SIGHUP.
@@ -92,6 +98,8 @@ impl Default for Config {
             remote: None,
             mcp: McpConfig::default(),
             web_dir: None,
+            deployment: None,
+            deployment_profile: None,
             account_kinds: kabacus_core::default_kind_rules(),
             card_reserve_account: kabacus_core::DEFAULT_RESERVE_TEMPLATE.to_string(),
             config_file: None,
@@ -235,6 +243,17 @@ impl Config {
                 home.as_deref(),
             )?),
         };
+        Ok(())
+    }
+
+    /// Read and check the deployment profile. A profile that can't be read
+    /// or fails the checks stops the server.
+    pub fn load_deployment(&mut self) -> Result<(), String> {
+        self.deployment_profile = self
+            .deployment
+            .as_deref()
+            .map(kabacus_core::deployment::Deployment::load)
+            .transpose()?;
         Ok(())
     }
 

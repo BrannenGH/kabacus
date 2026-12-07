@@ -40,6 +40,10 @@ struct Args {
     /// Override the books: the `.kabacus` file to keep them in.
     #[arg(long)]
     database: Option<std::path::PathBuf>,
+
+    /// Override the deployment profile (also `$KABACUS_DEPLOYMENT_FILE`).
+    #[arg(long)]
+    deployment: Option<std::path::PathBuf>,
 }
 
 #[tokio::main]
@@ -83,6 +87,17 @@ async fn run(args: Args) -> Result<(), &'static str> {
         config.database = Some(database);
         config.database_url = None;
     }
+    if let Some(profile) = args.deployment.or_else(|| {
+        std::env::var_os("KABACUS_DEPLOYMENT_FILE")
+            .filter(|path| !path.is_empty())
+            .map(Into::into)
+    }) {
+        config.deployment = Some(profile);
+    }
+    config.load_deployment().map_err(|error| {
+        tracing::error!(%error, "deployment profile");
+        "load deployment profile"
+    })?;
     config.resolve_store().map_err(|_| "resolve book store")?;
 
     config.validate().map_err(|_| "validate configuration")?;

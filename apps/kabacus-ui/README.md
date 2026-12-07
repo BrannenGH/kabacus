@@ -21,13 +21,20 @@ npm run test:e2e
 
 `Containerfile` builds the portable engine before the web bundle. Point the
 server's `web_dir` at `apps/kabacus-ui/dist`, or serve that directory as a
-static PWA. The service worker caches only application assets, never API
-responses or books. Chromium's file handles are kept in IndexedDB; other
+static PWA. The service worker caches only application assets and the
+server's deployment profile, never API responses or books. Chromium's file handles are kept in IndexedDB; other
 browsers keep the SQLite images there. Native windows keep sources and view
 state in the shell's app-data directory. Refresh tokens stay in the native
 keyring rather than the workspace file.
 
-For the profile format and web and desktop packaging commands, see the
+The deployment profile is read at runtime, never built in. The web app asks
+the server for `deployment.json` next to `index.html` when it starts; the
+server answers with the profile its `deployment` setting names (or `null`)
+and brands `manifest.webmanifest` from it. The desktop shell, like the KDE
+app, takes the first of `--deployment PATH`, `$KABACUS_DEPLOYMENT_FILE` and
+`kabacus/deployment.json` in the platform's configuration directory
+(`$XDG_CONFIG_HOME`, `~/Library/Application Support`, `%APPDATA%`). For the
+profile format and packaging, see the
 [branded deployments guide](https://kabacus.hallb.me/wiki/branded-deployments).
 
 Register `https://<server>:<port>/app/` as an allowed redirect URI for the

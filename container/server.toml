@@ -85,3 +85,9 @@ socket_path = "/run/kabacus/server.sock"
 
 # React interface on the same HTTPS listener as the API.
 web_dir = "/usr/share/kabacus/web"
+
+# A deployment profile turns that interface into this server's own
+# sign-in-only app: its name, logo and accent, no local books. Read and
+# checked at startup (an invalid profile stops the server); restart to
+# change it. `--deployment` or $KABACUS_DEPLOYMENT_FILE also set it.
+# deployment = "/etc/kabacus/deployment.json"

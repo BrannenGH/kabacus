@@ -60,8 +60,12 @@ Qt 6 and Kirigami come from the gui container, not the host;
 
     scripts/dev --gui cargo build -p kabacus-kde --features gui
 
-The [branded deployments guide](https://kabacus.hallb.me/wiki/branded-deployments)
-has the deployment profile format and launcher packaging instructions.
+A deployment profile is read when the app starts, from the first of
+`--deployment PATH`, `$KABACUS_DEPLOYMENT_FILE` and
+`$XDG_CONFIG_HOME/kabacus/deployment.json`; the same build is the ordinary
+app without one. The
+[branded deployments guide](https://kabacus.hallb.me/wiki/branded-deployments)
+has the profile format and launcher packaging instructions.
 
 Try it on throwaway books (never your real books):
 
