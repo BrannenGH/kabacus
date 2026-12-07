@@ -873,8 +873,8 @@ async fn an_edit_can_be_viewed_as_raw_postings() {
     drive(&["edit-raw", "Visa", "Coffee Roasters", "2026-09-10"]).await;
 }
 
-// Leaving a form with a change typed in, by a bottom
-// tab or the drawer, asks first instead of dropping the change.
+// Cancelling a form with a change typed in asks first
+// instead of dropping the change.
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
 async fn leaving_an_edited_form_asks_first() {

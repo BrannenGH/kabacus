@@ -10,7 +10,6 @@ Kirigami.ScrollablePage {
     id: page
     objectName: "settings"
     title: i18n("Settings")
-    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
 
     required property var app
     readonly property var preferences: JSON.parse(app.ledger.workspaceJson())

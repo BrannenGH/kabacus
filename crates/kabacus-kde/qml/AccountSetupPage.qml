@@ -12,13 +12,20 @@ Kirigami.ScrollablePage {
     id: page
     objectName: "accountSetup"
     title: i18n("Set up accounts")
-    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
     required property var app
     property bool importing: false
     property string account: ""
     readonly property var targets: (accounts.value?.accounts || []).filter(item =>
         !item.synthetic && ["money", "revolving-debt"].includes(item.kind))
     readonly property var target: targets.find(item => item.account === account)
+
+    actions: [
+        Kirigami.Action {
+            text: i18n("Close")
+            icon.name: "dialog-close"
+            onTriggered: page.app.closePage(page)
+        }
+    ]
 
     Fetch {
         id: accounts
@@ -29,20 +36,6 @@ Kirigami.ScrollablePage {
 
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
-        RowLayout {
-            Layout.fillWidth: true
-            Kirigami.Heading {
-                Layout.fillWidth: true
-                level: 1
-                text: page.title
-                wrapMode: Text.Wrap
-            }
-            Controls.Button {
-                text: i18n("Close")
-                Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
-                onClicked: page.app.goBack()
-            }
-        }
         Kirigami.Heading {
             level: 2
             text: page.importing ? i18n("Import transactions") : i18n("Accounts")

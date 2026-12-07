@@ -94,15 +94,6 @@ Item {
         id: content
         width: root.width
 
-        Kirigami.Heading {
-            visible: !root.app.narrow && root.homeFilter !== ""
-            Layout.fillWidth: true
-            level: 2
-            text: root.accountName(root.homeFilter)
-            textFormat: Text.PlainText
-            wrapMode: Text.Wrap
-        }
-
         Controls.Label { text: root.fetch.problem; visible: text !== ""; wrapMode: Text.Wrap; Layout.fillWidth: true }
         Kirigami.SearchField {
             id: search

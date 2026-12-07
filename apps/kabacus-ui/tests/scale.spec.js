@@ -161,7 +161,7 @@ test("hundreds of reserves and thousands of transactions stay usable", async ({ 
 
   await expect(reservePreview.locator(".overview-row")).toHaveCount(5);
   await search.click();
-  const input = page.getByRole("searchbox", { name: "Search" });
+  const input = page.getByRole("searchbox", { name: "Search", exact: true });
   await expect(input).toBeFocused();
   await expect(page.locator(".register-row").first()).toBeVisible();
   expect(await page.locator(".register-row").count()).toBeLessThan(80);
