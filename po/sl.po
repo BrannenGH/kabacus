@@ -263,8 +263,8 @@ msgstr "Katera koli dva računa"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
-msgstr "Žal SimpleFIN sporoča, da vaš uporabniški račun ni plačan. Potrebujete plačan račun SimpleFIN."
+msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
+msgstr "Vaš račun SimpleFIN ni plačan. Kabacus lahko pridobi bančne transakcije samo s plačanega računa SimpleFIN."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -320,8 +320,8 @@ msgstr "Povezava z %1?"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
-msgstr "Kdorkoli ima to datoteko, lahko bere vaše povezane bančne transakcije, dokler ne prekličete dostopa do vašega strežnika SimpleFIN."
+msgid "Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server."
+msgstr "To datoteko hranite na varnem. Oseba s to datoteko lahko bere transakcije vaših povezanih bank, dokler ne odstranite dostopa na svojem strežniku SimpleFIN."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -504,12 +504,12 @@ msgstr "%1 %2"
 
 #: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "%1 transakcij spremeni kartico, ne da bi spremenile njeno rezervo."
-msgstr[1] "%1 transakcija spremeni kartico, ne da bi spremenila njeno rezervo."
-msgstr[2] "%1 transakciji spremenita kartico, ne da bi spremenili njeno rezervo."
-msgstr[3] "%1 transakcije spremenijo kartico, ne da bi spremenile njeno rezervo."
+msgid "%1 transaction changes the card balance but not the card reserve."
+msgid_plural "%1 transactions change the card balance but not the card reserve."
+msgstr[0] "%1 transakcija spremeni stanje kartice, ne pa rezerve kartice."
+msgstr[1] "%1 transakciji spremenita stanje kartice, ne pa rezerve kartice."
+msgstr[2] "%1 transakcije spremenijo stanje kartice, ne pa rezerve kartice."
+msgstr[3] "%1 transakcij spremeni stanje kartice, ne pa rezerve kartice."
 
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -627,8 +627,8 @@ msgstr "Ni posojil"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
-msgid "A loan or mortgage shows here once it's in the books."
-msgstr "Posojilo ali hipoteka se tu prikaže, takoj ko je v knjigah."
+msgid "A loan or a mortgage shows here when it is in the books."
+msgstr "Posojilo ali hipoteka se prikaže tukaj, ko je v knjigah."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/translation.rs
 #, kde-format
@@ -818,8 +818,8 @@ msgstr "Dokončajte prijavo v brskalniku…"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is why the server can't be reached, as one sentence"
-msgid "%1 Showing what was loaded; changes are off until it's back."
-msgstr "%1 Prikazano je, kar je bilo naloženo; spremembe so izklopljene, dokler povezava ne bo spet vzpostavljena."
+msgid "%1 You see the data that Kabacus loaded before. You cannot make changes until the server is available again."
+msgstr "%1 Vidite podatke, ki jih je Kabacus naložil prej. Sprememb ne morete delati, dokler strežnik spet ni na voljo."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -864,14 +864,14 @@ msgstr "Nekdo je shranil prej"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who, %2 what they changed"
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "%1 je shranil spremembo, medtem ko ste pregledovali: %2. Vaša ni bila zapisana."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "%1 je shranil spremembo, preden ste vi shranili svojo: %2. Kabacus vaše spremembe ni shranil."
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who"
-msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
-msgstr "%1 je shranil spremembo, medtem ko ste pregledovali. Vaša ni bila zapisana."
+msgid "%1 saved a change before you saved yours. Kabacus did not save your change."
+msgstr "%1 je shranil spremembo, preden ste vi shranili svojo. Kabacus vaše spremembe ni shranil."
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -940,8 +940,8 @@ msgstr "O razpoložljivem denarju"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money you can spend right now, after reserves and card reserves."
-msgstr "Prosti denar, ki ga lahko porabite zdaj, po rezervah in rezervah kartic."
+msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgstr "To je prosti denar, ki ga lahko porabite zdaj. Ne vključuje rezerv in rezerv kartic."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
@@ -972,8 +972,8 @@ msgstr "O denarju na voljo"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
-msgstr "Vse na vaših bančnih računih, vključno z rezervami in rezervami kartic, ter kar vam dolgujejo drugi. Razpoložljiv denar je tisto, kar ostane, ko odštejete rezerve, rezerve kartic in kar vam dolgujejo."
+msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgstr "To je ves denar na vaših bančnih računih in denar, ki vam ga dolgujejo drugi. Vključuje rezerve in rezerve kartic. Razpoložljiv denar je ta vsota minus rezerve, rezerve kartic in denar, ki vam ga dolgujejo drugi."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1139,14 +1139,14 @@ msgstr "Preveri"
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is a balance, %2 a date"
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "Se ujema: %1 dne %2, enako kot izpisek."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "Stanje na dan %2 je %1. To je enako kot na izpisku."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "Se še ne ujema: knjigovodstvo pravi %1, izpisek %2 (razlika %3). Nič ni bilo zapisano."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "Knjige kažejo %1, izpisek pa kaže %2. Razlika je %3. Kabacus ni shranil ničesar."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1581,8 +1581,8 @@ msgstr "Shranjevanje…"
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
-msgstr "To bi prekršilo preverjanje stanja: %1 bi moralo biti %2, a bi bilo %3. Preverite datum in znesek; datuma nikoli ne premikajte samo zato, da bi se izognili preverjanju."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct. Do not change the date only to pass the check."
+msgstr "Zaradi te spremembe preverjanje stanja ne uspe. Stanje %1 mora biti %2, vendar bo %3. Prepričajte se, da sta datum in znesek pravilna. Ne spreminjajte datuma samo zato, da preverjanje uspe."
 
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
@@ -1857,8 +1857,8 @@ msgstr "Razveljavi"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
-msgstr "To bi prekršilo preverjanje stanja: %1 bi moralo biti %2, a bi bilo %3. Preverite datum in znesek."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct."
+msgstr "Zaradi te spremembe preverjanje stanja ne uspe. Stanje %1 mora biti %2, vendar bo %3. Prepričajte se, da sta datum in znesek pravilna."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -1867,8 +1867,8 @@ msgstr "Uredi na mestu"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Changes it where it is. History keeps the old version."
-msgstr "Spremeni jo tam, kjer je. Zgodovina ohrani staro različico."
+msgid "Kabacus changes this transaction and keeps the old version in the history."
+msgstr "Kabacus spremeni to transakcijo in staro različico obdrži v zgodovini."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1905,8 +1905,8 @@ msgstr "Kartica"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is a card purchase: its reserve lines are added for you."
-msgstr "To je nakup s kartico: vrstice njene rezerve se dodajo namesto vas."
+msgid "This is a card purchase. Kabacus adds its reserve lines for you."
+msgstr "To je nakup s kartico. Kabacus namesto vas doda njegove vrstice rezerve."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1949,8 +1949,8 @@ msgstr "Iz"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "That's a card: record a card purchase so its reserve stays covered."
-msgstr "To je kartica: zabeležite nakup s kartico, da ostane njena rezerva pokrita."
+msgid "This account is a card. Record a card purchase so that the card reserve has enough money."
+msgstr "Ta račun je kartica. Zabeležite nakup s kartico, da bo imela rezerva kartice dovolj denarja."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -1961,13 +1961,13 @@ msgstr "V"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is a new reserve's name, %2 the account it goes in"
-msgid "%1 isn't a reserve yet. Saving creates it in %2."
-msgstr "%1 še ni rezerva. Shranjevanje jo ustvari v %2."
+msgid "%1 is not a reserve. When you save, Kabacus adds it to %2."
+msgstr "%1 ni rezerva. Ko shranite, jo Kabacus doda v %2."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 is a new category. Check the spelling; it will be created."
-msgstr "%1 je nova kategorija. Preverite črkovanje; ustvarjena bo."
+msgid "%1 is a new category. Make sure that the spelling is correct. Kabacus adds the category when you save."
+msgstr "%1 je nova kategorija. Prepričajte se, da je zapisana pravilno. Kabacus doda kategorijo, ko shranite."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -2076,13 +2076,13 @@ msgstr[3] "%1 brez vrstic rezerve"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
-msgstr "Premakne tudi znesek iz prostega denarja v rezervo kartice, da ostane kartica pokrita."
+msgid "Kabacus also moves the amount from free money to the card reserve, so that the card reserve has enough money."
+msgstr "Kabacus premakne znesek tudi iz prostega denarja v rezervo kartice, da ima rezerva kartice dovolj denarja."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
-msgstr "Znesek prenese tudi iz rezerve v rezervo kartice, da kartica ostane krita."
+msgid "Kabacus also moves the amount from the reserve to the card reserve, so that the card reserve has enough money."
+msgstr "Kabacus premakne znesek tudi iz rezerve v rezervo kartice, da ima rezerva kartice dovolj denarja."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2091,8 +2091,8 @@ msgstr "Predogled"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Updates as you type. Nothing is written until you save."
-msgstr "Posodablja se med tipkanjem. Nič ni zapisano, dokler ne shranite."
+msgid "The preview changes as you type. Kabacus does not change the books until you save."
+msgstr "Predogled se spreminja med tipkanjem. Kabacus ne spremeni knjig, dokler ne shranite."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2101,8 +2101,8 @@ msgstr "Dobrodošli v Kabacusu"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Your books, on this computer. Every change is saved."
-msgstr "Vaše knjige na tem računalniku. Vsaka sprememba se shrani."
+msgid "Keep your books on this computer. Kabacus saves each change."
+msgstr "Hranite svoje knjige na tem računalniku. Kabacus shrani vsako spremembo."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2121,13 +2121,13 @@ msgstr "Transakcije"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
-msgid "The server uses OAuth but didn't say which provider"
-msgstr "Strežnik uporablja OAuth, a ni povedal, katerega ponudnika"
+msgid "The server uses OAuth, but it does not tell which provider to use"
+msgstr "Strežnik uporablja OAuth, vendar ne pove, katerega ponudnika uporabiti"
 
 #: crates/kabacus-kde/src/auth.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The server uses OAuth but has no client id for the app"
-msgstr "Strežnik uporablja OAuth, a nima ID-ja odjemalca za program"
+msgid "The server uses OAuth, but it has no client ID for this app"
+msgstr "Strežnik uporablja OAuth, vendar nima ID-ja odjemalca za ta program"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
@@ -2143,20 +2143,20 @@ msgstr "Ta strežnik ne uporablja prijave (overjanje je izklopljeno)"
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but couldn't clear the secret store: %1"
-msgstr "Odjavljeni, a shrambe skrivnosti ni bilo mogoče izprazniti: %1"
+msgid "You are signed out, but Kabacus did not clear the secret store: %1"
+msgstr "Odjavljeni ste, vendar Kabacus ni izpraznil shrambe skrivnosti: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but the provider couldn't revoke the session: %1"
-msgstr "Odjavljeni, a ponudnik ni mogel preklicati seje: %1"
+msgid "You are signed out, but the provider did not end the session: %1"
+msgstr "Odjavljeni ste, vendar ponudnik ni končal seje: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
-msgstr "Prijavljeni, a shramba skrivnosti je ni mogla shraniti (%1); naslednjič boste znova vprašani"
+msgid "You are signed in, but the secret store did not keep your sign-in (%1). You must sign in again the next time."
+msgstr "Prijavljeni ste, vendar shramba skrivnosti ni obdržala vaše prijave (%1). Naslednjič se morate prijaviti znova."
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2166,8 +2166,8 @@ msgstr "Nastavitev ni bilo mogoče shraniti: %1"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
-msgid "Can't reach the server to find out how to sign in"
-msgstr "Strežnika ni mogoče doseči, da bi ugotovili način prijave"
+msgid "Kabacus cannot connect to the server to get the sign-in settings"
+msgstr "Kabacus se ne more povezati s strežnikom, da bi dobil nastavitve prijave"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2202,8 +2202,8 @@ msgstr "Prijava ni uspela. Poskusite znova."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
-msgid "You can view these books but not change them."
-msgstr "To knjigovodstvo si lahko ogledate, ne morete pa ga spreminjati."
+msgid "You can see these books, but you cannot change them."
+msgstr "Te knjige lahko vidite, ne morete pa jih spreminjati."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
@@ -2212,8 +2212,8 @@ msgstr "Tega ni več v knjigovodstvu."
 
 #: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The books changed while you were editing. Review again."
-msgstr "Knjigovodstvo se je spremenilo med urejanjem. Preglejte znova."
+msgid "The books changed before you saved. Review your change again."
+msgstr "Knjige so se spremenile, preden ste shranili. Svojo spremembo znova preglejte."
 
 #: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2288,8 +2288,8 @@ msgstr "shramba skrivnosti ni dosegljiva: %1"
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "the secret store has no wallet or keyring to keep it in (%1)"
-msgstr "shramba skrivnosti nima denarnice ali obeska ključev, kamor bi jo shranila (%1)"
+msgid "the secret store has no wallet or keyring (%1)"
+msgstr "shramba skrivnosti nima denarnice ali obeska ključev (%1)"
 
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
@@ -2315,8 +2315,8 @@ msgstr "Naslov strežnika se mora začeti s https://"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
-msgid "Can't reach the server: no answer within 10 seconds"
-msgstr "Strežnika ni mogoče doseči: ni odgovora v 10 sekundah"
+msgid "Kabacus cannot connect to the server. The server did not answer in 10 seconds."
+msgstr "Kabacus se ne more povezati s strežnikom. Strežnik ni odgovoril v 10 sekundah."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2331,26 +2331,26 @@ msgstr[3] "Povezano s kabacus-server %2: %1 računi"
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version, %2 the sign-in provider's address"
-msgid "Reached kabacus-server %1. It needs you to sign in with %2."
-msgstr "kabacus-server %1 je dosegljiv. Prijaviti se morate prek %2."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with %2."
+msgstr "Kabacus je povezan s kabacus-server %1. Prijaviti se morate z %2."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version"
-msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
-msgstr "kabacus-server %1 je dosegljiv. Prijaviti se morate pri njegovem ponudniku OAuth."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with its OAuth provider."
+msgstr "Kabacus je povezan s kabacus-server %1. Prijaviti se morate z njegovim ponudnikom OAuth."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is a role's name"
-msgid "Reached the server, but you lack the %1 role"
-msgstr "Strežnik je dosegljiv, a nimate vloge %1"
+msgid "Kabacus is connected to the server, but you do not have the %1 role"
+msgstr "Kabacus je povezan s strežnikom, vendar nimate vloge %1"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
-msgstr "Potrdilu strežnika ni zaupano. Če prihaja od zasebnega overitelja, izberite datoteko tega overitelja. (%1)"
+msgid "Kabacus does not trust the certificate of the server (%1). If the certificate is from a private CA, choose the file of that CA."
+msgstr "Kabacus ne zaupa potrdilu strežnika (%1). Če je potrdilo od zasebnega CA, izberite datoteko tega CA."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2518,8 +2518,8 @@ msgstr "Vnesite znesek"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Not an amount: use digits and a decimal point, like 12.34"
-msgstr "To ni znesek: uporabite števke in decimalno piko, npr. 12.34"
+msgid "This is not an amount. Use digits and a decimal point, for example 12.34"
+msgstr "To ni znesek. Uporabite števke in decimalno piko, na primer 12.34"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2549,8 +2549,8 @@ msgstr "Poimenujte novo rezervo"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
-msgid "“%1” can't name a reserve: no “:” or “;”"
-msgstr "»%1« ne more biti ime rezerve: brez »:« ali »;«"
+msgid "“%1” cannot be a reserve name. Do not use “:” or “;” in a reserve name."
+msgstr "»%1« ne more biti ime rezerve. V imenu rezerve ne uporabljajte »:« ali »;«."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2620,8 +2620,8 @@ msgstr "%2 vam je plačal %1 na račun %3."
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee"
-msgid "Edit %1 in place. History keeps the old version."
-msgstr "Uredi %1 na mestu. Zgodovina ohrani staro različico."
+msgid "Change %1. Kabacus keeps the old version in the history."
+msgstr "Spremeni %1. Kabacus staro različico obdrži v zgodovini."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2673,8 +2673,8 @@ msgstr "%1 nima računa rezerve"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
-msgid "A payment to you can't go onto a card"
-msgstr "Plačilo vam ne more iti na kartico"
+msgid "You cannot record a payment to you on a card"
+msgstr "Plačila vam ne morete zabeležiti na kartico"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2690,8 +2690,8 @@ msgstr "Poravnano z osebo %1"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is the new reserve's name"
-msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
-msgstr "kabacus-server ni ustvaril nove rezerve %1: starejši je od tega programa. Posodobite kabacus-server ali izberite obstoječo rezervo."
+msgid "kabacus-server did not make the new reserve %1, because it is older than this app. Update kabacus-server, or choose a reserve that exists."
+msgstr "kabacus-server ni ustvaril nove rezerve %1, ker je starejši od tega programa. Posodobite kabacus-server ali izberite obstoječo rezervo."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2727,8 +2727,8 @@ msgstr "%1 ostaja pokrita z rezervo"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "A card is missing its reserve lines; it will be flagged"
-msgstr "Kartici manjkajo vrstice rezerve; označena bo"
+msgid "A card transaction has no reserve lines. Kabacus will flag it."
+msgstr "Transakcija s kartico nima vrstic rezerve. Kabacus jo bo označil."
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2762,18 +2762,18 @@ msgstr "Nazaj k mojim knjigam"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "%1 je shranil spremembo, medtem ko ste pregledovali: %2. Vaša ni bila zapisana."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "%1 je shranil spremembo, preden ste vi shranili svojo: %2. Kabacus vaše spremembe ni shranil."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "Se ujema: %1 dne %2, enako kot izpisek."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "Stanje na dan %2 je %1. To je enako kot na izpisku."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "Se še ne ujema: knjigovodstvo pravi %1, izpisek %2 (razlika %3). Nič ni bilo zapisano."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "Knjige kažejo %1, izpisek pa kaže %2. Razlika je %3. Kabacus ni shranil ničesar."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2967,18 +2967,18 @@ msgstr "Shramba brskalnika"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Can't save these books. Check the folder's permissions and available space."
-msgstr "Knjig ni mogoče shraniti. Preverite dovoljenja mape in prosti prostor."
+msgid "Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."
+msgstr "Kabacus ne more shraniti teh knjig. Prepričajte se, da lahko pišete v mapo in da je na disku prostor."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose a new file name; these books already exist."
-msgstr "Izberite novo ime datoteke; te knjige že obstajajo."
+msgid "These books already exist. Choose a different file name."
+msgstr "Te knjige že obstajajo. Izberite drugo ime datoteke."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
-msgstr "Izberite, kaj se je zgodilo. Obrazec izpolni knjižbe; spremembe vidite pred shranjevanjem."
+msgid "Choose what happened. The form fills in the lines. You see the changes before you save."
+msgstr "Izberite, kaj se je zgodilo. Obrazec izpolni vrstice. Spremembe vidite, preden shranite."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3012,8 +3012,8 @@ msgstr "Rezervirano"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
-msgstr "Rezerve hranijo denar za pozneje, na primer za davek na nepremičnine ali popravilo avtomobila. Ostane na vašem bančnem računu."
+msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgstr "Rezerva hrani denar za prihodnji strošek, na primer davek na nepremičnine ali popravila avtomobila. Denar ostane na vašem bančnem računu."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3034,6 +3034,225 @@ msgstr "Ujemanje s transakcijo %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Preostale zahteve danes: %1"
+
+#, kde-format
+#~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
+#~ msgstr "Žal SimpleFIN sporoča, da vaš uporabniški račun ni plačan. Potrebujete plačan račun SimpleFIN."
+
+#, kde-format
+#~ msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
+#~ msgstr "Kdorkoli ima to datoteko, lahko bere vaše povezane bančne transakcije, dokler ne prekličete dostopa do vašega strežnika SimpleFIN."
+
+#, kde-format
+#~ msgid "%1 transaction moves the card without moving its reserve."
+#~ msgid_plural "%1 transactions move the card without moving its reserve."
+#~ msgstr[0] "%1 transakcij spremeni kartico, ne da bi spremenile njeno rezervo."
+#~ msgstr[1] "%1 transakcija spremeni kartico, ne da bi spremenila njeno rezervo."
+#~ msgstr[2] "%1 transakciji spremenita kartico, ne da bi spremenili njeno rezervo."
+#~ msgstr[3] "%1 transakcije spremenijo kartico, ne da bi spremenile njeno rezervo."
+
+#, kde-format
+#~ msgid "A loan or mortgage shows here once it's in the books."
+#~ msgstr "Posojilo ali hipoteka se tu prikaže, takoj ko je v knjigah."
+
+#, kde-format
+#~ msgctxt "%1 is why the server can't be reached, as one sentence"
+#~ msgid "%1 Showing what was loaded; changes are off until it's back."
+#~ msgstr "%1 Prikazano je, kar je bilo naloženo; spremembe so izklopljene, dokler povezava ne bo spet vzpostavljena."
+
+#, kde-format
+#~ msgctxt "%1 is who, %2 what they changed"
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "%1 je shranil spremembo, medtem ko ste pregledovali: %2. Vaša ni bila zapisana."
+
+#, kde-format
+#~ msgctxt "%1 is who"
+#~ msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
+#~ msgstr "%1 je shranil spremembo, medtem ko ste pregledovali. Vaša ni bila zapisana."
+
+#, kde-format
+#~ msgid "Free money you can spend right now, after reserves and card reserves."
+#~ msgstr "Prosti denar, ki ga lahko porabite zdaj, po rezervah in rezervah kartic."
+
+#, kde-format
+#~ msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
+#~ msgstr "Vse na vaših bančnih računih, vključno z rezervami in rezervami kartic, ter kar vam dolgujejo drugi. Razpoložljiv denar je tisto, kar ostane, ko odštejete rezerve, rezerve kartic in kar vam dolgujejo."
+
+#, kde-format
+#~ msgctxt "%1 is a balance, %2 a date"
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "Se ujema: %1 dne %2, enako kot izpisek."
+
+#, kde-format
+#~ msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "Se še ne ujema: knjigovodstvo pravi %1, izpisek %2 (razlika %3). Nič ni bilo zapisano."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
+#~ msgstr "To bi prekršilo preverjanje stanja: %1 bi moralo biti %2, a bi bilo %3. Preverite datum in znesek; datuma nikoli ne premikajte samo zato, da bi se izognili preverjanju."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
+#~ msgstr "To bi prekršilo preverjanje stanja: %1 bi moralo biti %2, a bi bilo %3. Preverite datum in znesek."
+
+#, kde-format
+#~ msgid "Changes it where it is. History keeps the old version."
+#~ msgstr "Spremeni jo tam, kjer je. Zgodovina ohrani staro različico."
+
+#, kde-format
+#~ msgid "This is a card purchase: its reserve lines are added for you."
+#~ msgstr "To je nakup s kartico: vrstice njene rezerve se dodajo namesto vas."
+
+#, kde-format
+#~ msgid "That's a card: record a card purchase so its reserve stays covered."
+#~ msgstr "To je kartica: zabeležite nakup s kartico, da ostane njena rezerva pokrita."
+
+#, kde-format
+#~ msgctxt "%1 is a new reserve's name, %2 the account it goes in"
+#~ msgid "%1 isn't a reserve yet. Saving creates it in %2."
+#~ msgstr "%1 še ni rezerva. Shranjevanje jo ustvari v %2."
+
+#, kde-format
+#~ msgid "%1 is a new category. Check the spelling; it will be created."
+#~ msgstr "%1 je nova kategorija. Preverite črkovanje; ustvarjena bo."
+
+#, kde-format
+#~ msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
+#~ msgstr "Premakne tudi znesek iz prostega denarja v rezervo kartice, da ostane kartica pokrita."
+
+#, kde-format
+#~ msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
+#~ msgstr "Znesek prenese tudi iz rezerve v rezervo kartice, da kartica ostane krita."
+
+#, kde-format
+#~ msgid "Updates as you type. Nothing is written until you save."
+#~ msgstr "Posodablja se med tipkanjem. Nič ni zapisano, dokler ne shranite."
+
+#, kde-format
+#~ msgid "Your books, on this computer. Every change is saved."
+#~ msgstr "Vaše knjige na tem računalniku. Vsaka sprememba se shrani."
+
+#, kde-format
+#~ msgid "The server uses OAuth but didn't say which provider"
+#~ msgstr "Strežnik uporablja OAuth, a ni povedal, katerega ponudnika"
+
+#, kde-format
+#~ msgid "The server uses OAuth but has no client id for the app"
+#~ msgstr "Strežnik uporablja OAuth, a nima ID-ja odjemalca za program"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but couldn't clear the secret store: %1"
+#~ msgstr "Odjavljeni, a shrambe skrivnosti ni bilo mogoče izprazniti: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but the provider couldn't revoke the session: %1"
+#~ msgstr "Odjavljeni, a ponudnik ni mogel preklicati seje: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
+#~ msgstr "Prijavljeni, a shramba skrivnosti je ni mogla shraniti (%1); naslednjič boste znova vprašani"
+
+#, kde-format
+#~ msgid "Can't reach the server to find out how to sign in"
+#~ msgstr "Strežnika ni mogoče doseči, da bi ugotovili način prijave"
+
+#, kde-format
+#~ msgid "You can view these books but not change them."
+#~ msgstr "To knjigovodstvo si lahko ogledate, ne morete pa ga spreminjati."
+
+#, kde-format
+#~ msgid "The books changed while you were editing. Review again."
+#~ msgstr "Knjigovodstvo se je spremenilo med urejanjem. Preglejte znova."
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "the secret store has no wallet or keyring to keep it in (%1)"
+#~ msgstr "shramba skrivnosti nima denarnice ali obeska ključev, kamor bi jo shranila (%1)"
+
+#, kde-format
+#~ msgid "Can't reach the server: no answer within 10 seconds"
+#~ msgstr "Strežnika ni mogoče doseči: ni odgovora v 10 sekundah"
+
+#, kde-format
+#~ msgctxt "%1 is the server's version, %2 the sign-in provider's address"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with %2."
+#~ msgstr "kabacus-server %1 je dosegljiv. Prijaviti se morate prek %2."
+
+#, kde-format
+#~ msgctxt "%1 is the server's version"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
+#~ msgstr "kabacus-server %1 je dosegljiv. Prijaviti se morate pri njegovem ponudniku OAuth."
+
+#, kde-format
+#~ msgctxt "%1 is a role's name"
+#~ msgid "Reached the server, but you lack the %1 role"
+#~ msgstr "Strežnik je dosegljiv, a nimate vloge %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
+#~ msgstr "Potrdilu strežnika ni zaupano. Če prihaja od zasebnega overitelja, izberite datoteko tega overitelja. (%1)"
+
+#, kde-format
+#~ msgid "Not an amount: use digits and a decimal point, like 12.34"
+#~ msgstr "To ni znesek: uporabite števke in decimalno piko, npr. 12.34"
+
+#, kde-format
+#~ msgctxt "%1 is what was typed"
+#~ msgid "“%1” can't name a reserve: no “:” or “;”"
+#~ msgstr "»%1« ne more biti ime rezerve: brez »:« ali »;«"
+
+#, kde-format
+#~ msgctxt "%1 is a payee"
+#~ msgid "Edit %1 in place. History keeps the old version."
+#~ msgstr "Uredi %1 na mestu. Zgodovina ohrani staro različico."
+
+#, kde-format
+#~ msgid "A payment to you can't go onto a card"
+#~ msgstr "Plačilo vam ne more iti na kartico"
+
+#, kde-format
+#~ msgctxt "%1 is the new reserve's name"
+#~ msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
+#~ msgstr "kabacus-server ni ustvaril nove rezerve %1: starejši je od tega programa. Posodobite kabacus-server ali izberite obstoječo rezervo."
+
+#, kde-format
+#~ msgid "A card is missing its reserve lines; it will be flagged"
+#~ msgstr "Kartici manjkajo vrstice rezerve; označena bo"
+
+#, kde-format
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "%1 je shranil spremembo, medtem ko ste pregledovali: %2. Vaša ni bila zapisana."
+
+#, kde-format
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "Se ujema: %1 dne %2, enako kot izpisek."
+
+#, kde-format
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "Se še ne ujema: knjigovodstvo pravi %1, izpisek %2 (razlika %3). Nič ni bilo zapisano."
+
+#, kde-format
+#~ msgid "Can't save these books. Check the folder's permissions and available space."
+#~ msgstr "Knjig ni mogoče shraniti. Preverite dovoljenja mape in prosti prostor."
+
+#, kde-format
+#~ msgid "Choose a new file name; these books already exist."
+#~ msgstr "Izberite novo ime datoteke; te knjige že obstajajo."
+
+#, kde-format
+#~ msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
+#~ msgstr "Izberite, kaj se je zgodilo. Obrazec izpolni knjižbe; spremembe vidite pred shranjevanjem."
+
+#, kde-format
+#~ msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
+#~ msgstr "Rezerve hranijo denar za pozneje, na primer za davek na nepremičnine ali popravilo avtomobila. Ostane na vašem bančnem računu."
 
 #, kde-format
 #~ msgctxt "destination: the accounts and their transactions"

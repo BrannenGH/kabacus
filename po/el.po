@@ -263,8 +263,8 @@ msgstr "Οποιοιδήποτε δύο λογαριασμοί"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
-msgstr "Λυπούμαστε, το SimpleFIN αναφέρει ότι δεν έχετε πληρώσει τον λογαριασμό σας. Απαιτείται πληρωμένος λογαριασμός SimpleFIN."
+msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
+msgstr "Ο λογαριασμός σας στο SimpleFIN δεν είναι πληρωμένος. Το Kabacus μπορεί να λάβει τραπεζικές συναλλαγές μόνο από πληρωμένο λογαριασμό SimpleFIN."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -320,8 +320,8 @@ msgstr "Σύνδεση στο %1;"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
-msgstr "Οποιοσδήποτε διαθέτει αυτό το αρχείο μπορεί να διαβάσει τις συνδεδεμένες τραπεζικές συναλλαγές σας μέχρι να ανακαλέσετε την πρόσβαση στον διακομιστή SimpleFIN."
+msgid "Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server."
+msgstr "Φυλάξτε αυτό το αρχείο με ασφάλεια. Ένα άτομο με αυτό το αρχείο μπορεί να διαβάσει τις συναλλαγές των συνδεδεμένων τραπεζών σας, μέχρι να αφαιρέσετε την πρόσβαση στον διακομιστή SimpleFIN σας."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -504,10 +504,10 @@ msgstr "%1 %2"
 
 #: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "%1 συναλλαγή κινεί την κάρτα χωρίς να κινεί το απόθεμά της."
-msgstr[1] "%1 συναλλαγές κινούν την κάρτα χωρίς να κινούν το απόθεμά της."
+msgid "%1 transaction changes the card balance but not the card reserve."
+msgid_plural "%1 transactions change the card balance but not the card reserve."
+msgstr[0] "%1 συναλλαγή αλλάζει το υπόλοιπο της κάρτας αλλά όχι το απόθεμα της κάρτας."
+msgstr[1] "%1 συναλλαγές αλλάζουν το υπόλοιπο της κάρτας αλλά όχι το απόθεμα της κάρτας."
 
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -625,8 +625,8 @@ msgstr "Δεν υπάρχουν δάνεια"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
-msgid "A loan or mortgage shows here once it's in the books."
-msgstr "Ένα δάνειο ή στεγαστικό εμφανίζεται εδώ μόλις καταχωριστεί στα βιβλία."
+msgid "A loan or a mortgage shows here when it is in the books."
+msgstr "Ένα δάνειο ή ένα στεγαστικό δάνειο εμφανίζεται εδώ όταν είναι στα βιβλία."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/translation.rs
 #, kde-format
@@ -816,8 +816,8 @@ msgstr "Ολοκληρώστε τη σύνδεση στον περιηγητή �
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is why the server can't be reached, as one sentence"
-msgid "%1 Showing what was loaded; changes are off until it's back."
-msgstr "%1 Εμφανίζονται όσα είχαν φορτωθεί· οι αλλαγές είναι ανενεργές μέχρι να επανέλθει."
+msgid "%1 You see the data that Kabacus loaded before. You cannot make changes until the server is available again."
+msgstr "%1 Βλέπετε τα δεδομένα που φόρτωσε το Kabacus πριν. Δεν μπορείτε να κάνετε αλλαγές μέχρι ο διακομιστής να είναι ξανά διαθέσιμος."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -862,14 +862,14 @@ msgstr "Κάποιος αποθήκευσε πρώτος"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who, %2 what they changed"
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "Ο/Η %1 αποθήκευσε μια αλλαγή ενώ κάνατε έλεγχο: %2. Η δική σας δεν γράφτηκε."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "Ο/Η %1 αποθήκευσε μια αλλαγή πριν αποθηκεύσετε τη δική σας: %2. Το Kabacus δεν αποθήκευσε την αλλαγή σας."
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who"
-msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
-msgstr "Ο/Η %1 αποθήκευσε μια αλλαγή ενώ κάνατε έλεγχο. Η δική σας δεν γράφτηκε."
+msgid "%1 saved a change before you saved yours. Kabacus did not save your change."
+msgstr "Ο/Η %1 αποθήκευσε μια αλλαγή πριν αποθηκεύσετε τη δική σας. Το Kabacus δεν αποθήκευσε την αλλαγή σας."
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -938,8 +938,8 @@ msgstr "Σχετικά με τα διαθέσιμα χρήματα"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money you can spend right now, after reserves and card reserves."
-msgstr "Ελεύθερα χρήματα που μπορείτε να ξοδέψετε τώρα, μετά τα αποθέματα και τα αποθέματα καρτών."
+msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgstr "Αυτά είναι τα ελεύθερα χρήματα που μπορείτε να ξοδέψετε τώρα. Δεν περιλαμβάνουν αποθέματα ούτε αποθέματα καρτών."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
@@ -970,8 +970,8 @@ msgstr "Σχετικά με τα υπάρχοντα χρήματα"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
-msgstr "Όλα όσα υπάρχουν στους τραπεζικούς σας λογαριασμούς, μαζί με τα αποθέματα και τα αποθέματα καρτών, συν όσα σας οφείλουν. Τα διαθέσιμα χρήματα είναι ό,τι μένει αφού αφαιρεθούν τα αποθέματα, τα αποθέματα καρτών και όσα σας οφείλουν."
+msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgstr "Αυτά είναι όλα τα χρήματα στους τραπεζικούς σας λογαριασμούς, συν τα χρήματα που σας χρωστούν άλλοι. Περιλαμβάνει αποθέματα και αποθέματα καρτών. Τα διαθέσιμα χρήματα είναι αυτό το σύνολο μείον τα αποθέματα, τα αποθέματα καρτών και τα χρήματα που σας χρωστούν άλλοι."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1137,14 +1137,14 @@ msgstr "Έλεγχος"
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is a balance, %2 a date"
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "Συμφωνεί: %1 στις %2, ίδιο με την κίνηση."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "Το υπόλοιπο στις %2 είναι %1. Είναι το ίδιο με το τραπεζικό αντίγραφο."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "Δεν συμφωνεί ακόμη: τα βιβλία λένε %1, η κίνηση %2 (διαφορά %3). Δεν γράφτηκε τίποτα."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "Τα βιβλία δείχνουν %1, αλλά το τραπεζικό αντίγραφο δείχνει %2. Η διαφορά είναι %3. Το Kabacus δεν αποθήκευσε τίποτα."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1579,8 +1579,8 @@ msgstr "Αποθήκευση…"
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
-msgstr "Αυτό θα παραβίαζε έναν έλεγχο υπολοίπου: το %1 θα έπρεπε να είναι %2 αλλά θα γινόταν %3. Ελέγξτε την ημερομηνία και το ποσό· ποτέ μη μετακινείτε την ημερομηνία μόνο για να τον παρακάμψετε."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct. Do not change the date only to pass the check."
+msgstr "Αυτή η αλλαγή κάνει έναν έλεγχο υπολοίπου να αποτύχει. Το υπόλοιπο του %1 πρέπει να είναι %2, αλλά θα είναι %3. Βεβαιωθείτε ότι η ημερομηνία και το ποσό είναι σωστά. Μην αλλάζετε την ημερομηνία μόνο για να περάσει ο έλεγχος."
 
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
@@ -1855,8 +1855,8 @@ msgstr "Ακύρωση"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
-msgstr "Αυτό θα παραβίαζε έναν έλεγχο υπολοίπου: το %1 θα έπρεπε να είναι %2 αλλά θα γινόταν %3. Ελέγξτε την ημερομηνία και το ποσό."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct."
+msgstr "Αυτή η αλλαγή κάνει έναν έλεγχο υπολοίπου να αποτύχει. Το υπόλοιπο του %1 πρέπει να είναι %2, αλλά θα είναι %3. Βεβαιωθείτε ότι η ημερομηνία και το ποσό είναι σωστά."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -1865,8 +1865,8 @@ msgstr "Επεξεργασία επί τόπου"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Changes it where it is. History keeps the old version."
-msgstr "Την αλλάζει εκεί που είναι. Το ιστορικό κρατά την παλιά έκδοση."
+msgid "Kabacus changes this transaction and keeps the old version in the history."
+msgstr "Το Kabacus αλλάζει αυτή τη συναλλαγή και κρατά την παλιά έκδοση στο ιστορικό."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1903,8 +1903,8 @@ msgstr "Κάρτα"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is a card purchase: its reserve lines are added for you."
-msgstr "Αυτή είναι αγορά με κάρτα: οι γραμμές αποθεματικού προστίθενται αυτόματα."
+msgid "This is a card purchase. Kabacus adds its reserve lines for you."
+msgstr "Αυτή είναι αγορά με κάρτα. Το Kabacus προσθέτει τις γραμμές αποθέματος για εσάς."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1947,8 +1947,8 @@ msgstr "Από"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "That's a card: record a card purchase so its reserve stays covered."
-msgstr "Αυτή είναι κάρτα: καταγράψτε αγορά με κάρτα ώστε το απόθεμά της να παραμένει καλυμμένο."
+msgid "This account is a card. Record a card purchase so that the card reserve has enough money."
+msgstr "Αυτός ο λογαριασμός είναι κάρτα. Καταχωρίστε μια αγορά με κάρτα, ώστε το απόθεμα της κάρτας να έχει αρκετά χρήματα."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -1959,13 +1959,13 @@ msgstr "Προς"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is a new reserve's name, %2 the account it goes in"
-msgid "%1 isn't a reserve yet. Saving creates it in %2."
-msgstr "Το %1 δεν είναι ακόμη απόθεμα. Η αποθήκευση το δημιουργεί στο %2."
+msgid "%1 is not a reserve. When you save, Kabacus adds it to %2."
+msgstr "Το %1 δεν είναι απόθεμα. Όταν αποθηκεύσετε, το Kabacus το προσθέτει στο %2."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 is a new category. Check the spelling; it will be created."
-msgstr "Το %1 είναι νέα κατηγορία. Ελέγξτε την ορθογραφία· θα δημιουργηθεί."
+msgid "%1 is a new category. Make sure that the spelling is correct. Kabacus adds the category when you save."
+msgstr "Το %1 είναι νέα κατηγορία. Βεβαιωθείτε ότι η ορθογραφία είναι σωστή. Το Kabacus προσθέτει την κατηγορία όταν αποθηκεύσετε."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -2072,13 +2072,13 @@ msgstr[1] "%1 χωρίς τις γραμμές αποθέματός τους"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
-msgstr "Μετακινεί επίσης το ποσό από τα ελεύθερα χρήματα στο απόθεμα της κάρτας, ώστε η κάρτα να παραμένει καλυμμένη."
+msgid "Kabacus also moves the amount from free money to the card reserve, so that the card reserve has enough money."
+msgstr "Το Kabacus μετακινεί επίσης το ποσό από τα ελεύθερα χρήματα στο απόθεμα της κάρτας, ώστε το απόθεμα της κάρτας να έχει αρκετά χρήματα."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
-msgstr "Μεταφέρει επίσης το ποσό από το απόθεμα στο απόθεμα της κάρτας, ώστε η κάρτα να μένει καλυμμένη."
+msgid "Kabacus also moves the amount from the reserve to the card reserve, so that the card reserve has enough money."
+msgstr "Το Kabacus μετακινεί επίσης το ποσό από το απόθεμα στο απόθεμα της κάρτας, ώστε το απόθεμα της κάρτας να έχει αρκετά χρήματα."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2087,8 +2087,8 @@ msgstr "Προεπισκόπηση"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Updates as you type. Nothing is written until you save."
-msgstr "Ενημερώνεται καθώς πληκτρολογείτε. Δεν γράφεται τίποτα μέχρι να αποθηκεύσετε."
+msgid "The preview changes as you type. Kabacus does not change the books until you save."
+msgstr "Η προεπισκόπηση αλλάζει καθώς πληκτρολογείτε. Το Kabacus δεν αλλάζει τα βιβλία μέχρι να αποθηκεύσετε."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2097,8 +2097,8 @@ msgstr "Καλώς ήρθατε στο Kabacus"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Your books, on this computer. Every change is saved."
-msgstr "Τα βιβλία σας σε αυτόν τον υπολογιστή. Κάθε αλλαγή αποθηκεύεται."
+msgid "Keep your books on this computer. Kabacus saves each change."
+msgstr "Κρατήστε τα βιβλία σας σε αυτόν τον υπολογιστή. Το Kabacus αποθηκεύει κάθε αλλαγή."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2117,13 +2117,13 @@ msgstr "Συναλλαγές"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
-msgid "The server uses OAuth but didn't say which provider"
-msgstr "Ο διακομιστής χρησιμοποιεί OAuth αλλά δεν είπε ποιον πάροχο"
+msgid "The server uses OAuth, but it does not tell which provider to use"
+msgstr "Ο διακομιστής χρησιμοποιεί OAuth, αλλά δεν λέει ποιον πάροχο να χρησιμοποιήσετε"
 
 #: crates/kabacus-kde/src/auth.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The server uses OAuth but has no client id for the app"
-msgstr "Ο διακομιστής χρησιμοποιεί OAuth αλλά δεν έχει αναγνωριστικό πελάτη για την εφαρμογή"
+msgid "The server uses OAuth, but it has no client ID for this app"
+msgstr "Ο διακομιστής χρησιμοποιεί OAuth, αλλά δεν έχει αναγνωριστικό πελάτη για αυτή την εφαρμογή"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
@@ -2139,20 +2139,20 @@ msgstr "Αυτός ο διακομιστής δεν χρησιμοποιεί σ�
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but couldn't clear the secret store: %1"
-msgstr "Έγινε αποσύνδεση, αλλά η αποθήκη μυστικών δεν καθαρίστηκε: %1"
+msgid "You are signed out, but Kabacus did not clear the secret store: %1"
+msgstr "Αποσυνδεθήκατε, αλλά το Kabacus δεν καθάρισε τον χώρο μυστικών: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but the provider couldn't revoke the session: %1"
-msgstr "Έγινε αποσύνδεση, αλλά ο πάροχος δεν μπόρεσε να ανακαλέσει τη συνεδρία: %1"
+msgid "You are signed out, but the provider did not end the session: %1"
+msgstr "Αποσυνδεθήκατε, αλλά ο πάροχος δεν τερμάτισε τη συνεδρία: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
-msgstr "Έγινε σύνδεση, αλλά η αποθήκη μυστικών δεν μπόρεσε να τη διατηρήσει (%1)· την επόμενη φορά θα ερωτηθείτε ξανά"
+msgid "You are signed in, but the secret store did not keep your sign-in (%1). You must sign in again the next time."
+msgstr "Συνδεθήκατε, αλλά ο χώρος μυστικών δεν κράτησε τη σύνδεσή σας (%1). Την επόμενη φορά πρέπει να συνδεθείτε ξανά."
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2162,8 +2162,8 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση των ρυθμίσ
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
-msgid "Can't reach the server to find out how to sign in"
-msgstr "Ο διακομιστής δεν είναι προσβάσιμος για να βρεθεί ο τρόπος σύνδεσης"
+msgid "Kabacus cannot connect to the server to get the sign-in settings"
+msgstr "Το Kabacus δεν μπορεί να συνδεθεί στον διακομιστή για να λάβει τις ρυθμίσεις σύνδεσης"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2198,8 +2198,8 @@ msgstr "Η σύνδεση δεν πέτυχε. Δοκιμάστε ξανά."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
-msgid "You can view these books but not change them."
-msgstr "Μπορείτε να βλέπετε αυτά τα βιβλία αλλά όχι να τα αλλάζετε."
+msgid "You can see these books, but you cannot change them."
+msgstr "Μπορείτε να δείτε αυτά τα βιβλία, αλλά δεν μπορείτε να τα αλλάξετε."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
@@ -2208,8 +2208,8 @@ msgstr "Αυτό δεν υπάρχει πια στα βιβλία."
 
 #: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The books changed while you were editing. Review again."
-msgstr "Τα βιβλία άλλαξαν ενώ κάνατε επεξεργασία. Ελέγξτε ξανά."
+msgid "The books changed before you saved. Review your change again."
+msgstr "Τα βιβλία άλλαξαν πριν αποθηκεύσετε. Ελέγξτε ξανά την αλλαγή σας."
 
 #: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2284,8 +2284,8 @@ msgstr "δεν είναι δυνατή η πρόσβαση στην αποθήκ
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "the secret store has no wallet or keyring to keep it in (%1)"
-msgstr "η αποθήκη μυστικών δεν έχει πορτοφόλι ή κλειδοθήκη για να τη φυλάξει (%1)"
+msgid "the secret store has no wallet or keyring (%1)"
+msgstr "ο χώρος μυστικών δεν έχει πορτοφόλι ή μπρελόκ κλειδιών (%1)"
 
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
@@ -2311,8 +2311,8 @@ msgstr "Η διεύθυνση του διακομιστή πρέπει να ξε
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
-msgid "Can't reach the server: no answer within 10 seconds"
-msgstr "Ο διακομιστής δεν είναι προσβάσιμος: καμία απάντηση εντός 10 δευτερολέπτων"
+msgid "Kabacus cannot connect to the server. The server did not answer in 10 seconds."
+msgstr "Το Kabacus δεν μπορεί να συνδεθεί στον διακομιστή. Ο διακομιστής δεν απάντησε μέσα σε 10 δευτερόλεπτα."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2325,26 +2325,26 @@ msgstr[1] "Συνδέθηκε με τον kabacus-server %2: %1 λογαριασ
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version, %2 the sign-in provider's address"
-msgid "Reached kabacus-server %1. It needs you to sign in with %2."
-msgstr "Ο kabacus-server %1 είναι προσβάσιμος. Πρέπει να συνδεθείτε με %2."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with %2."
+msgstr "Το Kabacus είναι συνδεδεμένο με το kabacus-server %1. Πρέπει να συνδεθείτε με %2."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version"
-msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
-msgstr "Ο kabacus-server %1 είναι προσβάσιμος. Πρέπει να συνδεθείτε με τον πάροχο OAuth του."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with its OAuth provider."
+msgstr "Το Kabacus είναι συνδεδεμένο με το kabacus-server %1. Πρέπει να συνδεθείτε με τον πάροχο OAuth του."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is a role's name"
-msgid "Reached the server, but you lack the %1 role"
-msgstr "Ο διακομιστής είναι προσβάσιμος, αλλά σας λείπει ο ρόλος %1"
+msgid "Kabacus is connected to the server, but you do not have the %1 role"
+msgstr "Το Kabacus είναι συνδεδεμένο με τον διακομιστή, αλλά δεν έχετε τον ρόλο %1"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
-msgstr "Το πιστοποιητικό του διακομιστή δεν είναι έμπιστο. Αν προέρχεται από ιδιωτική ΑΠ, επιλέξτε το αρχείο αυτής της ΑΠ. (%1)"
+msgid "Kabacus does not trust the certificate of the server (%1). If the certificate is from a private CA, choose the file of that CA."
+msgstr "Το Kabacus δεν εμπιστεύεται το πιστοποιητικό του διακομιστή (%1). Αν το πιστοποιητικό είναι από ιδιωτική CA, επιλέξτε το αρχείο αυτής της CA."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2512,8 +2512,8 @@ msgstr "Εισαγάγετε ένα ποσό"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Not an amount: use digits and a decimal point, like 12.34"
-msgstr "Δεν είναι ποσό: χρησιμοποιήστε ψηφία και υποδιαστολή τελεία, όπως 12.34"
+msgid "This is not an amount. Use digits and a decimal point, for example 12.34"
+msgstr "Αυτό δεν είναι ποσό. Χρησιμοποιήστε ψηφία και υποδιαστολή, για παράδειγμα 12.34"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2541,8 +2541,8 @@ msgstr "Ονομάστε το νέο απόθεμα"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
-msgid "“%1” can't name a reserve: no “:” or “;”"
-msgstr "Το «%1» δεν μπορεί να είναι όνομα αποθέματος: χωρίς «:» ή «;»"
+msgid "“%1” cannot be a reserve name. Do not use “:” or “;” in a reserve name."
+msgstr "Το «%1» δεν μπορεί να είναι όνομα αποθέματος. Μη χρησιμοποιείτε «:» ή «;» σε όνομα αποθέματος."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2612,8 +2612,8 @@ msgstr "Ο/Η %2 σας πλήρωσε %1 στο %3."
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee"
-msgid "Edit %1 in place. History keeps the old version."
-msgstr "Επεξεργασία του %1 επί τόπου. Το ιστορικό κρατά την παλιά έκδοση."
+msgid "Change %1. Kabacus keeps the old version in the history."
+msgstr "Αλλάξτε το %1. Το Kabacus κρατά την παλιά έκδοση στο ιστορικό."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2663,8 +2663,8 @@ msgstr "Η %1 δεν έχει λογαριασμό αποθέματος"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
-msgid "A payment to you can't go onto a card"
-msgstr "Μια πληρωμή προς εσάς δεν μπορεί να πάει σε κάρτα"
+msgid "You cannot record a payment to you on a card"
+msgstr "Δεν μπορείτε να καταχωρίσετε μια πληρωμή προς εσάς σε κάρτα"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2680,8 +2680,8 @@ msgstr "Εξόφληση με %1"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is the new reserve's name"
-msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
-msgstr "Το kabacus-server δεν δημιούργησε το νέο απόθεμα %1: είναι παλαιότερο από αυτή την εφαρμογή. Ενημερώστε το kabacus-server ή επιλέξτε ένα υπάρχον απόθεμα."
+msgid "kabacus-server did not make the new reserve %1, because it is older than this app. Update kabacus-server, or choose a reserve that exists."
+msgstr "Το kabacus-server δεν δημιούργησε το νέο απόθεμα %1, επειδή είναι παλαιότερο από αυτή την εφαρμογή. Ενημερώστε το kabacus-server ή επιλέξτε ένα απόθεμα που υπάρχει."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2717,8 +2717,8 @@ msgstr "Η %1 παραμένει καλυμμένη από το απόθεμά �
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "A card is missing its reserve lines; it will be flagged"
-msgstr "Σε μια κάρτα λείπουν οι γραμμές αποθέματος· θα επισημανθεί"
+msgid "A card transaction has no reserve lines. Kabacus will flag it."
+msgstr "Μια συναλλαγή κάρτας δεν έχει γραμμές αποθέματος. Το Kabacus θα τη σημειώσει."
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2752,18 +2752,18 @@ msgstr "Πίσω στα βιβλία μου"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "Ο/Η %1 αποθήκευσε μια αλλαγή ενώ κάνατε έλεγχο: %2. Η δική σας δεν γράφτηκε."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "Ο/Η %1 αποθήκευσε μια αλλαγή πριν αποθηκεύσετε τη δική σας: %2. Το Kabacus δεν αποθήκευσε την αλλαγή σας."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "Συμφωνεί: %1 στις %2, ίδιο με την κίνηση."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "Το υπόλοιπο στις %2 είναι %1. Είναι το ίδιο με το τραπεζικό αντίγραφο."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "Δεν συμφωνεί ακόμη: τα βιβλία λένε %1, η κίνηση %2 (διαφορά %3). Δεν γράφτηκε τίποτα."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "Τα βιβλία δείχνουν %1, αλλά το τραπεζικό αντίγραφο δείχνει %2. Η διαφορά είναι %3. Το Kabacus δεν αποθήκευσε τίποτα."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2957,18 +2957,18 @@ msgstr "Χώρος αποθήκευσης περιηγητή"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Can't save these books. Check the folder's permissions and available space."
-msgstr "Αδυναμία αποθήκευσης βιβλίων. Ελέγξτε τα δικαιώματα φακέλου και τον διαθέσιμο χώρο."
+msgid "Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."
+msgstr "Το Kabacus δεν μπορεί να αποθηκεύσει αυτά τα βιβλία. Βεβαιωθείτε ότι μπορείτε να γράψετε στον φάκελο και ότι ο δίσκος έχει ελεύθερο χώρο."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose a new file name; these books already exist."
-msgstr "Επιλέξτε νέο όνομα αρχείου· αυτά τα βιβλία υπάρχουν ήδη."
+msgid "These books already exist. Choose a different file name."
+msgstr "Αυτά τα βιβλία υπάρχουν ήδη. Επιλέξτε άλλο όνομα αρχείου."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
-msgstr "Επιλέξτε τι συνέβη. Η φόρμα συμπληρώνει τις εγγραφές· βλέπετε τις αλλαγές πριν την αποθήκευση."
+msgid "Choose what happened. The form fills in the lines. You see the changes before you save."
+msgstr "Επιλέξτε τι συνέβη. Η φόρμα συμπληρώνει τις γραμμές. Βλέπετε τις αλλαγές πριν αποθηκεύσετε."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3002,8 +3002,8 @@ msgstr "Δεσμευμένα"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
-msgstr "Τα αποθεματικά κρατούν χρήματα για αργότερα, όπως για φόρο ακινήτων ή επισκευές αυτοκινήτου. Παραμένουν στον τραπεζικό σας λογαριασμό."
+msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgstr "Ένα απόθεμα κρατά χρήματα για ένα μελλοντικό έξοδο, για παράδειγμα φόρο ακινήτου ή επισκευές αυτοκινήτου. Τα χρήματα μένουν στον τραπεζικό σας λογαριασμό."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3024,6 +3024,223 @@ msgstr "Ταίριασμα με συναλλαγή %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Αιτήματα που απομένουν σήμερα: %1"
+
+#, kde-format
+#~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
+#~ msgstr "Λυπούμαστε, το SimpleFIN αναφέρει ότι δεν έχετε πληρώσει τον λογαριασμό σας. Απαιτείται πληρωμένος λογαριασμός SimpleFIN."
+
+#, kde-format
+#~ msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
+#~ msgstr "Οποιοσδήποτε διαθέτει αυτό το αρχείο μπορεί να διαβάσει τις συνδεδεμένες τραπεζικές συναλλαγές σας μέχρι να ανακαλέσετε την πρόσβαση στον διακομιστή SimpleFIN."
+
+#, kde-format
+#~ msgid "%1 transaction moves the card without moving its reserve."
+#~ msgid_plural "%1 transactions move the card without moving its reserve."
+#~ msgstr[0] "%1 συναλλαγή κινεί την κάρτα χωρίς να κινεί το απόθεμά της."
+#~ msgstr[1] "%1 συναλλαγές κινούν την κάρτα χωρίς να κινούν το απόθεμά της."
+
+#, kde-format
+#~ msgid "A loan or mortgage shows here once it's in the books."
+#~ msgstr "Ένα δάνειο ή στεγαστικό εμφανίζεται εδώ μόλις καταχωριστεί στα βιβλία."
+
+#, kde-format
+#~ msgctxt "%1 is why the server can't be reached, as one sentence"
+#~ msgid "%1 Showing what was loaded; changes are off until it's back."
+#~ msgstr "%1 Εμφανίζονται όσα είχαν φορτωθεί· οι αλλαγές είναι ανενεργές μέχρι να επανέλθει."
+
+#, kde-format
+#~ msgctxt "%1 is who, %2 what they changed"
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "Ο/Η %1 αποθήκευσε μια αλλαγή ενώ κάνατε έλεγχο: %2. Η δική σας δεν γράφτηκε."
+
+#, kde-format
+#~ msgctxt "%1 is who"
+#~ msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
+#~ msgstr "Ο/Η %1 αποθήκευσε μια αλλαγή ενώ κάνατε έλεγχο. Η δική σας δεν γράφτηκε."
+
+#, kde-format
+#~ msgid "Free money you can spend right now, after reserves and card reserves."
+#~ msgstr "Ελεύθερα χρήματα που μπορείτε να ξοδέψετε τώρα, μετά τα αποθέματα και τα αποθέματα καρτών."
+
+#, kde-format
+#~ msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
+#~ msgstr "Όλα όσα υπάρχουν στους τραπεζικούς σας λογαριασμούς, μαζί με τα αποθέματα και τα αποθέματα καρτών, συν όσα σας οφείλουν. Τα διαθέσιμα χρήματα είναι ό,τι μένει αφού αφαιρεθούν τα αποθέματα, τα αποθέματα καρτών και όσα σας οφείλουν."
+
+#, kde-format
+#~ msgctxt "%1 is a balance, %2 a date"
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "Συμφωνεί: %1 στις %2, ίδιο με την κίνηση."
+
+#, kde-format
+#~ msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "Δεν συμφωνεί ακόμη: τα βιβλία λένε %1, η κίνηση %2 (διαφορά %3). Δεν γράφτηκε τίποτα."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
+#~ msgstr "Αυτό θα παραβίαζε έναν έλεγχο υπολοίπου: το %1 θα έπρεπε να είναι %2 αλλά θα γινόταν %3. Ελέγξτε την ημερομηνία και το ποσό· ποτέ μη μετακινείτε την ημερομηνία μόνο για να τον παρακάμψετε."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
+#~ msgstr "Αυτό θα παραβίαζε έναν έλεγχο υπολοίπου: το %1 θα έπρεπε να είναι %2 αλλά θα γινόταν %3. Ελέγξτε την ημερομηνία και το ποσό."
+
+#, kde-format
+#~ msgid "Changes it where it is. History keeps the old version."
+#~ msgstr "Την αλλάζει εκεί που είναι. Το ιστορικό κρατά την παλιά έκδοση."
+
+#, kde-format
+#~ msgid "This is a card purchase: its reserve lines are added for you."
+#~ msgstr "Αυτή είναι αγορά με κάρτα: οι γραμμές αποθεματικού προστίθενται αυτόματα."
+
+#, kde-format
+#~ msgid "That's a card: record a card purchase so its reserve stays covered."
+#~ msgstr "Αυτή είναι κάρτα: καταγράψτε αγορά με κάρτα ώστε το απόθεμά της να παραμένει καλυμμένο."
+
+#, kde-format
+#~ msgctxt "%1 is a new reserve's name, %2 the account it goes in"
+#~ msgid "%1 isn't a reserve yet. Saving creates it in %2."
+#~ msgstr "Το %1 δεν είναι ακόμη απόθεμα. Η αποθήκευση το δημιουργεί στο %2."
+
+#, kde-format
+#~ msgid "%1 is a new category. Check the spelling; it will be created."
+#~ msgstr "Το %1 είναι νέα κατηγορία. Ελέγξτε την ορθογραφία· θα δημιουργηθεί."
+
+#, kde-format
+#~ msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
+#~ msgstr "Μετακινεί επίσης το ποσό από τα ελεύθερα χρήματα στο απόθεμα της κάρτας, ώστε η κάρτα να παραμένει καλυμμένη."
+
+#, kde-format
+#~ msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
+#~ msgstr "Μεταφέρει επίσης το ποσό από το απόθεμα στο απόθεμα της κάρτας, ώστε η κάρτα να μένει καλυμμένη."
+
+#, kde-format
+#~ msgid "Updates as you type. Nothing is written until you save."
+#~ msgstr "Ενημερώνεται καθώς πληκτρολογείτε. Δεν γράφεται τίποτα μέχρι να αποθηκεύσετε."
+
+#, kde-format
+#~ msgid "Your books, on this computer. Every change is saved."
+#~ msgstr "Τα βιβλία σας σε αυτόν τον υπολογιστή. Κάθε αλλαγή αποθηκεύεται."
+
+#, kde-format
+#~ msgid "The server uses OAuth but didn't say which provider"
+#~ msgstr "Ο διακομιστής χρησιμοποιεί OAuth αλλά δεν είπε ποιον πάροχο"
+
+#, kde-format
+#~ msgid "The server uses OAuth but has no client id for the app"
+#~ msgstr "Ο διακομιστής χρησιμοποιεί OAuth αλλά δεν έχει αναγνωριστικό πελάτη για την εφαρμογή"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but couldn't clear the secret store: %1"
+#~ msgstr "Έγινε αποσύνδεση, αλλά η αποθήκη μυστικών δεν καθαρίστηκε: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but the provider couldn't revoke the session: %1"
+#~ msgstr "Έγινε αποσύνδεση, αλλά ο πάροχος δεν μπόρεσε να ανακαλέσει τη συνεδρία: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
+#~ msgstr "Έγινε σύνδεση, αλλά η αποθήκη μυστικών δεν μπόρεσε να τη διατηρήσει (%1)· την επόμενη φορά θα ερωτηθείτε ξανά"
+
+#, kde-format
+#~ msgid "Can't reach the server to find out how to sign in"
+#~ msgstr "Ο διακομιστής δεν είναι προσβάσιμος για να βρεθεί ο τρόπος σύνδεσης"
+
+#, kde-format
+#~ msgid "You can view these books but not change them."
+#~ msgstr "Μπορείτε να βλέπετε αυτά τα βιβλία αλλά όχι να τα αλλάζετε."
+
+#, kde-format
+#~ msgid "The books changed while you were editing. Review again."
+#~ msgstr "Τα βιβλία άλλαξαν ενώ κάνατε επεξεργασία. Ελέγξτε ξανά."
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "the secret store has no wallet or keyring to keep it in (%1)"
+#~ msgstr "η αποθήκη μυστικών δεν έχει πορτοφόλι ή κλειδοθήκη για να τη φυλάξει (%1)"
+
+#, kde-format
+#~ msgid "Can't reach the server: no answer within 10 seconds"
+#~ msgstr "Ο διακομιστής δεν είναι προσβάσιμος: καμία απάντηση εντός 10 δευτερολέπτων"
+
+#, kde-format
+#~ msgctxt "%1 is the server's version, %2 the sign-in provider's address"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with %2."
+#~ msgstr "Ο kabacus-server %1 είναι προσβάσιμος. Πρέπει να συνδεθείτε με %2."
+
+#, kde-format
+#~ msgctxt "%1 is the server's version"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
+#~ msgstr "Ο kabacus-server %1 είναι προσβάσιμος. Πρέπει να συνδεθείτε με τον πάροχο OAuth του."
+
+#, kde-format
+#~ msgctxt "%1 is a role's name"
+#~ msgid "Reached the server, but you lack the %1 role"
+#~ msgstr "Ο διακομιστής είναι προσβάσιμος, αλλά σας λείπει ο ρόλος %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
+#~ msgstr "Το πιστοποιητικό του διακομιστή δεν είναι έμπιστο. Αν προέρχεται από ιδιωτική ΑΠ, επιλέξτε το αρχείο αυτής της ΑΠ. (%1)"
+
+#, kde-format
+#~ msgid "Not an amount: use digits and a decimal point, like 12.34"
+#~ msgstr "Δεν είναι ποσό: χρησιμοποιήστε ψηφία και υποδιαστολή τελεία, όπως 12.34"
+
+#, kde-format
+#~ msgctxt "%1 is what was typed"
+#~ msgid "“%1” can't name a reserve: no “:” or “;”"
+#~ msgstr "Το «%1» δεν μπορεί να είναι όνομα αποθέματος: χωρίς «:» ή «;»"
+
+#, kde-format
+#~ msgctxt "%1 is a payee"
+#~ msgid "Edit %1 in place. History keeps the old version."
+#~ msgstr "Επεξεργασία του %1 επί τόπου. Το ιστορικό κρατά την παλιά έκδοση."
+
+#, kde-format
+#~ msgid "A payment to you can't go onto a card"
+#~ msgstr "Μια πληρωμή προς εσάς δεν μπορεί να πάει σε κάρτα"
+
+#, kde-format
+#~ msgctxt "%1 is the new reserve's name"
+#~ msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
+#~ msgstr "Το kabacus-server δεν δημιούργησε το νέο απόθεμα %1: είναι παλαιότερο από αυτή την εφαρμογή. Ενημερώστε το kabacus-server ή επιλέξτε ένα υπάρχον απόθεμα."
+
+#, kde-format
+#~ msgid "A card is missing its reserve lines; it will be flagged"
+#~ msgstr "Σε μια κάρτα λείπουν οι γραμμές αποθέματος· θα επισημανθεί"
+
+#, kde-format
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "Ο/Η %1 αποθήκευσε μια αλλαγή ενώ κάνατε έλεγχο: %2. Η δική σας δεν γράφτηκε."
+
+#, kde-format
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "Συμφωνεί: %1 στις %2, ίδιο με την κίνηση."
+
+#, kde-format
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "Δεν συμφωνεί ακόμη: τα βιβλία λένε %1, η κίνηση %2 (διαφορά %3). Δεν γράφτηκε τίποτα."
+
+#, kde-format
+#~ msgid "Can't save these books. Check the folder's permissions and available space."
+#~ msgstr "Αδυναμία αποθήκευσης βιβλίων. Ελέγξτε τα δικαιώματα φακέλου και τον διαθέσιμο χώρο."
+
+#, kde-format
+#~ msgid "Choose a new file name; these books already exist."
+#~ msgstr "Επιλέξτε νέο όνομα αρχείου· αυτά τα βιβλία υπάρχουν ήδη."
+
+#, kde-format
+#~ msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
+#~ msgstr "Επιλέξτε τι συνέβη. Η φόρμα συμπληρώνει τις εγγραφές· βλέπετε τις αλλαγές πριν την αποθήκευση."
+
+#, kde-format
+#~ msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
+#~ msgstr "Τα αποθεματικά κρατούν χρήματα για αργότερα, όπως για φόρο ακινήτων ή επισκευές αυτοκινήτου. Παραμένουν στον τραπεζικό σας λογαριασμό."
 
 #, kde-format
 #~ msgctxt "destination: the accounts and their transactions"

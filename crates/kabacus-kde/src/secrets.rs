@@ -84,7 +84,7 @@ async fn persistent_collection<'a>(
         .map_err(|e| {
             crate::i18nc!(
                 "%1 is the error",
-                "the secret store has no wallet or keyring to keep it in (%1)",
+                "the secret store has no wallet or keyring (%1)",
                 e
             )
         })

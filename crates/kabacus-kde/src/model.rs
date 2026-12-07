@@ -34,11 +34,11 @@ impl ModelError {
                 }
                 ClientError::Auth(_) => i18n!("Signing in didn't work. Try again."),
                 ClientError::Forbidden(_) => {
-                    i18n!("You can view these books but not change them.")
+                    i18n!("You can see these books, but you cannot change them.")
                 }
                 ClientError::NotFound(_) => i18n!("That isn't in the books any more."),
                 ClientError::Conflict { .. } => {
-                    i18n!("The books changed while you were editing. Review again.")
+                    i18n!("The books changed before you saved. Review your change again.")
                 }
                 // The server's own words, which it doesn't translate (yet).
                 ClientError::Invalid { message, .. } => message.clone(),
@@ -414,7 +414,7 @@ mod user_message_tests {
                 expected: "a".into(),
                 current: "b".into()
             }),
-            "The books changed while you were editing. Review again."
+            "The books changed before you saved. Review your change again."
         );
         assert_eq!(
             m(ClientError::Invalid {
@@ -432,7 +432,7 @@ mod user_message_tests {
         );
         assert_eq!(
             m(ClientError::Forbidden("ledger-write".into())),
-            "You can view these books but not change them."
+            "You can see these books, but you cannot change them."
         );
     }
 }

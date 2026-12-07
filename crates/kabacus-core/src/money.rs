@@ -275,7 +275,7 @@ impl fmt::Display for Money {
 pub enum AmountError {
     #[error("Enter an amount")]
     Empty,
-    #[error("Not an amount: use digits and a decimal point, like 12.34")]
+    #[error("This is not an amount. Use digits and a decimal point, for example 12.34")]
     NotANumber,
     #[error("Use a decimal point: {suggest}")]
     DecimalComma { suggest: String },

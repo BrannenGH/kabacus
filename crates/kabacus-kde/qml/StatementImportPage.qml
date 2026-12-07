@@ -101,7 +101,7 @@ Kirigami.ScrollablePage {
             const body = response.body
             if (response.status >= 400) {
                 page.problem = body.code === "simplefin_payment"
-                    ? i18n("Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required")
+                    ? i18n("Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account.")
                     : body.message || body.error || ""
                 if (response.status === 409 || body.code === "snapshot_expired") {
                     page.head = ""

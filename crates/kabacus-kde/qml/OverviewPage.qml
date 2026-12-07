@@ -110,7 +110,7 @@ Kirigami.ScrollablePage {
                         InfoButton {
                             text: i18n("About Cash on Hand")
                             topic: i18n("Cash on Hand")
-                            explanation: i18n("Free money you can spend right now, after reserves and card reserves.")
+                            explanation: i18n("This is the free money that you can spend now. It does not include reserves or card reserves.")
                         }
                     }
                     Money {
@@ -150,7 +150,7 @@ Kirigami.ScrollablePage {
                             visible: breakdown.checked
                             text: i18n("About Money on Hand")
                             topic: i18n("Money on Hand")
-                            explanation: i18n("Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart.")
+                            explanation: i18n("This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you.")
                         }
                         Item { Layout.fillWidth: true }
                         Money { visible: breakdown.checked; amount: page.overview ? page.overview.money_on_hand : null; colored: false }

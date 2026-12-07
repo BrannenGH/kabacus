@@ -96,11 +96,13 @@ impl Auth {
             return Ok(auth);
         }
         let issuer = version.auth.issuer.ok_or_else(|| {
-            ModelError::Invalid(i18n!("The server uses OAuth but didn't say which provider"))
+            ModelError::Invalid(i18n!(
+                "The server uses OAuth, but it does not tell which provider to use"
+            ))
         })?;
         let client_id = version.auth.app_client_id.ok_or_else(|| {
             ModelError::Invalid(i18n!(
-                "The server uses OAuth but has no client id for the app"
+                "The server uses OAuth, but it has no client ID for this app"
             ))
         })?;
         let discovery = oauth::discover(&issuer).await?;
@@ -216,14 +218,14 @@ impl Auth {
         if let Err(e) = cleared {
             return Err(ModelError::Invalid(i18nc!(
                 "%1 is the error",
-                "Signed out, but couldn't clear the secret store: %1",
+                "You are signed out, but Kabacus did not clear the secret store: %1",
                 e
             )));
         }
         revoked.map_err(|e| {
             ModelError::Invalid(i18nc!(
                 "%1 is the error",
-                "Signed out, but the provider couldn't revoke the session: %1",
+                "You are signed out, but the provider did not end the session: %1",
                 e
             ))
         })
@@ -275,7 +277,7 @@ impl PendingSignIn {
                 Err(e) => {
                     warning = Some(i18nc!(
                         "%1 is the error",
-                        "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time",
+                        "You are signed in, but the secret store did not keep your sign-in (%1). You must sign in again the next time.",
                         e
                     ))
                 }

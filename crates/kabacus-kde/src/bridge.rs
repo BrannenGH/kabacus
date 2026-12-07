@@ -838,7 +838,7 @@ impl qobject::Ledger {
         let pending = match &self.rust().auth {
             Some(auth) => runtime().block_on(auth.begin_sign_in()),
             None => Err(model::ModelError::Invalid(crate::i18n!(
-                "Can't reach the server to find out how to sign in"
+                "Kabacus cannot connect to the server to get the sign-in settings"
             ))),
         };
         let pending = match pending {

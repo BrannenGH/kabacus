@@ -62,7 +62,7 @@ Kirigami.ScrollablePage {
                     return
                 }
                 if (response.body.code === "simplefin_payment") {
-                    page.problem = i18n("Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required")
+                    page.problem = i18n("Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account.")
                     if (operation === "connected") {
                         page.listed = null
                         page.confirmation = null
@@ -155,7 +155,7 @@ Kirigami.ScrollablePage {
                 onTextEdited: { page.confirmation = null; page.problem = "" }
             }
             Controls.Label { text: page.confirmation ? i18nc("%1 is the hostname", "Connect to %1?", page.confirmation.host) : ""; visible: page.confirmation !== null; wrapMode: Text.Wrap; Layout.fillWidth: true }
-            Controls.Label { text: i18n("Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."); visible: page.confirmation !== null && !page.app.serverBooks; Layout.fillWidth: true; wrapMode: Text.Wrap }
+            Controls.Label { text: i18n("Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server."); visible: page.confirmation !== null && !page.app.serverBooks; Layout.fillWidth: true; wrapMode: Text.Wrap }
             Controls.Label { text: i18n("This replaces your current bank connection."); visible: page.confirmation?.connected === true; Layout.fillWidth: true; wrapMode: Text.Wrap }
             RowLayout {
                 Controls.Button { text: i18n("Cancel"); visible: page.replacing || page.confirmation !== null; Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight; enabled: !page.busy; onClicked: { page.replacing = false; page.confirmation = null; page.problem = ""; token.text = "" } }

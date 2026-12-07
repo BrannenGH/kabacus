@@ -5,7 +5,7 @@ export class ApiError extends Error {
   constructor(status, body) {
     super(
       status === 409
-        ? t("The books changed while you were editing. Review again.")
+        ? t("The books changed before you saved. Review your change again.")
         : body.message || t("The server had a problem."),
     );
     this.status = status;
@@ -78,7 +78,7 @@ export class Api {
           );
           if (change)
             error.message = t(
-              "%1 saved a change while you were reviewing: %2. Yours hasn't been written.",
+              "%1 saved a change before you saved yours: %2. Kabacus did not save your change.",
               change.user || change.actor,
               change.summary,
             );
@@ -164,7 +164,7 @@ export class Api {
         };
     }
     throw new Error(
-      t("The books changed while you were editing. Review again."),
+      t("The books changed before you saved. Review your change again."),
     );
   }
   write(path, body, head, dryRun) {
@@ -181,13 +181,13 @@ export class Api {
 export function exactAmount(text, commodity, maxPlaces) {
   if (!/^-?\d+(\.\d+)?$/.test(text))
     throw new Error(
-      t("Not an amount: use digits and a decimal point, like 12.34"),
+      t("This is not an amount. Use digits and a decimal point, for example 12.34"),
     );
   const negative = text.startsWith("-");
   const [whole, fraction = ""] = text.replace(/^-/, "").split(".");
   if (fraction.length > maxPlaces)
     throw new Error(
-      t("Not an amount: use digits and a decimal point, like 12.34"),
+      t("This is not an amount. Use digits and a decimal point, for example 12.34"),
     );
   const digits = BigInt(whole + fraction);
   return {

@@ -70,7 +70,7 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             visible: (page.cardData?.unreserved.length || 0) > 0
             type: Kirigami.MessageType.Warning
-            text: i18np("%1 transaction moves the card without moving its reserve.", "%1 transactions move the card without moving its reserve.", page.cardData?.unreserved.length || 0)
+            text: i18np("%1 transaction changes the card balance but not the card reserve.", "%1 transactions change the card balance but not the card reserve.", page.cardData?.unreserved.length || 0)
             actions: [
                 Kirigami.Action {
                     text: i18n("Add all reserve lines")

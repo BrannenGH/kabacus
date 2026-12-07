@@ -263,8 +263,8 @@ msgstr "ஏதேனும் இரண்டு கணக்குகள்"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
-msgstr "மன்னிக்கவும், உங்கள் கணக்குக்கான கட்டணம் செலுத்தப்படவில்லை என SimpleFIN தெரிவிக்கிறது. கட்டணம் செலுத்திய SimpleFIN கணக்கு தேவை."
+msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
+msgstr "உங்கள் SimpleFIN கணக்குக்குக் கட்டணம் செலுத்தப்படவில்லை. கட்டணம் செலுத்திய SimpleFIN கணக்கிலிருந்து மட்டுமே Kabacus வங்கிப் பரிவர்த்தனைகளைப் பெற முடியும்."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -320,8 +320,8 @@ msgstr "%1 உடன் இணைக்கவா?"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
-msgstr "உங்கள் SimpleFIN சர்வரில் நீங்கள் அணுகலைத் திரும்பப்பெறும் வரை இந்தக் கோப்பு உள்ள எவரும் உங்கள் இணைக்கப்பட்ட வங்கிப் பரிவர்த்தனைகளைப் படிக்க முடியும்."
+msgid "Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server."
+msgstr "இந்தக் கோப்பைப் பாதுகாப்பாக வைத்திருங்கள். உங்கள் SimpleFIN சேவையகத்தில் அணுகலை நீக்கும் வரை, இந்தக் கோப்பு உள்ள ஒருவர் உங்கள் இணைக்கப்பட்ட வங்கிகளின் பரிவர்த்தனைகளைப் படிக்கலாம்."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -504,10 +504,10 @@ msgstr "%1 %2"
 
 #: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "%1 பரிவர்த்தனை அட்டையை மாற்றுகிறது, ஆனால் அதன் ஒதுக்கீட்டை மாற்றவில்லை."
-msgstr[1] "%1 பரிவர்த்தனைகள் அட்டையை மாற்றுகின்றன, ஆனால் அதன் ஒதுக்கீட்டை மாற்றவில்லை."
+msgid "%1 transaction changes the card balance but not the card reserve."
+msgid_plural "%1 transactions change the card balance but not the card reserve."
+msgstr[0] "%1 பரிவர்த்தனை அட்டையின் இருப்பை மாற்றுகிறது, ஆனால் அட்டையின் ஒதுக்கீட்டை மாற்றுவதில்லை."
+msgstr[1] "%1 பரிவர்த்தனைகள் அட்டையின் இருப்பை மாற்றுகின்றன, ஆனால் அட்டையின் ஒதுக்கீட்டை மாற்றுவதில்லை."
 
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -625,8 +625,8 @@ msgstr "கடன்கள் இல்லை"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
-msgid "A loan or mortgage shows here once it's in the books."
-msgstr "கடன் அல்லது அடமானக் கடன் கணக்குப் புத்தகங்களில் சேர்ந்தவுடன் இங்கே தெரியும்."
+msgid "A loan or a mortgage shows here when it is in the books."
+msgstr "ஒரு கடன் அல்லது வீட்டுக் கடன் கணக்குப் புத்தகங்களில் இருக்கும்போது இங்கே தெரியும்."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/translation.rs
 #, kde-format
@@ -816,8 +816,8 @@ msgstr "உங்கள் உலாவியில் உள்நுழைவ�
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is why the server can't be reached, as one sentence"
-msgid "%1 Showing what was loaded; changes are off until it's back."
-msgstr "%1 ஏற்றப்பட்டதைக் காட்டுகிறது; சேவையகம் திரும்பும் வரை மாற்றங்கள் அணைக்கப்பட்டுள்ளன."
+msgid "%1 You see the data that Kabacus loaded before. You cannot make changes until the server is available again."
+msgstr "%1 Kabacus முன்பு ஏற்றிய தரவைப் பார்க்கிறீர்கள். சேவையகம் மீண்டும் கிடைக்கும் வரை நீங்கள் மாற்றங்கள் செய்ய முடியாது."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -862,14 +862,14 @@ msgstr "வேறொருவர் முதலில் சேமித்த�
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who, %2 what they changed"
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "நீங்கள் சரிபார்த்துக்கொண்டிருந்தபோது %1 ஒரு மாற்றத்தைச் சேமித்தார்: %2. உங்களுடையது எழுதப்படவில்லை."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "நீங்கள் உங்கள் மாற்றத்தைச் சேமிக்கும் முன் %1 ஒரு மாற்றத்தைச் சேமித்தார்: %2. Kabacus உங்கள் மாற்றத்தைச் சேமிக்கவில்லை."
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who"
-msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
-msgstr "நீங்கள் சரிபார்த்துக்கொண்டிருந்தபோது %1 ஒரு மாற்றத்தைச் சேமித்தார். உங்களுடையது எழுதப்படவில்லை."
+msgid "%1 saved a change before you saved yours. Kabacus did not save your change."
+msgstr "நீங்கள் உங்கள் மாற்றத்தைச் சேமிக்கும் முன் %1 ஒரு மாற்றத்தைச் சேமித்தார். Kabacus உங்கள் மாற்றத்தைச் சேமிக்கவில்லை."
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -938,8 +938,8 @@ msgstr "கையிருப்புப் பணம் பற்றி"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money you can spend right now, after reserves and card reserves."
-msgstr "ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும் போக இப்போதே செலவிடக்கூடிய கட்டற்ற பணம்."
+msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgstr "இது நீங்கள் இப்போது செலவழிக்கக்கூடிய கட்டற்ற பணம். இதில் ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும் சேராது."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
@@ -970,8 +970,8 @@ msgstr "கையிலுள்ள பணம் பற்றி"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
-msgstr "ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும் உட்பட உங்கள் வங்கிக் கணக்குகளில் உள்ள அனைத்தும், மேலும் பிறர் உங்களுக்குத் தர வேண்டியதும். ஒதுக்கீடுகள், அட்டை ஒதுக்கீடுகள், உங்களுக்கு வர வேண்டியவை ஆகியவற்றைத் தனியே பிரித்த பின் மீதமிருப்பதே கையிருப்புப் பணம்."
+msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgstr "இது உங்கள் வங்கிக் கணக்குகளில் உள்ள எல்லாப் பணமும், மற்றவர்கள் உங்களுக்குத் தர வேண்டிய பணமும் சேர்ந்தது. இதில் ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும் சேரும். கையிருப்புப் பணம் என்பது இந்த மொத்தத்திலிருந்து ஒதுக்கீடுகள், அட்டை ஒதுக்கீடுகள், மற்றவர்கள் தர வேண்டிய பணம் ஆகியவற்றைக் கழித்தது."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1137,14 +1137,14 @@ msgstr "சரிபார்"
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is a balance, %2 a date"
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "பொருந்தியது: %2 அன்று %1, அறிக்கையில் உள்ளது போலவே."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "%2 அன்று இருப்பு %1. இது வங்கி அறிக்கையில் உள்ளதைப் போன்றதே."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "இன்னும் பொருந்தவில்லை: கணக்கேடுகளில் %1, அறிக்கையில் %2 (வேறுபாடு %3). எதுவும் எழுதப்படவில்லை."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "கணக்குப் புத்தகங்கள் %1 எனக் காட்டுகின்றன, ஆனால் வங்கி அறிக்கை %2 எனக் காட்டுகிறது. வேறுபாடு %3. Kabacus எதையும் சேமிக்கவில்லை."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1579,8 +1579,8 @@ msgstr "சேமிக்கிறது…"
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
-msgstr "இது ஓர் இருப்புச் சரிபார்ப்பை உடைக்கும்: %1 %2 ஆக இருக்க வேண்டும், ஆனால் %3 ஆகிவிடும். தேதியையும் தொகையையும் சரிபார்க்கவும்; இதைக் கடப்பதற்காக மட்டும் தேதியை ஒருபோதும் மாற்ற வேண்டாம்."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct. Do not change the date only to pass the check."
+msgstr "இந்த மாற்றம் ஓர் இருப்பு சரிபார்ப்பைத் தோல்வியடையச் செய்கிறது. %1 இன் இருப்பு %2 ஆக இருக்க வேண்டும், ஆனால் அது %3 ஆக இருக்கும். தேதியும் தொகையும் சரியானவை என உறுதிசெய்யுங்கள். சரிபார்ப்பைக் கடப்பதற்காக மட்டும் தேதியை மாற்றாதீர்கள்."
 
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
@@ -1855,8 +1855,8 @@ msgstr "ரத்துசெய்"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
-msgstr "இது ஓர் இருப்புச் சரிபார்ப்பை உடைக்கும்: %1 %2 ஆக இருக்க வேண்டும், ஆனால் %3 ஆகிவிடும். தேதியையும் தொகையையும் சரிபார்க்கவும்."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct."
+msgstr "இந்த மாற்றம் ஓர் இருப்பு சரிபார்ப்பைத் தோல்வியடையச் செய்கிறது. %1 இன் இருப்பு %2 ஆக இருக்க வேண்டும், ஆனால் அது %3 ஆக இருக்கும். தேதியும் தொகையும் சரியானவை என உறுதிசெய்யுங்கள்."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -1865,8 +1865,8 @@ msgstr "இருந்த இடத்திலேயே திருத்த�
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Changes it where it is. History keeps the old version."
-msgstr "இருக்கும் இடத்திலேயே மாற்றுகிறது. பழைய பதிப்பை வரலாறு வைத்திருக்கும்."
+msgid "Kabacus changes this transaction and keeps the old version in the history."
+msgstr "Kabacus இந்தப் பரிவர்த்தனையை மாற்றி, பழைய பதிப்பை வரலாற்றில் வைத்திருக்கிறது."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1903,8 +1903,8 @@ msgstr "அட்டை"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is a card purchase: its reserve lines are added for you."
-msgstr "இது அட்டை கொள்முதல்: அதன் இருப்பு வரிகள் உங்களுக்காகச் சேர்க்கப்படும்."
+msgid "This is a card purchase. Kabacus adds its reserve lines for you."
+msgstr "இது அட்டை வாங்குதல். Kabacus இதன் ஒதுக்கீட்டு வரிகளை உங்களுக்காகச் சேர்க்கிறது."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1947,8 +1947,8 @@ msgstr "இருந்து"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "That's a card: record a card purchase so its reserve stays covered."
-msgstr "அது ஓர் அட்டை: அதன் ஒதுக்கீடு ஈடுசெய்யப்பட்டிருக்க அட்டை வாங்குதலாகப் பதிவுசெய்யவும்."
+msgid "This account is a card. Record a card purchase so that the card reserve has enough money."
+msgstr "இந்தக் கணக்கு ஓர் அட்டை. அட்டையின் ஒதுக்கீட்டில் போதுமான பணம் இருக்க, அட்டை வாங்குதலைப் பதிவுசெய்யுங்கள்."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -1959,13 +1959,13 @@ msgstr "க்கு"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is a new reserve's name, %2 the account it goes in"
-msgid "%1 isn't a reserve yet. Saving creates it in %2."
-msgstr "%1 இன்னும் ஒதுக்கீடு அல்ல. சேமித்தால் அது %2-இல் உருவாகும்."
+msgid "%1 is not a reserve. When you save, Kabacus adds it to %2."
+msgstr "%1 ஒரு ஒதுக்கீடு அல்ல. நீங்கள் சேமிக்கும்போது, Kabacus அதை %2 இல் சேர்க்கும்."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 is a new category. Check the spelling; it will be created."
-msgstr "%1 ஒரு புதிய வகை. எழுத்துப்பிழையைச் சரிபார்க்கவும்; அது உருவாக்கப்படும்."
+msgid "%1 is a new category. Make sure that the spelling is correct. Kabacus adds the category when you save."
+msgstr "%1 ஒரு புதிய வகை. எழுத்துக்கூட்டல் சரியானது என உறுதிசெய்யுங்கள். நீங்கள் சேமிக்கும்போது Kabacus வகையைச் சேர்க்கும்."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -2072,13 +2072,13 @@ msgstr[1] "%1 இல் ஒதுக்கீட்டு வரிகள் இ
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
-msgstr "அட்டை ஈடுசெய்யப்பட்டிருக்க, தொகையைக் கட்டற்ற பணத்திலிருந்து அட்டையின் ஒதுக்கீட்டுக்கும் நகர்த்துகிறது."
+msgid "Kabacus also moves the amount from free money to the card reserve, so that the card reserve has enough money."
+msgstr "அட்டையின் ஒதுக்கீட்டில் போதுமான பணம் இருக்க, Kabacus தொகையைக் கட்டற்ற பணத்திலிருந்து அட்டையின் ஒதுக்கீட்டுக்கும் நகர்த்துகிறது."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
-msgstr "அட்டை ஈடுசெய்யப்பட்டிருக்க, தொகையை ஒதுக்கீட்டிலிருந்து அட்டையின் ஒதுக்கீட்டுக்கும் நகர்த்துகிறது."
+msgid "Kabacus also moves the amount from the reserve to the card reserve, so that the card reserve has enough money."
+msgstr "அட்டையின் ஒதுக்கீட்டில் போதுமான பணம் இருக்க, Kabacus தொகையை ஒதுக்கீட்டிலிருந்து அட்டையின் ஒதுக்கீட்டுக்கும் நகர்த்துகிறது."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2087,8 +2087,8 @@ msgstr "முன்னோட்டம்"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Updates as you type. Nothing is written until you save."
-msgstr "நீங்கள் தட்டச்சு செய்யும்போதே புதுப்பிக்கிறது. சேமிக்கும் வரை எதுவும் எழுதப்படாது."
+msgid "The preview changes as you type. Kabacus does not change the books until you save."
+msgstr "நீங்கள் தட்டச்சு செய்யும்போது முன்னோட்டம் மாறுகிறது. நீங்கள் சேமிக்கும் வரை Kabacus கணக்குப் புத்தகங்களை மாற்றாது."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2097,8 +2097,8 @@ msgstr "Kabacus-க்கு வரவேற்கிறோம்"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Your books, on this computer. Every change is saved."
-msgstr "இந்தக் கணினியில் உங்கள் புத்தகங்கள். ஒவ்வொரு மாற்றமும் சேமிக்கப்படும்."
+msgid "Keep your books on this computer. Kabacus saves each change."
+msgstr "உங்கள் கணக்குப் புத்தகங்களை இந்தக் கணினியில் வைத்திருங்கள். Kabacus ஒவ்வொரு மாற்றத்தையும் சேமிக்கிறது."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2117,13 +2117,13 @@ msgstr "பரிவர்த்தனைகள்"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
-msgid "The server uses OAuth but didn't say which provider"
-msgstr "சேவையகம் OAuth ஐப் பயன்படுத்துகிறது, ஆனால் எந்த வழங்குநர் என்று சொல்லவில்லை"
+msgid "The server uses OAuth, but it does not tell which provider to use"
+msgstr "சேவையகம் OAuth ஐப் பயன்படுத்துகிறது, ஆனால் எந்த வழங்குநரைப் பயன்படுத்த வேண்டும் என்று சொல்லவில்லை"
 
 #: crates/kabacus-kde/src/auth.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The server uses OAuth but has no client id for the app"
-msgstr "சேவையகம் OAuth ஐப் பயன்படுத்துகிறது, ஆனால் செயலிக்கு client id இல்லை"
+msgid "The server uses OAuth, but it has no client ID for this app"
+msgstr "சேவையகம் OAuth ஐப் பயன்படுத்துகிறது, ஆனால் இந்தச் செயலிக்கு அதனிடம் கிளையன்ட் ID இல்லை"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
@@ -2139,20 +2139,20 @@ msgstr "இந்தச் சேவையகம் உள்நுழைவை�
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but couldn't clear the secret store: %1"
-msgstr "வெளியேறியது, ஆனால் ரகசியச் சேமிப்பகத்தை அழிக்க முடியவில்லை: %1"
+msgid "You are signed out, but Kabacus did not clear the secret store: %1"
+msgstr "நீங்கள் வெளியேறிவிட்டீர்கள், ஆனால் Kabacus இரகசியச் சேமிப்பகத்தை அழிக்கவில்லை: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but the provider couldn't revoke the session: %1"
-msgstr "வெளியேறியது, ஆனால் வழங்குநரால் அமர்வைத் திரும்பப்பெற முடியவில்லை: %1"
+msgid "You are signed out, but the provider did not end the session: %1"
+msgstr "நீங்கள் வெளியேறிவிட்டீர்கள், ஆனால் வழங்குநர் அமர்வை முடிக்கவில்லை: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
-msgstr "உள்நுழைந்தது, ஆனால் ரகசியச் சேமிப்பகத்தால் அதை வைத்திருக்க முடியவில்லை (%1); அடுத்த முறை மீண்டும் கேட்கப்படும்"
+msgid "You are signed in, but the secret store did not keep your sign-in (%1). You must sign in again the next time."
+msgstr "நீங்கள் உள்நுழைந்துவிட்டீர்கள், ஆனால் இரகசியச் சேமிப்பகம் உங்கள் உள்நுழைவை வைத்திருக்கவில்லை (%1). அடுத்த முறை மீண்டும் உள்நுழைய வேண்டும்."
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2162,8 +2162,8 @@ msgstr "அமைப்புகளைச் சேமிக்க முடி�
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
-msgid "Can't reach the server to find out how to sign in"
-msgstr "எப்படி உள்நுழைவது என்று அறிய சேவையகத்தை அணுக முடியவில்லை"
+msgid "Kabacus cannot connect to the server to get the sign-in settings"
+msgstr "உள்நுழைவு அமைப்புகளைப் பெற Kabacus சேவையகத்துடன் இணைய முடியவில்லை"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2198,8 +2198,8 @@ msgstr "உள்நுழைவு வேலை செய்யவில்ல�
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
-msgid "You can view these books but not change them."
-msgstr "இந்தக் கணக்கேடுகளை நீங்கள் பார்க்கலாம், ஆனால் மாற்ற முடியாது."
+msgid "You can see these books, but you cannot change them."
+msgstr "இந்தக் கணக்குப் புத்தகங்களை நீங்கள் பார்க்கலாம், ஆனால் மாற்ற முடியாது."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
@@ -2208,8 +2208,8 @@ msgstr "அது இப்போது கணக்கேடுகளில் 
 
 #: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The books changed while you were editing. Review again."
-msgstr "நீங்கள் திருத்திக்கொண்டிருந்தபோது கணக்கேடுகள் மாறின. மீண்டும் சரிபார்க்கவும்."
+msgid "The books changed before you saved. Review your change again."
+msgstr "நீங்கள் சேமிக்கும் முன் கணக்குப் புத்தகங்கள் மாறிவிட்டன. உங்கள் மாற்றத்தை மீண்டும் சரிபாருங்கள்."
 
 #: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2284,8 +2284,8 @@ msgstr "ரகசியச் சேமிப்பகத்தை அணுக 
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "the secret store has no wallet or keyring to keep it in (%1)"
-msgstr "ரகசியச் சேமிப்பகத்தில் அதை வைக்க வாலட் அல்லது கீரிங் இல்லை (%1)"
+msgid "the secret store has no wallet or keyring (%1)"
+msgstr "இரகசியச் சேமிப்பகத்தில் பணப்பையோ சாவிக்கொத்தோ இல்லை (%1)"
 
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
@@ -2311,8 +2311,8 @@ msgstr "சேவையக முகவரி https:// இல் தொடங்
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
-msgid "Can't reach the server: no answer within 10 seconds"
-msgstr "சேவையகத்தை அணுக முடியவில்லை: 10 விநாடிகளுக்குள் பதில் இல்லை"
+msgid "Kabacus cannot connect to the server. The server did not answer in 10 seconds."
+msgstr "Kabacus சேவையகத்துடன் இணைய முடியவில்லை. சேவையகம் 10 வினாடிகளுக்குள் பதிலளிக்கவில்லை."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2325,26 +2325,26 @@ msgstr[1] "kabacus-server %2 உடன் இணைக்கப்பட்ட�
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version, %2 the sign-in provider's address"
-msgid "Reached kabacus-server %1. It needs you to sign in with %2."
-msgstr "kabacus-server %1 ஐ அடைந்தது. நீங்கள் %2 மூலம் உள்நுழைய வேண்டும்."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with %2."
+msgstr "Kabacus, kabacus-server %1 உடன் இணைந்துள்ளது. நீங்கள் %2 மூலம் உள்நுழைய வேண்டும்."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version"
-msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
-msgstr "kabacus-server %1 ஐ அடைந்தது. நீங்கள் அதன் OAuth வழங்குநர் மூலம் உள்நுழைய வேண்டும்."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with its OAuth provider."
+msgstr "Kabacus, kabacus-server %1 உடன் இணைந்துள்ளது. நீங்கள் அதன் OAuth வழங்குநர் மூலம் உள்நுழைய வேண்டும்."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is a role's name"
-msgid "Reached the server, but you lack the %1 role"
-msgstr "சேவையகத்தை அடைந்தது, ஆனால் உங்களிடம் %1 பங்கு இல்லை"
+msgid "Kabacus is connected to the server, but you do not have the %1 role"
+msgstr "Kabacus சேவையகத்துடன் இணைந்துள்ளது, ஆனால் உங்களுக்கு %1 பங்கு இல்லை"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
-msgstr "சேவையகத்தின் சான்றிதழ் நம்பகமானது அல்ல. அது தனிப்பட்ட CA இலிருந்து வந்தால், அந்த CA இன் கோப்பைத் தேர்வுசெய்யவும். (%1)"
+msgid "Kabacus does not trust the certificate of the server (%1). If the certificate is from a private CA, choose the file of that CA."
+msgstr "Kabacus சேவையகத்தின் சான்றிதழை நம்பவில்லை (%1). சான்றிதழ் ஒரு தனிப்பட்ட CA இலிருந்து வந்தால், அந்த CA இன் கோப்பைத் தேர்ந்தெடுங்கள்."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2512,8 +2512,8 @@ msgstr "தொகையை உள்ளிடவும்"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Not an amount: use digits and a decimal point, like 12.34"
-msgstr "இது தொகை அல்ல: எண்களையும் தசமப் புள்ளியையும் பயன்படுத்தவும், எ.கா. 12.34"
+msgid "This is not an amount. Use digits and a decimal point, for example 12.34"
+msgstr "இது ஒரு தொகை அல்ல. இலக்கங்களையும் தசமப் புள்ளியையும் பயன்படுத்துங்கள், எடுத்துக்காட்டாக 12.34"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2541,8 +2541,8 @@ msgstr "புதிய ஒதுக்கீட்டுக்குப் ப�
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
-msgid "“%1” can't name a reserve: no “:” or “;”"
-msgstr "“%1” ஒதுக்கீட்டின் பெயராக இருக்க முடியாது: “:” அல்லது “;” கூடாது"
+msgid "“%1” cannot be a reserve name. Do not use “:” or “;” in a reserve name."
+msgstr "“%1” ஒரு ஒதுக்கீட்டின் பெயராக இருக்க முடியாது. ஒதுக்கீட்டுப் பெயரில் “:” அல்லது “;” பயன்படுத்தாதீர்கள்."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2612,8 +2612,8 @@ msgstr "%2 உங்களுக்கு %3 இல் %1 செலுத்த�
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee"
-msgid "Edit %1 in place. History keeps the old version."
-msgstr "%1 ஐ இருந்த இடத்திலேயே திருத்து. பழைய பதிப்பை வரலாறு வைத்திருக்கும்."
+msgid "Change %1. Kabacus keeps the old version in the history."
+msgstr "%1 ஐ மாற்றுங்கள். Kabacus பழைய பதிப்பை வரலாற்றில் வைத்திருக்கிறது."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2663,8 +2663,8 @@ msgstr "%1 க்கு ஒதுக்கீட்டுக் கணக்க�
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
-msgid "A payment to you can't go onto a card"
-msgstr "உங்களுக்கான கட்டணத்தை அட்டையில் சேர்க்க முடியாது"
+msgid "You cannot record a payment to you on a card"
+msgstr "உங்களுக்கு வந்த கட்டணத்தை அட்டையில் பதிவுசெய்ய முடியாது"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2680,8 +2680,8 @@ msgstr "%1 உடன் கணக்கு தீர்க்கப்பட்�
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is the new reserve's name"
-msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
-msgstr "kabacus-server புதிய ஒதுக்கீடு %1-ஐ உருவாக்கவில்லை: இது இந்தச் செயலியைவிடப் பழையது. kabacus-server-ஐப் புதுப்பிக்கவும், அல்லது இருக்கும் ஒதுக்கீட்டைத் தேர்ந்தெடுக்கவும்."
+msgid "kabacus-server did not make the new reserve %1, because it is older than this app. Update kabacus-server, or choose a reserve that exists."
+msgstr "kabacus-server புதிய ஒதுக்கீடு %1 ஐ உருவாக்கவில்லை, ஏனெனில் அது இந்தச் செயலியை விடப் பழையது. kabacus-server ஐப் புதுப்பியுங்கள், அல்லது ஏற்கெனவே உள்ள ஒதுக்கீட்டைத் தேர்ந்தெடுங்கள்."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2717,8 +2717,8 @@ msgstr "%1 அதன் ஒதுக்கீட்டால் ஈடுசெ�
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "A card is missing its reserve lines; it will be flagged"
-msgstr "ஓர் அட்டையில் ஒதுக்கீட்டு வரிகள் இல்லை; அது குறிக்கப்படும்"
+msgid "A card transaction has no reserve lines. Kabacus will flag it."
+msgstr "ஓர் அட்டைப் பரிவர்த்தனைக்கு ஒதுக்கீட்டு வரிகள் இல்லை. Kabacus அதைக் குறிக்கும்."
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2752,18 +2752,18 @@ msgstr "என் புத்தகங்களுக்குத் திர�
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "நீங்கள் சரிபார்த்துக்கொண்டிருந்தபோது %1 ஒரு மாற்றத்தைச் சேமித்தார்: %2. உங்களுடையது எழுதப்படவில்லை."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "நீங்கள் உங்கள் மாற்றத்தைச் சேமிக்கும் முன் %1 ஒரு மாற்றத்தைச் சேமித்தார்: %2. Kabacus உங்கள் மாற்றத்தைச் சேமிக்கவில்லை."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "பொருந்தியது: %2 அன்று %1, அறிக்கையில் உள்ளது போலவே."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "%2 அன்று இருப்பு %1. இது வங்கி அறிக்கையில் உள்ளதைப் போன்றதே."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "இன்னும் பொருந்தவில்லை: கணக்கேடுகளில் %1, அறிக்கையில் %2 (வேறுபாடு %3). எதுவும் எழுதப்படவில்லை."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "கணக்குப் புத்தகங்கள் %1 எனக் காட்டுகின்றன, ஆனால் வங்கி அறிக்கை %2 எனக் காட்டுகிறது. வேறுபாடு %3. Kabacus எதையும் சேமிக்கவில்லை."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2957,18 +2957,18 @@ msgstr "உலாவி சேமிப்பகம்"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Can't save these books. Check the folder's permissions and available space."
-msgstr "புத்தகங்களைச் சேமிக்க முடியவில்லை. அடைவின் அனுமதிகளையும் காலியிடத்தையும் சரிபார்க்கவும்."
+msgid "Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."
+msgstr "Kabacus இந்தக் கணக்குப் புத்தகங்களைச் சேமிக்க முடியவில்லை. கோப்புறையில் எழுத முடியும் என்றும் வட்டில் காலி இடம் உள்ளது என்றும் உறுதிசெய்யுங்கள்."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose a new file name; these books already exist."
-msgstr "புதிய கோப்புப் பெயரைத் தேர்ந்தெடுக்கவும்; இந்தப் புத்தகங்கள் ஏற்கனவே உள்ளன."
+msgid "These books already exist. Choose a different file name."
+msgstr "இந்தக் கணக்குப் புத்தகங்கள் ஏற்கெனவே உள்ளன. வேறு கோப்புப் பெயரைத் தேர்ந்தெடுங்கள்."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
-msgstr "என்ன நடந்தது என்பதைத் தேர்ந்தெடுக்கவும். படிவம் பதிவுவரிகளை நிரப்பும்; சேமிக்கும் முன் மாற்றங்களைக் காணலாம்."
+msgid "Choose what happened. The form fills in the lines. You see the changes before you save."
+msgstr "என்ன நடந்தது என்பதைத் தேர்ந்தெடுங்கள். படிவம் வரிகளை நிரப்புகிறது. சேமிக்கும் முன் மாற்றங்களைப் பார்க்கிறீர்கள்."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3002,8 +3002,8 @@ msgstr "ஒதுக்கப்பட்டது"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
-msgstr "ஒதுக்கீடுகள் சொத்து வரி அல்லது கார் பழுது போன்ற பிற்காலச் செலவுகளுக்குப் பணத்தை வைத்திருக்கும். பணம் உங்கள் வங்கிக் கணக்கிலேயே இருக்கும்."
+msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgstr "ஒதுக்கீடு எதிர்காலச் செலவுக்காகப் பணத்தை வைத்திருக்கிறது, எடுத்துக்காட்டாகச் சொத்து வரி அல்லது கார் பழுதுபார்ப்பு. பணம் உங்கள் வங்கிக் கணக்கிலேயே இருக்கும்."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3024,6 +3024,223 @@ msgstr "பரிவர்த்தனை %1 உடன் பொருத்த�
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "இன்று மீதமுள்ள கோரிக்கைகள்: %1"
+
+#, kde-format
+#~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
+#~ msgstr "மன்னிக்கவும், உங்கள் கணக்குக்கான கட்டணம் செலுத்தப்படவில்லை என SimpleFIN தெரிவிக்கிறது. கட்டணம் செலுத்திய SimpleFIN கணக்கு தேவை."
+
+#, kde-format
+#~ msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
+#~ msgstr "உங்கள் SimpleFIN சர்வரில் நீங்கள் அணுகலைத் திரும்பப்பெறும் வரை இந்தக் கோப்பு உள்ள எவரும் உங்கள் இணைக்கப்பட்ட வங்கிப் பரிவர்த்தனைகளைப் படிக்க முடியும்."
+
+#, kde-format
+#~ msgid "%1 transaction moves the card without moving its reserve."
+#~ msgid_plural "%1 transactions move the card without moving its reserve."
+#~ msgstr[0] "%1 பரிவர்த்தனை அட்டையை மாற்றுகிறது, ஆனால் அதன் ஒதுக்கீட்டை மாற்றவில்லை."
+#~ msgstr[1] "%1 பரிவர்த்தனைகள் அட்டையை மாற்றுகின்றன, ஆனால் அதன் ஒதுக்கீட்டை மாற்றவில்லை."
+
+#, kde-format
+#~ msgid "A loan or mortgage shows here once it's in the books."
+#~ msgstr "கடன் அல்லது அடமானக் கடன் கணக்குப் புத்தகங்களில் சேர்ந்தவுடன் இங்கே தெரியும்."
+
+#, kde-format
+#~ msgctxt "%1 is why the server can't be reached, as one sentence"
+#~ msgid "%1 Showing what was loaded; changes are off until it's back."
+#~ msgstr "%1 ஏற்றப்பட்டதைக் காட்டுகிறது; சேவையகம் திரும்பும் வரை மாற்றங்கள் அணைக்கப்பட்டுள்ளன."
+
+#, kde-format
+#~ msgctxt "%1 is who, %2 what they changed"
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "நீங்கள் சரிபார்த்துக்கொண்டிருந்தபோது %1 ஒரு மாற்றத்தைச் சேமித்தார்: %2. உங்களுடையது எழுதப்படவில்லை."
+
+#, kde-format
+#~ msgctxt "%1 is who"
+#~ msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
+#~ msgstr "நீங்கள் சரிபார்த்துக்கொண்டிருந்தபோது %1 ஒரு மாற்றத்தைச் சேமித்தார். உங்களுடையது எழுதப்படவில்லை."
+
+#, kde-format
+#~ msgid "Free money you can spend right now, after reserves and card reserves."
+#~ msgstr "ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும் போக இப்போதே செலவிடக்கூடிய கட்டற்ற பணம்."
+
+#, kde-format
+#~ msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
+#~ msgstr "ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும் உட்பட உங்கள் வங்கிக் கணக்குகளில் உள்ள அனைத்தும், மேலும் பிறர் உங்களுக்குத் தர வேண்டியதும். ஒதுக்கீடுகள், அட்டை ஒதுக்கீடுகள், உங்களுக்கு வர வேண்டியவை ஆகியவற்றைத் தனியே பிரித்த பின் மீதமிருப்பதே கையிருப்புப் பணம்."
+
+#, kde-format
+#~ msgctxt "%1 is a balance, %2 a date"
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "பொருந்தியது: %2 அன்று %1, அறிக்கையில் உள்ளது போலவே."
+
+#, kde-format
+#~ msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "இன்னும் பொருந்தவில்லை: கணக்கேடுகளில் %1, அறிக்கையில் %2 (வேறுபாடு %3). எதுவும் எழுதப்படவில்லை."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
+#~ msgstr "இது ஓர் இருப்புச் சரிபார்ப்பை உடைக்கும்: %1 %2 ஆக இருக்க வேண்டும், ஆனால் %3 ஆகிவிடும். தேதியையும் தொகையையும் சரிபார்க்கவும்; இதைக் கடப்பதற்காக மட்டும் தேதியை ஒருபோதும் மாற்ற வேண்டாம்."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
+#~ msgstr "இது ஓர் இருப்புச் சரிபார்ப்பை உடைக்கும்: %1 %2 ஆக இருக்க வேண்டும், ஆனால் %3 ஆகிவிடும். தேதியையும் தொகையையும் சரிபார்க்கவும்."
+
+#, kde-format
+#~ msgid "Changes it where it is. History keeps the old version."
+#~ msgstr "இருக்கும் இடத்திலேயே மாற்றுகிறது. பழைய பதிப்பை வரலாறு வைத்திருக்கும்."
+
+#, kde-format
+#~ msgid "This is a card purchase: its reserve lines are added for you."
+#~ msgstr "இது அட்டை கொள்முதல்: அதன் இருப்பு வரிகள் உங்களுக்காகச் சேர்க்கப்படும்."
+
+#, kde-format
+#~ msgid "That's a card: record a card purchase so its reserve stays covered."
+#~ msgstr "அது ஓர் அட்டை: அதன் ஒதுக்கீடு ஈடுசெய்யப்பட்டிருக்க அட்டை வாங்குதலாகப் பதிவுசெய்யவும்."
+
+#, kde-format
+#~ msgctxt "%1 is a new reserve's name, %2 the account it goes in"
+#~ msgid "%1 isn't a reserve yet. Saving creates it in %2."
+#~ msgstr "%1 இன்னும் ஒதுக்கீடு அல்ல. சேமித்தால் அது %2-இல் உருவாகும்."
+
+#, kde-format
+#~ msgid "%1 is a new category. Check the spelling; it will be created."
+#~ msgstr "%1 ஒரு புதிய வகை. எழுத்துப்பிழையைச் சரிபார்க்கவும்; அது உருவாக்கப்படும்."
+
+#, kde-format
+#~ msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
+#~ msgstr "அட்டை ஈடுசெய்யப்பட்டிருக்க, தொகையைக் கட்டற்ற பணத்திலிருந்து அட்டையின் ஒதுக்கீட்டுக்கும் நகர்த்துகிறது."
+
+#, kde-format
+#~ msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
+#~ msgstr "அட்டை ஈடுசெய்யப்பட்டிருக்க, தொகையை ஒதுக்கீட்டிலிருந்து அட்டையின் ஒதுக்கீட்டுக்கும் நகர்த்துகிறது."
+
+#, kde-format
+#~ msgid "Updates as you type. Nothing is written until you save."
+#~ msgstr "நீங்கள் தட்டச்சு செய்யும்போதே புதுப்பிக்கிறது. சேமிக்கும் வரை எதுவும் எழுதப்படாது."
+
+#, kde-format
+#~ msgid "Your books, on this computer. Every change is saved."
+#~ msgstr "இந்தக் கணினியில் உங்கள் புத்தகங்கள். ஒவ்வொரு மாற்றமும் சேமிக்கப்படும்."
+
+#, kde-format
+#~ msgid "The server uses OAuth but didn't say which provider"
+#~ msgstr "சேவையகம் OAuth ஐப் பயன்படுத்துகிறது, ஆனால் எந்த வழங்குநர் என்று சொல்லவில்லை"
+
+#, kde-format
+#~ msgid "The server uses OAuth but has no client id for the app"
+#~ msgstr "சேவையகம் OAuth ஐப் பயன்படுத்துகிறது, ஆனால் செயலிக்கு client id இல்லை"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but couldn't clear the secret store: %1"
+#~ msgstr "வெளியேறியது, ஆனால் ரகசியச் சேமிப்பகத்தை அழிக்க முடியவில்லை: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but the provider couldn't revoke the session: %1"
+#~ msgstr "வெளியேறியது, ஆனால் வழங்குநரால் அமர்வைத் திரும்பப்பெற முடியவில்லை: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
+#~ msgstr "உள்நுழைந்தது, ஆனால் ரகசியச் சேமிப்பகத்தால் அதை வைத்திருக்க முடியவில்லை (%1); அடுத்த முறை மீண்டும் கேட்கப்படும்"
+
+#, kde-format
+#~ msgid "Can't reach the server to find out how to sign in"
+#~ msgstr "எப்படி உள்நுழைவது என்று அறிய சேவையகத்தை அணுக முடியவில்லை"
+
+#, kde-format
+#~ msgid "You can view these books but not change them."
+#~ msgstr "இந்தக் கணக்கேடுகளை நீங்கள் பார்க்கலாம், ஆனால் மாற்ற முடியாது."
+
+#, kde-format
+#~ msgid "The books changed while you were editing. Review again."
+#~ msgstr "நீங்கள் திருத்திக்கொண்டிருந்தபோது கணக்கேடுகள் மாறின. மீண்டும் சரிபார்க்கவும்."
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "the secret store has no wallet or keyring to keep it in (%1)"
+#~ msgstr "ரகசியச் சேமிப்பகத்தில் அதை வைக்க வாலட் அல்லது கீரிங் இல்லை (%1)"
+
+#, kde-format
+#~ msgid "Can't reach the server: no answer within 10 seconds"
+#~ msgstr "சேவையகத்தை அணுக முடியவில்லை: 10 விநாடிகளுக்குள் பதில் இல்லை"
+
+#, kde-format
+#~ msgctxt "%1 is the server's version, %2 the sign-in provider's address"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with %2."
+#~ msgstr "kabacus-server %1 ஐ அடைந்தது. நீங்கள் %2 மூலம் உள்நுழைய வேண்டும்."
+
+#, kde-format
+#~ msgctxt "%1 is the server's version"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
+#~ msgstr "kabacus-server %1 ஐ அடைந்தது. நீங்கள் அதன் OAuth வழங்குநர் மூலம் உள்நுழைய வேண்டும்."
+
+#, kde-format
+#~ msgctxt "%1 is a role's name"
+#~ msgid "Reached the server, but you lack the %1 role"
+#~ msgstr "சேவையகத்தை அடைந்தது, ஆனால் உங்களிடம் %1 பங்கு இல்லை"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
+#~ msgstr "சேவையகத்தின் சான்றிதழ் நம்பகமானது அல்ல. அது தனிப்பட்ட CA இலிருந்து வந்தால், அந்த CA இன் கோப்பைத் தேர்வுசெய்யவும். (%1)"
+
+#, kde-format
+#~ msgid "Not an amount: use digits and a decimal point, like 12.34"
+#~ msgstr "இது தொகை அல்ல: எண்களையும் தசமப் புள்ளியையும் பயன்படுத்தவும், எ.கா. 12.34"
+
+#, kde-format
+#~ msgctxt "%1 is what was typed"
+#~ msgid "“%1” can't name a reserve: no “:” or “;”"
+#~ msgstr "“%1” ஒதுக்கீட்டின் பெயராக இருக்க முடியாது: “:” அல்லது “;” கூடாது"
+
+#, kde-format
+#~ msgctxt "%1 is a payee"
+#~ msgid "Edit %1 in place. History keeps the old version."
+#~ msgstr "%1 ஐ இருந்த இடத்திலேயே திருத்து. பழைய பதிப்பை வரலாறு வைத்திருக்கும்."
+
+#, kde-format
+#~ msgid "A payment to you can't go onto a card"
+#~ msgstr "உங்களுக்கான கட்டணத்தை அட்டையில் சேர்க்க முடியாது"
+
+#, kde-format
+#~ msgctxt "%1 is the new reserve's name"
+#~ msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
+#~ msgstr "kabacus-server புதிய ஒதுக்கீடு %1-ஐ உருவாக்கவில்லை: இது இந்தச் செயலியைவிடப் பழையது. kabacus-server-ஐப் புதுப்பிக்கவும், அல்லது இருக்கும் ஒதுக்கீட்டைத் தேர்ந்தெடுக்கவும்."
+
+#, kde-format
+#~ msgid "A card is missing its reserve lines; it will be flagged"
+#~ msgstr "ஓர் அட்டையில் ஒதுக்கீட்டு வரிகள் இல்லை; அது குறிக்கப்படும்"
+
+#, kde-format
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "நீங்கள் சரிபார்த்துக்கொண்டிருந்தபோது %1 ஒரு மாற்றத்தைச் சேமித்தார்: %2. உங்களுடையது எழுதப்படவில்லை."
+
+#, kde-format
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "பொருந்தியது: %2 அன்று %1, அறிக்கையில் உள்ளது போலவே."
+
+#, kde-format
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "இன்னும் பொருந்தவில்லை: கணக்கேடுகளில் %1, அறிக்கையில் %2 (வேறுபாடு %3). எதுவும் எழுதப்படவில்லை."
+
+#, kde-format
+#~ msgid "Can't save these books. Check the folder's permissions and available space."
+#~ msgstr "புத்தகங்களைச் சேமிக்க முடியவில்லை. அடைவின் அனுமதிகளையும் காலியிடத்தையும் சரிபார்க்கவும்."
+
+#, kde-format
+#~ msgid "Choose a new file name; these books already exist."
+#~ msgstr "புதிய கோப்புப் பெயரைத் தேர்ந்தெடுக்கவும்; இந்தப் புத்தகங்கள் ஏற்கனவே உள்ளன."
+
+#, kde-format
+#~ msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
+#~ msgstr "என்ன நடந்தது என்பதைத் தேர்ந்தெடுக்கவும். படிவம் பதிவுவரிகளை நிரப்பும்; சேமிக்கும் முன் மாற்றங்களைக் காணலாம்."
+
+#, kde-format
+#~ msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
+#~ msgstr "ஒதுக்கீடுகள் சொத்து வரி அல்லது கார் பழுது போன்ற பிற்காலச் செலவுகளுக்குப் பணத்தை வைத்திருக்கும். பணம் உங்கள் வங்கிக் கணக்கிலேயே இருக்கும்."
 
 #, kde-format
 #~ msgctxt "destination: the accounts and their transactions"

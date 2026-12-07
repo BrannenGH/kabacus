@@ -156,7 +156,7 @@ async fn bank_operation(books: &LocalBooks, action: SimplefinCommand) -> Result<
             let mut token = String::new();
             std::io::stdin().read_line(&mut token)?;
             if !preview {
-                eprintln!("This file will hold a bank credential. Anyone with the file can read the connected transactions until you revoke access at your SimpleFIN server.");
+                eprintln!("This file will hold a bank credential. Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server.");
             }
             (
                 "PUT",

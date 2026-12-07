@@ -79,11 +79,11 @@ async fn sign_in(
     let issuer = version
         .auth
         .issuer
-        .ok_or("The server uses OAuth but didn't say which provider")?;
+        .ok_or("The server uses OAuth, but it does not tell which provider to use")?;
     let client_id = version
         .auth
         .app_client_id
-        .ok_or("The server uses OAuth but has no client id for the app")?;
+        .ok_or("The server uses OAuth, but it has no client ID for this app")?;
     let discovery = oauth::discover(&issuer).await?;
     let account = SecretAccount {
         server: origin.to_string(),

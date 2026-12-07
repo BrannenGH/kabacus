@@ -263,8 +263,8 @@ msgstr "कौचित् द्वौ लेखौ"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
-msgstr "क्षम्यताम्। SimpleFIN सूचयति यत् भवतः खातस्य शुल्कं न दत्तम्। शुल्कदत्तं SimpleFIN खातम् आवश्यकम्।"
+msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
+msgstr "भवतः SimpleFIN खातस्य शुल्कं न दत्तम्। Kabacus केवलं शुल्कयुक्तात् SimpleFIN खाताद् वित्तकोशव्यवहारान् प्राप्तुं शक्नोति।"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -320,8 +320,8 @@ msgstr "९. %1 इत्यनेन सह सम्बद्धं कुर�
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
-msgstr "९. एतया सञ्चिकायाः सह कोऽपि भवतः सम्बद्धं बैंकव्यवहारं पठितुं शक्नोति यावत् भवन्तः स्वस्य SimpleFIN सर्वरे प्रवेशं निरस्तं न कुर्वन्ति ।"
+msgid "Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server."
+msgstr "इमां सञ्चिकां सुरक्षितां रक्षतु। यस्य समीपे इयं सञ्चिका अस्ति सः भवतः संयुक्तवित्तकोशानां व्यवहारान् पठितुं शक्नोति, यावत् भवान् SimpleFIN सेवके प्रवेशं न अपनयति।"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -504,10 +504,10 @@ msgstr "%1 %2"
 
 #: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "%1 व्यवहारः पत्रं परिवर्तयति, किन्तु तस्य आरक्षितधनं न।"
-msgstr[1] "%1 व्यवहाराः पत्रं परिवर्तयन्ति, किन्तु तस्य आरक्षितधनं न।"
+msgid "%1 transaction changes the card balance but not the card reserve."
+msgid_plural "%1 transactions change the card balance but not the card reserve."
+msgstr[0] "%1 व्यवहारः पत्रस्य शेषं परिवर्तयति, किन्तु पत्रस्य आरक्षितधनं न।"
+msgstr[1] "%1 व्यवहाराः पत्रस्य शेषं परिवर्तयन्ति, किन्तु पत्रस्य आरक्षितधनं न।"
 
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -625,8 +625,8 @@ msgstr "ऋणानि न सन्ति"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
-msgid "A loan or mortgage shows here once it's in the books."
-msgstr "ऋणं गृहऋणं वा लेखपुस्तकेषु प्रविष्टमात्रम् अत्र दृश्यते।"
+msgid "A loan or a mortgage shows here when it is in the books."
+msgstr "ऋणं गृहऋणं वा लेखापुस्तकेषु भवति चेत् अत्र दृश्यते।"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/translation.rs
 #, kde-format
@@ -816,8 +816,8 @@ msgstr "स्वजालदर्शके प्रवेशं समाप�
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is why the server can't be reached, as one sentence"
-msgid "%1 Showing what was loaded; changes are off until it's back."
-msgstr "%1 यत् आरोपितम् आसीत् तत् दर्श्यते; सेवकस्य पुनरागमनपर्यन्तं परिवर्तनानि निष्क्रियाणि।"
+msgid "%1 You see the data that Kabacus loaded before. You cannot make changes until the server is available again."
+msgstr "%1 Kabacus पूर्वं यत् दत्तांशं आरोपितवान् तत् भवान् पश्यति। यावत् सेवकः पुनः उपलब्धः न भवति तावत् भवान् परिवर्तनानि कर्तुं न शक्नोति।"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -862,14 +862,14 @@ msgstr "अन्येन पूर्वं रक्षितम्"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who, %2 what they changed"
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "भवतः परीक्षणकाले %1 परिवर्तनम् अरक्षत्: %2। भवतः परिवर्तनं न लिखितम्।"
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "भवता स्वपरिवर्तने रक्षिते पूर्वमेव %1 एकं परिवर्तनं रक्षितवान्: %2। Kabacus भवतः परिवर्तनं न रक्षितवान्।"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who"
-msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
-msgstr "भवतः परीक्षणकाले %1 परिवर्तनम् अरक्षत्। भवतः परिवर्तनं न लिखितम्।"
+msgid "%1 saved a change before you saved yours. Kabacus did not save your change."
+msgstr "भवता स्वपरिवर्तने रक्षिते पूर्वमेव %1 एकं परिवर्तनं रक्षितवान्। Kabacus भवतः परिवर्तनं न रक्षितवान्।"
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -938,8 +938,8 @@ msgstr "हस्तस्थधनविषये"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money you can spend right now, after reserves and card reserves."
-msgstr "आरक्षितधनानि पत्राणाम् आरक्षितधनानि च विहाय इदानीं व्ययितुं शक्यं मुक्तधनम्।"
+msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgstr "इदं मुक्तधनं भवान् इदानीं व्ययितुं शक्नोति। अस्मिन् आरक्षितधनानि पत्राणाम् आरक्षितधनानि च न अन्तर्भवन्ति।"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
@@ -970,8 +970,8 @@ msgstr "हस्ते धनविषये"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
-msgstr "भवतः वित्तकोषखातेषु सर्वम्, आरक्षितधनैः पत्राणाम् आरक्षितधनैः च सह, अन्यैः देयं च। हस्तस्थं धनं तत् यत् आरक्षितधनानि, पत्राणाम् आरक्षितधनानि, भवते देयं च पृथक्कृत्य अवशिष्यते।"
+msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgstr "इदं भवतः वित्तकोशखातेषु सर्वं धनम्, तथा अन्ये यद् धनं भवते धारयन्ति तत् च। अस्मिन् आरक्षितधनानि पत्राणाम् आरक्षितधनानि च अन्तर्भवन्ति। हस्तस्थं धनम् इदं सम्पूर्णं, आरक्षितधनानि पत्राणाम् आरक्षितधनानि अन्यैः धारितं धनं च विहाय।"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1137,14 +1137,14 @@ msgstr "परीक्षताम्"
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is a balance, %2 a date"
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "मेलितम्: %2 दिनाङ्के %1, विवरणपत्रवत्।"
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "%2 दिनाङ्के शेषः %1 अस्ति। एतत् विवरणेन समानम्।"
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "अद्यापि न मेलति: पुस्तकेषु %1, विवरणपत्रे %2 (अन्तरम् %3)। किमपि न लिखितम्।"
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "लेखापुस्तकानि %1 दर्शयन्ति, किन्तु विवरणं %2 दर्शयति। अन्तरं %3 अस्ति। Kabacus किमपि न रक्षितवान्।"
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1579,8 +1579,8 @@ msgstr "रक्ष्यते…"
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
-msgstr "एतेन शेषपरीक्षा भज्येत: %1 %2 भवेत्, किन्तु %3 भविष्यति। दिनाङ्कं राशिं च परीक्षताम्; केवलं परीक्षाम् अतिक्रमितुं दिनाङ्कं कदापि मा परिवर्तयतु।"
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct. Do not change the date only to pass the check."
+msgstr "अनेन परिवर्तनेन एका शेषपरीक्षा विफला भवति। %1 इत्यस्य शेषः %2 भवेत्, किन्तु %3 भविष्यति। दिनाङ्कः राशिः च सम्यक् इति निश्चिनोतु। केवलं परीक्षां उत्तर्तुं दिनाङ्कं मा परिवर्तयतु।"
 
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
@@ -1855,8 +1855,8 @@ msgstr "निरस्यतु"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
-msgstr "एतेन शेषपरीक्षा भज्येत: %1 %2 भवेत्, किन्तु %3 भविष्यति। दिनाङ्कं राशिं च परीक्षताम्।"
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct."
+msgstr "अनेन परिवर्तनेन एका शेषपरीक्षा विफला भवति। %1 इत्यस्य शेषः %2 भवेत्, किन्तु %3 भविष्यति। दिनाङ्कः राशिः च सम्यक् इति निश्चिनोतु।"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -1865,8 +1865,8 @@ msgstr "स्वस्थाने सम्पादयतु"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Changes it where it is. History keeps the old version."
-msgstr "यत्र अस्ति तत्रैव परिवर्तयति। इतिहासः पुरातनं संस्करणं रक्षति।"
+msgid "Kabacus changes this transaction and keeps the old version in the history."
+msgstr "Kabacus इमं व्यवहारं परिवर्तयति पुरातनं संस्करणम् इतिहासे रक्षति च।"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1903,8 +1903,8 @@ msgstr "पत्रम्"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is a card purchase: its reserve lines are added for you."
-msgstr "एषः पत्रक्रयः अस्ति: तस्य सञ्चयपङ्क्तयः भवतः कृते योज्यन्ते।"
+msgid "This is a card purchase. Kabacus adds its reserve lines for you."
+msgstr "इदं पत्रेण क्रयणम्। Kabacus अस्य आरक्षितपङ्क्तीः भवतः कृते योजयति।"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1947,8 +1947,8 @@ msgstr "तः"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "That's a card: record a card purchase so its reserve stays covered."
-msgstr "तत् पत्रम् अस्ति: तस्य आरक्षितधनं पूर्णं तिष्ठेत् इति पत्रक्रयणं लिखतु।"
+msgid "This account is a card. Record a card purchase so that the card reserve has enough money."
+msgstr "इदं खातं पत्रम् अस्ति। पत्रस्य आरक्षितधने पर्याप्तं धनं भवेत् इति पत्रेण क्रयणं लिखतु।"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -1959,13 +1959,13 @@ msgstr "प्रति"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is a new reserve's name, %2 the account it goes in"
-msgid "%1 isn't a reserve yet. Saving creates it in %2."
-msgstr "%1 अद्यापि आरक्षितधनं नास्ति। रक्षणेन तत् %2 मध्ये सृज्यते।"
+msgid "%1 is not a reserve. When you save, Kabacus adds it to %2."
+msgstr "%1 आरक्षितधनं नास्ति। यदा भवान् रक्षति, तदा Kabacus तत् %2 मध्ये योजयति।"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 is a new category. Check the spelling; it will be created."
-msgstr "%1 नूतना श्रेणी अस्ति। वर्णविन्यासं परीक्षताम्; सा निर्मीयते।"
+msgid "%1 is a new category. Make sure that the spelling is correct. Kabacus adds the category when you save."
+msgstr "%1 नूतनः वर्गः अस्ति। वर्णविन्यासः सम्यक् इति निश्चिनोतु। यदा भवान् रक्षति, तदा Kabacus वर्गं योजयति।"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -2072,13 +2072,13 @@ msgstr[1] "%1 आरक्षितपङ्क्तिरहिताः"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
-msgstr "पत्रं पूर्णं तिष्ठेत् इति राशिं मुक्तधनात् पत्रस्य आरक्षितधने अपि चालयति।"
+msgid "Kabacus also moves the amount from free money to the card reserve, so that the card reserve has enough money."
+msgstr "पत्रस्य आरक्षितधने पर्याप्तं धनं भवेत् इति Kabacus राशिं मुक्तधनात् पत्रस्य आरक्षितधने अपि चालयति।"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
-msgstr "पत्रं आवृतं तिष्ठेत् इति राशिं आरक्षितधनात् पत्रस्य आरक्षितधनम् अपि नयति।"
+msgid "Kabacus also moves the amount from the reserve to the card reserve, so that the card reserve has enough money."
+msgstr "पत्रस्य आरक्षितधने पर्याप्तं धनं भवेत् इति Kabacus राशिम् आरक्षितधनात् पत्रस्य आरक्षितधने अपि चालयति।"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2087,8 +2087,8 @@ msgstr "पूर्वदर्शनम्"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Updates as you type. Nothing is written until you save."
-msgstr "टङ्कनसमये नवीक्रियते। रक्षणपर्यन्तं किमपि न लिख्यते।"
+msgid "The preview changes as you type. Kabacus does not change the books until you save."
+msgstr "भवान् यथा टङ्कयति तथा पूर्वदर्शनं परिवर्तते। यावत् भवान् न रक्षति तावत् Kabacus लेखापुस्तकानि न परिवर्तयति।"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2097,8 +2097,8 @@ msgstr "Kabacus मध्ये स्वागतम्"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Your books, on this computer. Every change is saved."
-msgstr "अस्मिन् सङ्गणके भवतः लेखापुस्तकानि। प्रत्येकं परिवर्तनं रक्ष्यते।"
+msgid "Keep your books on this computer. Kabacus saves each change."
+msgstr "स्वलेखापुस्तकानि अस्मिन् सङ्गणके रक्षतु। Kabacus प्रत्येकं परिवर्तनं रक्षति।"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2117,13 +2117,13 @@ msgstr "व्यवहाराः"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
-msgid "The server uses OAuth but didn't say which provider"
-msgstr "सेवकः OAuth उपयुङ्क्ते किन्तु कः प्रदाता इति न उक्तम्"
+msgid "The server uses OAuth, but it does not tell which provider to use"
+msgstr "सेवकः OAuth उपयुङ्क्ते, किन्तु कः प्रदाता उपयोक्तव्यः इति न वदति"
 
 #: crates/kabacus-kde/src/auth.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The server uses OAuth but has no client id for the app"
-msgstr "सेवकः OAuth उपयुङ्क्ते किन्तु अनुप्रयोगाय client id नास्ति"
+msgid "The server uses OAuth, but it has no client ID for this app"
+msgstr "सेवकः OAuth उपयुङ्क्ते, किन्तु अस्य अनुप्रयोगस्य कृते तस्य ग्राहक-ID नास्ति"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
@@ -2139,20 +2139,20 @@ msgstr "अयं सेवकः प्रवेशं न उपयुङ्�
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but couldn't clear the secret store: %1"
-msgstr "निर्गमनं कृतम्, किन्तु गुप्तभाण्डारं मार्जयितुं न शक्तम्: %1"
+msgid "You are signed out, but Kabacus did not clear the secret store: %1"
+msgstr "भवान् निर्गतवान्, किन्तु Kabacus गुप्तभण्डारं न शोधितवान्: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but the provider couldn't revoke the session: %1"
-msgstr "निर्गमनं कृतम्, किन्तु प्रदाता सत्रं निरसितुं न अशक्नोत्: %1"
+msgid "You are signed out, but the provider did not end the session: %1"
+msgstr "भवान् निर्गतवान्, किन्तु प्रदाता सत्रं न समापितवान्: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
-msgstr "प्रवेशः कृतः, किन्तु गुप्तभाण्डारं तत् रक्षितुं न अशक्नोत् (%1); अग्रिमवारं पुनः पृच्छ्यते"
+msgid "You are signed in, but the secret store did not keep your sign-in (%1). You must sign in again the next time."
+msgstr "भवान् प्रविष्टवान्, किन्तु गुप्तभण्डारः भवतः प्रवेशं न रक्षितवान् (%1)। अग्रिमवारं भवता पुनः प्रवेष्टव्यम्।"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2162,8 +2162,8 @@ msgstr "विन्यासाः रक्षितुं न शक्ता
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
-msgid "Can't reach the server to find out how to sign in"
-msgstr "कथं प्रवेष्टव्यम् इति ज्ञातुं सेवकं प्राप्तुं न शक्यते"
+msgid "Kabacus cannot connect to the server to get the sign-in settings"
+msgstr "प्रवेशविन्यासान् प्राप्तुं Kabacus सेवकेन सह सम्बद्धुं न शक्नोति"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2198,8 +2198,8 @@ msgstr "प्रवेशः न सफलः। पुनः प्रयत�
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
-msgid "You can view these books but not change them."
-msgstr "भवान् एतानि पुस्तकानि द्रष्टुं शक्नोति किन्तु परिवर्तयितुं न।"
+msgid "You can see these books, but you cannot change them."
+msgstr "भवान् इमानि लेखापुस्तकानि द्रष्टुं शक्नोति, किन्तु परिवर्तयितुं न शक्नोति।"
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
@@ -2208,8 +2208,8 @@ msgstr "तत् इदानीं पुस्तकेषु नास्त
 
 #: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The books changed while you were editing. Review again."
-msgstr "भवतः सम्पादनकाले पुस्तकानि परिवर्तितानि। पुनः परीक्षताम्।"
+msgid "The books changed before you saved. Review your change again."
+msgstr "भवता रक्षणात् पूर्वं लेखापुस्तकानि परिवर्तितानि। स्वपरिवर्तनं पुनः परीक्षताम्।"
 
 #: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2284,8 +2284,8 @@ msgstr "गुप्तभाण्डारं प्राप्तुं न 
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "the secret store has no wallet or keyring to keep it in (%1)"
-msgstr "गुप्तभाण्डारे तत् स्थापयितुं धनस्यूतः कुञ्जिकावलयः वा नास्ति (%1)"
+msgid "the secret store has no wallet or keyring (%1)"
+msgstr "गुप्तभण्डारस्य समीपे न धनपुटं न कुञ्चिकावलयः (%1)"
 
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
@@ -2311,8 +2311,8 @@ msgstr "सेवकस्य सङ्केतः https:// इत्यने�
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
-msgid "Can't reach the server: no answer within 10 seconds"
-msgstr "सेवकं प्राप्तुं न शक्यते: 10 क्षणेषु उत्तरं नास्ति"
+msgid "Kabacus cannot connect to the server. The server did not answer in 10 seconds."
+msgstr "Kabacus सेवकेन सह सम्बद्धुं न शक्नोति। सेवकः 10 क्षणेषु उत्तरं न दत्तवान्।"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2325,26 +2325,26 @@ msgstr[1] "kabacus-server %2 इत्यनेन संयुक्तम्: 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version, %2 the sign-in provider's address"
-msgid "Reached kabacus-server %1. It needs you to sign in with %2."
-msgstr "kabacus-server %1 प्राप्तम्। भवता %2 द्वारा प्रवेष्टव्यम्।"
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with %2."
+msgstr "Kabacus kabacus-server %1 इत्यनेन सह सम्बद्धः अस्ति। भवता %2 द्वारा प्रवेष्टव्यम्।"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version"
-msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
-msgstr "kabacus-server %1 प्राप्तम्। भवता तस्य OAuth प्रदातृद्वारा प्रवेष्टव्यम्।"
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with its OAuth provider."
+msgstr "Kabacus kabacus-server %1 इत्यनेन सह सम्बद्धः अस्ति। भवता तस्य OAuth प्रदातृद्वारा प्रवेष्टव्यम्।"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is a role's name"
-msgid "Reached the server, but you lack the %1 role"
-msgstr "सेवकः प्राप्तः, किन्तु भवतः %1 भूमिका नास्ति"
+msgid "Kabacus is connected to the server, but you do not have the %1 role"
+msgstr "Kabacus सेवकेन सह सम्बद्धः अस्ति, किन्तु भवतः %1 भूमिका नास्ति"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
-msgstr "सेवकस्य प्रमाणपत्रे विश्वासः नास्ति। यदि तत् निजी CA तः आगच्छति, तर्हि तस्य CA इत्यस्य सञ्चिकां चिनोतु। (%1)"
+msgid "Kabacus does not trust the certificate of the server (%1). If the certificate is from a private CA, choose the file of that CA."
+msgstr "Kabacus सेवकस्य प्रमाणपत्रे न विश्वसिति (%1)। यदि प्रमाणपत्रं निजी CA तः अस्ति, तर्हि तस्य CA इत्यस्य सञ्चिकां चिनोतु।"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2512,8 +2512,8 @@ msgstr "राशिं ददातु"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Not an amount: use digits and a decimal point, like 12.34"
-msgstr "अयं राशिः नास्ति: अङ्कान् दशमलवबिन्दुं च उपयुज्यताम्, यथा 12.34"
+msgid "This is not an amount. Use digits and a decimal point, for example 12.34"
+msgstr "एषः राशिः नास्ति। अङ्कान् दशमलवबिन्दुं च उपयुङ्क्ताम्, यथा 12.34"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2541,8 +2541,8 @@ msgstr "नूतनस्य आरक्षितधनस्य नाम द
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
-msgid "“%1” can't name a reserve: no “:” or “;”"
-msgstr "“%1” आरक्षितधनस्य नाम भवितुं न शक्नोति: “:” “;” वा न"
+msgid "“%1” cannot be a reserve name. Do not use “:” or “;” in a reserve name."
+msgstr "“%1” आरक्षितधनस्य नाम भवितुं न अर्हति। आरक्षितधनस्य नाम्नि “:” “;” वा मा उपयुङ्क्ताम्।"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2612,8 +2612,8 @@ msgstr "%2 इत्यनेन भवते %3 मध्ये %1 दत्त
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee"
-msgid "Edit %1 in place. History keeps the old version."
-msgstr "%1 स्वस्थाने सम्पादयतु। इतिहासः पुरातनं संस्करणं रक्षति।"
+msgid "Change %1. Kabacus keeps the old version in the history."
+msgstr "%1 परिवर्तयतु। Kabacus पुरातनं संस्करणम् इतिहासे रक्षति।"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2663,8 +2663,8 @@ msgstr "%1 इत्यस्य आरक्षितलेखः नास्�
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
-msgid "A payment to you can't go onto a card"
-msgstr "भवते दत्तं धनं पत्रके गन्तुं न शक्नोति"
+msgid "You cannot record a payment to you on a card"
+msgstr "भवते कृतं देयं पत्रे लेखितुं न शक्यते"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2680,8 +2680,8 @@ msgstr "%1 सह लेखा शोधितम्"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is the new reserve's name"
-msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
-msgstr "kabacus-server नूतनम् आरक्षितधनं %1 न असृजत्: इदम् अस्मात् अनुप्रयोगात् पुरातनम्। kabacus-server नवीकरोतु, विद्यमानम् आरक्षितधनं वा चिनोतु।"
+msgid "kabacus-server did not make the new reserve %1, because it is older than this app. Update kabacus-server, or choose a reserve that exists."
+msgstr "kabacus-server नूतनम् आरक्षितधनं %1 न निर्मितवान्, यतः सः अस्मात् अनुप्रयोगात् पुरातनः। kabacus-server नवीकरोतु, अथवा विद्यमानम् आरक्षितधनं चिनोतु।"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2717,8 +2717,8 @@ msgstr "%1 तस्य आरक्षितधनेन पूर्णं त
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "A card is missing its reserve lines; it will be flagged"
-msgstr "एकस्य पत्रस्य आरक्षितपङ्क्तयः न सन्ति; तत् चिह्नितं भविष्यति"
+msgid "A card transaction has no reserve lines. Kabacus will flag it."
+msgstr "एकस्य पत्रव्यवहारस्य आरक्षितपङ्क्तयः न सन्ति। Kabacus तं चिह्नयिष्यति।"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2752,18 +2752,18 @@ msgstr "मम लेखापुस्तकानि प्रति प्र
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "भवतः परीक्षणकाले %1 परिवर्तनम् अरक्षत्: %2। भवतः परिवर्तनं न लिखितम्।"
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "भवता स्वपरिवर्तने रक्षिते पूर्वमेव %1 एकं परिवर्तनं रक्षितवान्: %2। Kabacus भवतः परिवर्तनं न रक्षितवान्।"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "मेलितम्: %2 दिनाङ्के %1, विवरणपत्रवत्।"
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "%2 दिनाङ्के शेषः %1 अस्ति। एतत् विवरणेन समानम्।"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "अद्यापि न मेलति: पुस्तकेषु %1, विवरणपत्रे %2 (अन्तरम् %3)। किमपि न लिखितम्।"
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "लेखापुस्तकानि %1 दर्शयन्ति, किन्तु विवरणं %2 दर्शयति। अन्तरं %3 अस्ति। Kabacus किमपि न रक्षितवान्।"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2957,18 +2957,18 @@ msgstr "विचारकसञ्चयः"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Can't save these books. Check the folder's permissions and available space."
-msgstr "लेखापुस्तकानि रक्षितुं न शक्यन्ते। सञ्चयिकानुमतीः रिक्तस्थानं च परीक्षस्व।"
+msgid "Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."
+msgstr "Kabacus इमानि लेखापुस्तकानि रक्षितुं न शक्नोति। भवान् सञ्चिकाकोशे लेखितुं शक्नोति, चक्रिकायां रिक्तस्थानम् अस्ति इति च निश्चिनोतु।"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose a new file name; these books already exist."
-msgstr "नूतनं सञ्चिकानाम चिनु; एतानि लेखापुस्तकानि पूर्वमेव सन्ति।"
+msgid "These books already exist. Choose a different file name."
+msgstr "इमानि लेखापुस्तकानि पूर्वमेव सन्ति। अन्यत् सञ्चिकानाम चिनोतु।"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
-msgstr "किं जातम् इति चिनु। प्रपत्रं लेखनपङ्क्तीः पूरयति; रक्षणात् पूर्वं परिवर्तनानि द्रष्टुं शक्यन्ते।"
+msgid "Choose what happened. The form fills in the lines. You see the changes before you save."
+msgstr "किं घटितम् इति चिनोतु। प्रपत्रं पङ्क्तीः पूरयति। रक्षणात् पूर्वं भवान् परिवर्तनानि पश्यति।"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3002,8 +3002,8 @@ msgstr "आरक्षितम्"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
-msgstr "आरक्षितधनं सम्पत्तिकराय वाहनसंस्काराय वा भाविव्ययाय तिष्ठति। धनं भवतः वित्तकोषखाते तिष्ठति।"
+msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgstr "आरक्षितधनं भाविव्ययार्थं धनं रक्षति, यथा सम्पत्तिकरः यानसंस्कारः वा। धनं भवतः वित्तकोशखाते एव तिष्ठति।"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3024,6 +3024,223 @@ msgstr "९. लेनदेनेन सह मेलनं %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "९. अद्य अवशिष्टाः अनुरोधाः : %1"
+
+#, kde-format
+#~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
+#~ msgstr "क्षम्यताम्। SimpleFIN सूचयति यत् भवतः खातस्य शुल्कं न दत्तम्। शुल्कदत्तं SimpleFIN खातम् आवश्यकम्।"
+
+#, kde-format
+#~ msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
+#~ msgstr "९. एतया सञ्चिकायाः सह कोऽपि भवतः सम्बद्धं बैंकव्यवहारं पठितुं शक्नोति यावत् भवन्तः स्वस्य SimpleFIN सर्वरे प्रवेशं निरस्तं न कुर्वन्ति ।"
+
+#, kde-format
+#~ msgid "%1 transaction moves the card without moving its reserve."
+#~ msgid_plural "%1 transactions move the card without moving its reserve."
+#~ msgstr[0] "%1 व्यवहारः पत्रं परिवर्तयति, किन्तु तस्य आरक्षितधनं न।"
+#~ msgstr[1] "%1 व्यवहाराः पत्रं परिवर्तयन्ति, किन्तु तस्य आरक्षितधनं न।"
+
+#, kde-format
+#~ msgid "A loan or mortgage shows here once it's in the books."
+#~ msgstr "ऋणं गृहऋणं वा लेखपुस्तकेषु प्रविष्टमात्रम् अत्र दृश्यते।"
+
+#, kde-format
+#~ msgctxt "%1 is why the server can't be reached, as one sentence"
+#~ msgid "%1 Showing what was loaded; changes are off until it's back."
+#~ msgstr "%1 यत् आरोपितम् आसीत् तत् दर्श्यते; सेवकस्य पुनरागमनपर्यन्तं परिवर्तनानि निष्क्रियाणि।"
+
+#, kde-format
+#~ msgctxt "%1 is who, %2 what they changed"
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "भवतः परीक्षणकाले %1 परिवर्तनम् अरक्षत्: %2। भवतः परिवर्तनं न लिखितम्।"
+
+#, kde-format
+#~ msgctxt "%1 is who"
+#~ msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
+#~ msgstr "भवतः परीक्षणकाले %1 परिवर्तनम् अरक्षत्। भवतः परिवर्तनं न लिखितम्।"
+
+#, kde-format
+#~ msgid "Free money you can spend right now, after reserves and card reserves."
+#~ msgstr "आरक्षितधनानि पत्राणाम् आरक्षितधनानि च विहाय इदानीं व्ययितुं शक्यं मुक्तधनम्।"
+
+#, kde-format
+#~ msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
+#~ msgstr "भवतः वित्तकोषखातेषु सर्वम्, आरक्षितधनैः पत्राणाम् आरक्षितधनैः च सह, अन्यैः देयं च। हस्तस्थं धनं तत् यत् आरक्षितधनानि, पत्राणाम् आरक्षितधनानि, भवते देयं च पृथक्कृत्य अवशिष्यते।"
+
+#, kde-format
+#~ msgctxt "%1 is a balance, %2 a date"
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "मेलितम्: %2 दिनाङ्के %1, विवरणपत्रवत्।"
+
+#, kde-format
+#~ msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "अद्यापि न मेलति: पुस्तकेषु %1, विवरणपत्रे %2 (अन्तरम् %3)। किमपि न लिखितम्।"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
+#~ msgstr "एतेन शेषपरीक्षा भज्येत: %1 %2 भवेत्, किन्तु %3 भविष्यति। दिनाङ्कं राशिं च परीक्षताम्; केवलं परीक्षाम् अतिक्रमितुं दिनाङ्कं कदापि मा परिवर्तयतु।"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
+#~ msgstr "एतेन शेषपरीक्षा भज्येत: %1 %2 भवेत्, किन्तु %3 भविष्यति। दिनाङ्कं राशिं च परीक्षताम्।"
+
+#, kde-format
+#~ msgid "Changes it where it is. History keeps the old version."
+#~ msgstr "यत्र अस्ति तत्रैव परिवर्तयति। इतिहासः पुरातनं संस्करणं रक्षति।"
+
+#, kde-format
+#~ msgid "This is a card purchase: its reserve lines are added for you."
+#~ msgstr "एषः पत्रक्रयः अस्ति: तस्य सञ्चयपङ्क्तयः भवतः कृते योज्यन्ते।"
+
+#, kde-format
+#~ msgid "That's a card: record a card purchase so its reserve stays covered."
+#~ msgstr "तत् पत्रम् अस्ति: तस्य आरक्षितधनं पूर्णं तिष्ठेत् इति पत्रक्रयणं लिखतु।"
+
+#, kde-format
+#~ msgctxt "%1 is a new reserve's name, %2 the account it goes in"
+#~ msgid "%1 isn't a reserve yet. Saving creates it in %2."
+#~ msgstr "%1 अद्यापि आरक्षितधनं नास्ति। रक्षणेन तत् %2 मध्ये सृज्यते।"
+
+#, kde-format
+#~ msgid "%1 is a new category. Check the spelling; it will be created."
+#~ msgstr "%1 नूतना श्रेणी अस्ति। वर्णविन्यासं परीक्षताम्; सा निर्मीयते।"
+
+#, kde-format
+#~ msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
+#~ msgstr "पत्रं पूर्णं तिष्ठेत् इति राशिं मुक्तधनात् पत्रस्य आरक्षितधने अपि चालयति।"
+
+#, kde-format
+#~ msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
+#~ msgstr "पत्रं आवृतं तिष्ठेत् इति राशिं आरक्षितधनात् पत्रस्य आरक्षितधनम् अपि नयति।"
+
+#, kde-format
+#~ msgid "Updates as you type. Nothing is written until you save."
+#~ msgstr "टङ्कनसमये नवीक्रियते। रक्षणपर्यन्तं किमपि न लिख्यते।"
+
+#, kde-format
+#~ msgid "Your books, on this computer. Every change is saved."
+#~ msgstr "अस्मिन् सङ्गणके भवतः लेखापुस्तकानि। प्रत्येकं परिवर्तनं रक्ष्यते।"
+
+#, kde-format
+#~ msgid "The server uses OAuth but didn't say which provider"
+#~ msgstr "सेवकः OAuth उपयुङ्क्ते किन्तु कः प्रदाता इति न उक्तम्"
+
+#, kde-format
+#~ msgid "The server uses OAuth but has no client id for the app"
+#~ msgstr "सेवकः OAuth उपयुङ्क्ते किन्तु अनुप्रयोगाय client id नास्ति"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but couldn't clear the secret store: %1"
+#~ msgstr "निर्गमनं कृतम्, किन्तु गुप्तभाण्डारं मार्जयितुं न शक्तम्: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but the provider couldn't revoke the session: %1"
+#~ msgstr "निर्गमनं कृतम्, किन्तु प्रदाता सत्रं निरसितुं न अशक्नोत्: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
+#~ msgstr "प्रवेशः कृतः, किन्तु गुप्तभाण्डारं तत् रक्षितुं न अशक्नोत् (%1); अग्रिमवारं पुनः पृच्छ्यते"
+
+#, kde-format
+#~ msgid "Can't reach the server to find out how to sign in"
+#~ msgstr "कथं प्रवेष्टव्यम् इति ज्ञातुं सेवकं प्राप्तुं न शक्यते"
+
+#, kde-format
+#~ msgid "You can view these books but not change them."
+#~ msgstr "भवान् एतानि पुस्तकानि द्रष्टुं शक्नोति किन्तु परिवर्तयितुं न।"
+
+#, kde-format
+#~ msgid "The books changed while you were editing. Review again."
+#~ msgstr "भवतः सम्पादनकाले पुस्तकानि परिवर्तितानि। पुनः परीक्षताम्।"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "the secret store has no wallet or keyring to keep it in (%1)"
+#~ msgstr "गुप्तभाण्डारे तत् स्थापयितुं धनस्यूतः कुञ्जिकावलयः वा नास्ति (%1)"
+
+#, kde-format
+#~ msgid "Can't reach the server: no answer within 10 seconds"
+#~ msgstr "सेवकं प्राप्तुं न शक्यते: 10 क्षणेषु उत्तरं नास्ति"
+
+#, kde-format
+#~ msgctxt "%1 is the server's version, %2 the sign-in provider's address"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with %2."
+#~ msgstr "kabacus-server %1 प्राप्तम्। भवता %2 द्वारा प्रवेष्टव्यम्।"
+
+#, kde-format
+#~ msgctxt "%1 is the server's version"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
+#~ msgstr "kabacus-server %1 प्राप्तम्। भवता तस्य OAuth प्रदातृद्वारा प्रवेष्टव्यम्।"
+
+#, kde-format
+#~ msgctxt "%1 is a role's name"
+#~ msgid "Reached the server, but you lack the %1 role"
+#~ msgstr "सेवकः प्राप्तः, किन्तु भवतः %1 भूमिका नास्ति"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
+#~ msgstr "सेवकस्य प्रमाणपत्रे विश्वासः नास्ति। यदि तत् निजी CA तः आगच्छति, तर्हि तस्य CA इत्यस्य सञ्चिकां चिनोतु। (%1)"
+
+#, kde-format
+#~ msgid "Not an amount: use digits and a decimal point, like 12.34"
+#~ msgstr "अयं राशिः नास्ति: अङ्कान् दशमलवबिन्दुं च उपयुज्यताम्, यथा 12.34"
+
+#, kde-format
+#~ msgctxt "%1 is what was typed"
+#~ msgid "“%1” can't name a reserve: no “:” or “;”"
+#~ msgstr "“%1” आरक्षितधनस्य नाम भवितुं न शक्नोति: “:” “;” वा न"
+
+#, kde-format
+#~ msgctxt "%1 is a payee"
+#~ msgid "Edit %1 in place. History keeps the old version."
+#~ msgstr "%1 स्वस्थाने सम्पादयतु। इतिहासः पुरातनं संस्करणं रक्षति।"
+
+#, kde-format
+#~ msgid "A payment to you can't go onto a card"
+#~ msgstr "भवते दत्तं धनं पत्रके गन्तुं न शक्नोति"
+
+#, kde-format
+#~ msgctxt "%1 is the new reserve's name"
+#~ msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
+#~ msgstr "kabacus-server नूतनम् आरक्षितधनं %1 न असृजत्: इदम् अस्मात् अनुप्रयोगात् पुरातनम्। kabacus-server नवीकरोतु, विद्यमानम् आरक्षितधनं वा चिनोतु।"
+
+#, kde-format
+#~ msgid "A card is missing its reserve lines; it will be flagged"
+#~ msgstr "एकस्य पत्रस्य आरक्षितपङ्क्तयः न सन्ति; तत् चिह्नितं भविष्यति"
+
+#, kde-format
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "भवतः परीक्षणकाले %1 परिवर्तनम् अरक्षत्: %2। भवतः परिवर्तनं न लिखितम्।"
+
+#, kde-format
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "मेलितम्: %2 दिनाङ्के %1, विवरणपत्रवत्।"
+
+#, kde-format
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "अद्यापि न मेलति: पुस्तकेषु %1, विवरणपत्रे %2 (अन्तरम् %3)। किमपि न लिखितम्।"
+
+#, kde-format
+#~ msgid "Can't save these books. Check the folder's permissions and available space."
+#~ msgstr "लेखापुस्तकानि रक्षितुं न शक्यन्ते। सञ्चयिकानुमतीः रिक्तस्थानं च परीक्षस्व।"
+
+#, kde-format
+#~ msgid "Choose a new file name; these books already exist."
+#~ msgstr "नूतनं सञ्चिकानाम चिनु; एतानि लेखापुस्तकानि पूर्वमेव सन्ति।"
+
+#, kde-format
+#~ msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
+#~ msgstr "किं जातम् इति चिनु। प्रपत्रं लेखनपङ्क्तीः पूरयति; रक्षणात् पूर्वं परिवर्तनानि द्रष्टुं शक्यन्ते।"
+
+#, kde-format
+#~ msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
+#~ msgstr "आरक्षितधनं सम्पत्तिकराय वाहनसंस्काराय वा भाविव्ययाय तिष्ठति। धनं भवतः वित्तकोषखाते तिष्ठति।"
 
 #, kde-format
 #~ msgctxt "destination: the accounts and their transactions"

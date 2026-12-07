@@ -843,7 +843,7 @@ def main():
         wait_for("the To problem", lambda: label_starting("To problem: "), 90)
         beside_its_field("To")
         choose("To", fund)
-        wait_for("the new-fund note", lambda: label_starting(f"{fund} isn't a reserve yet. Saving creates it in "), 10)
+        wait_for("the new-fund note", lambda: label_starting(f"{fund} is not a reserve. When you save, Kabacus adds it to "), 10)
         save()
     elif command == "overdraw-refused":
         # Setting aside more than is free: the server refuses it, and the
@@ -864,7 +864,7 @@ def main():
         goto("Overview")
         wait_for("available-to-spend heading", lambda: find(app(), "Available to spend"))
         wait_for("available-by-account heading", lambda: find(app(), "Available by account"))
-        meaning = "Free money you can spend right now"
+        meaning = "This is the free money that you can spend now"
         about = wait_for("Cash on Hand's info button", lambda: find(app(), "About Cash on Hand", pyatspi.ROLE_PUSH_BUTTON))
         if label_starting(meaning):
             fail("what Cash on Hand means shows before it's asked for")
@@ -994,7 +994,7 @@ def main():
         choose_action("Connect SimpleFIN")
         preview_connection()
         choose_action("Connect")
-        wait_for("payment required message", lambda: find(app(), "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"))
+        wait_for("payment required message", lambda: find(app(), "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."))
         choose_action("Replace connection")
         preview_connection()
         wait_for("replacement confirmation", lambda: find(app(), "This replaces your current bank connection."))
@@ -1072,7 +1072,7 @@ def main():
         press(find(app(), reconcile, pyatspi.ROLE_PUSH_BUTTON))
         fill_fields(**{"Statement balance": balance})
         press(wait_for("Check", lambda: find(app(), "Check", pyatspi.ROLE_PUSH_BUTTON)))
-        wait_for("the match", lambda: label_starting("Matched: "), 30)
+        wait_for("the match", lambda: label_starting("The balance on "), 30)
     elif command == "account-type":
         account, target = args
         goto("Accounts")
