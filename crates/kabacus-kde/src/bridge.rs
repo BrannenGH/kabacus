@@ -24,7 +24,7 @@ use crate::settings::{self, ConnectionKind, Settings};
 use crate::views;
 use crate::writes;
 use base64::{engine::general_purpose::STANDARD, Engine};
-use kabacus_client::deployment::{Deployment, CONNECTION_LOCKED};
+use kabacus_client::deployment::{self, Deployment, CONNECTION_LOCKED};
 use kabacus_client::KabacusClient;
 use kabacus_client::{Books, BooksRequest};
 use std::pin::Pin;
@@ -268,9 +268,9 @@ fn runtime() -> &'static tokio::runtime::Runtime {
 fn deployment_connection() -> Result<Option<&'static (Deployment, KabacusClient)>, &'static str> {
     static APP: OnceLock<Result<Option<(Deployment, KabacusClient)>, String>> = OnceLock::new();
     APP.get_or_init(|| {
-        Deployment::for_app()?
+        deployment::for_app()?
             .map(|profile| {
-                let client = profile.connect().map_err(|error| error.to_string())?;
+                let client = deployment::connect(&profile).map_err(|error| error.to_string())?;
                 Ok((profile, client.with_client_hint("app")))
             })
             .transpose()
@@ -1087,7 +1087,7 @@ fn json<T: serde::Serialize>(value: &T) -> QString {
 
 fn workspace_path() -> std::path::PathBuf {
     let filename = match app_deployment().expect("checked at startup") {
-        Some(profile) => profile.workspace_filename(),
+        Some(profile) => deployment::workspace_filename(profile),
         None => "kabacus-windows.json".into(),
     };
     settings::config_path().with_file_name(filename)

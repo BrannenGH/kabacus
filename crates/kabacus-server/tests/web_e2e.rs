@@ -13,14 +13,23 @@ use std::sync::Arc;
 use tower::ServiceExt;
 
 async fn app(web_dir: Option<std::path::PathBuf>) -> axum::Router {
-    let config = Config {
+    branded_app(web_dir, None).await
+}
+
+async fn branded_app(
+    web_dir: Option<std::path::PathBuf>,
+    deployment: Option<std::path::PathBuf>,
+) -> axum::Router {
+    let mut config = Config {
         web_dir,
+        deployment,
         auth: AuthConfig {
             mode: AuthMode::None,
             ..Default::default()
         },
         ..Default::default()
     };
+    config.load_deployment().unwrap();
     let store = AnyStore::Sqlite(SqliteStore::in_memory().unwrap());
     api::router(Arc::new(AppState::with_store(config, store).await.unwrap()))
 }
@@ -81,6 +90,114 @@ async fn hosts_assets_without_changing_api_routes() {
                 .is_empty());
         }
     }
+}
+
+const CEDAR: &str = include_str!("../../../apps/kabacus-ui/tests/fixtures/deployment.json");
+const MANIFEST: &str = r##"{"name":"Kabacus","short_name":"Kabacus","description":"Your double-entry books, on this computer.","theme_color":"#304E41","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}],"file_handlers":[{"action":"./?open-books","accept":{"application/x-kabacus":[".kabacus"]}}]}"##;
+
+async fn get(app: &axum::Router, path: &str) -> (u16, Option<String>, Vec<u8>) {
+    let response = app
+        .clone()
+        .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let status = response.status().as_u16();
+    let mime = response
+        .headers()
+        .get("content-type")
+        .map(|value| value.to_str().unwrap().to_owned());
+    let body = response.into_body().collect().await.unwrap().to_bytes();
+    (status, mime, body.to_vec())
+}
+
+fn json(body: &[u8]) -> serde_json::Value {
+    serde_json::from_slice(body).unwrap()
+}
+
+#[tokio::test]
+async fn the_same_bundle_serves_the_deployment_named_in_the_config() {
+    let bundle = tempfile::tempdir().unwrap();
+    std::fs::write(bundle.path().join("index.html"), "<title>Kabacus</title>").unwrap();
+    std::fs::write(bundle.path().join("manifest.webmanifest"), MANIFEST).unwrap();
+    let profile = bundle.path().join("cedar.json");
+    std::fs::write(&profile, CEDAR).unwrap();
+
+    let stock = app(Some(bundle.path().to_path_buf())).await;
+    assert_eq!(
+        json(&get(&stock, "/app/deployment.json").await.2),
+        serde_json::Value::Null
+    );
+    assert_eq!(
+        json(&get(&stock, "/app/manifest.webmanifest").await.2),
+        json(MANIFEST.as_bytes())
+    );
+    assert_eq!(get(&stock, "/app/deployment-logo.png").await.0, 404);
+
+    let cedar = branded_app(Some(bundle.path().to_path_buf()), Some(profile)).await;
+    let (status, mime, body) = get(&cedar, "/app/deployment.json").await;
+    assert_eq!(
+        (status, mime.as_deref()),
+        (200, Some("application/json; charset=utf-8"))
+    );
+    assert_eq!(json(&body), json(CEDAR.as_bytes()));
+
+    let (_, mime, body) = get(&cedar, "/app/manifest.webmanifest").await;
+    assert_eq!(mime.as_deref(), Some("application/manifest+json"));
+    let manifest = json(&body);
+    assert_eq!(manifest["name"], "Cedar Books");
+    assert_eq!(manifest["short_name"], "Cedar Books");
+    assert_eq!(manifest["theme_color"], "#30645A");
+    assert_eq!(
+        manifest["icons"],
+        serde_json::json!([{"src": "deployment-logo.png", "sizes": "8x8", "type": "image/png"}])
+    );
+    assert!(manifest.get("file_handlers").is_none());
+    assert!(manifest.get("description").is_none());
+
+    let (status, mime, body) = get(&cedar, "/app/deployment-logo.png").await;
+    assert_eq!((status, mime.as_deref()), (200, Some("image/png")));
+    assert!(body.starts_with(b"\x89PNG"));
+}
+
+#[test]
+fn an_invalid_deployment_profile_stops_the_server() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut cedar: serde_json::Value = serde_json::from_str(CEDAR).unwrap();
+    for (field, invalid) in [
+        ("server", "http://books.cedar.example"),
+        ("logo", "https://assets.cedar.example/logo.png"),
+        ("accent", "teal"),
+        ("name", ""),
+        ("support", "help@cedar.example"),
+    ] {
+        let mut profile = cedar.clone();
+        profile[field] = invalid.into();
+        let path = dir.path().join(format!("{field}.json"));
+        std::fs::write(&path, profile.to_string()).unwrap();
+        let mut config = Config {
+            deployment: Some(path),
+            ..Default::default()
+        };
+        assert!(config.load_deployment().is_err(), "{field}");
+    }
+    let mut config = Config {
+        deployment: Some(dir.path().join("missing.json")),
+        ..Default::default()
+    };
+    let error = config.load_deployment().unwrap_err();
+    assert!(error.contains("missing.json"), "{error}");
+    cedar["server"] = "https://books.cedar.example/".into();
+    let path = dir.path().join("cedar.json");
+    std::fs::write(&path, cedar.to_string()).unwrap();
+    let mut config = Config {
+        deployment: Some(path),
+        ..Default::default()
+    };
+    config.load_deployment().unwrap();
+    assert_eq!(
+        config.deployment_profile.unwrap().server,
+        "https://books.cedar.example"
+    );
 }
 
 #[tokio::test]

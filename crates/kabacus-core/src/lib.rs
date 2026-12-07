@@ -15,6 +15,7 @@ pub mod bank_import;
 pub mod comment;
 pub mod correction;
 pub mod counterparty;
+pub mod deployment;
 pub mod domain;
 pub mod format;
 pub mod funds;

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 const deployment = JSON.parse(readFileSync(new URL("./fixtures/deployment.json", import.meta.url)));
 const issuer = "https://login.cedar.example";
 const clientId = "cedar-books-web";
-const vite = "http://127.0.0.1:5174";
+const vite = "http://127.0.0.1:5173";
 
 test.afterEach(async ({ page }) => {
   await page.unrouteAll({ behavior: "wait" });
@@ -15,6 +15,8 @@ test.afterEach(async ({ page }) => {
 async function serveDeployment(page, authMode = "oauth") {
   await page.route(`${deployment.server}/**`, async route => {
     const url = new URL(route.request().url());
+    // The server's runtime profile; the bundle itself is the stock one.
+    if (url.pathname === "/app/deployment.json") return route.fulfill({ json: deployment });
     if (url.pathname === "/version") {
       return route.fulfill({ json: { auth: { mode: authMode, issuer, app_client_id: clientId } } });
     }
@@ -86,7 +88,16 @@ test("a deployment rejects anonymous backend access", async ({ page }) => {
 test("a deployment opened at the wrong origin links only to its configured host", async ({ page }) => {
   const requests = [];
   page.on("request", request => requests.push(new URL(request.url()).pathname));
+  await page.route(vite + "/app/deployment.json", route => route.fulfill({ json: deployment }));
   await page.goto(vite + "/app/?connect=1");
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", deployment.server + "/app/");
   expect(requests).not.toContain("/version");
+});
+
+test("the same bundle without a server profile is the ordinary app", async ({ page }) => {
+  await page.route(vite + "/app/deployment.json", route => route.fulfill({ json: null }));
+  await page.goto(vite + "/app/");
+  await expect(page.locator("#root")).not.toBeEmpty();
+  await expect(page.getByRole("heading", { name: "Sign in to Cedar Books" })).toHaveCount(0);
+  await expect(page).not.toHaveTitle("Cedar Books");
 });

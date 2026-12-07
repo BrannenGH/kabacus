@@ -18,6 +18,7 @@ machine:
 | `/etc/kabacus/server.toml`   | the config (`server.toml` here); mount your own |
 | `KABACUS_DATABASE`            | the `.kabacus` file (default `/data/books.kabacus`) |
 | `TZ`                          | the books' timezone, for "today" (default UTC) |
+| `KABACUS_DEPLOYMENT_FILE`     | a deployment profile (JSON) to mount: the app at `/app/` then signs in to this server only (unset: the ordinary app) |
 
 The database is made on first start. To use PostgreSQL instead, set
 `database_url` in the config.

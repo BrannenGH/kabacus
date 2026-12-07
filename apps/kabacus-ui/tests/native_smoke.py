@@ -80,7 +80,7 @@ with tempfile.TemporaryDirectory(prefix="kabacus-native-smoke-") as folder:
     assert "Household" not in logs, logs
 
     profile = Path(__file__).resolve().parent / "fixtures" / "deployment.json"
-    process = subprocess.Popen([binary, str(books)], env=dict(env, KABACUS_DEPLOYMENT_FILE=str(profile)))
+    process = subprocess.Popen([binary, "--deployment", str(profile), str(books)], env=env)
     try:
         require_window(process, {"Cedar Books", "Sign in to Cedar Books", "Sign in"})
         names = {name.strip() for name, _ in walk(pyatspi.Registry.getDesktop(0))}

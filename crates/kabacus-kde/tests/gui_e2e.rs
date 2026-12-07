@@ -326,11 +326,19 @@ async fn branded_windows_sign_in_to_the_pinned_backend_at_both_sizes() {
         let (path, browser) = fake_browser(&config);
         let ca = config.join("cedar-ca.pem");
         std::fs::write(&ca, &remote.pki.ca_pem).unwrap();
-        let profile_path = config.join("cedar.json");
-        std::fs::write(&profile_path, profile.to_string()).unwrap();
-        let _app = App(app_command(&remote.server.socket_path, &config, size)
+        // The same build, branded only by a profile file: the desktop run
+        // finds it in the config directory, the phone run is given it.
+        let mut command = app_command(&remote.server.socket_path, &config, size);
+        if index == 0 {
+            std::fs::create_dir_all(config.join("kabacus")).unwrap();
+            std::fs::write(config.join("kabacus/deployment.json"), profile.to_string()).unwrap();
+        } else {
+            let profile_path = config.join("cedar.json");
+            std::fs::write(&profile_path, profile.to_string()).unwrap();
+            command.arg("--deployment").arg(&profile_path);
+        }
+        let _app = App(command
             .arg(config.join("Unrelated Household.kabacus"))
-            .env("KABACUS_DEPLOYMENT_FILE", &profile_path)
             .env("SSL_CERT_FILE", &ca)
             .env("PATH", &path)
             .env("BROWSER", &browser)

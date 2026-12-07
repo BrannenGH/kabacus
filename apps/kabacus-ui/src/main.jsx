@@ -1470,7 +1470,9 @@ const nativeLauncher =
     (location.protocol === "tauri:" ||
       location.hostname === "tauri.localhost"));
 initializeLocale().then(async () => {
-  const deployment = nativeLauncher ? window.__KABACUS_DEPLOYMENT__ : __WEB_DEPLOYMENT__;
+  // A server's deployment profile, read at startup; anywhere else it's the ordinary app.
+  const deployment = nativeLauncher ? window.__KABACUS_DEPLOYMENT__
+    : await fetch(new URL("deployment.json", document.baseURI)).then(r => r.ok ? r.json() : null).catch(() => null);
   const root = createRoot(document.getElementById("root"));
   if (deployment) {
     root.render(<DeploymentWorkspace Application={App} deployment={deployment} native={nativeLauncher} />);
