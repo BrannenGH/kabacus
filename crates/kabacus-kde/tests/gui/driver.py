@@ -1047,6 +1047,7 @@ def main():
         wait_for("uncategorized transaction", lambda: label_starting("Harbor Street Cafe"))
         # A second sync finds nothing new: it offers Close, not a disabled Review.
         goto("Settings")
+        choose_action("Bank connections")
         choose_action("Sync")
         wait_for("the sync title", lambda: find(app(), "Sync bank transactions"))
         choose_action("Review")
