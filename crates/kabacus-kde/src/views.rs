@@ -339,6 +339,7 @@ fn warning_row(w: &kabacus_client::types::WarningView) -> WarningRow {
             (i18nc!("@action fix a card", "Fix"), "card")
         }
         "uncategorized" => (i18n!("Categorize"), "register"),
+        "clearing-not-cleared" => (i18n!("Fix"), "register"),
         "negative-fund" | "negative-free-money" => (i18n!("Move money"), "funds"),
         "unclassified" | "exclusive-assertion" | "duplicate-display-name" => {
             (i18n!("Details"), "settings")

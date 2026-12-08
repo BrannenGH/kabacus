@@ -246,8 +246,8 @@ export function App({ auth, book, onFileAction, deployment }) {
     navigate(destination, phone ? "" : openedAccount);
   };
   const fixWarning = (warning) => {
-    if (warning.code === "uncategorized") {
-      if (!keepsUnsavedChange()) openRegister(uncategorizedAccount);
+    if (warning.code === "uncategorized" || warning.code === "clearing-not-cleared") {
+      if (!keepsUnsavedChange()) openRegister(warning.code === "uncategorized" ? uncategorizedAccount : warning.accounts[0]);
     } else go(warning.code?.includes("reserve") ? "Cards" : warning.code?.includes("fund") ? "Funds" : "Register");
   };
   const beginAdd=()=>{
