@@ -22,7 +22,9 @@ npm run test:e2e
 `Containerfile` builds the portable engine before the web bundle. Point the
 server's `web_dir` at `apps/kabacus-ui/dist`, or serve that directory as a
 static PWA. The service worker caches only application assets and the
-server's deployment profile, never API responses or books. Chromium's file handles are kept in IndexedDB; other
+server's deployment profile, never API responses or books. The page keeps
+each window's last snapshot in IndexedDB, by books and user, and shows it
+while it loads the current one; signing out deletes it. Chromium's file handles are kept in IndexedDB; other
 browsers keep the SQLite images there. Native windows keep sources and view
 state in the shell's app-data directory. Refresh tokens stay in the native
 keyring rather than the workspace file.

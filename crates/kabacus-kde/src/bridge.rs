@@ -19,6 +19,7 @@
 use crate::auth::{Auth, AuthStatus};
 use crate::loads::Loads;
 use crate::model;
+use crate::saved;
 use crate::secrets::{SecretServiceStore, SecretStore};
 use crate::settings::{self, ConnectionKind, Settings};
 use crate::views;
@@ -431,6 +432,11 @@ impl Default for LedgerRust {
         };
         this.rebuild_client();
         this.auth_json = this.auth_view(None);
+        if has_books {
+            for (key, reply) in saved::load(&saved::path(&this.settings.server_id())) {
+                this.loads.preloaded(key, 0, reply);
+            }
+        }
         this
     }
 }
@@ -602,16 +608,19 @@ impl qobject::Ledger {
             return;
         }
         let next = self.rust().revision + 1;
+        let replies: Vec<_> = results
+            .into_iter()
+            .filter(|(_, result)| result.is_ok())
+            .map(|(view, result)| (format!("{view}|{PRELOAD_ARGS}"), reply(result).to_string()))
+            .collect();
         {
             let mut this = self.as_mut().rust_mut();
             this.books_seen = books;
-            for (view, result) in results {
-                if result.is_ok() {
-                    let key = format!("{view}|{PRELOAD_ARGS}");
-                    this.loads.preloaded(key, next, reply(result).to_string());
-                }
+            for (key, reply) in &replies {
+                this.loads.preloaded(key.clone(), next, reply.clone());
             }
         }
+        saved::save(&saved::path(&self.rust().settings.server_id()), replies);
         self.as_mut().set_error(QString::default());
         self.as_mut().set_revision(next);
     }
@@ -633,6 +642,21 @@ impl qobject::Ledger {
                 }
             });
         });
+    }
+
+    /// Forget every reply but those saved for the books now open, and have
+    /// the pages reload: they show the saved ones while `refresh` runs.
+    fn reopen(mut self: Pin<&mut Self>) {
+        let next = self.rust().revision + 1;
+        let path = saved::path(&self.rust().settings.server_id());
+        {
+            let mut this = self.as_mut().rust_mut();
+            this.loads.forget();
+            for (key, reply) in saved::load(&path) {
+                this.loads.preloaded(key, next, reply);
+            }
+        }
+        self.set_revision(next);
     }
 
     /// Forget every reply (signed out, or another server) and have the
@@ -828,7 +852,7 @@ impl qobject::Ledger {
             this.rebuild_client();
         }
         self.as_mut().publish_auth(None);
-        self.as_mut().forget();
+        self.as_mut().reopen();
         self.refresh();
         QString::default()
     }
@@ -910,6 +934,7 @@ impl qobject::Ledger {
         };
         self.as_mut().rust_mut().rebuild_client();
         self.as_mut().publish_auth(None);
+        saved::remove(&saved::path(&self.rust().settings.server_id()));
         self.as_mut().forget();
         match result {
             Ok(()) => QString::default(),
@@ -1130,10 +1155,10 @@ impl qobject::Ledger {
                     this.client = KabacusClient::from_local(books);
                     this.auth = None;
                     this.sign_in_generation += 1;
-                    this.loads = Loads::default();
                     this.books_seen = None;
                     this.control = None;
                 }
+                self.as_mut().reopen();
                 self.as_mut().set_error(QString::default());
                 self.as_mut().set_auth_json(json(
                     &serde_json::json!({"status":"off","username":"","issuer":"","warning":""}),

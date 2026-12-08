@@ -618,6 +618,21 @@ def main():
             fail("Add is enabled while offline")
         print("ok")
         return
+    if command == "loaded":
+        books_loaded()
+        print("ok")
+        return
+    if command == "offline-saved":
+        # Restarted without its server: the books it showed last time, with
+        # every write off until the server is back.
+        wait_for("the offline banner", lambda: label_starting("Can't reach kabacus-server at "))
+        books_loaded()
+        goto("Overview")
+        add = wait_for("the Add button", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
+        if add.getState().contains(pyatspi.STATE_ENABLED):
+            fail("Add is enabled while offline")
+        print("ok")
+        return
     if command == "language":
         # The app in another language: the Overview and its Cash on Hand
         # (QML's i18n), then Accounts and its Money heading (Rust's i18n!),

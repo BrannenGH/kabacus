@@ -11,6 +11,7 @@ import { useMedia, phoneQuery, desktopQuery } from "./form-factor";
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Api, exactAmount } from "./api";
+import { stored } from "./local-books";
 import "./style.css";
 import { Reports } from "./reports";
 import { AmountField } from "./amount-field";
@@ -190,6 +191,18 @@ export function App({ auth, book, onFileAction, deployment }) {
   const identity = deployment ? auth.identity : book?.location || auth.username;
   const delay = useRef(3000);
   const latestRefresh = useRef();
+  // The last books shown, so a reopened app shows them at once while it loads the current ones.
+  const savedKey = JSON.stringify(["snapshot", book?.id || location.origin, auth.identity || ""]);
+  useEffect(() => {
+    if (!auth.signedIn) return;
+    stored("state", "get", savedKey).then(saved => {
+      if (saved?.app === __APP_VERSION__) setData(current => current || saved.data);
+    }).catch(() => {});
+  }, [savedKey, auth.signedIn]);
+  const signOut = auth.signOut && (async () => {
+    await stored("state", "delete", savedKey).catch(() => {});
+    await auth.signOut();
+  });
   async function refresh() {
     controller.current?.abort();
     const current = new AbortController();
@@ -199,6 +212,7 @@ export function App({ auth, book, onFileAction, deployment }) {
     try {
       const snapshot = await api.snapshot(current.signal);
       setData(snapshot);
+      stored("state", "put", savedKey, { app: __APP_VERSION__, data: snapshot }).catch(() => {});
       clearTimeout(retry.current);
       delay.current = 3000;
     } catch (e) {
@@ -464,7 +478,7 @@ export function App({ auth, book, onFileAction, deployment }) {
           <button className="quiet settings-action" aria-label={t("Settings")} title={t("Settings")} onClick={() => go("Settings")}><Icon name="Settings" />{t("Settings")}<Key>Ctrl+,</Key></button>
           <div className="location"><span className="status-dot" /> <strong>{book?.local ? t("On this computer") : serverHost}</strong><small>{identity ? t("%1 · %2", identity, t("All changes saved")) : t("All changes saved")}</small></div>
           {book?.activity?.agent && <p role="status">{t("%1 is working in these books", book.activity.agent)}</p>}
-          {auth.signOut && <button className="quiet" onClick={auth.signOut}>{t("Sign out")}</button>}
+          {signOut && <button className="quiet" onClick={signOut}>{t("Sign out")}</button>}
         </div>
       </aside></>}
       <div className="workspace">
@@ -509,7 +523,7 @@ export function App({ auth, book, onFileAction, deployment }) {
             <Settings
               data={data}
               api={api}
-              auth={auth} book={book} deployment={deployment} bankStatus={bankStatus} bankSyncProblem={bankSyncProblem?.message} replacingBankConnection={replacingBankConnection} onBankChanged={() => { setBankSyncProblem(null); reloadBankStatus(); refresh(); }} onBankSync={openBankSync}
+              auth={{ ...auth, signOut }} book={book} deployment={deployment} bankStatus={bankStatus} bankSyncProblem={bankSyncProblem?.message} replacingBankConnection={replacingBankConnection} onBankChanged={() => { setBankSyncProblem(null); reloadBankStatus(); refresh(); }} onBankSync={openBankSync}
             />
           )}
           {!data ? (

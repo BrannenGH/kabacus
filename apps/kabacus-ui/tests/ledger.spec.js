@@ -778,6 +778,37 @@ test("a lost connection keeps balances readable and prevents writes", async ({
   ).toBeDisabled();
 });
 
+const savedSnapshots = (page) => page.evaluate(() => new Promise((resolve, reject) => {
+  const request = indexedDB.open("kabacus-local-books", 1);
+  request.onerror = () => reject(request.error);
+  request.onsuccess = () => {
+    const db = request.result;
+    const query = db.transaction("state").objectStore("state").getAllKeys();
+    query.onsuccess = () => { resolve(query.result.filter(key => key.startsWith('["snapshot"')).length); db.close(); };
+    query.onerror = () => { reject(query.error); db.close(); };
+  };
+}));
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`reopened books show the last copy while the current one loads (${viewport.width})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await setup(page);
+    await expect.poll(() => savedSnapshots(page)).toBe(1);
+    let answer;
+    const held = new Promise(resolve => { answer = resolve; });
+    await page.route("**/cash-on-hand?*", async route => {
+      await held;
+      await route.fulfill({ json: { ...cash, cash_on_hand: amount("4391.20") } });
+    });
+    await page.reload();
+    await expect(page.locator(".overview-layout")).toContainText("$4520.75");
+    await expect(page.locator("main[aria-busy=true]")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add", exact: true }).first()).toBeDisabled();
+    answer();
+    await expect(page.locator(".overview-layout")).toContainText("$4391.20");
+    await expect(page.getByRole("button", { name: "Add", exact: true }).first()).toBeEnabled();
+  });
+}
+
 test("people statements use dates and open-item filters and export authenticated files", async ({
   page,
 }) => {
