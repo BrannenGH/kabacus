@@ -23,6 +23,9 @@ Kirigami.ScrollablePage {
     property Fetch fetch: Fetch { ledger: page.ledger; view: "funds"; owner: page }
     readonly property var homeData: (fetch.value || []).find(home => home.home.account === page.account) || null
     title: homeData?.home.name || app.labels.Funds
+    // Funds without a reserve plan have no due date: empty ones wait in History.
+    readonly property var planlessFunds: (homeData?.funds || []).filter(fund => !bills.managedAccounts.includes(fund.account))
+    readonly property var unmanagedFunds: planlessFunds.filter(fund => fund.amount.tone !== "zero" || bills.showingPast)
 
     actions: [bills.createAction, setAsideAction, page.app.refreshAction, releaseAction, moveAction]
     Kirigami.Action {
@@ -63,6 +66,7 @@ Kirigami.ScrollablePage {
             id: bills
             app: page.app
             homeFilter: page.account
+            pastFunds: page.planlessFunds.filter(fund => fund.amount.tone === "zero").length
             Layout.fillWidth: true
         }
 
@@ -108,9 +112,9 @@ Kirigami.ScrollablePage {
                         }
                     }
                 }
-                Kirigami.ListSectionHeader { text: page.app.labels.Funds; Layout.fillWidth: true; visible: (page.homeData?.funds.length || 0) > 0 }
+                Kirigami.ListSectionHeader { text: page.app.labels.Funds; Layout.fillWidth: true; visible: page.unmanagedFunds.length > 0 }
                 Repeater {
-                    model: (page.homeData?.funds || []).filter(fund => !bills.managedAccounts.includes(fund.account))
+                    model: page.unmanagedFunds
                     delegate: Controls.ItemDelegate {
                         id: fundDelegate
                         required property var modelData

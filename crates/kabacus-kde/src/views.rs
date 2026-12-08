@@ -454,7 +454,7 @@ pub struct AccountRow {
     pub balance: Shown,
 }
 
-const GROUPS: [&str; 8] = [
+const GROUPS: [&str; 9] = [
     "money",
     "revolving-debt",
     "term-liability",
@@ -462,6 +462,7 @@ const GROUPS: [&str; 8] = [
     "people",
     "expense",
     "income",
+    "clearing",
     "other",
 ];
 
@@ -475,6 +476,7 @@ fn group_title(group: &str) -> String {
         "people" => i18nc!("accounts group", "People"),
         "expense" => i18nc!("accounts group", "Spending"),
         "income" => i18nc!("accounts group", "Income"),
+        "clearing" => i18nc!("accounts group", "Clearing"),
         _ => i18nc!("accounts group", "Other"),
     }
 }
@@ -488,6 +490,7 @@ fn group_of(kind: &str) -> &'static str {
         "receivable" | "payable" => "people",
         "expense" => "expense",
         "income" => "income",
+        "clearing" => "clearing",
         // Funds and card reserves live under their home (Funds);
         // parents have no postings of their own.
         "pre-allocation" | "debt-reserve" | "parent" => "",
@@ -1127,6 +1130,7 @@ fn flow_name(group: &str, display_name: &str) -> String {
         "revolving-debt" => i18nc!("accounts group", "Cards"),
         "non-liquid" => i18nc!("accounts group", "Investments"),
         "money" => i18nc!("accounts group", "Money"),
+        "clearing" => i18nc!("accounts group", "Clearing"),
         _ => display_name.to_string(),
     }
 }

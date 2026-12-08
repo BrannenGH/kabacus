@@ -454,7 +454,12 @@ pub fn income_statement(
         let Some(column) = periods.iter().position(|p| p.contains(tx.date)) else {
             continue;
         };
-        let is_cash = !cash_effect(chart, tx, commodity).is_zero();
+        // Money leaving a clearing account left the bank when it went in.
+        let is_cash = !cash_effect(chart, tx, commodity).is_zero()
+            || tx
+                .postings
+                .iter()
+                .any(|p| chart.kind_of(&p.account) == AccountKind::Clearing);
         for p in tx
             .postings
             .iter()
@@ -1643,6 +1648,44 @@ mod tests {
         assert!(plain.conversion.is_none());
         assert_eq!(plain.net, plain.net_before_conversion);
         assert_eq!(plain.expense_totals, report.expense_totals);
+    }
+
+    /// Principal paid through a clearing account is cash, like principal
+    /// paid straight from the bank.
+    #[test]
+    fn principal_split_from_a_clearing_account_is_cash() {
+        let clearing = "assets:clearing:ironwood-mortgage";
+        let txs = vec![
+            tx(
+                "2026-09-01",
+                "Ironwood Mortgage | Payment",
+                &[(clearing, 214000), (CHECKING, -214000)],
+            ),
+            tx(
+                "2026-09-04",
+                "Ironwood Mortgage | Statement",
+                &[
+                    ("expenses:housing:interest", 98350),
+                    ("liabilities:mortgage:ironwood", 81240),
+                    ("expenses:housing:escrow", 34410),
+                    (clearing, -214000),
+                ],
+            ),
+        ];
+        let periods = vec![Period {
+            start: date("2026-09-01"),
+            end: date("2026-09-30"),
+        }];
+        let report = income_statement(
+            &chart(&txs),
+            &txs,
+            "USD",
+            &periods,
+            &IncomeStatementOptions::default(),
+        );
+        let conversion = report.conversion.as_ref().unwrap();
+        assert_eq!(conversion[0].cash, vec![usd(81240)]);
+        assert_eq!(conversion[0].non_cash, vec![usd(0)]);
     }
 
     /// A 380.00 payment with a 190.00 share

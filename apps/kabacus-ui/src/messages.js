@@ -335,4 +335,6 @@ export const messages = [
   "This replaces your current bank connection.",
   "Transaction ID",
   "Your bank connection",
+  "Show all",
+  "Clearing",
 ];

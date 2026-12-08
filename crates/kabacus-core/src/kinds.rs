@@ -23,6 +23,9 @@ pub enum AccountKind {
     DebtReserve,
     /// Money someone will repay.
     Receivable,
+    /// Money in transit between a payment and its split (a mortgage
+    /// payment before it's divided into interest, principal and escrow).
+    Clearing,
     NonLiquid,
     /// A credit card, covered by its debt reserve.
     RevolvingDebt,
@@ -43,6 +46,7 @@ impl AccountKind {
             AccountKind::PreAllocation => "pre-allocation",
             AccountKind::DebtReserve => "debt-reserve",
             AccountKind::Receivable => "receivable",
+            AccountKind::Clearing => "clearing",
             AccountKind::NonLiquid => "non-liquid",
             AccountKind::RevolvingDebt => "revolving-debt",
             AccountKind::TermLiability => "term-liability",
@@ -62,6 +66,7 @@ impl AccountKind {
             AccountKind::PreAllocation => "fund",
             AccountKind::DebtReserve => "card reserve",
             AccountKind::Receivable => "receivable",
+            AccountKind::Clearing => "clearing",
             AccountKind::NonLiquid => "non-liquid",
             AccountKind::RevolvingDebt => "card",
             AccountKind::TermLiability => "loan",
@@ -151,6 +156,7 @@ pub fn default_kind_rules() -> Vec<KindRule> {
         ("income:**", Income),
         ("expenses:**", Expense),
         ("equity:**", NonLiquid),
+        ("assets:clearing:*", Clearing),
     ]
     .into_iter()
     .map(|(pattern, kind)| KindRule::new(pattern, kind))

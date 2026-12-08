@@ -455,6 +455,27 @@ def main():
         wait_for("the branded sign-in after sign-out", lambda: find(app(), "Sign in to " + brand))
         print("ok")
         return
+    if command == "idle-accounts":
+        # Empty clearing accounts wait behind Show all, empty funds with
+        # no due date in History.
+        toggles = {pyatspi.ROLE_TOGGLE_BUTTON, pyatspi.ROLE_PUSH_BUTTON, pyatspi.ROLE_CHECK_BOX, pyatspi.ROLE_CHECK_MENU_ITEM}
+        goto("Accounts")
+        wait_for("Ironwood mortgage in Accounts", lambda: find(app(), "Ironwood mortgage", pyatspi.ROLE_LIST_ITEM))
+        if find(app(), "Honda", pyatspi.ROLE_LIST_ITEM):
+            fail("the empty clearing account Honda is listed")
+        press(wait_for("Show all", lambda: find_any("Show all", toggles)))
+        wait_for("Honda after Show all", lambda: find(app(), "Honda", pyatspi.ROLE_LIST_ITEM))
+        press(wait_for("Show all", lambda: find_any("Show all", toggles)))
+        wait_for("Honda hidden again", lambda: not find(app(), "Honda", pyatspi.ROLE_LIST_ITEM))
+        goto("Reserves")
+        click(wait_for("the Checking account", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM)))
+        wait_for("New reserve", lambda: find(app(), "New reserve", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
+        if find(app(), "Set aside for Gifts", pyatspi.ROLE_PUSH_BUTTON):
+            fail("the empty fund Gifts is listed outside History")
+        press(wait_for("History", lambda: find_any("History", toggles)))
+        wait_for("Gifts in History", lambda: find(app(), "Set aside for Gifts", pyatspi.ROLE_PUSH_BUTTON))
+        print("ok")
+        return
     if command == "sidebar":
         books_loaded()
         status = find(app(), "All changes saved")
@@ -908,7 +929,7 @@ def main():
         else:
             click(wait_for("the Go menu", lambda: find_any("Go", menus), 10))
             click(wait_for("Go → Reserves", lambda: find_any("Reserves", {pyatspi.ROLE_MENU_ITEM, pyatspi.ROLE_PUSH_BUTTON}), 10))
-            wait_for("the Reserves page", lambda: find(app(), "Set aside for Gifts", pyatspi.ROLE_PUSH_BUTTON), 20)
+            wait_for("the Reserves page", lambda: find(app(), "New reserve", pyatspi.ROLE_PUSH_BUTTON), 20)
     elif command == "all-transactions":
         # All transactions lists real ones across accounts; fund transfers
         # come back with their switch.

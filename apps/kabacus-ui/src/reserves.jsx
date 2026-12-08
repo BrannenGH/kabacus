@@ -157,9 +157,13 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
   const bills = (data?.bills || []).filter(bill => !home || bill.home === home);
   const { active, past: history } = reserveSections(bills, data?.today || localDate(), query, describe);
   const needle = query.trim().toLocaleLowerCase();
-  const funds = cash.funds.filter(fund => (!home || fund.home === home) && !bills.some(bill => bill.account === fund.account)
+  const planless = cash.funds.filter(fund => (!home || fund.home === home) && !bills.some(bill => bill.account === fund.account)
     && [fund.display_name || fund.account, label(fund.home)].some(text =>
       text.toLocaleLowerCase().includes(needle)));
+  // Without a plan a fund has no due date: an empty one waits in History.
+  const emptyFund = fund => /^[-+]?0(?:\.0+)?$/.test(fund.balance.exact);
+  const pastFunds = planless.filter(emptyFund).length;
+  const funds = planless.filter(fund => !emptyFund(fund) || showHistory || query);
 
   function billRow(bill, slot) {
     const meta = [monthLabel(bill.month), label(bill.home), bill.plan.category && label(bill.plan.category)].filter(Boolean);
@@ -231,7 +235,7 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
               })}>{t("Edit reserve")}</button>
             </ActionMenu>
           </article>)}
-          {query ? history.map((bill, index) => billRow(bill, `history-${index}`)) : history.length > 0 && <details onToggle={event => setShowHistory(event.currentTarget.open)}>
+          {query ? history.map((bill, index) => billRow(bill, `history-${index}`)) : history.length + pastFunds > 0 && <details onToggle={event => setShowHistory(event.currentTarget.open)}>
             <summary>{t("History")}</summary>
             {showHistory && history.map((bill, index) => billRow(bill, `history-${index}`))}
           </details>}

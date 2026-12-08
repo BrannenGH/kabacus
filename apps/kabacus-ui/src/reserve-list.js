@@ -4,11 +4,11 @@
 const dateOf = bill => bill.plan.due || bill.month || "";
 
 function isPast(bill, today) {
-  return Number(bill.funded) === 0 && Boolean(bill.payment || (bill.plan.due && bill.plan.due < today));
+  return Number(bill.funded) === 0 && Boolean(bill.payment || !bill.plan.due || bill.plan.due < today);
 }
 
-// Reserves still in use by due date (undated last); empty ones that are paid
-// or past their due date, newest first.
+// Reserves still in use by due date (undated last); empty ones that are paid,
+// past their due date or undated, newest first.
 export function reserveSections(bills, today, query = "", describe = () => []) {
   const needle = query.trim().toLocaleLowerCase();
   const matches = bill => !needle || [bill.plan.name, ...describe(bill)]

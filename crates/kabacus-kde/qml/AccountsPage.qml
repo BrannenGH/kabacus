@@ -6,6 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
+import QtCore as Core
 import org.kde.kirigami as Kirigami
 import me.hallb.kabacus
 
@@ -26,10 +27,13 @@ ListDetail {
     readonly property string problem: fetch.problem
     emptyTitle: app.needsSignIn ? i18n("Not signed in") : problem !== "" ? i18n("Can't reach kabacus-server") : i18n("No accounts")
     emptyExplanation: problem
+    // An empty clearing account is idle: its money has been split.
+    function idle(group, row) { return group.kind === "clearing" && row.balance.tone === "zero" }
+    readonly property int hiddenCount: (fetch.value || []).reduce((n, g) => n + g.rows.filter(row => page.idle(g, row)).length, 0)
     rows: {
         const out = []
         for (const g of fetch.value || []) {
-            g.rows.forEach((row, i) => out.push({
+            g.rows.filter(row => showAllAction.checked || !page.idle(g, row)).forEach((row, i) => out.push({
                 key: row.account,
                 title: row.name,
                 subtitle: row.detail,
@@ -53,7 +57,7 @@ ListDetail {
         }
     }
 
-    actions: [addAction, page.app.searchAction, page.app.refreshAction]
+    actions: [addAction, showAllAction, page.app.searchAction, page.app.refreshAction]
     Kirigami.Action {
         id: addAction
         text: i18n("Add transaction")
@@ -61,6 +65,19 @@ ListDetail {
         displayHint: Kirigami.DisplayHint.KeepVisible
         enabled: page.app.canWrite
         onTriggered: page.app.openChooser()
+    }
+    Kirigami.Action {
+        id: showAllAction
+        objectName: "showAllAccounts"
+        text: i18n("Show all")
+        icon.name: "view-hidden"
+        checkable: true
+        displayHint: Kirigami.DisplayHint.KeepVisible
+        visible: checked || page.hiddenCount > 0
+    }
+    Core.Settings {
+        category: "accounts"
+        property alias showAll: showAllAction.checked
     }
 
     heading: Component {
