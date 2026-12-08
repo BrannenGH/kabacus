@@ -263,8 +263,8 @@ msgstr "任意两个账户"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
-msgstr "抱歉，SimpleFIN 显示您的账户尚未付费。需要使用付费的 SimpleFIN 账户。"
+msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
+msgstr "你的 SimpleFIN 账户尚未付费。Kabacus 只能从已付费的 SimpleFIN 账户获取银行交易。"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -320,8 +320,8 @@ msgstr "连接到%1？"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
-msgstr "拥有此文件的任何人都可以读取您连接的银行交易，直到您撤销对 SimpleFIN 服务器的访问权限。"
+msgid "Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server."
+msgstr "请妥善保管此文件。拥有此文件的人可以读取你已连接银行的交易，直到你在 SimpleFIN 服务器上移除访问权限。"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -504,9 +504,9 @@ msgstr "%1 %2"
 
 #: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "%1 笔交易改变了信用卡余额，却没有改变其准备金。"
+msgid "%1 transaction changes the card balance but not the card reserve."
+msgid_plural "%1 transactions change the card balance but not the card reserve."
+msgstr[0] "%1 笔交易改变了信用卡余额，但没有改变信用卡准备金。"
 
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -624,8 +624,8 @@ msgstr "没有贷款"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
-msgid "A loan or mortgage shows here once it's in the books."
-msgstr "贷款或房贷一记入账簿就会显示在这里。"
+msgid "A loan or a mortgage shows here when it is in the books."
+msgstr "贷款或房贷记入账簿后会显示在这里。"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/translation.rs
 #, kde-format
@@ -815,8 +815,8 @@ msgstr "请在浏览器中完成登录…"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is why the server can't be reached, as one sentence"
-msgid "%1 Showing what was loaded; changes are off until it's back."
-msgstr "%1 正在显示已加载的内容；恢复连接前无法修改。"
+msgid "%1 You see the data that Kabacus loaded before. You cannot make changes until the server is available again."
+msgstr "%1 你看到的是 Kabacus 之前加载的数据。服务器再次可用之前，你无法进行更改。"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -861,14 +861,14 @@ msgstr "有人先保存了"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who, %2 what they changed"
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "在你检查期间，%1 保存了一项更改：%2。你的更改未写入。"
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "在你保存更改之前，%1 保存了一项更改：%2。Kabacus 没有保存你的更改。"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who"
-msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
-msgstr "在你检查期间，%1 保存了一项更改。你的更改未写入。"
+msgid "%1 saved a change before you saved yours. Kabacus did not save your change."
+msgstr "在你保存更改之前，%1 保存了一项更改。Kabacus 没有保存你的更改。"
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -937,8 +937,8 @@ msgstr "关于可用资金"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money you can spend right now, after reserves and card reserves."
-msgstr "扣除准备金和信用卡准备金后，现在就能花的未分配资金。"
+msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgstr "这是你现在可以花的未分配资金。它不包括准备金和信用卡准备金。"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
@@ -969,8 +969,8 @@ msgstr "关于现有资金"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
-msgstr "银行账户里的全部资金（含准备金和信用卡准备金），加上别人欠你的钱。可用资金是划出准备金、信用卡准备金和应收款后剩下的部分。"
+msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgstr "这是你银行账户里的全部资金，加上别人欠你的钱。它包括准备金和信用卡准备金。可用资金是这个总额减去准备金、信用卡准备金和别人欠你的钱。"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1136,14 +1136,14 @@ msgstr "检查"
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is a balance, %2 a date"
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "一致：%2 时为 %1，与对账单相同。"
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "%2 的余额是 %1。与对账单相同。"
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "尚不一致：账本为 %1，对账单为 %2（差额 %3）。未写入任何内容。"
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "账簿显示 %1，但对账单显示 %2。差额是 %3。Kabacus 没有保存任何内容。"
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1578,8 +1578,8 @@ msgstr "正在保存…"
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
-msgstr "这会破坏一项余额检查：%1 应为 %2，但将变为 %3。请检查日期和金额；切勿只为绕过检查而改动日期。"
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct. Do not change the date only to pass the check."
+msgstr "此更改会使余额检查失败。%1 的余额必须是 %2，但将会是 %3。请确认日期和金额正确。不要只为通过检查而更改日期。"
 
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
@@ -1854,8 +1854,8 @@ msgstr "作废"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
-msgstr "这会破坏一项余额检查：%1 应为 %2，但将变为 %3。请检查日期和金额。"
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct."
+msgstr "此更改会使余额检查失败。%1 的余额必须是 %2，但将会是 %3。请确认日期和金额正确。"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -1864,8 +1864,8 @@ msgstr "就地编辑"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Changes it where it is. History keeps the old version."
-msgstr "在原处修改。历史记录会保留旧版本。"
+msgid "Kabacus changes this transaction and keeps the old version in the history."
+msgstr "Kabacus 会更改这笔交易，并在历史记录中保留旧版本。"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1902,8 +1902,8 @@ msgstr "信用卡"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is a card purchase: its reserve lines are added for you."
-msgstr "这是信用卡消费：其备用金行会自动添加。"
+msgid "This is a card purchase. Kabacus adds its reserve lines for you."
+msgstr "这是一笔刷卡消费。Kabacus 会为你添加准备金行。"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1946,8 +1946,8 @@ msgstr "从"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "That's a card: record a card purchase so its reserve stays covered."
-msgstr "这是信用卡：请记录为刷卡消费，以保持其准备金充足。"
+msgid "This account is a card. Record a card purchase so that the card reserve has enough money."
+msgstr "此账户是信用卡。请记录为刷卡消费，使信用卡准备金有足够的钱。"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -1958,13 +1958,13 @@ msgstr "到"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is a new reserve's name, %2 the account it goes in"
-msgid "%1 isn't a reserve yet. Saving creates it in %2."
-msgstr "%1 还不是准备金。保存后会在 %2 中创建。"
+msgid "%1 is not a reserve. When you save, Kabacus adds it to %2."
+msgstr "%1 不是准备金。保存时，Kabacus 会将其添加到 %2。"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 is a new category. Check the spelling; it will be created."
-msgstr "%1 是新类别。请检查拼写；它将被创建。"
+msgid "%1 is a new category. Make sure that the spelling is correct. Kabacus adds the category when you save."
+msgstr "%1 是新类别。请确认拼写正确。保存时，Kabacus 会添加该类别。"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -2070,13 +2070,13 @@ msgstr[0] "%1 笔缺少准备金分录行"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
-msgstr "同时将金额从未分配资金转入信用卡准备金，以保持信用卡被覆盖。"
+msgid "Kabacus also moves the amount from free money to the card reserve, so that the card reserve has enough money."
+msgstr "Kabacus 还会将金额从未分配资金转入信用卡准备金，使信用卡准备金有足够的钱。"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
-msgstr "同时把金额从准备金转入信用卡的准备金，使信用卡保持足额覆盖。"
+msgid "Kabacus also moves the amount from the reserve to the card reserve, so that the card reserve has enough money."
+msgstr "Kabacus 还会将金额从准备金转入信用卡准备金，使信用卡准备金有足够的钱。"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2085,8 +2085,8 @@ msgstr "预览"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Updates as you type. Nothing is written until you save."
-msgstr "随输入更新。保存前不会写入任何内容。"
+msgid "The preview changes as you type. Kabacus does not change the books until you save."
+msgstr "预览会随你输入而变化。在你保存之前，Kabacus 不会更改账簿。"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2095,8 +2095,8 @@ msgstr "欢迎使用 Kabacus"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Your books, on this computer. Every change is saved."
-msgstr "您的账簿保存在此计算机上。每次更改都会保存。"
+msgid "Keep your books on this computer. Kabacus saves each change."
+msgstr "将你的账簿保存在这台电脑上。Kabacus 会保存每一项更改。"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2115,13 +2115,13 @@ msgstr "交易"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
-msgid "The server uses OAuth but didn't say which provider"
-msgstr "服务器使用 OAuth，但未说明是哪个提供方"
+msgid "The server uses OAuth, but it does not tell which provider to use"
+msgstr "服务器使用 OAuth，但没有说明使用哪个提供方"
 
 #: crates/kabacus-kde/src/auth.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The server uses OAuth but has no client id for the app"
-msgstr "服务器使用 OAuth，但没有本应用的客户端 ID"
+msgid "The server uses OAuth, but it has no client ID for this app"
+msgstr "服务器使用 OAuth，但没有此应用的客户端 ID"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
@@ -2137,20 +2137,20 @@ msgstr "此服务器不使用登录（认证已关闭）"
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but couldn't clear the secret store: %1"
-msgstr "已退出登录，但无法清除密钥存储：%1"
+msgid "You are signed out, but Kabacus did not clear the secret store: %1"
+msgstr "你已退出登录，但 Kabacus 没有清除密钥存储：%1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but the provider couldn't revoke the session: %1"
-msgstr "已退出登录，但提供方无法撤销会话：%1"
+msgid "You are signed out, but the provider did not end the session: %1"
+msgstr "你已退出登录，但提供方没有结束会话：%1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
-msgstr "已登录，但密钥存储无法保存（%1）；下次会再次询问你"
+msgid "You are signed in, but the secret store did not keep your sign-in (%1). You must sign in again the next time."
+msgstr "你已登录，但密钥存储没有保留你的登录信息（%1）。下次你必须重新登录。"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2160,8 +2160,8 @@ msgstr "无法保存设置：%1"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
-msgid "Can't reach the server to find out how to sign in"
-msgstr "无法连接服务器以确定登录方式"
+msgid "Kabacus cannot connect to the server to get the sign-in settings"
+msgstr "Kabacus 无法连接到服务器以获取登录设置"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2196,8 +2196,8 @@ msgstr "登录失败。请重试。"
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
-msgid "You can view these books but not change them."
-msgstr "你可以查看这些账本，但不能修改。"
+msgid "You can see these books, but you cannot change them."
+msgstr "你可以查看这些账簿，但不能更改它们。"
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
@@ -2206,8 +2206,8 @@ msgstr "账本中已经没有这一项了。"
 
 #: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The books changed while you were editing. Review again."
-msgstr "你编辑期间账本已更改。请重新检查。"
+msgid "The books changed before you saved. Review your change again."
+msgstr "在你保存之前，账簿已更改。请重新检查你的更改。"
 
 #: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2282,8 +2282,8 @@ msgstr "无法连接密钥存储：%1"
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "the secret store has no wallet or keyring to keep it in (%1)"
-msgstr "密钥存储中没有可用于保存的钱包或密钥环（%1）"
+msgid "the secret store has no wallet or keyring (%1)"
+msgstr "密钥存储没有钱包或密钥环（%1）"
 
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
@@ -2309,8 +2309,8 @@ msgstr "服务器地址必须以 https:// 开头"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
-msgid "Can't reach the server: no answer within 10 seconds"
-msgstr "无法连接服务器：10 秒内无响应"
+msgid "Kabacus cannot connect to the server. The server did not answer in 10 seconds."
+msgstr "Kabacus 无法连接到服务器。服务器在 10 秒内没有响应。"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2322,26 +2322,26 @@ msgstr[0] "已连接到 kabacus-server %2：%1 个账户"
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version, %2 the sign-in provider's address"
-msgid "Reached kabacus-server %1. It needs you to sign in with %2."
-msgstr "已连接 kabacus-server %1。需要你使用 %2 登录。"
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with %2."
+msgstr "Kabacus 已连接到 kabacus-server %1。你必须使用 %2 登录。"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version"
-msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
-msgstr "已连接 kabacus-server %1。需要你通过其 OAuth 提供方登录。"
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with its OAuth provider."
+msgstr "Kabacus 已连接到 kabacus-server %1。你必须使用它的 OAuth 提供方登录。"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is a role's name"
-msgid "Reached the server, but you lack the %1 role"
-msgstr "已连接服务器，但你缺少 %1 角色"
+msgid "Kabacus is connected to the server, but you do not have the %1 role"
+msgstr "Kabacus 已连接到服务器，但你没有 %1 角色"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
-msgstr "服务器证书不受信任。如果它来自私有 CA，请选择该 CA 的文件。（%1）"
+msgid "Kabacus does not trust the certificate of the server (%1). If the certificate is from a private CA, choose the file of that CA."
+msgstr "Kabacus 不信任服务器的证书（%1）。如果证书来自私有 CA，请选择该 CA 的文件。"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2509,8 +2509,8 @@ msgstr "请输入金额"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Not an amount: use digits and a decimal point, like 12.34"
-msgstr "不是金额：请使用数字和小数点，例如 12.34"
+msgid "This is not an amount. Use digits and a decimal point, for example 12.34"
+msgstr "这不是金额。请使用数字和小数点，例如 12.34"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2537,8 +2537,8 @@ msgstr "为新准备金命名"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
-msgid "“%1” can't name a reserve: no “:” or “;”"
-msgstr "“%1”不能作为准备金名称：不能含“:”或“;”"
+msgid "“%1” cannot be a reserve name. Do not use “:” or “;” in a reserve name."
+msgstr "“%1”不能作为准备金名称。准备金名称中不要使用“:”或“;”。"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2608,8 +2608,8 @@ msgstr "%2 向 %3 支付给你 %1。"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee"
-msgid "Edit %1 in place. History keeps the old version."
-msgstr "就地编辑 %1。历史记录会保留旧版本。"
+msgid "Change %1. Kabacus keeps the old version in the history."
+msgstr "更改 %1。Kabacus 会在历史记录中保留旧版本。"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2658,8 +2658,8 @@ msgstr "%1 没有准备金账户"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
-msgid "A payment to you can't go onto a card"
-msgstr "付给你的款项不能记到信用卡上"
+msgid "You cannot record a payment to you on a card"
+msgstr "你不能将付给你的款项记录在信用卡上"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2675,8 +2675,8 @@ msgstr "已与 %1 结清"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is the new reserve's name"
-msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
-msgstr "kabacus-server 没有创建新准备金 %1：它比本应用旧。请更新 kabacus-server，或选择已有的准备金。"
+msgid "kabacus-server did not make the new reserve %1, because it is older than this app. Update kabacus-server, or choose a reserve that exists."
+msgstr "kabacus-server 没有创建新准备金 %1，因为它比此应用旧。请更新 kabacus-server，或选择一个已有的准备金。"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2712,8 +2712,8 @@ msgstr "%1 仍由其准备金覆盖"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "A card is missing its reserve lines; it will be flagged"
-msgstr "某张信用卡缺少准备金分录行；它将被标记"
+msgid "A card transaction has no reserve lines. Kabacus will flag it."
+msgstr "一笔信用卡交易没有准备金行。Kabacus 会标记它。"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2747,18 +2747,18 @@ msgstr "返回我的账簿"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "在你检查期间，%1 保存了一项更改：%2。你的更改未写入。"
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "在你保存更改之前，%1 保存了一项更改：%2。Kabacus 没有保存你的更改。"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "一致：%2 时为 %1，与对账单相同。"
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "%2 的余额是 %1。与对账单相同。"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "尚不一致：账本为 %1，对账单为 %2（差额 %3）。未写入任何内容。"
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "账簿显示 %1，但对账单显示 %2。差额是 %3。Kabacus 没有保存任何内容。"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2952,18 +2952,18 @@ msgstr "浏览器存储"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Can't save these books. Check the folder's permissions and available space."
-msgstr "无法保存账簿。请检查文件夹权限和可用空间。"
+msgid "Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."
+msgstr "Kabacus 无法保存这些账簿。请确认你可以写入该文件夹，并且磁盘有可用空间。"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose a new file name; these books already exist."
-msgstr "请选择新的文件名；这些账簿已存在。"
+msgid "These books already exist. Choose a different file name."
+msgstr "这些账簿已存在。请选择其他文件名。"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
-msgstr "选择发生的事情。表单会填写分录，保存前即可查看更改。"
+msgid "Choose what happened. The form fills in the lines. You see the changes before you save."
+msgstr "选择发生了什么。表单会填写各行。保存前你会看到更改。"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2997,8 +2997,8 @@ msgstr "已预留"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
-msgstr "储备金用于以后支付房产税或汽车维修等费用。资金仍保留在您的银行账户中。"
+msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgstr "准备金为将来的开支留出资金，例如房产税或修车费。钱仍留在你的银行账户中。"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3019,6 +3019,222 @@ msgstr "与交易%1匹配"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "今天剩余的请求：%1"
+
+#, kde-format
+#~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
+#~ msgstr "抱歉，SimpleFIN 显示您的账户尚未付费。需要使用付费的 SimpleFIN 账户。"
+
+#, kde-format
+#~ msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
+#~ msgstr "拥有此文件的任何人都可以读取您连接的银行交易，直到您撤销对 SimpleFIN 服务器的访问权限。"
+
+#, kde-format
+#~ msgid "%1 transaction moves the card without moving its reserve."
+#~ msgid_plural "%1 transactions move the card without moving its reserve."
+#~ msgstr[0] "%1 笔交易改变了信用卡余额，却没有改变其准备金。"
+
+#, kde-format
+#~ msgid "A loan or mortgage shows here once it's in the books."
+#~ msgstr "贷款或房贷一记入账簿就会显示在这里。"
+
+#, kde-format
+#~ msgctxt "%1 is why the server can't be reached, as one sentence"
+#~ msgid "%1 Showing what was loaded; changes are off until it's back."
+#~ msgstr "%1 正在显示已加载的内容；恢复连接前无法修改。"
+
+#, kde-format
+#~ msgctxt "%1 is who, %2 what they changed"
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "在你检查期间，%1 保存了一项更改：%2。你的更改未写入。"
+
+#, kde-format
+#~ msgctxt "%1 is who"
+#~ msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
+#~ msgstr "在你检查期间，%1 保存了一项更改。你的更改未写入。"
+
+#, kde-format
+#~ msgid "Free money you can spend right now, after reserves and card reserves."
+#~ msgstr "扣除准备金和信用卡准备金后，现在就能花的未分配资金。"
+
+#, kde-format
+#~ msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
+#~ msgstr "银行账户里的全部资金（含准备金和信用卡准备金），加上别人欠你的钱。可用资金是划出准备金、信用卡准备金和应收款后剩下的部分。"
+
+#, kde-format
+#~ msgctxt "%1 is a balance, %2 a date"
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "一致：%2 时为 %1，与对账单相同。"
+
+#, kde-format
+#~ msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "尚不一致：账本为 %1，对账单为 %2（差额 %3）。未写入任何内容。"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
+#~ msgstr "这会破坏一项余额检查：%1 应为 %2，但将变为 %3。请检查日期和金额；切勿只为绕过检查而改动日期。"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
+#~ msgstr "这会破坏一项余额检查：%1 应为 %2，但将变为 %3。请检查日期和金额。"
+
+#, kde-format
+#~ msgid "Changes it where it is. History keeps the old version."
+#~ msgstr "在原处修改。历史记录会保留旧版本。"
+
+#, kde-format
+#~ msgid "This is a card purchase: its reserve lines are added for you."
+#~ msgstr "这是信用卡消费：其备用金行会自动添加。"
+
+#, kde-format
+#~ msgid "That's a card: record a card purchase so its reserve stays covered."
+#~ msgstr "这是信用卡：请记录为刷卡消费，以保持其准备金充足。"
+
+#, kde-format
+#~ msgctxt "%1 is a new reserve's name, %2 the account it goes in"
+#~ msgid "%1 isn't a reserve yet. Saving creates it in %2."
+#~ msgstr "%1 还不是准备金。保存后会在 %2 中创建。"
+
+#, kde-format
+#~ msgid "%1 is a new category. Check the spelling; it will be created."
+#~ msgstr "%1 是新类别。请检查拼写；它将被创建。"
+
+#, kde-format
+#~ msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
+#~ msgstr "同时将金额从未分配资金转入信用卡准备金，以保持信用卡被覆盖。"
+
+#, kde-format
+#~ msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
+#~ msgstr "同时把金额从准备金转入信用卡的准备金，使信用卡保持足额覆盖。"
+
+#, kde-format
+#~ msgid "Updates as you type. Nothing is written until you save."
+#~ msgstr "随输入更新。保存前不会写入任何内容。"
+
+#, kde-format
+#~ msgid "Your books, on this computer. Every change is saved."
+#~ msgstr "您的账簿保存在此计算机上。每次更改都会保存。"
+
+#, kde-format
+#~ msgid "The server uses OAuth but didn't say which provider"
+#~ msgstr "服务器使用 OAuth，但未说明是哪个提供方"
+
+#, kde-format
+#~ msgid "The server uses OAuth but has no client id for the app"
+#~ msgstr "服务器使用 OAuth，但没有本应用的客户端 ID"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but couldn't clear the secret store: %1"
+#~ msgstr "已退出登录，但无法清除密钥存储：%1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but the provider couldn't revoke the session: %1"
+#~ msgstr "已退出登录，但提供方无法撤销会话：%1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
+#~ msgstr "已登录，但密钥存储无法保存（%1）；下次会再次询问你"
+
+#, kde-format
+#~ msgid "Can't reach the server to find out how to sign in"
+#~ msgstr "无法连接服务器以确定登录方式"
+
+#, kde-format
+#~ msgid "You can view these books but not change them."
+#~ msgstr "你可以查看这些账本，但不能修改。"
+
+#, kde-format
+#~ msgid "The books changed while you were editing. Review again."
+#~ msgstr "你编辑期间账本已更改。请重新检查。"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "the secret store has no wallet or keyring to keep it in (%1)"
+#~ msgstr "密钥存储中没有可用于保存的钱包或密钥环（%1）"
+
+#, kde-format
+#~ msgid "Can't reach the server: no answer within 10 seconds"
+#~ msgstr "无法连接服务器：10 秒内无响应"
+
+#, kde-format
+#~ msgctxt "%1 is the server's version, %2 the sign-in provider's address"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with %2."
+#~ msgstr "已连接 kabacus-server %1。需要你使用 %2 登录。"
+
+#, kde-format
+#~ msgctxt "%1 is the server's version"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
+#~ msgstr "已连接 kabacus-server %1。需要你通过其 OAuth 提供方登录。"
+
+#, kde-format
+#~ msgctxt "%1 is a role's name"
+#~ msgid "Reached the server, but you lack the %1 role"
+#~ msgstr "已连接服务器，但你缺少 %1 角色"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
+#~ msgstr "服务器证书不受信任。如果它来自私有 CA，请选择该 CA 的文件。（%1）"
+
+#, kde-format
+#~ msgid "Not an amount: use digits and a decimal point, like 12.34"
+#~ msgstr "不是金额：请使用数字和小数点，例如 12.34"
+
+#, kde-format
+#~ msgctxt "%1 is what was typed"
+#~ msgid "“%1” can't name a reserve: no “:” or “;”"
+#~ msgstr "“%1”不能作为准备金名称：不能含“:”或“;”"
+
+#, kde-format
+#~ msgctxt "%1 is a payee"
+#~ msgid "Edit %1 in place. History keeps the old version."
+#~ msgstr "就地编辑 %1。历史记录会保留旧版本。"
+
+#, kde-format
+#~ msgid "A payment to you can't go onto a card"
+#~ msgstr "付给你的款项不能记到信用卡上"
+
+#, kde-format
+#~ msgctxt "%1 is the new reserve's name"
+#~ msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
+#~ msgstr "kabacus-server 没有创建新准备金 %1：它比本应用旧。请更新 kabacus-server，或选择已有的准备金。"
+
+#, kde-format
+#~ msgid "A card is missing its reserve lines; it will be flagged"
+#~ msgstr "某张信用卡缺少准备金分录行；它将被标记"
+
+#, kde-format
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "在你检查期间，%1 保存了一项更改：%2。你的更改未写入。"
+
+#, kde-format
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "一致：%2 时为 %1，与对账单相同。"
+
+#, kde-format
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "尚不一致：账本为 %1，对账单为 %2（差额 %3）。未写入任何内容。"
+
+#, kde-format
+#~ msgid "Can't save these books. Check the folder's permissions and available space."
+#~ msgstr "无法保存账簿。请检查文件夹权限和可用空间。"
+
+#, kde-format
+#~ msgid "Choose a new file name; these books already exist."
+#~ msgstr "请选择新的文件名；这些账簿已存在。"
+
+#, kde-format
+#~ msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
+#~ msgstr "选择发生的事情。表单会填写分录，保存前即可查看更改。"
+
+#, kde-format
+#~ msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
+#~ msgstr "储备金用于以后支付房产税或汽车维修等费用。资金仍保留在您的银行账户中。"
 
 #, kde-format
 #~ msgctxt "destination: the accounts and their transactions"

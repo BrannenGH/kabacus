@@ -67,7 +67,7 @@ pub fn draft(
     if card && body.direction == SettleDirection::Received {
         return Err(service::invalid(
             "settle",
-            "A payment to you can't go onto a card".into(),
+            "You cannot record a payment to you on a card".into(),
         ));
     }
     let balances = Balances::compute(txs, commodity, None);

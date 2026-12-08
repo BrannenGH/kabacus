@@ -1398,7 +1398,7 @@ function WriteDialog({
                 </label>
                 {newCategory(typedTo) && (
                   <p className="banner warning" role="status">
-                    {t("%1 is a new category. Check the spelling; it will be created.", typedTo.trim())}
+                    {t("%1 is a new category. Make sure that the spelling is correct. Kabacus adds the category when you save.", typedTo.trim())}
                   </p>
                 )}
                 {!phone && amountField}
@@ -1443,7 +1443,7 @@ function WriteDialog({
                 {preview.result.unreserved && (
                   <p className="banner warning">
                     {t(
-                      "A card is missing its reserve lines; it will be flagged",
+                      "A card transaction has no reserve lines. Kabacus will flag it.",
                     )}
                   </p>
                 )}

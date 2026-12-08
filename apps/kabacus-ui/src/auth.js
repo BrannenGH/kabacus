@@ -57,7 +57,7 @@ export async function initializeAuth({ requireOAuth = false } = {}) {
     };
   if (!version.auth.issuer || !version.auth.app_client_id)
     throw new Error(
-      t("The server uses OAuth but has no client id for the app"),
+      t("The server uses OAuth, but it has no client ID for this app"),
     );
   const manager = new UserManager({
     authority: version.auth.issuer,

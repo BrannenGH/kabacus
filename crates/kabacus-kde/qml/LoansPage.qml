@@ -17,7 +17,7 @@ ListDetail {
     property Fetch fetch: Fetch { ledger: page.ledger; view: "loans"; owner: page }
     readonly property string problem: fetch.problem
     emptyTitle: app.needsSignIn ? i18n("Not signed in") : problem !== "" ? i18n("Can't reach kabacus-server") : i18n("No loans")
-    emptyExplanation: problem !== "" ? problem : i18n("A loan or mortgage shows here once it's in the books.")
+    emptyExplanation: problem !== "" ? problem : i18n("A loan or a mortgage shows here when it is in the books.")
     rows: (fetch.value || []).map(row => ({
         key: row.account,
         title: row.name,

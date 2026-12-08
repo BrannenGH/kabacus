@@ -20,7 +20,7 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
         <h2 id="spendable-heading">{t("Available to spend")}</h2>
         <details className="info-button">
           <summary aria-label={t("About Cash on Hand")}><Icon name="Info" /></summary>
-          <p>{t("Free money you can spend right now, after reserves and card reserves.")}</p>
+          <p>{t("This is the free money that you can spend now. It does not include reserves or card reserves.")}</p>
         </details>
       </div>
       <div className="cash-total"><Amount value={cash.cash_on_hand} /></div>
@@ -35,7 +35,7 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
         ].map(([label, value], i) => <div key={label} className={i === 3 ? "total-line" : ""}>
           <dt>{t(label)}{i === 0 && <details className="info-button">
             <summary aria-label={t("About Money on Hand")}><Icon name="Info" /></summary>
-            <p>{t("Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart.")}</p>
+            <p>{t("This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you.")}</p>
           </details>}</dt>
           <dd>{i === 1 || i === 2 ? "− " : ""}<Amount value={value} /></dd>
         </div>)}</dl>
@@ -68,7 +68,7 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
       {funds.length > reservePreviewLimit && <button className="quiet" onClick={onReserves}>
         <span>{t("Reserves")}</span><Icon name="Forward" />
       </button>}
-      {!funds.length && <><p>{t("Nothing is set aside yet")}</p><p className="muted">{t("Reserves hold money for later, like property tax or car repairs. It stays in your bank account.")}</p><button onClick={() => onReserve(null)}>{t("Set aside")}</button></>}
+      {!funds.length && <><p>{t("Nothing is set aside yet")}</p><p className="muted">{t("A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account.")}</p><button onClick={() => onReserve(null)}>{t("Set aside")}</button></>}
     </section>
     <section className="panel overview-credit">
       <h2>{t("Credit")}</h2>

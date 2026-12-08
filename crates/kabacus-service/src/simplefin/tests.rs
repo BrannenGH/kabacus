@@ -184,7 +184,7 @@ async fn payment_error_keeps_claim_for_refresh_and_rejects_unconfirmed_replaceme
     };
     let failure = connect(&state, &dana, &bridge, setup()).await.unwrap_err();
     assert_eq!(failure.code(), "simplefin_payment");
-    assert_eq!(failure.to_string(), "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required");
+    assert_eq!(failure.to_string(), "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account.");
     assert_eq!(connection(&state, &dana).await.unwrap()["connected"], true);
     assert_eq!(
         connect(&state, &dana, &bridge, setup())

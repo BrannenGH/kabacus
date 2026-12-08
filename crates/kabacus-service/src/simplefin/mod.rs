@@ -124,7 +124,7 @@ fn reconnect() -> Error {
 fn payment_required() -> Error {
     problem(
         "simplefin_payment",
-        "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required",
+        "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account.",
     )
 }
 

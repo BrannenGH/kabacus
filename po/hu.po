@@ -263,8 +263,8 @@ msgstr "Bármely két számla"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
-msgstr "A SimpleFIN szerint nincs befizetve az előfizetésed. Ehhez fizetős SimpleFIN-fiók szükséges."
+msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
+msgstr "A SimpleFIN-fiókja nincs kifizetve. A Kabacus csak kifizetett SimpleFIN-fiókból tud banki tranzakciókat lekérni."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -320,8 +320,8 @@ msgstr "Csatlakozás a %1-hoz?"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
-msgstr "A fájl birtokában bárki elolvashatja a csatlakoztatott banki tranzakcióit, amíg meg nem vonja a hozzáférést a SimpleFIN szerveren."
+msgid "Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server."
+msgstr "Tartsa biztonságban ezt a fájlt. Akinél ez a fájl van, olvashatja a csatlakoztatott bankjai tranzakcióit, amíg el nem távolítja a hozzáférést a SimpleFIN-kiszolgálóján."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -504,10 +504,10 @@ msgstr "%1 %2"
 
 #: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "%1 tranzakció úgy mozgatja a kártyát, hogy a tartalékát nem."
-msgstr[1] "%1 tranzakció úgy mozgatja a kártyát, hogy a tartalékát nem."
+msgid "%1 transaction changes the card balance but not the card reserve."
+msgid_plural "%1 transactions change the card balance but not the card reserve."
+msgstr[0] "%1 tranzakció megváltoztatja a kártya egyenlegét, de a kártya tartalékát nem."
+msgstr[1] "%1 tranzakció megváltoztatja a kártya egyenlegét, de a kártya tartalékát nem."
 
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -625,8 +625,8 @@ msgstr "Nincsenek hitelek"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
-msgid "A loan or mortgage shows here once it's in the books."
-msgstr "A hitel vagy jelzálog itt jelenik meg, amint bekerül a könyvekbe."
+msgid "A loan or a mortgage shows here when it is in the books."
+msgstr "Egy hitel vagy jelzáloghitel akkor jelenik meg itt, amikor szerepel a könyvekben."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/translation.rs
 #, kde-format
@@ -816,8 +816,8 @@ msgstr "Fejezze be a bejelentkezést a böngészőben…"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is why the server can't be reached, as one sentence"
-msgid "%1 Showing what was loaded; changes are off until it's back."
-msgstr "%1 A betöltött adatok láthatók; a változtatás ki van kapcsolva, amíg a kapcsolat vissza nem tér."
+msgid "%1 You see the data that Kabacus loaded before. You cannot make changes until the server is available again."
+msgstr "%1 Azokat az adatokat látja, amelyeket a Kabacus korábban betöltött. Nem végezhet módosítást, amíg a kiszolgáló újra elérhető nem lesz."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -862,14 +862,14 @@ msgstr "Valaki előbb mentett"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who, %2 what they changed"
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "%1 mentett egy változtatást, amíg Ön ellenőrzött: %2. Az Öné nem lett kiírva."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "%1 mentett egy módosítást, mielőtt Ön mentette volna a sajátját: %2. A Kabacus nem mentette az Ön módosítását."
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who"
-msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
-msgstr "%1 mentett egy változtatást, amíg Ön ellenőrzött. Az Öné nem lett kiírva."
+msgid "%1 saved a change before you saved yours. Kabacus did not save your change."
+msgstr "%1 mentett egy módosítást, mielőtt Ön mentette volna a sajátját. A Kabacus nem mentette az Ön módosítását."
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -938,8 +938,8 @@ msgstr "Az elkölthető pénzről"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money you can spend right now, after reserves and card reserves."
-msgstr "Szabad pénz, amelyet most elkölthet, a tartalékok és a kártyatartalékok után."
+msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgstr "Ez az a szabad pénz, amelyet most elkölthet. Nem tartalmazza a tartalékokat és a kártyatartalékokat."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
@@ -970,8 +970,8 @@ msgstr "A meglévő pénzről"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
-msgstr "Minden, ami a bankszámláin van, a tartalékokkal és a kártyatartalékokkal együtt, plusz amivel mások tartoznak Önnek. Az elkölthető pénz az, ami a tartalékok, a kártyatartalékok és a követelései elkülönítése után marad."
+msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgstr "Ez a bankszámláin lévő összes pénz, plusz az a pénz, amellyel mások tartoznak Önnek. Tartalmazza a tartalékokat és a kártyatartalékokat. Az elkölthető pénz ez az összeg, mínusz a tartalékok, a kártyatartalékok és az a pénz, amellyel mások tartoznak Önnek."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1137,14 +1137,14 @@ msgstr "Ellenőrzés"
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is a balance, %2 a date"
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "Egyezik: %1 ekkor: %2, ugyanaz, mint a kivonaton."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "Az egyenleg %2 napon %1. Ez ugyanannyi, mint a kivonaton."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "Még nem egyezik: a könyvelés szerint %1, a kivonat szerint %2 (eltérés %3). Semmi sem lett kiírva."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "A könyvek %1 összeget mutatnak, de a kivonat %2 összeget mutat. A különbség %3. A Kabacus semmit sem mentett."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1579,8 +1579,8 @@ msgstr "Mentés…"
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
-msgstr "Ez megsértene egy egyenlegellenőrzést: %1 értéke %2 kellene legyen, de %3 lenne. Ellenőrizze a dátumot és az összeget; soha ne tegye át a dátumot csak azért, hogy átjusson rajta."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct. Do not change the date only to pass the check."
+msgstr "Ez a módosítás miatt egy egyenleg-ellenőrzés sikertelen lesz. %1 egyenlegének %2 összegnek kell lennie, de %3 lesz. Győződjön meg róla, hogy a dátum és az összeg helyes. Ne változtassa meg a dátumot csak azért, hogy az ellenőrzés sikeres legyen."
 
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
@@ -1855,8 +1855,8 @@ msgstr "Sztornó"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
-msgstr "Ez megsértene egy egyenlegellenőrzést: %1 értéke %2 kellene legyen, de %3 lenne. Ellenőrizze a dátumot és az összeget."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct."
+msgstr "Ez a módosítás miatt egy egyenleg-ellenőrzés sikertelen lesz. %1 egyenlegének %2 összegnek kell lennie, de %3 lesz. Győződjön meg róla, hogy a dátum és az összeg helyes."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -1865,8 +1865,8 @@ msgstr "Szerkesztés helyben"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Changes it where it is. History keeps the old version."
-msgstr "Ott módosítja, ahol van. Az előzmények megőrzik a régi változatot."
+msgid "Kabacus changes this transaction and keeps the old version in the history."
+msgstr "A Kabacus módosítja ezt a tranzakciót, és a régi változatot megtartja az előzményekben."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1903,8 +1903,8 @@ msgstr "Kártya"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is a card purchase: its reserve lines are added for you."
-msgstr "Ez kártyás vásárlás: a tartalék sorai automatikusan hozzáadódnak."
+msgid "This is a card purchase. Kabacus adds its reserve lines for you."
+msgstr "Ez egy kártyás vásárlás. A Kabacus hozzáadja a tartaléksorait Ön helyett."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1947,8 +1947,8 @@ msgstr "Honnan"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "That's a card: record a card purchase so its reserve stays covered."
-msgstr "Ez egy kártya: rögzítsen kártyás vásárlást, hogy a tartaléka fedezett maradjon."
+msgid "This account is a card. Record a card purchase so that the card reserve has enough money."
+msgstr "Ez a számla egy kártya. Rögzítsen kártyás vásárlást, hogy a kártya tartalékában elég pénz legyen."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -1959,13 +1959,13 @@ msgstr "Hová"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is a new reserve's name, %2 the account it goes in"
-msgid "%1 isn't a reserve yet. Saving creates it in %2."
-msgstr "%1 még nem tartalék. Mentéskor létrejön itt: %2."
+msgid "%1 is not a reserve. When you save, Kabacus adds it to %2."
+msgstr "%1 nem tartalék. Amikor ment, a Kabacus hozzáadja ehhez: %2."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 is a new category. Check the spelling; it will be created."
-msgstr "A(z) %1 új kategória. Ellenőrizze a helyesírást; létrejön."
+msgid "%1 is a new category. Make sure that the spelling is correct. Kabacus adds the category when you save."
+msgstr "%1 egy új kategória. Győződjön meg róla, hogy a helyesírás helyes. A Kabacus hozzáadja a kategóriát, amikor ment."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -2072,13 +2072,13 @@ msgstr[1] "%1 tartaléksorok nélkül"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
-msgstr "Az összeget a szabad pénzből a kártya tartalékába is átteszi, hogy a kártya fedezett maradjon."
+msgid "Kabacus also moves the amount from free money to the card reserve, so that the card reserve has enough money."
+msgstr "A Kabacus az összeget a szabad pénzből a kártya tartalékába is átteszi, hogy a kártya tartalékában elég pénz legyen."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
-msgstr "Az összeget a tartalékból a kártya tartalékába is átviszi, hogy a kártya fedezett maradjon."
+msgid "Kabacus also moves the amount from the reserve to the card reserve, so that the card reserve has enough money."
+msgstr "A Kabacus az összeget a tartalékból a kártya tartalékába is átteszi, hogy a kártya tartalékában elég pénz legyen."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2087,8 +2087,8 @@ msgstr "Előnézet"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Updates as you type. Nothing is written until you save."
-msgstr "Gépelés közben frissül. Semmi sem kerül kiírásra, amíg nem ment."
+msgid "The preview changes as you type. Kabacus does not change the books until you save."
+msgstr "Az előnézet gépelés közben változik. A Kabacus nem módosítja a könyveket, amíg nem ment."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2097,8 +2097,8 @@ msgstr "Üdvözli a Kabacus"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Your books, on this computer. Every change is saved."
-msgstr "Könyvei ezen a számítógépen. Minden változás mentésre kerül."
+msgid "Keep your books on this computer. Kabacus saves each change."
+msgstr "Tartsa a könyveit ezen a számítógépen. A Kabacus minden módosítást ment."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2117,13 +2117,13 @@ msgstr "Tranzakciók"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
-msgid "The server uses OAuth but didn't say which provider"
-msgstr "A kiszolgáló OAuth-ot használ, de nem mondta meg, melyik szolgáltatót"
+msgid "The server uses OAuth, but it does not tell which provider to use"
+msgstr "A kiszolgáló OAuth-ot használ, de nem mondja meg, melyik szolgáltatót kell használni"
 
 #: crates/kabacus-kde/src/auth.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The server uses OAuth but has no client id for the app"
-msgstr "A kiszolgáló OAuth-ot használ, de nincs ügyfél-azonosítója az alkalmazáshoz"
+msgid "The server uses OAuth, but it has no client ID for this app"
+msgstr "A kiszolgáló OAuth-ot használ, de nincs ügyfélazonosítója ehhez az alkalmazáshoz"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
@@ -2139,20 +2139,20 @@ msgstr "Ez a kiszolgáló nem használ bejelentkezést (a hitelesítés ki van k
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but couldn't clear the secret store: %1"
-msgstr "Kijelentkezve, de a titoktároló nem üríthető: %1"
+msgid "You are signed out, but Kabacus did not clear the secret store: %1"
+msgstr "Ön kijelentkezett, de a Kabacus nem ürítette ki a titoktárolót: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but the provider couldn't revoke the session: %1"
-msgstr "Kijelentkezve, de a szolgáltató nem tudta visszavonni a munkamenetet: %1"
+msgid "You are signed out, but the provider did not end the session: %1"
+msgstr "Ön kijelentkezett, de a szolgáltató nem fejezte be a munkamenetet: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
-msgstr "Bejelentkezve, de a titoktároló nem tudta megőrizni (%1); legközelebb újra meg fogja kérdezni"
+msgid "You are signed in, but the secret store did not keep your sign-in (%1). You must sign in again the next time."
+msgstr "Ön bejelentkezett, de a titoktároló nem őrizte meg a bejelentkezését (%1). Legközelebb újra be kell jelentkeznie."
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2162,8 +2162,8 @@ msgstr "A beállítások nem menthetők: %1"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
-msgid "Can't reach the server to find out how to sign in"
-msgstr "A kiszolgáló nem érhető el a bejelentkezés módjának kiderítéséhez"
+msgid "Kabacus cannot connect to the server to get the sign-in settings"
+msgstr "A Kabacus nem tud csatlakozni a kiszolgálóhoz, hogy lekérje a bejelentkezési beállításokat"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2198,8 +2198,8 @@ msgstr "A bejelentkezés nem sikerült. Próbálja újra."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
-msgid "You can view these books but not change them."
-msgstr "Ezt a könyvelést megtekintheti, de nem módosíthatja."
+msgid "You can see these books, but you cannot change them."
+msgstr "Láthatja ezeket a könyveket, de nem módosíthatja őket."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
@@ -2208,8 +2208,8 @@ msgstr "Ez már nincs a könyvelésben."
 
 #: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The books changed while you were editing. Review again."
-msgstr "A könyvelés megváltozott szerkesztés közben. Ellenőrizze újra."
+msgid "The books changed before you saved. Review your change again."
+msgstr "A könyvek megváltoztak, mielőtt mentett. Ellenőrizze újra a módosítását."
 
 #: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2284,8 +2284,8 @@ msgstr "a titoktároló nem érhető el: %1"
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "the secret store has no wallet or keyring to keep it in (%1)"
-msgstr "a titoktárolóban nincs tárca vagy kulcstartó, amelyben megőrizhetné (%1)"
+msgid "the secret store has no wallet or keyring (%1)"
+msgstr "a titoktárolónak nincs tárcája vagy kulcstartója (%1)"
 
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
@@ -2311,8 +2311,8 @@ msgstr "A kiszolgáló címének https:// előtaggal kell kezdődnie"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
-msgid "Can't reach the server: no answer within 10 seconds"
-msgstr "A kiszolgáló nem érhető el: nincs válasz 10 másodpercen belül"
+msgid "Kabacus cannot connect to the server. The server did not answer in 10 seconds."
+msgstr "A Kabacus nem tud csatlakozni a kiszolgálóhoz. A kiszolgáló nem válaszolt 10 másodpercen belül."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2325,26 +2325,26 @@ msgstr[1] "Kapcsolódva a kabacus-server %2 kiszolgálóhoz: %1 számla"
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version, %2 the sign-in provider's address"
-msgid "Reached kabacus-server %1. It needs you to sign in with %2."
-msgstr "A kabacus-server %1 elérhető. Be kell jelentkeznie ezzel: %2."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with %2."
+msgstr "A Kabacus csatlakozik a(z) %1 kabacus-serverhez. Be kell jelentkeznie ezzel: %2."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version"
-msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
-msgstr "A kabacus-server %1 elérhető. Be kell jelentkeznie az OAuth-szolgáltatójánál."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with its OAuth provider."
+msgstr "A Kabacus csatlakozik a(z) %1 kabacus-serverhez. Be kell jelentkeznie annak OAuth-szolgáltatójával."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is a role's name"
-msgid "Reached the server, but you lack the %1 role"
-msgstr "A kiszolgáló elérhető, de hiányzik a(z) %1 szerepkör"
+msgid "Kabacus is connected to the server, but you do not have the %1 role"
+msgstr "A Kabacus csatlakozik a kiszolgálóhoz, de Önnek nincs %1 szerepköre"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
-msgstr "A kiszolgáló tanúsítványa nem megbízható. Ha saját hitelesítésszolgáltatótól származik, válassza ki annak fájlját. (%1)"
+msgid "Kabacus does not trust the certificate of the server (%1). If the certificate is from a private CA, choose the file of that CA."
+msgstr "A Kabacus nem bízik a kiszolgáló tanúsítványában (%1). Ha a tanúsítvány privát CA-tól van, válassza ki annak a CA-nak a fájlját."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2512,8 +2512,8 @@ msgstr "Adjon meg egy összeget"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Not an amount: use digits and a decimal point, like 12.34"
-msgstr "Nem összeg: használjon számjegyeket és tizedespontot, például 12.34"
+msgid "This is not an amount. Use digits and a decimal point, for example 12.34"
+msgstr "Ez nem összeg. Használjon számjegyeket és tizedespontot, például 12.34"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2541,8 +2541,8 @@ msgstr "Nevezze el az új tartalékot"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
-msgid "“%1” can't name a reserve: no “:” or “;”"
-msgstr "„%1” nem lehet tartalék neve: nem lehet benne „:” vagy „;”"
+msgid "“%1” cannot be a reserve name. Do not use “:” or “;” in a reserve name."
+msgstr "„%1” nem lehet tartalék neve. Ne használjon „:” vagy „;” karaktert a tartalék nevében."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2612,8 +2612,8 @@ msgstr "%2 fizetett Önnek %1 összeget ide: %3."
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee"
-msgid "Edit %1 in place. History keeps the old version."
-msgstr "%1 szerkesztése helyben. Az előzmények megőrzik a régi változatot."
+msgid "Change %1. Kabacus keeps the old version in the history."
+msgstr "%1 módosítása. A Kabacus a régi változatot megtartja az előzményekben."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2663,8 +2663,8 @@ msgstr "%1 kártyának nincs tartalékszámlája"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
-msgid "A payment to you can't go onto a card"
-msgstr "Az Önnek szóló fizetés nem mehet kártyára"
+msgid "You cannot record a payment to you on a card"
+msgstr "Nem rögzíthet Önnek szóló befizetést kártyán"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2680,8 +2680,8 @@ msgstr "Elszámolva vele: %1"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is the new reserve's name"
-msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
-msgstr "A kabacus-server nem hozta létre az új %1 tartalékot: régebbi, mint ez az alkalmazás. Frissítse a kabacus-servert, vagy válasszon meglévő tartalékot."
+msgid "kabacus-server did not make the new reserve %1, because it is older than this app. Update kabacus-server, or choose a reserve that exists."
+msgstr "A kabacus-server nem hozta létre az új %1 tartalékot, mert régebbi, mint ez az alkalmazás. Frissítse a kabacus-servert, vagy válasszon egy meglévő tartalékot."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2717,8 +2717,8 @@ msgstr "%1 továbbra is fedezve van a tartalékával"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "A card is missing its reserve lines; it will be flagged"
-msgstr "Egy kártyáról hiányoznak a tartaléksorai; meg lesz jelölve"
+msgid "A card transaction has no reserve lines. Kabacus will flag it."
+msgstr "Egy kártyás tranzakciónak nincsenek tartaléksorai. A Kabacus meg fogja jelölni."
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2752,18 +2752,18 @@ msgstr "Vissza a könyveimhez"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "%1 mentett egy változtatást, amíg Ön ellenőrzött: %2. Az Öné nem lett kiírva."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "%1 mentett egy módosítást, mielőtt Ön mentette volna a sajátját: %2. A Kabacus nem mentette az Ön módosítását."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "Egyezik: %1 ekkor: %2, ugyanaz, mint a kivonaton."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "Az egyenleg %2 napon %1. Ez ugyanannyi, mint a kivonaton."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "Még nem egyezik: a könyvelés szerint %1, a kivonat szerint %2 (eltérés %3). Semmi sem lett kiírva."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "A könyvek %1 összeget mutatnak, de a kivonat %2 összeget mutat. A különbség %3. A Kabacus semmit sem mentett."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2957,18 +2957,18 @@ msgstr "Böngészőtárhely"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Can't save these books. Check the folder's permissions and available space."
-msgstr "A könyvek nem menthetők. Ellenőrizze a mappa jogosultságait és a szabad helyet."
+msgid "Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."
+msgstr "A Kabacus nem tudja menteni ezeket a könyveket. Győződjön meg róla, hogy tud írni a mappába, és hogy a lemezen van szabad hely."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose a new file name; these books already exist."
-msgstr "Válasszon új fájlnevet; ezek a könyvek már léteznek."
+msgid "These books already exist. Choose a different file name."
+msgstr "Ezek a könyvek már léteznek. Válasszon másik fájlnevet."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
-msgstr "Válassza ki, mi történt. Az űrlap kitölti a könyvelési sorokat; mentés előtt láthatja a változásokat."
+msgid "Choose what happened. The form fills in the lines. You see the changes before you save."
+msgstr "Válassza ki, mi történt. Az űrlap kitölti a sorokat. A módosításokat mentés előtt látja."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3002,8 +3002,8 @@ msgstr "Félretéve"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
-msgstr "A tartalékok későbbre, például ingatlanadóra vagy autójavításra tesznek félre pénzt. Az összeg a bankszámláján marad."
+msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgstr "Egy tartalék egy jövőbeli költségre tart pénzt, például ingatlanadóra vagy autójavításra. A pénz a bankszámláján marad."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3024,6 +3024,223 @@ msgstr "Egyezés a %1 tranzakcióval"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Ma fennmaradó kérések: %1"
+
+#, kde-format
+#~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
+#~ msgstr "A SimpleFIN szerint nincs befizetve az előfizetésed. Ehhez fizetős SimpleFIN-fiók szükséges."
+
+#, kde-format
+#~ msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
+#~ msgstr "A fájl birtokában bárki elolvashatja a csatlakoztatott banki tranzakcióit, amíg meg nem vonja a hozzáférést a SimpleFIN szerveren."
+
+#, kde-format
+#~ msgid "%1 transaction moves the card without moving its reserve."
+#~ msgid_plural "%1 transactions move the card without moving its reserve."
+#~ msgstr[0] "%1 tranzakció úgy mozgatja a kártyát, hogy a tartalékát nem."
+#~ msgstr[1] "%1 tranzakció úgy mozgatja a kártyát, hogy a tartalékát nem."
+
+#, kde-format
+#~ msgid "A loan or mortgage shows here once it's in the books."
+#~ msgstr "A hitel vagy jelzálog itt jelenik meg, amint bekerül a könyvekbe."
+
+#, kde-format
+#~ msgctxt "%1 is why the server can't be reached, as one sentence"
+#~ msgid "%1 Showing what was loaded; changes are off until it's back."
+#~ msgstr "%1 A betöltött adatok láthatók; a változtatás ki van kapcsolva, amíg a kapcsolat vissza nem tér."
+
+#, kde-format
+#~ msgctxt "%1 is who, %2 what they changed"
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "%1 mentett egy változtatást, amíg Ön ellenőrzött: %2. Az Öné nem lett kiírva."
+
+#, kde-format
+#~ msgctxt "%1 is who"
+#~ msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
+#~ msgstr "%1 mentett egy változtatást, amíg Ön ellenőrzött. Az Öné nem lett kiírva."
+
+#, kde-format
+#~ msgid "Free money you can spend right now, after reserves and card reserves."
+#~ msgstr "Szabad pénz, amelyet most elkölthet, a tartalékok és a kártyatartalékok után."
+
+#, kde-format
+#~ msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
+#~ msgstr "Minden, ami a bankszámláin van, a tartalékokkal és a kártyatartalékokkal együtt, plusz amivel mások tartoznak Önnek. Az elkölthető pénz az, ami a tartalékok, a kártyatartalékok és a követelései elkülönítése után marad."
+
+#, kde-format
+#~ msgctxt "%1 is a balance, %2 a date"
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "Egyezik: %1 ekkor: %2, ugyanaz, mint a kivonaton."
+
+#, kde-format
+#~ msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "Még nem egyezik: a könyvelés szerint %1, a kivonat szerint %2 (eltérés %3). Semmi sem lett kiírva."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
+#~ msgstr "Ez megsértene egy egyenlegellenőrzést: %1 értéke %2 kellene legyen, de %3 lenne. Ellenőrizze a dátumot és az összeget; soha ne tegye át a dátumot csak azért, hogy átjusson rajta."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
+#~ msgstr "Ez megsértene egy egyenlegellenőrzést: %1 értéke %2 kellene legyen, de %3 lenne. Ellenőrizze a dátumot és az összeget."
+
+#, kde-format
+#~ msgid "Changes it where it is. History keeps the old version."
+#~ msgstr "Ott módosítja, ahol van. Az előzmények megőrzik a régi változatot."
+
+#, kde-format
+#~ msgid "This is a card purchase: its reserve lines are added for you."
+#~ msgstr "Ez kártyás vásárlás: a tartalék sorai automatikusan hozzáadódnak."
+
+#, kde-format
+#~ msgid "That's a card: record a card purchase so its reserve stays covered."
+#~ msgstr "Ez egy kártya: rögzítsen kártyás vásárlást, hogy a tartaléka fedezett maradjon."
+
+#, kde-format
+#~ msgctxt "%1 is a new reserve's name, %2 the account it goes in"
+#~ msgid "%1 isn't a reserve yet. Saving creates it in %2."
+#~ msgstr "%1 még nem tartalék. Mentéskor létrejön itt: %2."
+
+#, kde-format
+#~ msgid "%1 is a new category. Check the spelling; it will be created."
+#~ msgstr "A(z) %1 új kategória. Ellenőrizze a helyesírást; létrejön."
+
+#, kde-format
+#~ msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
+#~ msgstr "Az összeget a szabad pénzből a kártya tartalékába is átteszi, hogy a kártya fedezett maradjon."
+
+#, kde-format
+#~ msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
+#~ msgstr "Az összeget a tartalékból a kártya tartalékába is átviszi, hogy a kártya fedezett maradjon."
+
+#, kde-format
+#~ msgid "Updates as you type. Nothing is written until you save."
+#~ msgstr "Gépelés közben frissül. Semmi sem kerül kiírásra, amíg nem ment."
+
+#, kde-format
+#~ msgid "Your books, on this computer. Every change is saved."
+#~ msgstr "Könyvei ezen a számítógépen. Minden változás mentésre kerül."
+
+#, kde-format
+#~ msgid "The server uses OAuth but didn't say which provider"
+#~ msgstr "A kiszolgáló OAuth-ot használ, de nem mondta meg, melyik szolgáltatót"
+
+#, kde-format
+#~ msgid "The server uses OAuth but has no client id for the app"
+#~ msgstr "A kiszolgáló OAuth-ot használ, de nincs ügyfél-azonosítója az alkalmazáshoz"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but couldn't clear the secret store: %1"
+#~ msgstr "Kijelentkezve, de a titoktároló nem üríthető: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but the provider couldn't revoke the session: %1"
+#~ msgstr "Kijelentkezve, de a szolgáltató nem tudta visszavonni a munkamenetet: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
+#~ msgstr "Bejelentkezve, de a titoktároló nem tudta megőrizni (%1); legközelebb újra meg fogja kérdezni"
+
+#, kde-format
+#~ msgid "Can't reach the server to find out how to sign in"
+#~ msgstr "A kiszolgáló nem érhető el a bejelentkezés módjának kiderítéséhez"
+
+#, kde-format
+#~ msgid "You can view these books but not change them."
+#~ msgstr "Ezt a könyvelést megtekintheti, de nem módosíthatja."
+
+#, kde-format
+#~ msgid "The books changed while you were editing. Review again."
+#~ msgstr "A könyvelés megváltozott szerkesztés közben. Ellenőrizze újra."
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "the secret store has no wallet or keyring to keep it in (%1)"
+#~ msgstr "a titoktárolóban nincs tárca vagy kulcstartó, amelyben megőrizhetné (%1)"
+
+#, kde-format
+#~ msgid "Can't reach the server: no answer within 10 seconds"
+#~ msgstr "A kiszolgáló nem érhető el: nincs válasz 10 másodpercen belül"
+
+#, kde-format
+#~ msgctxt "%1 is the server's version, %2 the sign-in provider's address"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with %2."
+#~ msgstr "A kabacus-server %1 elérhető. Be kell jelentkeznie ezzel: %2."
+
+#, kde-format
+#~ msgctxt "%1 is the server's version"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
+#~ msgstr "A kabacus-server %1 elérhető. Be kell jelentkeznie az OAuth-szolgáltatójánál."
+
+#, kde-format
+#~ msgctxt "%1 is a role's name"
+#~ msgid "Reached the server, but you lack the %1 role"
+#~ msgstr "A kiszolgáló elérhető, de hiányzik a(z) %1 szerepkör"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
+#~ msgstr "A kiszolgáló tanúsítványa nem megbízható. Ha saját hitelesítésszolgáltatótól származik, válassza ki annak fájlját. (%1)"
+
+#, kde-format
+#~ msgid "Not an amount: use digits and a decimal point, like 12.34"
+#~ msgstr "Nem összeg: használjon számjegyeket és tizedespontot, például 12.34"
+
+#, kde-format
+#~ msgctxt "%1 is what was typed"
+#~ msgid "“%1” can't name a reserve: no “:” or “;”"
+#~ msgstr "„%1” nem lehet tartalék neve: nem lehet benne „:” vagy „;”"
+
+#, kde-format
+#~ msgctxt "%1 is a payee"
+#~ msgid "Edit %1 in place. History keeps the old version."
+#~ msgstr "%1 szerkesztése helyben. Az előzmények megőrzik a régi változatot."
+
+#, kde-format
+#~ msgid "A payment to you can't go onto a card"
+#~ msgstr "Az Önnek szóló fizetés nem mehet kártyára"
+
+#, kde-format
+#~ msgctxt "%1 is the new reserve's name"
+#~ msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
+#~ msgstr "A kabacus-server nem hozta létre az új %1 tartalékot: régebbi, mint ez az alkalmazás. Frissítse a kabacus-servert, vagy válasszon meglévő tartalékot."
+
+#, kde-format
+#~ msgid "A card is missing its reserve lines; it will be flagged"
+#~ msgstr "Egy kártyáról hiányoznak a tartaléksorai; meg lesz jelölve"
+
+#, kde-format
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "%1 mentett egy változtatást, amíg Ön ellenőrzött: %2. Az Öné nem lett kiírva."
+
+#, kde-format
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "Egyezik: %1 ekkor: %2, ugyanaz, mint a kivonaton."
+
+#, kde-format
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "Még nem egyezik: a könyvelés szerint %1, a kivonat szerint %2 (eltérés %3). Semmi sem lett kiírva."
+
+#, kde-format
+#~ msgid "Can't save these books. Check the folder's permissions and available space."
+#~ msgstr "A könyvek nem menthetők. Ellenőrizze a mappa jogosultságait és a szabad helyet."
+
+#, kde-format
+#~ msgid "Choose a new file name; these books already exist."
+#~ msgstr "Válasszon új fájlnevet; ezek a könyvek már léteznek."
+
+#, kde-format
+#~ msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
+#~ msgstr "Válassza ki, mi történt. Az űrlap kitölti a könyvelési sorokat; mentés előtt láthatja a változásokat."
+
+#, kde-format
+#~ msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
+#~ msgstr "A tartalékok későbbre, például ingatlanadóra vagy autójavításra tesznek félre pénzt. Az összeg a bankszámláján marad."
 
 #, kde-format
 #~ msgctxt "destination: the accounts and their transactions"

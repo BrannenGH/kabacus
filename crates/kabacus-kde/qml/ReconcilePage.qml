@@ -93,9 +93,9 @@ Kirigami.ScrollablePage {
             visible: page.result !== null
             type: page.result && page.result.matched ? Kirigami.MessageType.Positive : Kirigami.MessageType.Warning
             text: page.result === null ? ""
-                : page.result.matched ? i18nc("%1 is a balance, %2 a date", "Matched: %1 on %2, the same as the statement.", page.result.ledger.text, page.result.date)
+                : page.result.matched ? i18nc("%1 is a balance, %2 a date", "The balance on %2 is %1. This is the same as the statement.", page.result.ledger.text, page.result.date)
                 : i18nc("%1 is the books' balance, %2 the statement's, %3 the difference",
-                    "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written.",
+                    "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything.",
                     page.result.ledger.text, page.result.statement.text, page.result.difference.text)
             actions: page.result && page.result.matched && page.app.canWrite ? [reconcileAction] : []
             Kirigami.Action {

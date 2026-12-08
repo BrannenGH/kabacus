@@ -263,8 +263,8 @@ msgstr "임의의 두 계좌"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
-msgstr "죄송합니다. SimpleFIN에서 계정 요금이 결제되지 않았다고 알려 왔습니다. 유료 SimpleFIN 계정이 필요합니다."
+msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
+msgstr "SimpleFIN 계정 요금이 지불되지 않았습니다. Kabacus는 요금이 지불된 SimpleFIN 계정에서만 은행 거래를 가져올 수 있습니다."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -320,8 +320,8 @@ msgstr "%1에 연결하시겠습니까?"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
-msgstr "이 파일을 가진 사람은 SimpleFIN 서버에서 액세스를 취소할 때까지 연결된 은행 거래를 읽을 수 있습니다."
+msgid "Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server."
+msgstr "이 파일을 안전하게 보관하십시오. 이 파일을 가진 사람은 SimpleFIN 서버에서 접근을 제거할 때까지 연결된 은행의 거래를 읽을 수 있습니다."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -504,9 +504,9 @@ msgstr "%1 %2"
 
 #: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "거래 %1건이 준비금은 그대로 둔 채 카드만 움직입니다."
+msgid "%1 transaction changes the card balance but not the card reserve."
+msgid_plural "%1 transactions change the card balance but not the card reserve."
+msgstr[0] "거래 %1건이 카드 잔액은 바꾸지만 카드 준비금은 바꾸지 않습니다."
 
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -624,8 +624,8 @@ msgstr "대출 없음"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
-msgid "A loan or mortgage shows here once it's in the books."
-msgstr "대출이나 주택 담보 대출은 장부에 기록되면 여기에 표시됩니다."
+msgid "A loan or a mortgage shows here when it is in the books."
+msgstr "대출이나 주택 담보 대출은 장부에 있으면 여기에 표시됩니다."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/translation.rs
 #, kde-format
@@ -815,8 +815,8 @@ msgstr "브라우저에서 로그인을 마치세요…"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is why the server can't be reached, as one sentence"
-msgid "%1 Showing what was loaded; changes are off until it's back."
-msgstr "%1 불러온 내용을 보여 줍니다. 연결이 돌아올 때까지 변경할 수 없습니다."
+msgid "%1 You see the data that Kabacus loaded before. You cannot make changes until the server is available again."
+msgstr "%1 Kabacus가 전에 불러온 데이터를 보고 있습니다. 서버를 다시 사용할 수 있을 때까지 변경할 수 없습니다."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -861,14 +861,14 @@ msgstr "다른 사람이 먼저 저장했습니다"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who, %2 what they changed"
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "검토하는 동안 %1이(가) 변경을 저장했습니다: %2. 내 변경은 기록되지 않았습니다."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "내 변경을 저장하기 전에 %1 님이 변경을 저장했습니다: %2. Kabacus는 내 변경을 저장하지 않았습니다."
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who"
-msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
-msgstr "검토하는 동안 %1이(가) 변경을 저장했습니다. 내 변경은 기록되지 않았습니다."
+msgid "%1 saved a change before you saved yours. Kabacus did not save your change."
+msgstr "내 변경을 저장하기 전에 %1 님이 변경을 저장했습니다. Kabacus는 내 변경을 저장하지 않았습니다."
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -937,8 +937,8 @@ msgstr "쓸 수 있는 돈 정보"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money you can spend right now, after reserves and card reserves."
-msgstr "준비금과 카드 준비금을 뺀, 지금 바로 쓸 수 있는 자유 자금입니다."
+msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgstr "지금 쓸 수 있는 자유 자금입니다. 준비금과 카드 준비금은 포함하지 않습니다."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
@@ -969,8 +969,8 @@ msgstr "보유한 돈 정보"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
-msgstr "준비금과 카드 준비금을 포함한 은행 계좌의 모든 돈에 다른 사람이 갚을 돈을 더한 금액입니다. 쓸 수 있는 돈은 준비금, 카드 준비금, 받을 돈을 따로 떼어 놓은 나머지입니다."
+msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgstr "은행 계좌에 있는 모든 돈에 다른 사람이 나에게 갚을 돈을 더한 금액입니다. 준비금과 카드 준비금을 포함합니다. 쓸 수 있는 돈은 이 합계에서 준비금, 카드 준비금, 다른 사람이 나에게 갚을 돈을 뺀 금액입니다."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1136,14 +1136,14 @@ msgstr "확인"
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is a balance, %2 a date"
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "일치: %2 기준 %1, 명세서와 같습니다."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "%2의 잔액은 %1입니다. 명세서와 같습니다."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "아직 일치하지 않음: 장부는 %1, 명세서는 %2(차이 %3). 아무것도 기록되지 않았습니다."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "장부는 %1이지만 명세서는 %2입니다. 차이는 %3입니다. Kabacus는 아무것도 저장하지 않았습니다."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1578,8 +1578,8 @@ msgstr "저장하는 중…"
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
-msgstr "잔액 확인을 깨뜨립니다: %1은(는) %2여야 하지만 %3이(가) 됩니다. 날짜와 금액을 확인하세요. 확인을 통과하려고 날짜를 옮기지 마세요."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct. Do not change the date only to pass the check."
+msgstr "이 변경으로 잔액 확인이 실패합니다. %1의 잔액은 %2여야 하지만 %3이 됩니다. 날짜와 금액이 맞는지 확인하십시오. 확인을 통과하려고 날짜만 바꾸지 마십시오."
 
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
@@ -1854,8 +1854,8 @@ msgstr "무효화"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
-msgstr "잔액 확인을 깨뜨립니다: %1은(는) %2여야 하지만 %3이(가) 됩니다. 날짜와 금액을 확인하세요."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct."
+msgstr "이 변경으로 잔액 확인이 실패합니다. %1의 잔액은 %2여야 하지만 %3이 됩니다. 날짜와 금액이 맞는지 확인하십시오."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -1864,8 +1864,8 @@ msgstr "제자리에서 편집"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Changes it where it is. History keeps the old version."
-msgstr "있는 자리에서 바꿉니다. 이전 버전은 기록에 남습니다."
+msgid "Kabacus changes this transaction and keeps the old version in the history."
+msgstr "Kabacus는 이 거래를 변경하고 이전 버전을 기록에 남깁니다."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1902,8 +1902,8 @@ msgstr "카드"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is a card purchase: its reserve lines are added for you."
-msgstr "카드 구매입니다. 예비금 줄이 자동으로 추가됩니다."
+msgid "This is a card purchase. Kabacus adds its reserve lines for you."
+msgstr "카드 결제입니다. Kabacus가 준비금 줄을 대신 추가합니다."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1946,8 +1946,8 @@ msgstr "출금"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "That's a card: record a card purchase so its reserve stays covered."
-msgstr "카드입니다: 준비금이 충당되도록 카드 결제로 기록하세요."
+msgid "This account is a card. Record a card purchase so that the card reserve has enough money."
+msgstr "이 계정은 카드입니다. 카드 준비금에 돈이 충분하도록 카드 결제로 기록하십시오."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -1958,13 +1958,13 @@ msgstr "입금"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is a new reserve's name, %2 the account it goes in"
-msgid "%1 isn't a reserve yet. Saving creates it in %2."
-msgstr "%1은(는) 아직 준비금이 아닙니다. 저장하면 %2에 만들어집니다."
+msgid "%1 is not a reserve. When you save, Kabacus adds it to %2."
+msgstr "%1은(는) 준비금이 아닙니다. 저장하면 Kabacus가 %2에 추가합니다."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 is a new category. Check the spelling; it will be created."
-msgstr "%1은(는) 새 카테고리입니다. 철자를 확인하세요. 저장하면 만들어집니다."
+msgid "%1 is a new category. Make sure that the spelling is correct. Kabacus adds the category when you save."
+msgstr "%1은(는) 새 분류입니다. 철자가 맞는지 확인하십시오. 저장하면 Kabacus가 분류를 추가합니다."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -2070,13 +2070,13 @@ msgstr[0] "준비금 줄이 없는 거래 %1건"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
-msgstr "카드가 충당되도록 금액을 자유 자금에서 카드 준비금으로도 옮깁니다."
+msgid "Kabacus also moves the amount from free money to the card reserve, so that the card reserve has enough money."
+msgstr "카드 준비금에 돈이 충분하도록 Kabacus는 금액을 자유 자금에서 카드 준비금으로도 옮깁니다."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
-msgstr "카드가 계속 보장되도록 금액을 준비금에서 카드 준비금으로도 옮깁니다."
+msgid "Kabacus also moves the amount from the reserve to the card reserve, so that the card reserve has enough money."
+msgstr "카드 준비금에 돈이 충분하도록 Kabacus는 금액을 준비금에서 카드 준비금으로도 옮깁니다."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2085,8 +2085,8 @@ msgstr "미리 보기"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Updates as you type. Nothing is written until you save."
-msgstr "입력하는 동안 갱신됩니다. 저장하기 전에는 아무것도 기록되지 않습니다."
+msgid "The preview changes as you type. Kabacus does not change the books until you save."
+msgstr "미리 보기는 입력할 때마다 바뀝니다. 저장할 때까지 Kabacus는 장부를 바꾸지 않습니다."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2095,8 +2095,8 @@ msgstr "Kabacus에 오신 것을 환영합니다"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Your books, on this computer. Every change is saved."
-msgstr "이 컴퓨터에 있는 장부입니다. 모든 변경 사항이 저장됩니다."
+msgid "Keep your books on this computer. Kabacus saves each change."
+msgstr "장부를 이 컴퓨터에 보관하십시오. Kabacus는 모든 변경을 저장합니다."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2115,13 +2115,13 @@ msgstr "거래"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
-msgid "The server uses OAuth but didn't say which provider"
-msgstr "서버가 OAuth를 쓰지만 어떤 제공자인지 알려 주지 않았습니다"
+msgid "The server uses OAuth, but it does not tell which provider to use"
+msgstr "서버가 OAuth를 사용하지만 어떤 제공자를 사용할지 알려 주지 않습니다"
 
 #: crates/kabacus-kde/src/auth.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The server uses OAuth but has no client id for the app"
-msgstr "서버가 OAuth를 쓰지만 앱용 클라이언트 ID가 없습니다"
+msgid "The server uses OAuth, but it has no client ID for this app"
+msgstr "서버가 OAuth를 사용하지만 이 앱의 클라이언트 ID가 없습니다"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
@@ -2137,20 +2137,20 @@ msgstr "이 서버는 로그인을 쓰지 않습니다(인증 꺼짐)"
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but couldn't clear the secret store: %1"
-msgstr "로그아웃했지만 비밀 저장소를 비울 수 없음: %1"
+msgid "You are signed out, but Kabacus did not clear the secret store: %1"
+msgstr "로그아웃했지만 Kabacus가 비밀 저장소를 비우지 않았습니다: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but the provider couldn't revoke the session: %1"
-msgstr "로그아웃했지만 제공자가 세션을 취소하지 못함: %1"
+msgid "You are signed out, but the provider did not end the session: %1"
+msgstr "로그아웃했지만 제공자가 세션을 끝내지 않았습니다: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
-msgstr "로그인했지만 비밀 저장소에 보관하지 못했습니다(%1). 다음에 다시 묻습니다"
+msgid "You are signed in, but the secret store did not keep your sign-in (%1). You must sign in again the next time."
+msgstr "로그인했지만 비밀 저장소가 로그인을 보관하지 않았습니다(%1). 다음에 다시 로그인해야 합니다."
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2160,8 +2160,8 @@ msgstr "설정을 저장할 수 없음: %1"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
-msgid "Can't reach the server to find out how to sign in"
-msgstr "로그인 방법을 알아보려고 서버에 연결할 수 없음"
+msgid "Kabacus cannot connect to the server to get the sign-in settings"
+msgstr "Kabacus가 로그인 설정을 가져오려고 서버에 연결할 수 없습니다"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2196,8 +2196,8 @@ msgstr "로그인하지 못했습니다. 다시 시도하세요."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
-msgid "You can view these books but not change them."
-msgstr "이 장부를 볼 수는 있지만 바꿀 수는 없습니다."
+msgid "You can see these books, but you cannot change them."
+msgstr "이 장부를 볼 수 있지만 변경할 수는 없습니다."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
@@ -2206,8 +2206,8 @@ msgstr "더 이상 장부에 없습니다."
 
 #: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The books changed while you were editing. Review again."
-msgstr "편집하는 동안 장부가 바뀌었습니다. 다시 검토하세요."
+msgid "The books changed before you saved. Review your change again."
+msgstr "저장하기 전에 장부가 바뀌었습니다. 변경을 다시 검토하십시오."
 
 #: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2282,8 +2282,8 @@ msgstr "비밀 저장소에 연결할 수 없음: %1"
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "the secret store has no wallet or keyring to keep it in (%1)"
-msgstr "비밀 저장소에 보관할 지갑이나 키링이 없습니다(%1)"
+msgid "the secret store has no wallet or keyring (%1)"
+msgstr "비밀 저장소에 지갑이나 키링이 없습니다(%1)"
 
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
@@ -2309,8 +2309,8 @@ msgstr "서버 주소는 https://로 시작해야 합니다"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
-msgid "Can't reach the server: no answer within 10 seconds"
-msgstr "서버에 연결할 수 없음: 10초 안에 응답 없음"
+msgid "Kabacus cannot connect to the server. The server did not answer in 10 seconds."
+msgstr "Kabacus가 서버에 연결할 수 없습니다. 서버가 10초 안에 응답하지 않았습니다."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2322,26 +2322,26 @@ msgstr[0] "kabacus-server %2에 연결함: 계좌 %1개"
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version, %2 the sign-in provider's address"
-msgid "Reached kabacus-server %1. It needs you to sign in with %2."
-msgstr "kabacus-server %1에 연결함. %2(으)로 로그인해야 합니다."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with %2."
+msgstr "Kabacus가 kabacus-server %1에 연결되었습니다. %2(으)로 로그인해야 합니다."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version"
-msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
-msgstr "kabacus-server %1에 연결함. 해당 OAuth 제공자로 로그인해야 합니다."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with its OAuth provider."
+msgstr "Kabacus가 kabacus-server %1에 연결되었습니다. 서버의 OAuth 제공자로 로그인해야 합니다."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is a role's name"
-msgid "Reached the server, but you lack the %1 role"
-msgstr "서버에 연결했지만 %1 역할이 없습니다"
+msgid "Kabacus is connected to the server, but you do not have the %1 role"
+msgstr "Kabacus가 서버에 연결되었지만 %1 역할이 없습니다"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
-msgstr "서버 인증서를 신뢰할 수 없습니다. 사설 CA가 발급했다면 그 CA 파일을 선택하세요. (%1)"
+msgid "Kabacus does not trust the certificate of the server (%1). If the certificate is from a private CA, choose the file of that CA."
+msgstr "Kabacus는 서버 인증서를 신뢰하지 않습니다(%1). 인증서가 사설 CA에서 왔다면 그 CA의 파일을 선택하십시오."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2509,8 +2509,8 @@ msgstr "금액을 입력하세요"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Not an amount: use digits and a decimal point, like 12.34"
-msgstr "금액이 아닙니다: 12.34처럼 숫자와 소수점을 쓰세요"
+msgid "This is not an amount. Use digits and a decimal point, for example 12.34"
+msgstr "금액이 아닙니다. 숫자와 소수점을 사용하십시오. 예: 12.34"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2537,8 +2537,8 @@ msgstr "새 준비금 이름"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
-msgid "“%1” can't name a reserve: no “:” or “;”"
-msgstr "“%1”은(는) 준비금 이름이 될 수 없음: “:”나 “;” 사용 불가"
+msgid "“%1” cannot be a reserve name. Do not use “:” or “;” in a reserve name."
+msgstr "“%1”은(는) 준비금 이름이 될 수 없습니다. 준비금 이름에 “:”나 “;”를 쓰지 마십시오."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2608,8 +2608,8 @@ msgstr "%2이(가) %3로 %1을(를) 지불했습니다."
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee"
-msgid "Edit %1 in place. History keeps the old version."
-msgstr "%1을(를) 제자리에서 편집합니다. 이전 버전은 기록에 남습니다."
+msgid "Change %1. Kabacus keeps the old version in the history."
+msgstr "%1 변경. Kabacus는 이전 버전을 기록에 남깁니다."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2658,8 +2658,8 @@ msgstr "%1에는 준비금 계좌가 없습니다"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
-msgid "A payment to you can't go onto a card"
-msgstr "나에게 온 지불은 카드로 들어갈 수 없습니다"
+msgid "You cannot record a payment to you on a card"
+msgstr "나에게 들어온 지불은 카드에 기록할 수 없습니다"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2675,8 +2675,8 @@ msgstr "%1과(와) 정산함"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is the new reserve's name"
-msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
-msgstr "kabacus-server가 새 준비금 %1을(를) 만들지 않았습니다: 이 앱보다 오래된 버전입니다. kabacus-server를 업데이트하거나 기존 준비금을 선택하십시오."
+msgid "kabacus-server did not make the new reserve %1, because it is older than this app. Update kabacus-server, or choose a reserve that exists."
+msgstr "kabacus-server가 새 준비금 %1을(를) 만들지 않았습니다. 이 앱보다 오래된 버전이기 때문입니다. kabacus-server를 업데이트하거나 있는 준비금을 선택하십시오."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2712,8 +2712,8 @@ msgstr "%1은(는) 준비금으로 충당됨"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "A card is missing its reserve lines; it will be flagged"
-msgstr "어떤 카드에 준비금 줄이 없습니다. 표시됩니다"
+msgid "A card transaction has no reserve lines. Kabacus will flag it."
+msgstr "카드 거래에 준비금 줄이 없습니다. Kabacus가 표시합니다."
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2747,18 +2747,18 @@ msgstr "내 장부로 돌아가기"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "검토하는 동안 %1이(가) 변경을 저장했습니다: %2. 내 변경은 기록되지 않았습니다."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "내 변경을 저장하기 전에 %1 님이 변경을 저장했습니다: %2. Kabacus는 내 변경을 저장하지 않았습니다."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "일치: %2 기준 %1, 명세서와 같습니다."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "%2의 잔액은 %1입니다. 명세서와 같습니다."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "아직 일치하지 않음: 장부는 %1, 명세서는 %2(차이 %3). 아무것도 기록되지 않았습니다."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "장부는 %1이지만 명세서는 %2입니다. 차이는 %3입니다. Kabacus는 아무것도 저장하지 않았습니다."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2952,18 +2952,18 @@ msgstr "브라우저 저장소"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Can't save these books. Check the folder's permissions and available space."
-msgstr "장부를 저장할 수 없습니다. 폴더 권한과 사용 가능한 공간을 확인하세요."
+msgid "Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."
+msgstr "Kabacus가 이 장부를 저장할 수 없습니다. 폴더에 쓸 수 있는지, 디스크에 빈 공간이 있는지 확인하십시오."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose a new file name; these books already exist."
-msgstr "새 파일 이름을 선택하세요. 이 장부는 이미 존재합니다."
+msgid "These books already exist. Choose a different file name."
+msgstr "이 장부는 이미 있습니다. 다른 파일 이름을 선택하십시오."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
-msgstr "무슨 일이 있었는지 선택하세요. 양식이 분개를 채우며 저장하기 전에 변경 사항을 볼 수 있습니다."
+msgid "Choose what happened. The form fills in the lines. You see the changes before you save."
+msgstr "무엇이 있었는지 선택하십시오. 양식이 줄을 채웁니다. 저장하기 전에 변경 사항을 봅니다."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2997,8 +2997,8 @@ msgstr "준비됨"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
-msgstr "준비금은 재산세나 자동차 수리처럼 나중에 쓸 돈을 따로 마련합니다. 돈은 은행 계좌에 남아 있습니다."
+msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgstr "준비금은 앞으로의 비용을 위해 돈을 둡니다. 예를 들어 재산세나 자동차 수리입니다. 돈은 은행 계좌에 그대로 있습니다."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3019,6 +3019,222 @@ msgstr "거래 %1와 일치"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "오늘 남은 요청: %1"
+
+#, kde-format
+#~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
+#~ msgstr "죄송합니다. SimpleFIN에서 계정 요금이 결제되지 않았다고 알려 왔습니다. 유료 SimpleFIN 계정이 필요합니다."
+
+#, kde-format
+#~ msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
+#~ msgstr "이 파일을 가진 사람은 SimpleFIN 서버에서 액세스를 취소할 때까지 연결된 은행 거래를 읽을 수 있습니다."
+
+#, kde-format
+#~ msgid "%1 transaction moves the card without moving its reserve."
+#~ msgid_plural "%1 transactions move the card without moving its reserve."
+#~ msgstr[0] "거래 %1건이 준비금은 그대로 둔 채 카드만 움직입니다."
+
+#, kde-format
+#~ msgid "A loan or mortgage shows here once it's in the books."
+#~ msgstr "대출이나 주택 담보 대출은 장부에 기록되면 여기에 표시됩니다."
+
+#, kde-format
+#~ msgctxt "%1 is why the server can't be reached, as one sentence"
+#~ msgid "%1 Showing what was loaded; changes are off until it's back."
+#~ msgstr "%1 불러온 내용을 보여 줍니다. 연결이 돌아올 때까지 변경할 수 없습니다."
+
+#, kde-format
+#~ msgctxt "%1 is who, %2 what they changed"
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "검토하는 동안 %1이(가) 변경을 저장했습니다: %2. 내 변경은 기록되지 않았습니다."
+
+#, kde-format
+#~ msgctxt "%1 is who"
+#~ msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
+#~ msgstr "검토하는 동안 %1이(가) 변경을 저장했습니다. 내 변경은 기록되지 않았습니다."
+
+#, kde-format
+#~ msgid "Free money you can spend right now, after reserves and card reserves."
+#~ msgstr "준비금과 카드 준비금을 뺀, 지금 바로 쓸 수 있는 자유 자금입니다."
+
+#, kde-format
+#~ msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
+#~ msgstr "준비금과 카드 준비금을 포함한 은행 계좌의 모든 돈에 다른 사람이 갚을 돈을 더한 금액입니다. 쓸 수 있는 돈은 준비금, 카드 준비금, 받을 돈을 따로 떼어 놓은 나머지입니다."
+
+#, kde-format
+#~ msgctxt "%1 is a balance, %2 a date"
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "일치: %2 기준 %1, 명세서와 같습니다."
+
+#, kde-format
+#~ msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "아직 일치하지 않음: 장부는 %1, 명세서는 %2(차이 %3). 아무것도 기록되지 않았습니다."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
+#~ msgstr "잔액 확인을 깨뜨립니다: %1은(는) %2여야 하지만 %3이(가) 됩니다. 날짜와 금액을 확인하세요. 확인을 통과하려고 날짜를 옮기지 마세요."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
+#~ msgstr "잔액 확인을 깨뜨립니다: %1은(는) %2여야 하지만 %3이(가) 됩니다. 날짜와 금액을 확인하세요."
+
+#, kde-format
+#~ msgid "Changes it where it is. History keeps the old version."
+#~ msgstr "있는 자리에서 바꿉니다. 이전 버전은 기록에 남습니다."
+
+#, kde-format
+#~ msgid "This is a card purchase: its reserve lines are added for you."
+#~ msgstr "카드 구매입니다. 예비금 줄이 자동으로 추가됩니다."
+
+#, kde-format
+#~ msgid "That's a card: record a card purchase so its reserve stays covered."
+#~ msgstr "카드입니다: 준비금이 충당되도록 카드 결제로 기록하세요."
+
+#, kde-format
+#~ msgctxt "%1 is a new reserve's name, %2 the account it goes in"
+#~ msgid "%1 isn't a reserve yet. Saving creates it in %2."
+#~ msgstr "%1은(는) 아직 준비금이 아닙니다. 저장하면 %2에 만들어집니다."
+
+#, kde-format
+#~ msgid "%1 is a new category. Check the spelling; it will be created."
+#~ msgstr "%1은(는) 새 카테고리입니다. 철자를 확인하세요. 저장하면 만들어집니다."
+
+#, kde-format
+#~ msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
+#~ msgstr "카드가 충당되도록 금액을 자유 자금에서 카드 준비금으로도 옮깁니다."
+
+#, kde-format
+#~ msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
+#~ msgstr "카드가 계속 보장되도록 금액을 준비금에서 카드 준비금으로도 옮깁니다."
+
+#, kde-format
+#~ msgid "Updates as you type. Nothing is written until you save."
+#~ msgstr "입력하는 동안 갱신됩니다. 저장하기 전에는 아무것도 기록되지 않습니다."
+
+#, kde-format
+#~ msgid "Your books, on this computer. Every change is saved."
+#~ msgstr "이 컴퓨터에 있는 장부입니다. 모든 변경 사항이 저장됩니다."
+
+#, kde-format
+#~ msgid "The server uses OAuth but didn't say which provider"
+#~ msgstr "서버가 OAuth를 쓰지만 어떤 제공자인지 알려 주지 않았습니다"
+
+#, kde-format
+#~ msgid "The server uses OAuth but has no client id for the app"
+#~ msgstr "서버가 OAuth를 쓰지만 앱용 클라이언트 ID가 없습니다"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but couldn't clear the secret store: %1"
+#~ msgstr "로그아웃했지만 비밀 저장소를 비울 수 없음: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but the provider couldn't revoke the session: %1"
+#~ msgstr "로그아웃했지만 제공자가 세션을 취소하지 못함: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
+#~ msgstr "로그인했지만 비밀 저장소에 보관하지 못했습니다(%1). 다음에 다시 묻습니다"
+
+#, kde-format
+#~ msgid "Can't reach the server to find out how to sign in"
+#~ msgstr "로그인 방법을 알아보려고 서버에 연결할 수 없음"
+
+#, kde-format
+#~ msgid "You can view these books but not change them."
+#~ msgstr "이 장부를 볼 수는 있지만 바꿀 수는 없습니다."
+
+#, kde-format
+#~ msgid "The books changed while you were editing. Review again."
+#~ msgstr "편집하는 동안 장부가 바뀌었습니다. 다시 검토하세요."
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "the secret store has no wallet or keyring to keep it in (%1)"
+#~ msgstr "비밀 저장소에 보관할 지갑이나 키링이 없습니다(%1)"
+
+#, kde-format
+#~ msgid "Can't reach the server: no answer within 10 seconds"
+#~ msgstr "서버에 연결할 수 없음: 10초 안에 응답 없음"
+
+#, kde-format
+#~ msgctxt "%1 is the server's version, %2 the sign-in provider's address"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with %2."
+#~ msgstr "kabacus-server %1에 연결함. %2(으)로 로그인해야 합니다."
+
+#, kde-format
+#~ msgctxt "%1 is the server's version"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
+#~ msgstr "kabacus-server %1에 연결함. 해당 OAuth 제공자로 로그인해야 합니다."
+
+#, kde-format
+#~ msgctxt "%1 is a role's name"
+#~ msgid "Reached the server, but you lack the %1 role"
+#~ msgstr "서버에 연결했지만 %1 역할이 없습니다"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
+#~ msgstr "서버 인증서를 신뢰할 수 없습니다. 사설 CA가 발급했다면 그 CA 파일을 선택하세요. (%1)"
+
+#, kde-format
+#~ msgid "Not an amount: use digits and a decimal point, like 12.34"
+#~ msgstr "금액이 아닙니다: 12.34처럼 숫자와 소수점을 쓰세요"
+
+#, kde-format
+#~ msgctxt "%1 is what was typed"
+#~ msgid "“%1” can't name a reserve: no “:” or “;”"
+#~ msgstr "“%1”은(는) 준비금 이름이 될 수 없음: “:”나 “;” 사용 불가"
+
+#, kde-format
+#~ msgctxt "%1 is a payee"
+#~ msgid "Edit %1 in place. History keeps the old version."
+#~ msgstr "%1을(를) 제자리에서 편집합니다. 이전 버전은 기록에 남습니다."
+
+#, kde-format
+#~ msgid "A payment to you can't go onto a card"
+#~ msgstr "나에게 온 지불은 카드로 들어갈 수 없습니다"
+
+#, kde-format
+#~ msgctxt "%1 is the new reserve's name"
+#~ msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
+#~ msgstr "kabacus-server가 새 준비금 %1을(를) 만들지 않았습니다: 이 앱보다 오래된 버전입니다. kabacus-server를 업데이트하거나 기존 준비금을 선택하십시오."
+
+#, kde-format
+#~ msgid "A card is missing its reserve lines; it will be flagged"
+#~ msgstr "어떤 카드에 준비금 줄이 없습니다. 표시됩니다"
+
+#, kde-format
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "검토하는 동안 %1이(가) 변경을 저장했습니다: %2. 내 변경은 기록되지 않았습니다."
+
+#, kde-format
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "일치: %2 기준 %1, 명세서와 같습니다."
+
+#, kde-format
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "아직 일치하지 않음: 장부는 %1, 명세서는 %2(차이 %3). 아무것도 기록되지 않았습니다."
+
+#, kde-format
+#~ msgid "Can't save these books. Check the folder's permissions and available space."
+#~ msgstr "장부를 저장할 수 없습니다. 폴더 권한과 사용 가능한 공간을 확인하세요."
+
+#, kde-format
+#~ msgid "Choose a new file name; these books already exist."
+#~ msgstr "새 파일 이름을 선택하세요. 이 장부는 이미 존재합니다."
+
+#, kde-format
+#~ msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
+#~ msgstr "무슨 일이 있었는지 선택하세요. 양식이 분개를 채우며 저장하기 전에 변경 사항을 볼 수 있습니다."
+
+#, kde-format
+#~ msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
+#~ msgstr "준비금은 재산세나 자동차 수리처럼 나중에 쓸 돈을 따로 마련합니다. 돈은 은행 계좌에 남아 있습니다."
 
 #, kde-format
 #~ msgctxt "destination: the accounts and their transactions"

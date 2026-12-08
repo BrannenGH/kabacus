@@ -212,7 +212,7 @@ pub async fn test_connection(settings: &Settings) -> Result<ConnectionReport, Mo
     let client = settings.connect()?;
     let timed_out = || {
         invalid(&i18n!(
-            "Can't reach the server: no answer within 10 seconds"
+            "Kabacus cannot connect to the server. The server did not answer in 10 seconds."
         ))
     };
     let version = tokio::time::timeout(TEST_TIMEOUT, client.version())
@@ -238,13 +238,13 @@ pub async fn test_connection(settings: &Settings) -> Result<ConnectionReport, Mo
             match version.auth.issuer.as_deref() {
                 Some(issuer) => i18nc!(
                     "%1 is the server's version, %2 the sign-in provider's address",
-                    "Reached kabacus-server %1. It needs you to sign in with %2.",
+                    "Kabacus is connected to kabacus-server %1. You must sign in with %2.",
                     version.server_version,
                     issuer
                 ),
                 None => i18nc!(
                     "%1 is the server's version",
-                    "Reached kabacus-server %1. It needs you to sign in with its OAuth provider.",
+                    "Kabacus is connected to kabacus-server %1. You must sign in with its OAuth provider.",
                     version.server_version
                 ),
             },
@@ -252,7 +252,7 @@ pub async fn test_connection(settings: &Settings) -> Result<ConnectionReport, Mo
         Err(ClientError::Forbidden(role)) => {
             return Err(invalid(&i18nc!(
                 "%1 is a role's name",
-                "Reached the server, but you lack the %1 role",
+                "Kabacus is connected to the server, but you do not have the %1 role",
                 role
             )))
         }
@@ -275,7 +275,7 @@ fn unreachable(e: ClientError) -> ModelError {
     if text.contains("UnknownIssuer") || text.contains("certificate") {
         invalid(&i18nc!(
             "%1 is the error",
-            "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)",
+            "Kabacus does not trust the certificate of the server (%1). If the certificate is from a private CA, choose the file of that CA.",
             text
         ))
     } else {

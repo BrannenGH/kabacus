@@ -395,7 +395,7 @@ Kirigami.ScrollablePage {
                 text: page.problem === null ? ""
                     : page.problem.kind === "assertion"
                         ? i18nc("%1 is an account, %2 the balance it's checked against, %3 the balance it would have",
-                            "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount.",
+                            "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct.",
                             page.problem.account, page.problem.asserted, page.problem.calculated)
                         : page.problem.message || ""
             }
@@ -423,7 +423,7 @@ Kirigami.ScrollablePage {
                 Controls.ButtonGroup { id: modeGroup }
                 Repeater {
                     model: [
-                        ["edit", i18n("Edit in place"), i18n("Changes it where it is. History keeps the old version.")],
+                        ["edit", i18n("Edit in place"), i18n("Kabacus changes this transaction and keeps the old version in the history.")],
                         ["void", i18nc("@option cancel a transaction with a reversal", "Void"), i18n("Only the reversal: it didn't happen.")]
                     ]
                     delegate: ColumnLayout {
@@ -521,7 +521,7 @@ Kirigami.ScrollablePage {
                     Layout.fillWidth: true
                     visible: page.kind === "card_purchase" && !page.editing
                     type: Kirigami.MessageType.Information
-                    text: i18n("This is a card purchase: its reserve lines are added for you.")
+                    text: i18n("This is a card purchase. Kabacus adds its reserve lines for you.")
                     actions: [
                         Kirigami.Action {
                             text: i18n("Switch to Spent")
@@ -585,7 +585,7 @@ Kirigami.ScrollablePage {
                     Layout.fillWidth: true
                     visible: page.kind === "spent" && page.cards.some(c => c.account === fromPicker.value)
                     type: Kirigami.MessageType.Warning
-                    text: i18n("That's a card: record a card purchase so its reserve stays covered.")
+                    text: i18n("This account is a card. Record a card purchase so that the card reserve has enough money.")
                     actions: [
                         Kirigami.Action {
                             text: i18n("Card purchase")
@@ -613,7 +613,7 @@ Kirigami.ScrollablePage {
                         && toPicker.value.trim() !== "" && !page.accounts.some(a => a.account === toPicker.value)
                     visible: newFund
                     text: newFund ? i18nc("%1 is a new reserve's name, %2 the account it goes in",
-                        "%1 isn't a reserve yet. Saving creates it in %2.",
+                        "%1 is not a reserve. When you save, Kabacus adds it to %2.",
                         toPicker.value.trim().split(/\s+/).join(" "), fromPicker.nameOf(fromPicker.value)) : ""
                     wrapMode: Text.Wrap
                     // Wraps under the picker rather than widening the form
@@ -624,7 +624,7 @@ Kirigami.ScrollablePage {
                 }
                 Controls.Label {
                     visible: page.newCategory
-                    text: i18n("%1 is a new category. Check the spelling; it will be created.",
+                    text: i18n("%1 is a new category. Make sure that the spelling is correct. Kabacus adds the category when you save.",
                         toPicker.value.trim().split(/\s+/).join(" "))
                     wrapMode: Text.Wrap
                     Layout.maximumWidth: toPicker.width
@@ -832,8 +832,8 @@ Kirigami.ScrollablePage {
                 visible: page.kind === "card_purchase"
                 type: Kirigami.MessageType.Information
                 text: page.source === "free"
-                    ? i18n("Also moves the amount from free money into the card's reserve, so the card stays covered.")
-                    : i18n("Also moves the amount from the reserve into the card's reserve, so the card stays covered.")
+                    ? i18n("Kabacus also moves the amount from free money to the card reserve, so that the card reserve has enough money.")
+                    : i18n("Kabacus also moves the amount from the reserve to the card reserve, so that the card reserve has enough money.")
             }
 
 
@@ -855,7 +855,7 @@ Kirigami.ScrollablePage {
                 Controls.Label { text: i18n("Checking with the server…"); opacity: 0.7; Accessible.name: text }
             }
             Controls.Label {
-                text: page.preview === null ? i18n("Updates as you type. Nothing is written until you save.") : ""
+                text: page.preview === null ? i18n("The preview changes as you type. Kabacus does not change the books until you save.") : ""
                 visible: page.preview === null && !page.previewing
                 opacity: 0.7
                 wrapMode: Text.Wrap

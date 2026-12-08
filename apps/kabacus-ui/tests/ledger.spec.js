@@ -1957,7 +1957,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await expect(section.getByText("This replaces your current bank connection.")).toBeVisible();
     expect(attempts).toHaveLength(1);
     await section.getByRole("button", { name: "Replace connection", exact: true }).click();
-    await expect(section.getByRole("alert")).toHaveText("Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required");
+    await expect(section.getByRole("alert")).toHaveText("Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account.");
     await expect(section.getByLabel("Setup token")).toBeHidden();
     expect(attempts.map(body => body.replace)).toEqual([false, true]);
 

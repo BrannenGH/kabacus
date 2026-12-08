@@ -108,7 +108,7 @@ Kirigami.ScrollablePage {
             text: page.problem === null ? ""
                 : page.problem.kind === "assertion"
                     ? i18nc("%1 is an account, %2 the balance it's checked against, %3 the balance it would have",
-                        "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it.",
+                        "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct. Do not change the date only to pass the check.",
                         page.problem.account, page.problem.asserted, page.problem.calculated)
                     : page.problem.message || ""
             actions: page.problem !== null && page.problem.kind === "assertion" ? [backAction] : []

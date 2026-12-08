@@ -302,7 +302,7 @@ fn amount_error(e: &kabacus_core::money::AmountError) -> String {
     match e {
         AmountError::Empty => i18n!("Enter an amount"),
         AmountError::NotANumber => {
-            i18n!("Not an amount: use digits and a decimal point, like 12.34")
+            i18n!("This is not an amount. Use digits and a decimal point, for example 12.34")
         }
         AmountError::DecimalComma { suggest } => {
             i18nc!(
@@ -412,7 +412,7 @@ impl Books {
                 } else {
                     i18nc!(
                         "%1 is what was typed",
-                        "“%1” can't name a reserve: no “:” or “;”",
+                        "“%1” cannot be a reserve name. Do not use “:” or “;” in a reserve name.",
                         to.trim()
                     )
                 },
@@ -672,7 +672,7 @@ fn summary(draft: &Draft, books: &Books) -> String {
         } => {
             i18nc!(
                 "%1 is a payee",
-                "Edit %1 in place. History keeps the old version.",
+                "Change %1. Kabacus keeps the old version in the history.",
                 payee
             )
         }
@@ -984,7 +984,7 @@ fn settle_postings(
     if card && !paid {
         return Err(WriteError::Field {
             field: "account".to_string(),
-            message: i18n!("A payment to you can't go onto a card"),
+            message: i18n!("You cannot record a payment to you on a card"),
             suggestion: String::new(),
         });
     }
@@ -1523,7 +1523,7 @@ fn explain_sync(e: ClientError, draft: &Draft, books: &Books) -> WriteError {
                         return WriteError::Other {
                             message: i18nc!(
                                 "%1 is the new reserve's name",
-                                "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists.",
+                                "kabacus-server did not make the new reserve %1, because it is older than this app. Update kabacus-server, or choose a reserve that exists.",
                                 fund_name(to, &fund)
                             ),
                         };
@@ -1700,7 +1700,7 @@ pub async fn preview(client: &KabacusClient, draft: &Draft) -> Result<Preview, W
     let mut warnings = Vec::new();
     if result.unreserved {
         warnings.push(i18n!(
-            "A card is missing its reserve lines; it will be flagged"
+            "A card transaction has no reserve lines. Kabacus will flag it."
         ));
     }
     for w in &result.warnings {
@@ -1831,7 +1831,7 @@ mod tests {
         assert_eq!(problem("99999999999999999999"), "");
         assert_eq!(problem("0"), "Must be more than zero");
         assert_eq!(problem("-5"), "Must be more than zero");
-        assert!(problem("abc").starts_with("Not an amount"));
+        assert!(problem("abc").starts_with("This is not an amount"));
         // A statement balance may be zero or negative.
         assert_eq!(amount_problem("-5", 2, false), "");
     }

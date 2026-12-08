@@ -58,7 +58,7 @@ export function AddChooser({ commands, onChoose, onSetup, onClose }) {
     const command = commands[Number(e.key) - 1];
     if (/^[1-8]$/.test(e.key) && command) { e.preventDefault(); onChoose(command); }
   }}>
-    <p>{t("Choose what happened. The form fills in the lines; you see what changes before you save.")}</p>
+    <p>{t("Choose what happened. The form fills in the lines. You see the changes before you save.")}</p>
     <div className="choice-grid">{commands.map((command, i) => <button data-choice data-autofocus={i === 0 || undefined} key={command.id} onClick={() => onChoose(command)}>
       <Icon name={choices[command.id]?.[0] || "Register"} /><span><strong>{t(command.label)}</strong>{choices[command.id] && <small>{t(choices[command.id][1])}</small>}</span><Key>{i + 1}</Key>
     </button>)}

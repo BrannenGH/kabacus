@@ -414,7 +414,7 @@ function WriteOperationDialog({
                     ))}
                   {kind === "purchase" && (
                     <p className="banner">
-                      {t("This is a card purchase: its reserve lines are added for you.")}{" "}
+                      {t("This is a card purchase. Kabacus adds its reserve lines for you.")}{" "}
                       <button
                         type="button"
                         className="quiet"
@@ -694,12 +694,12 @@ function WriteOperationDialog({
             <p role="status">
               {checked.status === "matched"
                 ? t(
-                    "Matched: %1 on %2, the same as the statement.",
+                    "The balance on %2 is %1. This is the same as the statement.",
                     checked.ledger_balance,
                     checked.date,
                   )
                 : t(
-                    "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written.",
+                    "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything.",
                     checked.ledger_balance,
                     checked.statement_balance,
                     checked.difference,

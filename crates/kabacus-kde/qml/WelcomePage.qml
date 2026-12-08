@@ -17,7 +17,7 @@ Kirigami.Page {
         spacing: Kirigami.Units.largeSpacing
         Kirigami.Icon { source: "me.hallb.kabacus"; Layout.preferredWidth: 72; Layout.preferredHeight: 72; Layout.alignment: Qt.AlignHCenter }
         Kirigami.Heading { text: i18n("Welcome to Kabacus"); level: 1; Layout.alignment: Qt.AlignHCenter }
-        Controls.Label { text: i18n("Your books, on this computer. Every change is saved."); wrapMode: Text.Wrap; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter }
+        Controls.Label { text: i18n("Keep your books on this computer. Kabacus saves each change."); wrapMode: Text.Wrap; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter }
         Controls.Button { text: i18n("New Books…"); icon.name: "document-new"; Layout.fillWidth: true; onClicked: page.app.newBooks() }
         Controls.Button { text: i18n("Open Books…"); icon.name: "document-open"; Layout.fillWidth: true; onClicked: page.app.openBooks() }
         Controls.Button { text: i18n("Connect to a Server…"); icon.name: "network-connect"; flat: true; Layout.fillWidth: true; onClicked: page.app.connectServer() }

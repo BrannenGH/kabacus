@@ -263,8 +263,8 @@ msgstr "Ҳар ду ҳисоб"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
-msgstr "Мутаассифона, SimpleFIN мегӯяд, ки ҳаққи ҳисоби шумо пардохт нашудааст. Ҳисоби пулакии SimpleFIN лозим аст."
+msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
+msgstr "Ҳисоби SimpleFIN-и шумо пардохт нашудааст. Kabacus амалиётҳои бонкиро танҳо аз ҳисоби пардохтшудаи SimpleFIN гирифта метавонад."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -320,8 +320,8 @@ msgstr "Ба %1 пайваст шавед?"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
-msgstr "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
+msgid "Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server."
+msgstr "Ин файлро дар ҷои бехатар нигоҳ доред. Шахсе, ки ин файлро дорад, метавонад амалиётҳои бонкҳои пайвастшудаи шуморо то он даме, ки шумо дастрасиро дар сервери SimpleFIN-и худ нест накунед, хонад."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -504,10 +504,10 @@ msgstr "%1 %2"
 
 #: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "%1 амалиёт кортро бе тағйири захираи он тағйир медиҳад."
-msgstr[1] "%1 амалиёт кортро бе тағйири захираи он тағйир медиҳанд."
+msgid "%1 transaction changes the card balance but not the card reserve."
+msgid_plural "%1 transactions change the card balance but not the card reserve."
+msgstr[0] "%1 амалиёт тавозуни кортро тағйир медиҳад, вале захираи кортро не."
+msgstr[1] "%1 амалиёт тавозуни кортро тағйир медиҳанд, вале захираи кортро не."
 
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -625,8 +625,8 @@ msgstr "Қарзҳо нестанд"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
-msgid "A loan or mortgage shows here once it's in the books."
-msgstr "Қарз ё ипотека ҳамин ки ба дафтарҳо дарояд, дар ин ҷо намоён мешавад."
+msgid "A loan or a mortgage shows here when it is in the books."
+msgstr "Қарз ё ипотека вақте ки дар дафтарҳо бошад, дар ин ҷо нишон дода мешавад."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/translation.rs
 #, kde-format
@@ -816,8 +816,8 @@ msgstr "Ворид шуданро дар браузер анҷом диҳед…
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is why the server can't be reached, as one sentence"
-msgid "%1 Showing what was loaded; changes are off until it's back."
-msgstr "%1 Он чи бор шуда буд нишон дода мешавад; то баргаштани пайваст тағйирот хомӯш аст."
+msgid "%1 You see the data that Kabacus loaded before. You cannot make changes until the server is available again."
+msgstr "%1 Шумо маълумотеро мебинед, ки Kabacus пештар бор кардааст. То даме ки сервер боз дастрас нашавад, шумо тағйирот ворид карда наметавонед."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -862,14 +862,14 @@ msgstr "Касе пештар сабт кард"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who, %2 what they changed"
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "Ҳангоми санҷиши шумо %1 тағйиротро нигоҳ дошт: %2. Тағйироти шумо навишта нашуд."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "%1 пеш аз он ки шумо тағйироти худро нигоҳ доред, тағйиротеро нигоҳ дошт: %2. Kabacus тағйироти шуморо нигоҳ надошт."
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who"
-msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
-msgstr "Ҳангоми санҷиши шумо %1 тағйиротро нигоҳ дошт. Тағйироти шумо навишта нашуд."
+msgid "%1 saved a change before you saved yours. Kabacus did not save your change."
+msgstr "%1 пеш аз он ки шумо тағйироти худро нигоҳ доред, тағйиротеро нигоҳ дошт. Kabacus тағйироти шуморо нигоҳ надошт."
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -938,8 +938,8 @@ msgstr "Дар бораи пули харҷшаванда"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money you can spend right now, after reserves and card reserves."
-msgstr "Пули озоде, ки ҳозир метавонед харҷ кунед, пас аз захираҳо ва захираҳои кортҳо."
+msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgstr "Ин пули озодест, ки шумо ҳозир харҷ карда метавонед. Он захираҳо ва захираҳои кортро дар бар намегирад."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
@@ -970,8 +970,8 @@ msgstr "Дар бораи пули мавҷуда"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
-msgstr "Ҳама чиз дар ҳисобҳои бонкии шумо, бо захираҳо ва захираҳои кортҳо, илова бар он чи дигарон ба шумо қарздоранд. Пули харҷшаванда он аст, ки пас аз ҷудо кардани захираҳо, захираҳои кортҳо ва талаботи шумо боқӣ мемонад."
+msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgstr "Ин ҳамаи пул дар ҳисобҳои бонкии шумо, илова бар пулест, ки дигарон ба шумо қарздоранд. Он захираҳо ва захираҳои кортро дар бар мегирад. Пули харҷшаванда ин ҷамъ аст, бе захираҳо, захираҳои корт ва пуле, ки дигарон ба шумо қарздоранд."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1137,14 +1137,14 @@ msgstr "Санҷидан"
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is a balance, %2 a date"
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "Мувофиқ аст: %1 дар %2, мисли иқтибос."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "Тавозун дар %2 ба %1 баробар аст. Ин бо ҳисоботи бонкӣ якхела аст."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "Ҳоло мувофиқ нест: баҳисобгирӣ %1 мегӯяд, иқтибос %2 (фарқ %3). Ҳеҷ чиз навишта нашуд."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "Дафтарҳо %1 нишон медиҳанд, вале ҳисоботи бонкӣ %2 нишон медиҳад. Фарқ %3 аст. Kabacus ҳеҷ чизро нигоҳ надошт."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1579,8 +1579,8 @@ msgstr "Нигоҳ дошта истодааст…"
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
-msgstr "Ин санҷиши бақияро вайрон мекунад: %1 бояд %2 бошад, вале %3 мешавад. Сана ва маблағро санҷед; ҳеҷ гоҳ санаро танҳо барои гузаштан аз санҷиш наҷунбонед."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct. Do not change the date only to pass the check."
+msgstr "Ин тағйирот боиси нокомии санҷиши тавозун мешавад. Тавозуни %1 бояд %2 бошад, вале %3 мешавад. Боварӣ ҳосил кунед, ки сана ва маблағ дурустанд. Санаро танҳо барои гузаштан аз санҷиш тағйир надиҳед."
 
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
@@ -1855,8 +1855,8 @@ msgstr "Бекор кардан"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
-msgstr "Ин санҷиши бақияро вайрон мекунад: %1 бояд %2 бошад, вале %3 мешавад. Сана ва маблағро санҷед."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct."
+msgstr "Ин тағйирот боиси нокомии санҷиши тавозун мешавад. Тавозуни %1 бояд %2 бошад, вале %3 мешавад. Боварӣ ҳосил кунед, ки сана ва маблағ дурустанд."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -1865,8 +1865,8 @@ msgstr "Таҳрир дар ҷояш"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Changes it where it is. History keeps the old version."
-msgstr "Онро дар ҷояш тағйир медиҳад. Таърих версияи кӯҳнаро нигоҳ медорад."
+msgid "Kabacus changes this transaction and keeps the old version in the history."
+msgstr "Kabacus ин амалиётро тағйир медиҳад ва версияи кӯҳнаро дар таърих нигоҳ медорад."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1903,8 +1903,8 @@ msgstr "Корт"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is a card purchase: its reserve lines are added for you."
-msgstr "Ин харидан бо корт аст: сатрҳои захираи он барои шумо илова мешаванд."
+msgid "This is a card purchase. Kabacus adds its reserve lines for you."
+msgstr "Ин харид бо корт аст. Kabacus сатрҳои захираи онро барои шумо илова мекунад."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1947,8 +1947,8 @@ msgstr "Аз"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "That's a card: record a card purchase so its reserve stays covered."
-msgstr "Ин корт аст: харидро бо корт сабт кунед, то захираи он пӯшонида монад."
+msgid "This account is a card. Record a card purchase so that the card reserve has enough money."
+msgstr "Ин ҳисоб корт аст. Харид бо кортро сабт кунед, то дар захираи корт пули кофӣ бошад."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -1959,13 +1959,13 @@ msgstr "Ба"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is a new reserve's name, %2 the account it goes in"
-msgid "%1 isn't a reserve yet. Saving creates it in %2."
-msgstr "%1 ҳоло захира нест. Нигоҳ доштан онро дар %2 эҷод мекунад."
+msgid "%1 is not a reserve. When you save, Kabacus adds it to %2."
+msgstr "%1 захира нест. Вақте ки шумо нигоҳ медоред, Kabacus онро ба %2 илова мекунад."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 is a new category. Check the spelling; it will be created."
-msgstr "%1 категорияи нав аст. Имлоро санҷед; он сохта мешавад."
+msgid "%1 is a new category. Make sure that the spelling is correct. Kabacus adds the category when you save."
+msgstr "%1 категорияи нав аст. Боварӣ ҳосил кунед, ки имло дуруст аст. Вақте ки шумо нигоҳ медоред, Kabacus категорияро илова мекунад."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -2072,13 +2072,13 @@ msgstr[1] "%1 бе сатрҳои захира"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
-msgstr "Маблағро инчунин аз пули озод ба захираи корт мегузаронад, то корт пӯшонида монад."
+msgid "Kabacus also moves the amount from free money to the card reserve, so that the card reserve has enough money."
+msgstr "Kabacus маблағро инчунин аз пули озод ба захираи корт мегузаронад, то дар захираи корт пули кофӣ бошад."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
-msgstr "Маблағро аз захира ба захираи корт низ мегузаронад, то корт пӯшонида монад."
+msgid "Kabacus also moves the amount from the reserve to the card reserve, so that the card reserve has enough money."
+msgstr "Kabacus маблағро инчунин аз захира ба захираи корт мегузаронад, то дар захираи корт пули кофӣ бошад."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2087,8 +2087,8 @@ msgstr "Пешнамоиш"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Updates as you type. Nothing is written until you save."
-msgstr "Ҳангоми навиштан нав мешавад. То нигоҳ доштан ҳеҷ чиз навишта намешавад."
+msgid "The preview changes as you type. Kabacus does not change the books until you save."
+msgstr "Пешнамоиш ҳангоми чоп тағйир меёбад. То даме ки шумо нигоҳ надоред, Kabacus дафтарҳоро тағйир намедиҳад."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2097,8 +2097,8 @@ msgstr "Хуш омадед ба Kabacus"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Your books, on this computer. Every change is saved."
-msgstr "Дафтарҳои шумо дар ин компютер. Ҳар тағйирот сабт мешавад."
+msgid "Keep your books on this computer. Kabacus saves each change."
+msgstr "Дафтарҳои худро дар ин компютер нигоҳ доред. Kabacus ҳар тағйиротро нигоҳ медорад."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2117,13 +2117,13 @@ msgstr "Амалиётҳо"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
-msgid "The server uses OAuth but didn't say which provider"
-msgstr "Сервер OAuth-ро истифода мебарад, вале нагуфт, ки кадом провайдер"
+msgid "The server uses OAuth, but it does not tell which provider to use"
+msgstr "Сервер OAuth-ро истифода мебарад, вале намегӯяд, ки кадом таъминкунандаро истифода барем"
 
 #: crates/kabacus-kde/src/auth.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The server uses OAuth but has no client id for the app"
-msgstr "Сервер OAuth-ро истифода мебарад, вале барои барнома ID-и мизоҷ надорад"
+msgid "The server uses OAuth, but it has no client ID for this app"
+msgstr "Сервер OAuth-ро истифода мебарад, вале барои ин барнома ID-и мизоҷ надорад"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
@@ -2139,20 +2139,20 @@ msgstr "Ин сервер воридшавиро истифода намебар
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but couldn't clear the secret store: %1"
-msgstr "Баромадед, вале анбори асрорро тоза кардан нашуд: %1"
+msgid "You are signed out, but Kabacus did not clear the secret store: %1"
+msgstr "Шумо баромадед, вале Kabacus анбори сирҳоро тоза накард: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but the provider couldn't revoke the session: %1"
-msgstr "Баромадед, вале провайдер ҷаласаро бекор карда натавонист: %1"
+msgid "You are signed out, but the provider did not end the session: %1"
+msgstr "Шумо баромадед, вале таъминкунанда сессияро анҷом надод: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
-msgstr "Ворид шудед, вале анбори асрор онро нигоҳ дошта натавонист (%1); дафъаи оянда аз нав пурсида мешавад"
+msgid "You are signed in, but the secret store did not keep your sign-in (%1). You must sign in again the next time."
+msgstr "Шумо ворид шудед, вале анбори сирҳо воридшавии шуморо нигоҳ надошт (%1). Дафъаи оянда шумо бояд боз ворид шавед."
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2162,8 +2162,8 @@ msgstr "Танзимотро нигоҳ доштан нашуд: %1"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
-msgid "Can't reach the server to find out how to sign in"
-msgstr "Барои донистани тарзи воридшавӣ ба сервер пайваст шудан ғайриимкон аст"
+msgid "Kabacus cannot connect to the server to get the sign-in settings"
+msgstr "Kabacus барои гирифтани танзимоти воридшавӣ ба сервер пайваст шуда наметавонад"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2198,8 +2198,8 @@ msgstr "Ворид шудан муяссар нашуд. Аз нав кӯшиш 
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
-msgid "You can view these books but not change them."
-msgstr "Шумо ин баҳисобгириро дида метавонед, вале тағйир дода наметавонед."
+msgid "You can see these books, but you cannot change them."
+msgstr "Шумо ин дафтарҳоро дида метавонед, вале онҳоро тағйир дода наметавонед."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
@@ -2208,8 +2208,8 @@ msgstr "Ин дигар дар баҳисобгирӣ нест."
 
 #: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The books changed while you were editing. Review again."
-msgstr "Ҳангоми таҳрири шумо баҳисобгирӣ тағйир ёфт. Аз нав санҷед."
+msgid "The books changed before you saved. Review your change again."
+msgstr "Дафтарҳо пеш аз он ки шумо нигоҳ доред, тағйир ёфтанд. Тағйироти худро боз санҷед."
 
 #: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2284,8 +2284,8 @@ msgstr "ба анбори асрор дастрасӣ нест: %1"
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "the secret store has no wallet or keyring to keep it in (%1)"
-msgstr "дар анбори асрор ҳамён ё дастаи калид барои нигоҳ доштан нест (%1)"
+msgid "the secret store has no wallet or keyring (%1)"
+msgstr "анбори сирҳо ҳамён ё дастаи калидҳо надорад (%1)"
 
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
@@ -2311,8 +2311,8 @@ msgstr "Суроғаи сервер бояд бо https:// оғоз шавад"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
-msgid "Can't reach the server: no answer within 10 seconds"
-msgstr "Ба сервер пайваст шудан ғайриимкон аст: дар 10 сония ҷавоб нест"
+msgid "Kabacus cannot connect to the server. The server did not answer in 10 seconds."
+msgstr "Kabacus ба сервер пайваст шуда наметавонад. Сервер дар давоми 10 сония ҷавоб надод."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2325,26 +2325,26 @@ msgstr[1] "Ба kabacus-server %2 пайваст шуд: %1 ҳисоб"
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version, %2 the sign-in provider's address"
-msgid "Reached kabacus-server %1. It needs you to sign in with %2."
-msgstr "kabacus-server %1 дастрас аст. Шумо бояд бо %2 ворид шавед."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with %2."
+msgstr "Kabacus ба kabacus-server %1 пайваст аст. Шумо бояд бо %2 ворид шавед."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version"
-msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
-msgstr "kabacus-server %1 дастрас аст. Шумо бояд тавассути провайдери OAuth-и он ворид шавед."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with its OAuth provider."
+msgstr "Kabacus ба kabacus-server %1 пайваст аст. Шумо бояд бо таъминкунандаи OAuth-и он ворид шавед."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is a role's name"
-msgid "Reached the server, but you lack the %1 role"
-msgstr "Сервер дастрас аст, вале шумо нақши %1-ро надоред"
+msgid "Kabacus is connected to the server, but you do not have the %1 role"
+msgstr "Kabacus ба сервер пайваст аст, вале шумо нақши %1 надоред"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
-msgstr "Ба сертификати сервер боварӣ нест. Агар он аз CA-и хусусӣ бошад, файли ҳамон CA-ро интихоб кунед. (%1)"
+msgid "Kabacus does not trust the certificate of the server (%1). If the certificate is from a private CA, choose the file of that CA."
+msgstr "Kabacus ба сертификати сервер бовар намекунад (%1). Агар сертификат аз CA-и хусусӣ бошад, файли он CA-ро интихоб кунед."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2512,8 +2512,8 @@ msgstr "Маблағро ворид кунед"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Not an amount: use digits and a decimal point, like 12.34"
-msgstr "Ин маблағ нест: рақамҳо ва нуқтаи даҳӣ истифода баред, масалан 12.34"
+msgid "This is not an amount. Use digits and a decimal point, for example 12.34"
+msgstr "Ин маблағ нест. Рақамҳо ва нуқтаи даҳиро истифода баред, масалан 12.34"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2541,8 +2541,8 @@ msgstr "Ба захираи нав ном диҳед"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
-msgid "“%1” can't name a reserve: no “:” or “;”"
-msgstr "«%1» номи захира шуда наметавонад: бе «:» ё «;»"
+msgid "“%1” cannot be a reserve name. Do not use “:” or “;” in a reserve name."
+msgstr "«%1» номи захира буда наметавонад. Дар номи захира «:» ё «;»-ро истифода набаред."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2612,8 +2612,8 @@ msgstr "%2 ба шумо %1 ба %3 пардохт."
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee"
-msgid "Edit %1 in place. History keeps the old version."
-msgstr "Таҳрири %1 дар ҷояш. Таърих версияи кӯҳнаро нигоҳ медорад."
+msgid "Change %1. Kabacus keeps the old version in the history."
+msgstr "%1-ро тағйир диҳед. Kabacus версияи кӯҳнаро дар таърих нигоҳ медорад."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2663,8 +2663,8 @@ msgstr "%1 ҳисоби захира надорад"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
-msgid "A payment to you can't go onto a card"
-msgstr "Пардохт ба шумо ба корт намеравад"
+msgid "You cannot record a payment to you on a card"
+msgstr "Шумо пардохтеро, ки ба шумо омадааст, дар корт сабт карда наметавонед"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2680,8 +2680,8 @@ msgstr "Бо %1 ҳисоб карда шуд"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is the new reserve's name"
-msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
-msgstr "kabacus-server захираи нави %1-ро эҷод накард: он аз ин барнома кӯҳнатар аст. kabacus-server-ро навсозӣ кунед ё захираи мавҷударо интихоб кунед."
+msgid "kabacus-server did not make the new reserve %1, because it is older than this app. Update kabacus-server, or choose a reserve that exists."
+msgstr "kabacus-server захираи нави %1-ро насохт, зеро он аз ин барнома кӯҳнатар аст. kabacus-server-ро навсозӣ кунед, ё захираи мавҷударо интихоб кунед."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2717,8 +2717,8 @@ msgstr "%1 бо захираи худ пӯшонида мемонад"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "A card is missing its reserve lines; it will be flagged"
-msgstr "Ба корт сатрҳои захира намерасад; он қайд карда мешавад"
+msgid "A card transaction has no reserve lines. Kabacus will flag it."
+msgstr "Амалиёти корт сатрҳои захира надорад. Kabacus онро қайд мекунад."
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2752,18 +2752,18 @@ msgstr "Бозгашт ба дафтарҳои ман"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "Ҳангоми санҷиши шумо %1 тағйиротро нигоҳ дошт: %2. Тағйироти шумо навишта нашуд."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "%1 пеш аз он ки шумо тағйироти худро нигоҳ доред, тағйиротеро нигоҳ дошт: %2. Kabacus тағйироти шуморо нигоҳ надошт."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "Мувофиқ аст: %1 дар %2, мисли иқтибос."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "Тавозун дар %2 ба %1 баробар аст. Ин бо ҳисоботи бонкӣ якхела аст."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "Ҳоло мувофиқ нест: баҳисобгирӣ %1 мегӯяд, иқтибос %2 (фарқ %3). Ҳеҷ чиз навишта нашуд."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "Дафтарҳо %1 нишон медиҳанд, вале ҳисоботи бонкӣ %2 нишон медиҳад. Фарқ %3 аст. Kabacus ҳеҷ чизро нигоҳ надошт."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2957,18 +2957,18 @@ msgstr "Захирагоҳи браузер"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Can't save these books. Check the folder's permissions and available space."
-msgstr "Дафтарҳоро сабт кардан намешавад. Иҷозатҳои ҷузвдон ва ҷойи холиро санҷед."
+msgid "Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."
+msgstr "Kabacus ин дафтарҳоро нигоҳ дошта наметавонад. Боварӣ ҳосил кунед, ки шумо ба ҷузвдон навишта метавонед ва дар диск ҷои холӣ ҳаст."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose a new file name; these books already exist."
-msgstr "Номи нави файлро интихоб кунед; ин дафтарҳо аллакай вуҷуд доранд."
+msgid "These books already exist. Choose a different file name."
+msgstr "Ин дафтарҳо аллакай мавҷуданд. Номи дигари файлро интихоб кунед."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
-msgstr "Чӣ рӯй дод, интихоб кунед. Шакл сатрҳои сабтро пур мекунад; тағйиротро пеш аз сабт мебинед."
+msgid "Choose what happened. The form fills in the lines. You see the changes before you save."
+msgstr "Интихоб кунед, ки чӣ шуд. Шакл сатрҳоро пур мекунад. Шумо тағйиротро пеш аз нигоҳ доштан мебинед."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3002,8 +3002,8 @@ msgstr "Ҷудошуда"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
-msgstr "Захираҳо пулро барои баъд, масалан андози амвол ё таъмири мошин, нигоҳ медоранд. Пул дар ҳисоби бонкии шумо мемонад."
+msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgstr "Захира пулро барои хароҷоти оянда нигоҳ медорад, масалан андози амвол ё таъмири мошин. Пул дар ҳисоби бонкии шумо мемонад."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3024,6 +3024,223 @@ msgstr "Бо муомилоти %1 мувофиқат кунед"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Дархостҳое, ки имрӯз боқӣ мондаанд: %1"
+
+#, kde-format
+#~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
+#~ msgstr "Мутаассифона, SimpleFIN мегӯяд, ки ҳаққи ҳисоби шумо пардохт нашудааст. Ҳисоби пулакии SimpleFIN лозим аст."
+
+#, kde-format
+#~ msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
+#~ msgstr "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
+
+#, kde-format
+#~ msgid "%1 transaction moves the card without moving its reserve."
+#~ msgid_plural "%1 transactions move the card without moving its reserve."
+#~ msgstr[0] "%1 амалиёт кортро бе тағйири захираи он тағйир медиҳад."
+#~ msgstr[1] "%1 амалиёт кортро бе тағйири захираи он тағйир медиҳанд."
+
+#, kde-format
+#~ msgid "A loan or mortgage shows here once it's in the books."
+#~ msgstr "Қарз ё ипотека ҳамин ки ба дафтарҳо дарояд, дар ин ҷо намоён мешавад."
+
+#, kde-format
+#~ msgctxt "%1 is why the server can't be reached, as one sentence"
+#~ msgid "%1 Showing what was loaded; changes are off until it's back."
+#~ msgstr "%1 Он чи бор шуда буд нишон дода мешавад; то баргаштани пайваст тағйирот хомӯш аст."
+
+#, kde-format
+#~ msgctxt "%1 is who, %2 what they changed"
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "Ҳангоми санҷиши шумо %1 тағйиротро нигоҳ дошт: %2. Тағйироти шумо навишта нашуд."
+
+#, kde-format
+#~ msgctxt "%1 is who"
+#~ msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
+#~ msgstr "Ҳангоми санҷиши шумо %1 тағйиротро нигоҳ дошт. Тағйироти шумо навишта нашуд."
+
+#, kde-format
+#~ msgid "Free money you can spend right now, after reserves and card reserves."
+#~ msgstr "Пули озоде, ки ҳозир метавонед харҷ кунед, пас аз захираҳо ва захираҳои кортҳо."
+
+#, kde-format
+#~ msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
+#~ msgstr "Ҳама чиз дар ҳисобҳои бонкии шумо, бо захираҳо ва захираҳои кортҳо, илова бар он чи дигарон ба шумо қарздоранд. Пули харҷшаванда он аст, ки пас аз ҷудо кардани захираҳо, захираҳои кортҳо ва талаботи шумо боқӣ мемонад."
+
+#, kde-format
+#~ msgctxt "%1 is a balance, %2 a date"
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "Мувофиқ аст: %1 дар %2, мисли иқтибос."
+
+#, kde-format
+#~ msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "Ҳоло мувофиқ нест: баҳисобгирӣ %1 мегӯяд, иқтибос %2 (фарқ %3). Ҳеҷ чиз навишта нашуд."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
+#~ msgstr "Ин санҷиши бақияро вайрон мекунад: %1 бояд %2 бошад, вале %3 мешавад. Сана ва маблағро санҷед; ҳеҷ гоҳ санаро танҳо барои гузаштан аз санҷиш наҷунбонед."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
+#~ msgstr "Ин санҷиши бақияро вайрон мекунад: %1 бояд %2 бошад, вале %3 мешавад. Сана ва маблағро санҷед."
+
+#, kde-format
+#~ msgid "Changes it where it is. History keeps the old version."
+#~ msgstr "Онро дар ҷояш тағйир медиҳад. Таърих версияи кӯҳнаро нигоҳ медорад."
+
+#, kde-format
+#~ msgid "This is a card purchase: its reserve lines are added for you."
+#~ msgstr "Ин харидан бо корт аст: сатрҳои захираи он барои шумо илова мешаванд."
+
+#, kde-format
+#~ msgid "That's a card: record a card purchase so its reserve stays covered."
+#~ msgstr "Ин корт аст: харидро бо корт сабт кунед, то захираи он пӯшонида монад."
+
+#, kde-format
+#~ msgctxt "%1 is a new reserve's name, %2 the account it goes in"
+#~ msgid "%1 isn't a reserve yet. Saving creates it in %2."
+#~ msgstr "%1 ҳоло захира нест. Нигоҳ доштан онро дар %2 эҷод мекунад."
+
+#, kde-format
+#~ msgid "%1 is a new category. Check the spelling; it will be created."
+#~ msgstr "%1 категорияи нав аст. Имлоро санҷед; он сохта мешавад."
+
+#, kde-format
+#~ msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
+#~ msgstr "Маблағро инчунин аз пули озод ба захираи корт мегузаронад, то корт пӯшонида монад."
+
+#, kde-format
+#~ msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
+#~ msgstr "Маблағро аз захира ба захираи корт низ мегузаронад, то корт пӯшонида монад."
+
+#, kde-format
+#~ msgid "Updates as you type. Nothing is written until you save."
+#~ msgstr "Ҳангоми навиштан нав мешавад. То нигоҳ доштан ҳеҷ чиз навишта намешавад."
+
+#, kde-format
+#~ msgid "Your books, on this computer. Every change is saved."
+#~ msgstr "Дафтарҳои шумо дар ин компютер. Ҳар тағйирот сабт мешавад."
+
+#, kde-format
+#~ msgid "The server uses OAuth but didn't say which provider"
+#~ msgstr "Сервер OAuth-ро истифода мебарад, вале нагуфт, ки кадом провайдер"
+
+#, kde-format
+#~ msgid "The server uses OAuth but has no client id for the app"
+#~ msgstr "Сервер OAuth-ро истифода мебарад, вале барои барнома ID-и мизоҷ надорад"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but couldn't clear the secret store: %1"
+#~ msgstr "Баромадед, вале анбори асрорро тоза кардан нашуд: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but the provider couldn't revoke the session: %1"
+#~ msgstr "Баромадед, вале провайдер ҷаласаро бекор карда натавонист: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
+#~ msgstr "Ворид шудед, вале анбори асрор онро нигоҳ дошта натавонист (%1); дафъаи оянда аз нав пурсида мешавад"
+
+#, kde-format
+#~ msgid "Can't reach the server to find out how to sign in"
+#~ msgstr "Барои донистани тарзи воридшавӣ ба сервер пайваст шудан ғайриимкон аст"
+
+#, kde-format
+#~ msgid "You can view these books but not change them."
+#~ msgstr "Шумо ин баҳисобгириро дида метавонед, вале тағйир дода наметавонед."
+
+#, kde-format
+#~ msgid "The books changed while you were editing. Review again."
+#~ msgstr "Ҳангоми таҳрири шумо баҳисобгирӣ тағйир ёфт. Аз нав санҷед."
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "the secret store has no wallet or keyring to keep it in (%1)"
+#~ msgstr "дар анбори асрор ҳамён ё дастаи калид барои нигоҳ доштан нест (%1)"
+
+#, kde-format
+#~ msgid "Can't reach the server: no answer within 10 seconds"
+#~ msgstr "Ба сервер пайваст шудан ғайриимкон аст: дар 10 сония ҷавоб нест"
+
+#, kde-format
+#~ msgctxt "%1 is the server's version, %2 the sign-in provider's address"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with %2."
+#~ msgstr "kabacus-server %1 дастрас аст. Шумо бояд бо %2 ворид шавед."
+
+#, kde-format
+#~ msgctxt "%1 is the server's version"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
+#~ msgstr "kabacus-server %1 дастрас аст. Шумо бояд тавассути провайдери OAuth-и он ворид шавед."
+
+#, kde-format
+#~ msgctxt "%1 is a role's name"
+#~ msgid "Reached the server, but you lack the %1 role"
+#~ msgstr "Сервер дастрас аст, вале шумо нақши %1-ро надоред"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
+#~ msgstr "Ба сертификати сервер боварӣ нест. Агар он аз CA-и хусусӣ бошад, файли ҳамон CA-ро интихоб кунед. (%1)"
+
+#, kde-format
+#~ msgid "Not an amount: use digits and a decimal point, like 12.34"
+#~ msgstr "Ин маблағ нест: рақамҳо ва нуқтаи даҳӣ истифода баред, масалан 12.34"
+
+#, kde-format
+#~ msgctxt "%1 is what was typed"
+#~ msgid "“%1” can't name a reserve: no “:” or “;”"
+#~ msgstr "«%1» номи захира шуда наметавонад: бе «:» ё «;»"
+
+#, kde-format
+#~ msgctxt "%1 is a payee"
+#~ msgid "Edit %1 in place. History keeps the old version."
+#~ msgstr "Таҳрири %1 дар ҷояш. Таърих версияи кӯҳнаро нигоҳ медорад."
+
+#, kde-format
+#~ msgid "A payment to you can't go onto a card"
+#~ msgstr "Пардохт ба шумо ба корт намеравад"
+
+#, kde-format
+#~ msgctxt "%1 is the new reserve's name"
+#~ msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
+#~ msgstr "kabacus-server захираи нави %1-ро эҷод накард: он аз ин барнома кӯҳнатар аст. kabacus-server-ро навсозӣ кунед ё захираи мавҷударо интихоб кунед."
+
+#, kde-format
+#~ msgid "A card is missing its reserve lines; it will be flagged"
+#~ msgstr "Ба корт сатрҳои захира намерасад; он қайд карда мешавад"
+
+#, kde-format
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "Ҳангоми санҷиши шумо %1 тағйиротро нигоҳ дошт: %2. Тағйироти шумо навишта нашуд."
+
+#, kde-format
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "Мувофиқ аст: %1 дар %2, мисли иқтибос."
+
+#, kde-format
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "Ҳоло мувофиқ нест: баҳисобгирӣ %1 мегӯяд, иқтибос %2 (фарқ %3). Ҳеҷ чиз навишта нашуд."
+
+#, kde-format
+#~ msgid "Can't save these books. Check the folder's permissions and available space."
+#~ msgstr "Дафтарҳоро сабт кардан намешавад. Иҷозатҳои ҷузвдон ва ҷойи холиро санҷед."
+
+#, kde-format
+#~ msgid "Choose a new file name; these books already exist."
+#~ msgstr "Номи нави файлро интихоб кунед; ин дафтарҳо аллакай вуҷуд доранд."
+
+#, kde-format
+#~ msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
+#~ msgstr "Чӣ рӯй дод, интихоб кунед. Шакл сатрҳои сабтро пур мекунад; тағйиротро пеш аз сабт мебинед."
+
+#, kde-format
+#~ msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
+#~ msgstr "Захираҳо пулро барои баъд, масалан андози амвол ё таъмири мошин, нигоҳ медоранд. Пул дар ҳисоби бонкии шумо мемонад."
 
 #, kde-format
 #~ msgctxt "destination: the accounts and their transactions"

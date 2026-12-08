@@ -263,8 +263,8 @@ msgstr "Dhá chuntas ar bith"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
-msgstr "Ár leithscéal, deir SimpleFIN nár íocadh as do chuntas leo. Tá cuntas íoctha SimpleFIN de dhíth."
+msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
+msgstr "Níl do chuntas SimpleFIN íoctha. Ní féidir le Kabacus idirbhearta bainc a fháil ach ó chuntas SimpleFIN íoctha."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -320,8 +320,8 @@ msgstr "Ceangail le %1?"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
-msgstr "Is féidir le haon duine a bhfuil an comhad seo aige d’idirbhearta bainc nasctha a léamh go dtí go ndéanfaidh tú rochtain ar do fhreastalaí SimpleFIN a chúlghairm."
+msgid "Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server."
+msgstr "Coinnigh an comhad seo slán. Is féidir le duine a bhfuil an comhad seo aige idirbhearta do bhanc ceangailte a léamh go dtí go mbainfidh tú an rochtain ar do fhreastalaí SimpleFIN."
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -504,13 +504,13 @@ msgstr "%1 %2"
 
 #: crates/kabacus-kde/qml/CardDetail.qml
 #, kde-format
-msgid "%1 transaction moves the card without moving its reserve."
-msgid_plural "%1 transactions move the card without moving its reserve."
-msgstr[0] "Bogann %1 idirbheart amháin an cárta gan a chúlchiste a bhogadh."
-msgstr[1] "Bogann %1 idirbheart an cárta gan a chúlchiste a bhogadh."
-msgstr[2] "Bogann %1 idirbheart an cárta gan a chúlchiste a bhogadh."
-msgstr[3] "Bogann %1 n-idirbheart an cárta gan a chúlchiste a bhogadh."
-msgstr[4] "Bogann %1 idirbheart an cárta gan a chúlchiste a bhogadh."
+msgid "%1 transaction changes the card balance but not the card reserve."
+msgid_plural "%1 transactions change the card balance but not the card reserve."
+msgstr[0] "Athraíonn %1 idirbheart iarmhéid an chárta ach ní athraíonn sé cúlchiste an chárta."
+msgstr[1] "Athraíonn %1 idirbheart iarmhéid an chárta ach ní athraíonn siad cúlchiste an chárta."
+msgstr[2] "Athraíonn %1 idirbheart iarmhéid an chárta ach ní athraíonn siad cúlchiste an chárta."
+msgstr[3] "Athraíonn %1 n-idirbheart iarmhéid an chárta ach ní athraíonn siad cúlchiste an chárta."
+msgstr[4] "Athraíonn %1 idirbheart iarmhéid an chárta ach ní athraíonn siad cúlchiste an chárta."
 
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -628,8 +628,8 @@ msgstr "Níl iasachtaí ann"
 
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
-msgid "A loan or mortgage shows here once it's in the books."
-msgstr "Taispeántar iasacht nó morgáiste anseo a luaithe is atá sé sna leabhair."
+msgid "A loan or a mortgage shows here when it is in the books."
+msgstr "Taispeántar iasacht nó morgáiste anseo nuair a bhíonn sé sna leabhair."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/translation.rs
 #, kde-format
@@ -819,8 +819,8 @@ msgstr "Críochnaigh an logáil isteach i do bhrabhsálaí…"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is why the server can't be reached, as one sentence"
-msgid "%1 Showing what was loaded; changes are off until it's back."
-msgstr "%1 Tá an méid a lódáladh á thaispeáint; tá athruithe múchta go dtí go bhfillfidh an ceangal."
+msgid "%1 You see the data that Kabacus loaded before. You cannot make changes until the server is available again."
+msgstr "%1 Feiceann tú na sonraí a lódáil Kabacus roimhe seo. Ní féidir leat athruithe a dhéanamh go dtí go mbeidh an freastalaí ar fáil arís."
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -865,14 +865,14 @@ msgstr "Shábháil duine éigin ar dtús"
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who, %2 what they changed"
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "Shábháil %1 athrú fad a bhí tú ag athbhreithniú: %2. Níor scríobhadh d'athrú féin."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "Shábháil %1 athrú sular shábháil tú d’athrú féin: %2. Níor shábháil Kabacus d’athrú."
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
 msgctxt "%1 is who"
-msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
-msgstr "Shábháil %1 athrú fad a bhí tú ag athbhreithniú. Níor scríobhadh d'athrú féin."
+msgid "%1 saved a change before you saved yours. Kabacus did not save your change."
+msgstr "Shábháil %1 athrú sular shábháil tú d’athrú féin. Níor shábháil Kabacus d’athrú."
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -941,8 +941,8 @@ msgstr "Maidir le hairgead le caitheamh"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money you can spend right now, after reserves and card reserves."
-msgstr "Airgead saor is féidir leat a chaitheamh anois, tar éis cúlchistí agus cúlchistí na gcártaí."
+msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgstr "Seo an t-airgead saor is féidir leat a chaitheamh anois. Ní áirítear cúlchistí ná cúlchistí cártaí ann."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
 #, kde-format
@@ -973,8 +973,8 @@ msgstr "Maidir le hairgead ar láimh"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
-msgstr "Gach rud i do chuntais bhainc, cúlchistí agus cúlchistí na gcártaí san áireamh, móide a bhfuil daoine eile i bhfiacha leat. Is é an t-airgead le caitheamh an méid a fhanann nuair a chuirtear na cúlchistí, cúlchistí na gcártaí agus do chuid fiach i leataobh."
+msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgstr "Seo an t-airgead go léir i do chuntais bhainc, móide an t-airgead atá daoine eile faoi chomaoin agat. Áirítear cúlchistí agus cúlchistí cártaí ann. Is é an t-airgead le caitheamh an t-iomlán seo lúide cúlchistí, cúlchistí cártaí agus an t-airgead atá daoine eile faoi chomaoin agat."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1140,14 +1140,14 @@ msgstr "Seiceáil"
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is a balance, %2 a date"
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "Ag teacht le chéile: %1 ar %2, mar atá sa ráiteas."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "Is é %1 an t-iarmhéid ar %2. Is ionann é agus an ráiteas."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml
 #, kde-format
 msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "Gan teacht le chéile fós: deir na leabhair %1, an ráiteas %2 (difríocht %3). Níor scríobhadh aon rud."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "Taispeánann na leabhair %1, ach taispeánann an ráiteas %2. Is é %3 an difríocht. Níor shábháil Kabacus aon rud."
 
 #: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1582,8 +1582,8 @@ msgstr "Á shábháil…"
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
-msgstr "Bhrisfeadh sé seo seiceáil iarmhéide: ba chóir go mbeadh %1 ag %2 ach bheadh sé ag %3. Seiceáil an dáta agus an méid; ná bog an dáta riamh chun dul thairis."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct. Do not change the date only to pass the check."
+msgstr "Cuireann an t-athrú seo seiceáil iarmhéid ag teip. Caithfidh iarmhéid %1 a bheith %2, ach beidh sé %3. Déan cinnte go bhfuil an dáta agus an méid ceart. Ná hathraigh an dáta ach chun an tseiceáil a shárú."
 
 #: crates/kabacus-kde/qml/ReviewPage.qml
 #, kde-format
@@ -1858,8 +1858,8 @@ msgstr "Cealaigh"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
-msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
-msgstr "Bhrisfeadh sé seo seiceáil iarmhéide: ba chóir go mbeadh %1 ag %2 ach bheadh sé ag %3. Seiceáil an dáta agus an méid."
+msgid "This change causes a balance check to fail. The balance of %1 must be %2, but it will be %3. Make sure that the date and the amount are correct."
+msgstr "Cuireann an t-athrú seo seiceáil iarmhéid ag teip. Caithfidh iarmhéid %1 a bheith %2, ach beidh sé %3. Déan cinnte go bhfuil an dáta agus an méid ceart."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -1868,8 +1868,8 @@ msgstr "Cuir in eagar san áit"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Changes it where it is. History keeps the old version."
-msgstr "Athraíonn sé é san áit a bhfuil sé. Coinníonn an stair an seanleagan."
+msgid "Kabacus changes this transaction and keeps the old version in the history."
+msgstr "Athraíonn Kabacus an t-idirbheart seo agus coinníonn sé an seanleagan sa stair."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1906,8 +1906,8 @@ msgstr "Cárta"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is a card purchase: its reserve lines are added for you."
-msgstr "Is ceannach cárta é seo: cuirtear a línte cúltaca leis duit."
+msgid "This is a card purchase. Kabacus adds its reserve lines for you."
+msgstr "Is ceannach le cárta é seo. Cuireann Kabacus a línte cúlchiste leis duit."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1950,8 +1950,8 @@ msgstr "Ó"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "That's a card: record a card purchase so its reserve stays covered."
-msgstr "Is cárta é sin: taifead ceannach le cárta ionas go bhfanfaidh a chúlchiste clúdaithe."
+msgid "This account is a card. Record a card purchase so that the card reserve has enough money."
+msgstr "Is cárta é an cuntas seo. Taifead ceannach le cárta ionas go mbeidh dóthain airgid i gcúlchiste an chárta."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -1962,13 +1962,13 @@ msgstr "Go"
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
 msgctxt "%1 is a new reserve's name, %2 the account it goes in"
-msgid "%1 isn't a reserve yet. Saving creates it in %2."
-msgstr "Ní cúlchiste é %1 fós. Cruthaíonn sábháil é in %2."
+msgid "%1 is not a reserve. When you save, Kabacus adds it to %2."
+msgstr "Ní cúlchiste é %1. Nuair a shábhálann tú, cuireann Kabacus le %2 é."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 is a new category. Check the spelling; it will be created."
-msgstr "Is catagóir nua é %1. Seiceáil an litriú; cruthófar í."
+msgid "%1 is a new category. Make sure that the spelling is correct. Kabacus adds the category when you save."
+msgstr "Is catagóir nua é %1. Déan cinnte go bhfuil an litriú ceart. Cuireann Kabacus an chatagóir leis nuair a shábhálann tú."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
@@ -2078,13 +2078,13 @@ msgstr[4] "%1 gan línte cúlchiste"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
-msgstr "Bogann sé an méid ón airgead saor go cúlchiste an chárta freisin, ionas go bhfanfaidh an cárta clúdaithe."
+msgid "Kabacus also moves the amount from free money to the card reserve, so that the card reserve has enough money."
+msgstr "Bogann Kabacus an méid ón airgead saor go cúlchiste an chárta freisin, ionas go mbeidh dóthain airgid i gcúlchiste an chárta."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
-msgstr "Bogann sé an tsuim ón gcúlchiste go cúlchiste an chárta freisin, ionas go bhfanfaidh an cárta clúdaithe."
+msgid "Kabacus also moves the amount from the reserve to the card reserve, so that the card reserve has enough money."
+msgstr "Bogann Kabacus an méid ón gcúlchiste go cúlchiste an chárta freisin, ionas go mbeidh dóthain airgid i gcúlchiste an chárta."
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2093,8 +2093,8 @@ msgstr "Réamhamharc"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml
 #, kde-format
-msgid "Updates as you type. Nothing is written until you save."
-msgstr "Nuashonraítear é agus tú ag clóscríobh. Ní scríobhtar aon rud go sábhálfaidh tú."
+msgid "The preview changes as you type. Kabacus does not change the books until you save."
+msgstr "Athraíonn an réamhamharc agus tú ag clóscríobh. Ní athraíonn Kabacus na leabhair go dtí go sábhálann tú."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2103,8 +2103,8 @@ msgstr "Fáilte go Kabacus"
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Your books, on this computer. Every change is saved."
-msgstr "Do leabhair ar an ríomhaire seo. Sábháiltear gach athrú."
+msgid "Keep your books on this computer. Kabacus saves each change."
+msgstr "Coinnigh do leabhair ar an ríomhaire seo. Sábhálann Kabacus gach athrú."
 
 #: crates/kabacus-kde/qml/WelcomePage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2123,13 +2123,13 @@ msgstr "Idirbhearta"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
-msgid "The server uses OAuth but didn't say which provider"
-msgstr "Úsáideann an freastalaí OAuth ach níor dhúirt sé cén soláthraí"
+msgid "The server uses OAuth, but it does not tell which provider to use"
+msgstr "Úsáideann an freastalaí OAuth, ach ní insíonn sé cén soláthraí atá le húsáid"
 
 #: crates/kabacus-kde/src/auth.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The server uses OAuth but has no client id for the app"
-msgstr "Úsáideann an freastalaí OAuth ach níl aitheantas cliaint aige don fheidhmchlár"
+msgid "The server uses OAuth, but it has no client ID for this app"
+msgstr "Úsáideann an freastalaí OAuth, ach níl aitheantas cliaint aige don aip seo"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
@@ -2145,20 +2145,20 @@ msgstr "Ní úsáideann an freastalaí seo logáil isteach (tá an fíordheimhni
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but couldn't clear the secret store: %1"
-msgstr "Logáilte amach, ach níorbh fhéidir an stór rún a fholmhú: %1"
+msgid "You are signed out, but Kabacus did not clear the secret store: %1"
+msgstr "Tá tú logáilte amach, ach níor ghlan Kabacus an stór rún: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed out, but the provider couldn't revoke the session: %1"
-msgstr "Logáilte amach, ach níorbh fhéidir leis an soláthraí an seisiún a chúlghairm: %1"
+msgid "You are signed out, but the provider did not end the session: %1"
+msgstr "Tá tú logáilte amach, ach níor chríochnaigh an soláthraí an seisiún: %1"
 
 #: crates/kabacus-kde/src/auth.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
-msgstr "Logáilte isteach, ach níorbh fhéidir leis an stór rún é a choinneáil (%1); fiafrófar díot arís an chéad uair eile"
+msgid "You are signed in, but the secret store did not keep your sign-in (%1). You must sign in again the next time."
+msgstr "Tá tú logáilte isteach, ach níor choinnigh an stór rún do logáil isteach (%1). Caithfidh tú logáil isteach arís an chéad uair eile."
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2168,8 +2168,8 @@ msgstr "Níorbh fhéidir na socruithe a shábháil: %1"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
-msgid "Can't reach the server to find out how to sign in"
-msgstr "Ní féidir an freastalaí a shroicheadh chun fáil amach conas logáil isteach"
+msgid "Kabacus cannot connect to the server to get the sign-in settings"
+msgstr "Ní féidir le Kabacus ceangal leis an bhfreastalaí chun na socruithe logála isteach a fháil"
 
 #: crates/kabacus-kde/src/bridge.rs
 #, kde-format
@@ -2204,8 +2204,8 @@ msgstr "Níor éirigh leis an logáil isteach. Bain triail eile as."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
-msgid "You can view these books but not change them."
-msgstr "Is féidir leat na leabhair chuntais seo a fheiceáil ach ní féidir leat iad a athrú."
+msgid "You can see these books, but you cannot change them."
+msgstr "Is féidir leat na leabhair seo a fheiceáil, ach ní féidir leat iad a athrú."
 
 #: crates/kabacus-kde/src/model.rs
 #, kde-format
@@ -2214,8 +2214,8 @@ msgstr "Níl sé sin sna leabhair níos mó."
 
 #: crates/kabacus-kde/src/model.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "The books changed while you were editing. Review again."
-msgstr "D'athraigh na leabhair fad a bhí tú ag eagarthóireacht. Athbhreithnigh arís."
+msgid "The books changed before you saved. Review your change again."
+msgstr "D’athraigh na leabhair sular shábháil tú. Athbhreithnigh d’athrú arís."
 
 #: crates/kabacus-kde/src/model.rs crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2290,8 +2290,8 @@ msgstr "ní féidir an stór rún a bhaint amach: %1"
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "the secret store has no wallet or keyring to keep it in (%1)"
-msgstr "níl aon sparán ná fáinne eochracha sa stór rún chun é a choinneáil (%1)"
+msgid "the secret store has no wallet or keyring (%1)"
+msgstr "níl sparán ná fáinne eochracha ag an stór rún (%1)"
 
 #: crates/kabacus-kde/src/secrets.rs
 #, kde-format
@@ -2317,8 +2317,8 @@ msgstr "Caithfidh seoladh an fhreastalaí tosú le https://"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
-msgid "Can't reach the server: no answer within 10 seconds"
-msgstr "Ní féidir an freastalaí a shroicheadh: gan freagra laistigh de 10 soicind"
+msgid "Kabacus cannot connect to the server. The server did not answer in 10 seconds."
+msgstr "Ní féidir le Kabacus ceangal leis an bhfreastalaí. Níor fhreagair an freastalaí laistigh de 10 soicind."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2334,26 +2334,26 @@ msgstr[4] "Ceangailte le kabacus-server %2: %1 cuntas"
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version, %2 the sign-in provider's address"
-msgid "Reached kabacus-server %1. It needs you to sign in with %2."
-msgstr "Sroicheadh kabacus-server %1. Caithfidh tú logáil isteach le %2."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with %2."
+msgstr "Tá Kabacus ceangailte le kabacus-server %1. Caithfidh tú logáil isteach le %2."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the server's version"
-msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
-msgstr "Sroicheadh kabacus-server %1. Caithfidh tú logáil isteach lena sholáthraí OAuth."
+msgid "Kabacus is connected to kabacus-server %1. You must sign in with its OAuth provider."
+msgstr "Tá Kabacus ceangailte le kabacus-server %1. Caithfidh tú logáil isteach lena sholáthraí OAuth."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is a role's name"
-msgid "Reached the server, but you lack the %1 role"
-msgstr "Sroicheadh an freastalaí, ach níl an ról %1 agat"
+msgid "Kabacus is connected to the server, but you do not have the %1 role"
+msgstr "Tá Kabacus ceangailte leis an bhfreastalaí, ach níl an ról %1 agat"
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
 msgctxt "%1 is the error"
-msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
-msgstr "Níl muinín as teastas an fhreastalaí. Má thagann sé ó ÚD príobháideach, roghnaigh comhad an ÚD sin. (%1)"
+msgid "Kabacus does not trust the certificate of the server (%1). If the certificate is from a private CA, choose the file of that CA."
+msgstr "Níl muinín ag Kabacus as teastas an fhreastalaí (%1). Más ó CA príobháideach an teastas, roghnaigh comhad an CA sin."
 
 #: crates/kabacus-kde/src/settings.rs
 #, kde-format
@@ -2521,8 +2521,8 @@ msgstr "Cuir isteach méid"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Not an amount: use digits and a decimal point, like 12.34"
-msgstr "Ní méid é: úsáid digití agus pointe deachúlach, mar 12.34"
+msgid "This is not an amount. Use digits and a decimal point, for example 12.34"
+msgstr "Ní méid é seo. Úsáid digití agus pointe deachúlach, mar shampla 12.34"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2553,8 +2553,8 @@ msgstr "Ainmnigh an cúlchiste nua"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
-msgid "“%1” can't name a reserve: no “:” or “;”"
-msgstr "Ní féidir “%1” a úsáid mar ainm cúlchiste: gan “:” ná “;”"
+msgid "“%1” cannot be a reserve name. Do not use “:” or “;” in a reserve name."
+msgstr "Ní féidir le “%1” a bheith ina ainm cúlchiste. Ná húsáid “:” ná “;” in ainm cúlchiste."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2624,8 +2624,8 @@ msgstr "D'íoc %2 %1 leat isteach i %3."
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is a payee"
-msgid "Edit %1 in place. History keeps the old version."
-msgstr "Cuir %1 in eagar san áit. Coinníonn an stair an seanleagan."
+msgid "Change %1. Kabacus keeps the old version in the history."
+msgstr "Athraigh %1. Coinníonn Kabacus an seanleagan sa stair."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2678,8 +2678,8 @@ msgstr "Níl cuntas cúlchiste ag %1"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
-msgid "A payment to you can't go onto a card"
-msgstr "Ní féidir íocaíocht chugat a chur ar chárta"
+msgid "You cannot record a payment to you on a card"
+msgstr "Ní féidir leat íocaíocht chugat a thaifeadadh ar chárta"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2695,8 +2695,8 @@ msgstr "Socraíodh le %1"
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is the new reserve's name"
-msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
-msgstr "Níor chruthaigh kabacus-server an cúlchiste nua %1: tá sé níos sine ná an aip seo. Nuashonraigh kabacus-server, nó roghnaigh cúlchiste atá ann."
+msgid "kabacus-server did not make the new reserve %1, because it is older than this app. Update kabacus-server, or choose a reserve that exists."
+msgstr "Níor chruthaigh kabacus-server an cúlchiste nua %1, mar tá sé níos sine ná an aip seo. Nuashonraigh kabacus-server, nó roghnaigh cúlchiste atá ann cheana."
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2732,8 +2732,8 @@ msgstr "Fanann %1 clúdaithe ag a chúlchiste"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "A card is missing its reserve lines; it will be flagged"
-msgstr "Tá línte cúlchiste in easnamh ar chárta; marcálfar é"
+msgid "A card transaction has no reserve lines. Kabacus will flag it."
+msgstr "Níl línte cúlchiste ag idirbheart cárta. Marcálfaidh Kabacus é."
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2767,18 +2767,18 @@ msgstr "Ar ais chuig mo leabhair"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
-msgstr "Shábháil %1 athrú fad a bhí tú ag athbhreithniú: %2. Níor scríobhadh d'athrú féin."
+msgid "%1 saved a change before you saved yours: %2. Kabacus did not save your change."
+msgstr "Shábháil %1 athrú sular shábháil tú d’athrú féin: %2. Níor shábháil Kabacus d’athrú."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Matched: %1 on %2, the same as the statement."
-msgstr "Ag teacht le chéile: %1 ar %2, mar atá sa ráiteas."
+msgid "The balance on %2 is %1. This is the same as the statement."
+msgstr "Is é %1 an t-iarmhéid ar %2. Is ionann é agus an ráiteas."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
-msgstr "Gan teacht le chéile fós: deir na leabhair %1, an ráiteas %2 (difríocht %3). Níor scríobhadh aon rud."
+msgid "The books show %1, but the statement shows %2. The difference is %3. Kabacus did not save anything."
+msgstr "Taispeánann na leabhair %1, ach taispeánann an ráiteas %2. Is é %3 an difríocht. Níor shábháil Kabacus aon rud."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2972,18 +2972,18 @@ msgstr "Stóráil an bhrabhsálaí"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Can't save these books. Check the folder's permissions and available space."
-msgstr "Ní féidir na leabhair a shábháil. Seiceáil ceadanna an fhillteáin agus an spás saor."
+msgid "Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."
+msgstr "Ní féidir le Kabacus na leabhair seo a shábháil. Déan cinnte gur féidir leat scríobh san fhillteán agus go bhfuil spás saor ar an diosca."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose a new file name; these books already exist."
-msgstr "Roghnaigh ainm comhaid nua; tá na leabhair seo ann cheana."
+msgid "These books already exist. Choose a different file name."
+msgstr "Tá na leabhair seo ann cheana. Roghnaigh ainm comhaid eile."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
-msgstr "Roghnaigh cad a tharla. Líonann an fhoirm na línte; feiceann tú na hathruithe roimh shábháil."
+msgid "Choose what happened. The form fills in the lines. You see the changes before you save."
+msgstr "Roghnaigh cad a tharla. Líonann an fhoirm na línte. Feiceann tú na hathruithe sula sábhálann tú."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3017,8 +3017,8 @@ msgstr "Curtha in áirithe"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
-msgstr "Coinníonn cúlchistí airgead don todhchaí, mar cháin mhaoine nó deisiúcháin cairr. Fanann sé i do chuntas bainc."
+msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgstr "Coinníonn cúlchiste airgead do chostas sa todhchaí, mar shampla cáin mhaoine nó deisiúcháin ghluaisteáin. Fanann an t-airgead i do chuntas bainc."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3039,6 +3039,226 @@ msgstr "Meaitseáil leis an idirbheart %1"
 #, kde-format
 msgid "Requests remaining today: %1"
 msgstr "Iarratais fágtha inniu: %1"
+
+#, kde-format
+#~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"
+#~ msgstr "Ár leithscéal, deir SimpleFIN nár íocadh as do chuntas leo. Tá cuntas íoctha SimpleFIN de dhíth."
+
+#, kde-format
+#~ msgid "Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server."
+#~ msgstr "Is féidir le haon duine a bhfuil an comhad seo aige d’idirbhearta bainc nasctha a léamh go dtí go ndéanfaidh tú rochtain ar do fhreastalaí SimpleFIN a chúlghairm."
+
+#, kde-format
+#~ msgid "%1 transaction moves the card without moving its reserve."
+#~ msgid_plural "%1 transactions move the card without moving its reserve."
+#~ msgstr[0] "Bogann %1 idirbheart amháin an cárta gan a chúlchiste a bhogadh."
+#~ msgstr[1] "Bogann %1 idirbheart an cárta gan a chúlchiste a bhogadh."
+#~ msgstr[2] "Bogann %1 idirbheart an cárta gan a chúlchiste a bhogadh."
+#~ msgstr[3] "Bogann %1 n-idirbheart an cárta gan a chúlchiste a bhogadh."
+#~ msgstr[4] "Bogann %1 idirbheart an cárta gan a chúlchiste a bhogadh."
+
+#, kde-format
+#~ msgid "A loan or mortgage shows here once it's in the books."
+#~ msgstr "Taispeántar iasacht nó morgáiste anseo a luaithe is atá sé sna leabhair."
+
+#, kde-format
+#~ msgctxt "%1 is why the server can't be reached, as one sentence"
+#~ msgid "%1 Showing what was loaded; changes are off until it's back."
+#~ msgstr "%1 Tá an méid a lódáladh á thaispeáint; tá athruithe múchta go dtí go bhfillfidh an ceangal."
+
+#, kde-format
+#~ msgctxt "%1 is who, %2 what they changed"
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "Shábháil %1 athrú fad a bhí tú ag athbhreithniú: %2. Níor scríobhadh d'athrú féin."
+
+#, kde-format
+#~ msgctxt "%1 is who"
+#~ msgid "%1 saved a change while you were reviewing. Yours hasn't been written."
+#~ msgstr "Shábháil %1 athrú fad a bhí tú ag athbhreithniú. Níor scríobhadh d'athrú féin."
+
+#, kde-format
+#~ msgid "Free money you can spend right now, after reserves and card reserves."
+#~ msgstr "Airgead saor is féidir leat a chaitheamh anois, tar éis cúlchistí agus cúlchistí na gcártaí."
+
+#, kde-format
+#~ msgid "Everything in your bank accounts, reserves and card reserves included, plus what people owe you. Cash on Hand is what's left once reserves, card reserves and what you're owed are set apart."
+#~ msgstr "Gach rud i do chuntais bhainc, cúlchistí agus cúlchistí na gcártaí san áireamh, móide a bhfuil daoine eile i bhfiacha leat. Is é an t-airgead le caitheamh an méid a fhanann nuair a chuirtear na cúlchistí, cúlchistí na gcártaí agus do chuid fiach i leataobh."
+
+#, kde-format
+#~ msgctxt "%1 is a balance, %2 a date"
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "Ag teacht le chéile: %1 ar %2, mar atá sa ráiteas."
+
+#, kde-format
+#~ msgctxt "%1 is the books' balance, %2 the statement's, %3 the difference"
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "Gan teacht le chéile fós: deir na leabhair %1, an ráiteas %2 (difríocht %3). Níor scríobhadh aon rud."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount; never move the date just to get past it."
+#~ msgstr "Bhrisfeadh sé seo seiceáil iarmhéide: ba chóir go mbeadh %1 ag %2 ach bheadh sé ag %3. Seiceáil an dáta agus an méid; ná bog an dáta riamh chun dul thairis."
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 the balance it's checked against, %3 the balance it would have"
+#~ msgid "This would break a balance check: %1 should be %2 but would be %3. Check the date and amount."
+#~ msgstr "Bhrisfeadh sé seo seiceáil iarmhéide: ba chóir go mbeadh %1 ag %2 ach bheadh sé ag %3. Seiceáil an dáta agus an méid."
+
+#, kde-format
+#~ msgid "Changes it where it is. History keeps the old version."
+#~ msgstr "Athraíonn sé é san áit a bhfuil sé. Coinníonn an stair an seanleagan."
+
+#, kde-format
+#~ msgid "This is a card purchase: its reserve lines are added for you."
+#~ msgstr "Is ceannach cárta é seo: cuirtear a línte cúltaca leis duit."
+
+#, kde-format
+#~ msgid "That's a card: record a card purchase so its reserve stays covered."
+#~ msgstr "Is cárta é sin: taifead ceannach le cárta ionas go bhfanfaidh a chúlchiste clúdaithe."
+
+#, kde-format
+#~ msgctxt "%1 is a new reserve's name, %2 the account it goes in"
+#~ msgid "%1 isn't a reserve yet. Saving creates it in %2."
+#~ msgstr "Ní cúlchiste é %1 fós. Cruthaíonn sábháil é in %2."
+
+#, kde-format
+#~ msgid "%1 is a new category. Check the spelling; it will be created."
+#~ msgstr "Is catagóir nua é %1. Seiceáil an litriú; cruthófar í."
+
+#, kde-format
+#~ msgid "Also moves the amount from free money into the card's reserve, so the card stays covered."
+#~ msgstr "Bogann sé an méid ón airgead saor go cúlchiste an chárta freisin, ionas go bhfanfaidh an cárta clúdaithe."
+
+#, kde-format
+#~ msgid "Also moves the amount from the reserve into the card's reserve, so the card stays covered."
+#~ msgstr "Bogann sé an tsuim ón gcúlchiste go cúlchiste an chárta freisin, ionas go bhfanfaidh an cárta clúdaithe."
+
+#, kde-format
+#~ msgid "Updates as you type. Nothing is written until you save."
+#~ msgstr "Nuashonraítear é agus tú ag clóscríobh. Ní scríobhtar aon rud go sábhálfaidh tú."
+
+#, kde-format
+#~ msgid "Your books, on this computer. Every change is saved."
+#~ msgstr "Do leabhair ar an ríomhaire seo. Sábháiltear gach athrú."
+
+#, kde-format
+#~ msgid "The server uses OAuth but didn't say which provider"
+#~ msgstr "Úsáideann an freastalaí OAuth ach níor dhúirt sé cén soláthraí"
+
+#, kde-format
+#~ msgid "The server uses OAuth but has no client id for the app"
+#~ msgstr "Úsáideann an freastalaí OAuth ach níl aitheantas cliaint aige don fheidhmchlár"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but couldn't clear the secret store: %1"
+#~ msgstr "Logáilte amach, ach níorbh fhéidir an stór rún a fholmhú: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed out, but the provider couldn't revoke the session: %1"
+#~ msgstr "Logáilte amach, ach níorbh fhéidir leis an soláthraí an seisiún a chúlghairm: %1"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "Signed in, but the secret store couldn't keep it (%1); you'll be asked again next time"
+#~ msgstr "Logáilte isteach, ach níorbh fhéidir leis an stór rún é a choinneáil (%1); fiafrófar díot arís an chéad uair eile"
+
+#, kde-format
+#~ msgid "Can't reach the server to find out how to sign in"
+#~ msgstr "Ní féidir an freastalaí a shroicheadh chun fáil amach conas logáil isteach"
+
+#, kde-format
+#~ msgid "You can view these books but not change them."
+#~ msgstr "Is féidir leat na leabhair chuntais seo a fheiceáil ach ní féidir leat iad a athrú."
+
+#, kde-format
+#~ msgid "The books changed while you were editing. Review again."
+#~ msgstr "D'athraigh na leabhair fad a bhí tú ag eagarthóireacht. Athbhreithnigh arís."
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "the secret store has no wallet or keyring to keep it in (%1)"
+#~ msgstr "níl aon sparán ná fáinne eochracha sa stór rún chun é a choinneáil (%1)"
+
+#, kde-format
+#~ msgid "Can't reach the server: no answer within 10 seconds"
+#~ msgstr "Ní féidir an freastalaí a shroicheadh: gan freagra laistigh de 10 soicind"
+
+#, kde-format
+#~ msgctxt "%1 is the server's version, %2 the sign-in provider's address"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with %2."
+#~ msgstr "Sroicheadh kabacus-server %1. Caithfidh tú logáil isteach le %2."
+
+#, kde-format
+#~ msgctxt "%1 is the server's version"
+#~ msgid "Reached kabacus-server %1. It needs you to sign in with its OAuth provider."
+#~ msgstr "Sroicheadh kabacus-server %1. Caithfidh tú logáil isteach lena sholáthraí OAuth."
+
+#, kde-format
+#~ msgctxt "%1 is a role's name"
+#~ msgid "Reached the server, but you lack the %1 role"
+#~ msgstr "Sroicheadh an freastalaí, ach níl an ról %1 agat"
+
+#, kde-format
+#~ msgctxt "%1 is the error"
+#~ msgid "The server's certificate isn't trusted. If it comes from a private CA, choose that CA's file. (%1)"
+#~ msgstr "Níl muinín as teastas an fhreastalaí. Má thagann sé ó ÚD príobháideach, roghnaigh comhad an ÚD sin. (%1)"
+
+#, kde-format
+#~ msgid "Not an amount: use digits and a decimal point, like 12.34"
+#~ msgstr "Ní méid é: úsáid digití agus pointe deachúlach, mar 12.34"
+
+#, kde-format
+#~ msgctxt "%1 is what was typed"
+#~ msgid "“%1” can't name a reserve: no “:” or “;”"
+#~ msgstr "Ní féidir “%1” a úsáid mar ainm cúlchiste: gan “:” ná “;”"
+
+#, kde-format
+#~ msgctxt "%1 is a payee"
+#~ msgid "Edit %1 in place. History keeps the old version."
+#~ msgstr "Cuir %1 in eagar san áit. Coinníonn an stair an seanleagan."
+
+#, kde-format
+#~ msgid "A payment to you can't go onto a card"
+#~ msgstr "Ní féidir íocaíocht chugat a chur ar chárta"
+
+#, kde-format
+#~ msgctxt "%1 is the new reserve's name"
+#~ msgid "kabacus-server didn't make the new reserve %1: it's older than this app. Update kabacus-server, or pick a reserve that exists."
+#~ msgstr "Níor chruthaigh kabacus-server an cúlchiste nua %1: tá sé níos sine ná an aip seo. Nuashonraigh kabacus-server, nó roghnaigh cúlchiste atá ann."
+
+#, kde-format
+#~ msgid "A card is missing its reserve lines; it will be flagged"
+#~ msgstr "Tá línte cúlchiste in easnamh ar chárta; marcálfar é"
+
+#, kde-format
+#~ msgid "%1 saved a change while you were reviewing: %2. Yours hasn't been written."
+#~ msgstr "Shábháil %1 athrú fad a bhí tú ag athbhreithniú: %2. Níor scríobhadh d'athrú féin."
+
+#, kde-format
+#~ msgid "Matched: %1 on %2, the same as the statement."
+#~ msgstr "Ag teacht le chéile: %1 ar %2, mar atá sa ráiteas."
+
+#, kde-format
+#~ msgid "Doesn't match yet: the books say %1, the statement %2 (difference %3). Nothing has been written."
+#~ msgstr "Gan teacht le chéile fós: deir na leabhair %1, an ráiteas %2 (difríocht %3). Níor scríobhadh aon rud."
+
+#, kde-format
+#~ msgid "Can't save these books. Check the folder's permissions and available space."
+#~ msgstr "Ní féidir na leabhair a shábháil. Seiceáil ceadanna an fhillteáin agus an spás saor."
+
+#, kde-format
+#~ msgid "Choose a new file name; these books already exist."
+#~ msgstr "Roghnaigh ainm comhaid nua; tá na leabhair seo ann cheana."
+
+#, kde-format
+#~ msgid "Choose what happened. The form fills in the lines; you see what changes before you save."
+#~ msgstr "Roghnaigh cad a tharla. Líonann an fhoirm na línte; feiceann tú na hathruithe roimh shábháil."
+
+#, kde-format
+#~ msgid "Reserves hold money for later, like property tax or car repairs. It stays in your bank account."
+#~ msgstr "Coinníonn cúlchistí airgead don todhchaí, mar cháin mhaoine nó deisiúcháin cairr. Fanann sé i do chuntas bainc."
 
 #, kde-format
 #~ msgctxt "destination: the accounts and their transactions"

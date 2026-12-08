@@ -424,7 +424,7 @@ Kirigami.ApplicationWindow {
                     root.loadBankStatus()
                 } else if (response.status >= 400 && response.status !== 409 && response.status !== 403) {
                     root.bankSyncProblem = response.body.code === "simplefin_payment"
-                        ? i18n("Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required")
+                        ? i18n("Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account.")
                         : response.body.message || ""
                 }
             }
@@ -870,7 +870,7 @@ Kirigami.ApplicationWindow {
             visible: root.offline
             kind: "error"
             // One plain sentence; the raw error is behind Details.
-            text: i18nc("%1 is why the server can't be reached, as one sentence", "%1 Showing what was loaded; changes are off until it's back.", root.ledger.error)
+            text: i18nc("%1 is why the server can't be reached, as one sentence", "%1 You see the data that Kabacus loaded before. You cannot make changes until the server is available again.", root.ledger.error)
             actions: [
                 Kirigami.Action { text: i18n("Retry"); icon.name: "view-refresh"; onTriggered: root.ledger.refresh() },
                 Kirigami.Action { text: i18n("Details"); icon.name: "documentinfo"; onTriggered: errorDetails.open() },
@@ -1063,8 +1063,8 @@ Kirigami.ApplicationWindow {
         property Fetch latest: Fetch { ledger: root.ledger; view: conflict.visible ? "activity" : "" }
         title: i18n("Someone saved first")
         subtitle: what !== ""
-            ? i18nc("%1 is who, %2 what they changed", "%1 saved a change while you were reviewing: %2. Yours hasn't been written.", who, what)
-            : i18nc("%1 is who", "%1 saved a change while you were reviewing. Yours hasn't been written.", who)
+            ? i18nc("%1 is who, %2 what they changed", "%1 saved a change before you saved yours: %2. Kabacus did not save your change.", who, what)
+            : i18nc("%1 is who", "%1 saved a change before you saved yours. Kabacus did not save your change.", who)
         standardButtons: Kirigami.Dialog.NoButton
         customFooterActions: [
             Kirigami.Action {

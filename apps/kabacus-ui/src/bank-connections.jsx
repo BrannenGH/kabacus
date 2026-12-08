@@ -7,7 +7,7 @@ import { useDialogHistory } from "./phone-history";
 
 function bankError(error) {
   return error.code === "simplefin_payment"
-    ? t("Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required")
+    ? t("Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account.")
     : error.message;
 }
 
@@ -107,7 +107,7 @@ export function BankConnections({ data, api, status, automaticProblem, startSetu
       <label>{t("Setup token")}<input type="password" autoComplete="off" spellCheck={false} value={token} disabled={busy} onChange={event => { setToken(event.target.value); setConfirmed(null); setProblem(""); }}/></label>
       {confirmed && <>
         <p>{t("Connect to %1?", confirmed.host)}</p>
-        {local && <p className="banner">{t("Anyone with this file can read your connected bank transactions until you revoke access at your SimpleFIN server.")}</p>}
+        {local && <p className="banner">{t("Keep this file safe. A person with this file can read the transactions of your connected banks until you remove the access on your SimpleFIN server.")}</p>}
         {confirmed.connected && <p>{t("This replaces your current bank connection.")}</p>}
       </>}
       <div className="dialog-actions bank-actions">

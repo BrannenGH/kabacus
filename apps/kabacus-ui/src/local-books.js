@@ -78,7 +78,7 @@ export class BrowserApi extends Api {
         ? JSON.parse(decode(response).text) : null;
       if(method!=="GET"&&response.status<400&&body?.dry_run!==true&&(!automatic||!automatic.skipped)){
         try{await this.persist(await this.books.bytes());}
-        catch(error){const module=await wasm();const old=this.books;this.books=await module.BrowserBooks.open(before,this.record.username||"local");old.free();throw new ApiError(507,{message:t("Can't save these books. Check the folder's permissions and available space."),details:{reason:String(error)}});}
+        catch(error){const module=await wasm();const old=this.books;this.books=await module.BrowserBooks.open(before,this.record.username||"local");old.free();throw new ApiError(507,{message:t("Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."),details:{reason:String(error)}});}
       }
       return response;
     };
@@ -91,7 +91,7 @@ export class BrowserApi extends Api {
     await this.reload();const bytes=await this.books.copy_bytes();
     if(window.showSaveFilePicker){
       const handle=await window.showSaveFilePicker({suggestedName:this.record.filename.replace(/\.kabacus$/i," copy.kabacus"),types:[{description:"Kabacus",accept:{"application/x-kabacus":[".kabacus"]}}]});
-      if(this.record.handle&&await handle.isSameEntry(this.record.handle))throw new Error(t("Choose a new file name; these books already exist."));
+      if(this.record.handle&&await handle.isSameEntry(this.record.handle))throw new Error(t("These books already exist. Choose a different file name."));
       const writable=await handle.createWritable();try{await writable.write(bytes);await writable.close();}catch(error){await writable.abort().catch(()=>{});throw error;}
     }else downloadBytes(bytes,this.record.filename);
   }
