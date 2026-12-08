@@ -35,6 +35,13 @@ test("an empty reserve due today is still listed", () => {
   expect(names(active)).toContain("Mattress");
 });
 
+test("an empty reserve with no due date waits in history", () => {
+  const { active, past } = reserveSections([...bills, reserve("vacation", "Lake trip", "0.00", null)], "2026-12-01");
+  expect(names(active)).not.toContain("Lake trip");
+  expect(names(past)).toContain("Lake trip");
+  expect(names(active)).toContain("Repairs");
+});
+
 test("search matches the name, account or category, ignoring case", () => {
   const describe = bill => [bill.home === home ? "Checking" : "", bill.plan.category ? "Groceries" : ""];
   const groceries = [...bills, reserve("market", "Thanksgiving", "20.00", "2026-11-26",

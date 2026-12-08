@@ -270,7 +270,8 @@ impl Balances {
 pub struct Warning {
     /// `negative-fund`, `negative-free-money`, `negative-reserve`,
     /// `reserve-mismatch`, `unreserved-unaccounted`,
-    /// `unclassified`, `uncategorized` or `duplicate-display-name`.
+    /// `clearing-not-cleared`, `unclassified`, `uncategorized` or
+    /// `duplicate-display-name`.
     pub code: &'static str,
     pub message: String,
     pub accounts: Vec<String>,
@@ -524,6 +525,26 @@ fn warnings(
             });
         }
     }
+    // ponytail: ages against the books' newest date, not the clock; pass
+    // today in if books that go quiet for weeks need the warning.
+    let until = as_of.or_else(|| transactions.iter().map(|tx| tx.date).max());
+    for c in chart.of_kind(AccountKind::Clearing) {
+        let Some(until) = until else { break };
+        let since = nonzero_since(&c.account, transactions, &balances.commodity, until)
+            .filter(|since| (until - *since).num_days() > CLEARING_GRACE_DAYS);
+        if let Some(since) = since {
+            let balance = balances.exclusive(&c.account);
+            out.push(Warning {
+                code: "clearing-not-cleared",
+                message: format!(
+                    "{} has held {} since {since}. Record the split of this payment.",
+                    c.display_name,
+                    format_money(&balance)
+                ),
+                accounts: vec![c.account.to_string()],
+            });
+        }
+    }
     for c in chart.of_kind(AccountKind::Unclassified) {
         out.push(Warning {
             code: "unclassified",
@@ -559,6 +580,46 @@ fn warnings(
         });
     }
     out
+}
+
+/// How long a clearing account may hold money before it's warned about.
+const CLEARING_GRACE_DAYS: i64 = 30;
+
+/// The day `account`'s balance last left zero, if it hasn't been back
+/// since (as of `until`).
+fn nonzero_since(
+    account: &AccountName,
+    transactions: &[Transaction],
+    commodity: &str,
+    until: NaiveDate,
+) -> Option<NaiveDate> {
+    let mut moves: Vec<(NaiveDate, &Money)> = transactions
+        .iter()
+        .filter(|tx| tx.date <= until)
+        .flat_map(|tx| {
+            tx.postings
+                .iter()
+                .filter(|p| &p.account == account && p.amount.commodity == commodity)
+                .map(move |p| (tx.date, &p.amount.money))
+        })
+        .collect();
+    moves.sort_by_key(|(date, _)| *date);
+    let mut total = Money::zero();
+    let mut since = None;
+    for (i, (date, money)) in moves.iter().enumerate() {
+        total = total + (*money).clone();
+        // Only the day's end counts: a payment and its split on the same
+        // day never leave the account holding money.
+        if moves.get(i + 1).is_some_and(|(next, _)| next == date) {
+            continue;
+        }
+        if total.is_zero() {
+            since = None;
+        } else if since.is_none() {
+            since = Some(*date);
+        }
+    }
+    since
 }
 
 /// The validation warnings, over every transaction.
@@ -1843,6 +1904,92 @@ mod tests {
         );
         assert_eq!(warning(None), Some("2 transactions need a category".into()));
         assert_eq!(warning(txs[0].date.pred_opt()), None);
+    }
+
+    #[test]
+    fn a_clearing_account_warns_only_once_it_holds_money_past_the_grace_period() {
+        const CLEARING: &str = "assets:clearing:ironwood-mortgage";
+        let payment = |date| {
+            tx(
+                date,
+                "Ironwood Mortgage | Payment",
+                &[(CLEARING, 214000), (CHECKING, -214000)],
+            )
+        };
+        let split = |date| {
+            tx(
+                date,
+                "Ironwood Mortgage | Statement",
+                &[
+                    ("expenses:housing:interest", 98350),
+                    ("liabilities:mortgage:ironwood", 81240),
+                    ("expenses:housing:escrow", 34410),
+                    (CLEARING, -214000),
+                ],
+            )
+        };
+        let opening = tx(
+            "2026-09-30",
+            "Opening",
+            &[(CHECKING, 500000), ("equity:opening", -500000)],
+        );
+        let day = |d: &str| NaiveDate::parse_from_str(d, "%Y-%m-%d").unwrap();
+        let warning = |txs: &[Transaction], as_of: &str| {
+            let chart = chart(txs, &[]);
+            assert_eq!(
+                chart.kind_of(&AccountName::new(CLEARING)),
+                AccountKind::Clearing
+            );
+            cash_on_hand(&chart, txs, "USD", Some(day(as_of)))
+                .warnings
+                .into_iter()
+                .find(|w| w.code == "clearing-not-cleared")
+                .map(|w| w.message)
+        };
+
+        let waiting = [opening.clone(), payment("2026-10-01")];
+        assert_eq!(warning(&waiting, "2026-10-31"), None);
+        let message = warning(&waiting, "2026-11-01").expect("31 days unsplit");
+        assert!(message.contains("since 2026-10-01"), "{message}");
+
+        let split_later = [opening.clone(), payment("2026-10-01"), split("2026-10-05")];
+        assert_eq!(warning(&split_later, "2026-12-01"), None);
+
+        // The split listed before its payment on the same day.
+        let same_day = [opening.clone(), split("2026-10-01"), payment("2026-10-01")];
+        assert_eq!(warning(&same_day, "2026-12-01"), None);
+
+        // A second payment restarts the clock once the first is split.
+        let again = [
+            opening,
+            payment("2026-10-01"),
+            split("2026-10-05"),
+            payment("2026-11-01"),
+        ];
+        assert_eq!(warning(&again, "2026-11-20"), None);
+        let message = warning(&again, "2026-12-02").expect("second payment unsplit");
+        assert!(message.contains("since 2026-11-01"), "{message}");
+    }
+
+    #[test]
+    fn clearing_money_is_not_cash_on_hand() {
+        let txs = vec![
+            tx(
+                "2026-10-01",
+                "Opening",
+                &[(CHECKING, 500000), ("equity:opening", -500000)],
+            ),
+            tx(
+                "2026-10-01",
+                "Ironwood Mortgage | Payment",
+                &[
+                    ("assets:clearing:ironwood-mortgage", 214000),
+                    (CHECKING, -214000),
+                ],
+            ),
+        ];
+        let report = cash_on_hand(&chart(&txs, &[]), &txs, "USD", None);
+        assert_eq!(report.money_on_hand.money, usd(286000));
     }
 
     #[test]

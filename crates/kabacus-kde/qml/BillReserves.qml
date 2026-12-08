@@ -18,6 +18,9 @@ Item {
     readonly property var reserveData: fetch.value
     readonly property var bills: reserveData?.bills || []
     readonly property var managedAccounts: bills.map(bill => bill.account)
+    // Empty funds with no plan, kept with History by the page showing them.
+    property int pastFunds: 0
+    readonly property bool showingPast: history.checked || query !== ""
     readonly property var categories: (reserveData?.accounts || []).filter(a => a.kind === "expense")
     readonly property var homes: (reserveData?.accounts || []).filter(a => a.kind === "money")
     readonly property var optionalCategories: [{ account: "", display_name: i18n("None") }].concat(categories)
@@ -27,7 +30,7 @@ Item {
         && (!query || [bill.plan.name, accountName(bill.home),
             bill.plan.category ? accountName(bill.plan.category) : ""].some(text => text.toLocaleLowerCase().includes(query))))
     // Reserves still in use by due date (undated last); empty ones that are
-    // paid or past their due date go to History, newest first.
+    // paid, past their due date or undated go to History, newest first.
     readonly property var active: shown.filter(bill => !isPast(bill)).sort((a, b) =>
         Number(!dateOf(a)) - Number(!dateOf(b)) || dateOf(a).localeCompare(dateOf(b)) || a.plan.name.localeCompare(b.plan.name))
     readonly property var past: shown.filter(bill => isPast(bill)).sort((a, b) => dateOf(b).localeCompare(dateOf(a)))
@@ -47,7 +50,7 @@ Item {
     }
 
     function dateOf(bill) { return bill.plan.due || bill.month || "" }
-    function isPast(bill) { return Number(bill.funded) === 0 && !!(bill.payment || (bill.plan.due && bill.plan.due < today)) }
+    function isPast(bill) { return Number(bill.funded) === 0 && !!(bill.payment || !bill.plan.due || bill.plan.due < today) }
     function accountName(account) {
         return (reserveData?.accounts || []).find(a => a.account === account)?.display_name || account
     }
@@ -104,7 +107,7 @@ Item {
         Controls.Label { text: i18n("No bills to fund."); visible: root.reserveData !== null && root.active.length === 0 && root.query === "" }
 
         Repeater {
-            model: root.active.concat(history.checked || root.query ? root.past : [])
+            model: root.active.concat(root.showingPast ? root.past : [])
             delegate: ColumnLayout {
                 id: billRow
                 required property var modelData
@@ -207,7 +210,7 @@ Item {
                 id: history
                 text: i18n("History")
                 checkable: true
-                visible: root.past.length > 0 && root.query === ""
+                visible: root.past.length + root.pastFunds > 0 && root.query === ""
             }
         }
     }

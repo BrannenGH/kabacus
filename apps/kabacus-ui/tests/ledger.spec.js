@@ -343,6 +343,34 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   });
 }
 
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`Accounts hides empty clearing accounts until Show all (${viewport.width})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await setup(page, false, transaction, [
+      ...accounts,
+      { account: "assets:clearing:ironwood-mortgage", display_name: "Ironwood mortgage", kind: "clearing",
+        balances: [amount("2140.00")], balance_inclusive: [amount("2140.00")] },
+      { account: "assets:clearing:honda", display_name: "Honda", kind: "clearing",
+        balances: [amount("0.00")], balance_inclusive: [amount("0.00")] },
+    ]);
+    const openAccounts = () => page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "Accounts", exact: true }).click();
+    await openAccounts();
+    const list = page.locator(".account-list");
+    await expect(list.getByRole("heading", { name: "Clearing", exact: true })).toBeVisible();
+    await expect(list.getByRole("button", { name: "Ironwood mortgage $2140.00" })).toBeVisible();
+    await expect(list.getByRole("button", { name: /Honda/ })).toHaveCount(0);
+    const showAll = page.getByRole("switch", { name: "Show all", exact: true });
+    await showAll.check();
+    await expect(list.getByRole("button", { name: "Honda $0.00" })).toBeVisible();
+    await page.reload();
+    await openAccounts();
+    await expect(showAll).toBeChecked();
+    await expect(list.getByRole("button", { name: "Honda $0.00" })).toBeVisible();
+    await showAll.uncheck();
+    await expect(list.getByRole("button", { name: /Honda/ })).toHaveCount(0);
+  });
+}
+
 async function fillTransaction(page) {
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByRole("button", { name: /^Spent/ }).click();
@@ -2102,6 +2130,26 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await expect(dialog).toHaveCount(0);
       expect(calls.map(call => [call.body.action, call.body.id, call.body.dry_run, call.head]))
         .toEqual([["free", bill.id, true, '"42"'], ["free", bill.id, false, '"42"']]);
+    });
+
+    test("empty reserves with no due date wait in History", async ({ page }) => {
+      await setup(page);
+      const home = accounts[0].account;
+      const bill = (id, name, funded) => ({ id, month: null, payment: null, funded, home,
+        account: `${home}:${id}`, plan: { name, category: null, target: null, due: null } });
+      await page.route("**/cash-on-hand?*", route => route.fulfill({ json: { ...cash, funds: [
+        ...cash.funds, { account: `${home}:garden`, display_name: "Garden beds", home, balance: amount("0.00") },
+      ] } }));
+      await page.route("**/reserves", route => route.fulfill({ json: { head: "42", commodity: "USD", today: "2026-10-01",
+        bills: [bill("lake-trip", "Lake trip", "0.00"), bill("repairs", "Repairs", "35.00")], schedules: [] } }));
+      await page.reload();
+      await page.locator('[data-destination="Funds"]:visible').click();
+      if (viewport.width < 600) await page.getByRole("button", { name: /^Checking/ }).click();
+      const rows = page.locator(".reserve-row");
+      await expect(rows.getByRole("heading")).toHaveText(["Repairs", "Travel"]);
+      await page.getByText("History", { exact: true }).click();
+      await expect(rows.getByRole("heading", { name: "Lake trip" })).toBeVisible();
+      await expect(rows.getByRole("heading", { name: "Garden beds" })).toBeVisible();
     });
 
     test("a long reserve list is a compact row and has no payment action", async ({ page }) => {

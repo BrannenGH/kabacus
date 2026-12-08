@@ -20,14 +20,21 @@ export function workspaceCurrent(phone, selected, entries, fallback = true) {
   return "";
 }
 
-export function registerEntries(data) {
-  const groups = [["money", "Bank & cash"], ["revolving-debt", "Credit"], ["term-liability", "Loans"], ["receivable", "People"], ["payable", "People"], ["expense", "Spending"], ["income", "Income"], ["non-liquid", "Investments"], ["unclassified", "Other"]];
+const balancesOf = account => account.balance_inclusive || account.balances || [];
+
+// An empty clearing account is idle: its money has been split.
+export function isIdleAccount(account) {
+  return account.kind === "clearing" && balancesOf(account).every(balance => /^[-+]?0(?:\.0+)?$/.test(balance.exact));
+}
+
+export function registerEntries(data, showAll = false) {
+  const groups = [["money", "Bank & cash"], ["revolving-debt", "Credit"], ["term-liability", "Loans"], ["receivable", "People"], ["payable", "People"], ["expense", "Spending"], ["income", "Income"], ["non-liquid", "Investments"], ["clearing", "Clearing"], ["unclassified", "Other"]];
   const neutral = account => account.kind === "income" || account.account.startsWith("equity:");
-  const balances = account => account.balance_inclusive || account.balances || [];
+  const balances = balancesOf;
   const entries = [];
   for (const [kind, group] of groups) {
     for (const account of data.accounts) {
-      if (isReserveAccount(account)) continue;
+      if (isReserveAccount(account) || (!showAll && isIdleAccount(account))) continue;
       const accountKind = account.account.startsWith("equity:") ? "unclassified" : account.kind;
       if (accountKind !== kind) continue;
       const shown = balances(account).map(balance => neutral(account) && balance.exact.startsWith("-")

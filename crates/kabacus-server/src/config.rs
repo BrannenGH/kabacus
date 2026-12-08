@@ -361,7 +361,7 @@ mod tests {
     fn account_kind_rules_come_from_the_config() {
         let cfg = Config::load_from_str("").unwrap();
         assert_eq!(cfg.account_kinds, kabacus_core::default_kind_rules());
-        assert_eq!(cfg.account_kinds.len(), 13);
+        assert_eq!(cfg.account_kinds.len(), 14);
         assert_eq!(cfg.card_reserve_account, "assets:bank:checking:card-{card}");
 
         let cfg = Config::load_from_str(

@@ -25,7 +25,7 @@ import { AccountSetup } from "./account-setup";
 import { CardDetails } from "./card-details";
 import icon from "./icon.svg";
 import { destinations, pageLabels, Icon, Key, AddChooser, BooksSheet, isReserveAccount } from "./navigation";
-import { AccountWorkspace, registerEntries, workspaceCurrent } from "./account-workspace";
+import { AccountWorkspace, isIdleAccount, registerEntries, workspaceCurrent } from "./account-workspace";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -88,6 +88,9 @@ export function App({ auth, book, onFileAction, deployment }) {
   const [form, setForm] = useState(null);
   const [operationForm, setOperationForm] = useState(null);
   const [bankStatus, setBankStatus] = useState(null);
+  const [showAllAccounts, setShowAllAccounts] = useState(() => {
+    try { return localStorage.getItem("kabacus.showAllAccounts") === "1"; } catch { return false; }
+  });
   const [bankSyncProblem, setBankSyncProblem] = useState(null);
   const [replacingBankConnection, setReplacingBankConnection] = useState(false);
   const [openedAccount, setOpenedAccount] = useState(() =>
@@ -243,8 +246,8 @@ export function App({ auth, book, onFileAction, deployment }) {
     navigate(destination, phone ? "" : openedAccount);
   };
   const fixWarning = (warning) => {
-    if (warning.code === "uncategorized") {
-      if (!keepsUnsavedChange()) openRegister(uncategorizedAccount);
+    if (warning.code === "uncategorized" || warning.code === "clearing-not-cleared") {
+      if (!keepsUnsavedChange()) openRegister(warning.code === "uncategorized" ? uncategorizedAccount : warning.accounts[0]);
     } else go(warning.code?.includes("reserve") ? "Cards" : warning.code?.includes("fund") ? "Funds" : "Register");
   };
   const beginAdd=()=>{
@@ -550,9 +553,17 @@ export function App({ auth, book, onFileAction, deployment }) {
               {page === "Reports" && <Reports api={api} data={data} />}
               {page === "Register" && (
                 <AccountWorkspace className="transactions-workspace" phone={phone} selected={openedAccount}
-                  entries={registerEntries(data)} fallback={false} open={!phone || registerOpen}
+                  entries={registerEntries(data, showAllAccounts)} fallback={false} open={!phone || registerOpen}
                   onSelect={account => phone ? openRegister(account) : setOpenedAccount(account)}
-                  leading={<button className={`panel all-transactions${openedAccount === "" ? " selected" : ""}`} aria-current={openedAccount === "" || undefined} onClick={() => phone ? openRegister("") : setOpenedAccount("")}>{t("All transactions")}<Icon name="Forward" /></button>}>
+                  leading={<>
+                    <button className={`panel all-transactions${openedAccount === "" ? " selected" : ""}`} aria-current={openedAccount === "" || undefined} onClick={() => phone ? openRegister("") : setOpenedAccount("")}>{t("All transactions")}<Icon name="Forward" /></button>
+                    {(showAllAccounts || data.accounts.some(isIdleAccount)) && <label className="show-all-accounts">
+                      <input type="checkbox" role="switch" checked={showAllAccounts} onChange={event => {
+                        setShowAllAccounts(event.target.checked);
+                        try { localStorage.setItem("kabacus.showAllAccounts", event.target.checked ? "1" : "0"); } catch { /* Storage may be unavailable. */ }
+                      }} />{t("Show all")}
+                    </label>}
+                  </>}>
                   {(!phone || registerOpen) && <Register
                     key={categorizing ? "categorize" : "register"}
                     phone={phone} query={registerQuery} onQuery={setRegisterQuery}
