@@ -157,7 +157,7 @@ async fn without_a_secret_store_sign_in_works_but_is_not_remembered() {
 
     let view = auth.view();
     assert_eq!(view.status, AuthStatus::SignedIn);
-    assert!(view.warning.contains("asked again"), "{}", view.warning);
+    assert!(view.warning.contains("sign in again"), "{}", view.warning);
     assert!(model::sidebar(&auth.client(base(&server))).await.is_ok());
     // Nowhere to resume from: the next start is signed out again.
     let again = connect(&server, &store).await;

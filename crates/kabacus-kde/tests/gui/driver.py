@@ -1109,7 +1109,7 @@ def main():
         (card,) = args
         open_card_purchase(card)
         click(wait_for("Switch to Spent", lambda: find(app(), "Switch to Spent")))
-        wait_for("the card warning", lambda: label_starting("That's a card"))
+        wait_for("the card warning", lambda: label_starting("This account is a card"))
     elif command == "settle-up":
         # You paid them: it nets against what you owe them, then builds what they owe.
         (amount,) = args
