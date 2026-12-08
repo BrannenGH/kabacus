@@ -2089,6 +2089,26 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     expect(sync.map(write => !!write.body.dry_run)).toEqual([true, false]);
     expect(sync[1].body.snapshot).toBe("cedar-snapshot");
     expect(sync[1].headers["if-match"]).toBe('"43"');
+
+    await page.route("**/simplefin/sync", route => {
+      const counts = { new: 0, matched: 0, duplicate: 1, skipped: 0 };
+      return route.fulfill({ json: { head: "44", snapshot: "cedar-snapshot-2", counts, warnings: [], accounts: [{
+        account: accounts[0].account, counts, since: "2026-10-01", source: { currency: "CAD" }, warnings: [], rows: [],
+      }] } });
+    });
+    await visit(page, "Settings", viewport.width === 390);
+    await section.getByRole("button", { name: "Sync", exact: true }).click();
+    await review.getByRole("button", { name: "Review", exact: true }).click();
+    const heading = review.getByRole("heading", { name: "Sync bank transactions" });
+    await expect(heading).toBeVisible();
+    if (viewport.width === 390) await expect(heading).toHaveCSS("text-align", "center");
+    const close = review.getByRole("button", { name: "Close", exact: true });
+    await expect(close).toBeEnabled();
+    await review.getByLabel("Start date").fill("2026-09-15");
+    await expect(review.getByRole("button", { name: "Review", exact: true })).toBeEnabled();
+    await review.getByRole("button", { name: "Review", exact: true }).click();
+    await close.click();
+    await expect(review).not.toBeVisible();
   });
 }
 

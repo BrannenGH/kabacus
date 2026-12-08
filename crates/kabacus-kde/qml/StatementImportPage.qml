@@ -12,7 +12,7 @@ import me.hallb.kabacus
 Kirigami.ScrollablePage {
     id: page
     objectName: "statementImport"
-    title: saved ? i18n("Import complete") : result || pendingMode ? i18n("Review") : syncMode ? i18n("Sync bank transactions") : i18n("Import statement…")
+    title: saved ? i18n("Import complete") : syncMode ? i18n("Sync bank transactions") : result ? i18n("Review") : i18n("Import statement…")
     required property var app
     required property string account
     required property string accountName
@@ -44,6 +44,7 @@ Kirigami.ScrollablePage {
     readonly property bool ready: syncMode || file !== null && (!inspection || (mapping.date != null && mapping.description?.length > 0 &&
         (splitAmounts ? mapping.debit != null && mapping.credit != null : mapping.amount != null)))
     readonly property bool canSave: result !== null && !needsReview && result.counts.new + result.counts.matched > 0
+    readonly property bool nothingToSave: syncMode && result !== null && !needsReview && !canSave
 
     function send(method, path, body, phase) {
         stage = phase
@@ -167,12 +168,13 @@ Kirigami.ScrollablePage {
             }
             Item { Layout.fillWidth: true }
             Controls.Button {
-                text: page.saved ? i18n("Categorize") : page.canSave ? i18n("Import") : i18n("Review")
+                text: page.saved ? i18n("Categorize") : page.canSave ? i18n("Import") : page.nothingToSave ? i18n("Close") : i18n("Review")
                 highlighted: true
-                enabled: !page.busy && (page.saved !== null || (page.app.canWrite && page.ready && (page.result === null || page.needsReview || page.canSave)))
+                enabled: !page.busy && (page.saved !== null || page.nothingToSave || (page.app.canWrite && page.ready && (page.result === null || page.needsReview || page.canSave)))
                 Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
                 onClicked: {
                     if (page.saved) page.categorize()
+                    else if (page.nothingToSave) page.app.closePage(page)
                     else if (page.canSave) page.importRequest(true)
                     else page.start()
                 }
@@ -316,7 +318,7 @@ Kirigami.ScrollablePage {
                     }
                     visible: !!group.modelData.counts
                     Layout.fillWidth: true
-                    Kirigami.Heading { level: 2; text: i18n("Review before saving") }
+                    Kirigami.Heading { level: page.syncMode ? 3 : 2; text: i18n("Review before saving") }
                     GridLayout {
                         columns: 2
                         Layout.fillWidth: true

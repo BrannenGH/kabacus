@@ -1045,6 +1045,13 @@ def main():
         choose_action("Import")
         choose_action("Categorize")
         wait_for("uncategorized transaction", lambda: label_starting("Harbor Street Cafe"))
+        # A second sync finds nothing new: it offers Close, not a disabled Review.
+        goto("Settings")
+        choose_action("Sync")
+        wait_for("the sync title", lambda: find(app(), "Sync bank transactions"))
+        choose_action("Review")
+        choose_action("Close")
+        wait_for("the sync page to close", lambda: not find(app(), "Close", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
         goto("Overview")
         wait_for("Overview", lambda: find(app(), "Cash on Hand") or find(app(), "Available to spend"))
         if find(app(), "Sync", pyatspi.ROLE_PUSH_BUTTON):
