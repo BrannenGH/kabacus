@@ -9,6 +9,7 @@ pub mod auth;
 pub mod i18n;
 pub mod loads;
 pub mod model;
+#[cfg(not(target_os = "android"))]
 pub mod panel;
 pub mod saved;
 pub mod secrets;

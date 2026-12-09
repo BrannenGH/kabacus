@@ -27,7 +27,7 @@ impl AndroidSecrets {
         secret: &str,
     ) -> Result<Option<String>, String> {
         let mut env = self.vm.attach_current_thread().map_err(|e| e.to_string())?;
-        let result = (|| -> jni::errors::Result<Option<String>> {
+        let result: jni::errors::Result<Option<String>> =
             env.with_local_frame(8, |env| {
                 let key = env.new_string(format!("{}\n{}", account.server, account.issuer))?;
                 let secret = env.new_string(secret)?;
@@ -44,8 +44,7 @@ impl AndroidSecrets {
                     let text = env.get_string(&reply)?.into();
                     Ok(Some(text))
                 }
-            })
-        })();
+            });
         if result.is_err() {
             let _ = env.exception_clear();
         }
