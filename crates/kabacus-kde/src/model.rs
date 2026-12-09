@@ -288,7 +288,10 @@ pub async fn add_simple(client: &KabacusClient, draft: &SimpleDraft) -> Result<S
 /// The editor's form for an existing transaction. Only simple
 /// (two-posting, one-commodity) transactions can be edited this way yet.
 pub async fn edit_draft(client: &KabacusClient, id: &str) -> Result<SimpleDraft, ModelError> {
-    let tx = find_transaction(client, id).await?;
+    simple_editor(&find_transaction(client, id).await?)
+}
+
+fn simple_editor(tx: &kabacus_client::types::TransactionView) -> Result<SimpleDraft, ModelError> {
     let [a, b] = tx.postings.as_slice() else {
         return Err(ModelError::Invalid(i18n!(
             "Split transactions can't be edited here yet"
@@ -312,6 +315,43 @@ pub async fn edit_draft(client: &KabacusClient, id: &str) -> Result<SimpleDraft,
         to_account: to.account.clone(),
         amount: to.amount.exact.trim_start_matches('-').to_string(),
     })
+}
+
+/// The fields an editor needs for simple, card and multi-posting transactions.
+pub async fn editor_data(
+    client: &KabacusClient,
+    id: &str,
+) -> Result<serde_json::Value, ModelError> {
+    use serde_json::json;
+    let tx = find_transaction(client, id).await?;
+    let postings = tx
+        .postings
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            json!({ "account": p.account, "amount": p.amount.exact,
+            "commodity": p.amount.commodity, "original": i })
+        })
+        .collect::<Vec<_>>();
+    let accounts = client.list_accounts(None).await.unwrap_or_default();
+    if let Some((card, category, source)) = crate::writes::card_purchase_of(&tx, &accounts) {
+        let amount = tx.postings[0].amount.exact.trim_start_matches('-');
+        return Ok(json!({ "date": tx.date, "payee": tx.payee,
+            "memo": tx.memo, "amount": amount, "postings": postings,
+            "purchase": { "card": card, "category": category, "source": source } }));
+    }
+    if tx.postings.len() != 2
+        || tx
+            .postings
+            .windows(2)
+            .any(|p| p[0].amount.commodity != p[1].amount.commodity)
+    {
+        return Ok(json!({ "date": tx.date, "payee": tx.payee,
+            "memo": tx.memo, "postings": postings, "complex": true }));
+    }
+    let d = simple_editor(&tx)?;
+    Ok(json!({ "date": d.date, "payee": d.payee, "memo": d.memo,
+        "from": d.from_account, "to": d.to_account, "amount": d.amount, "postings": postings }))
 }
 
 /// Save an edited transaction in place. Keeps its tags and, for

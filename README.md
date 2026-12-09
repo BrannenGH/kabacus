@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 # Kabacus
 
-Double-entry bookkeeping from a KDE app, a web interface or an MCP client. The books live in
+Double-entry bookkeeping from KDE, Android, a web interface or an MCP client. The books live in
 a SQLite `.kabacus` file or PostgreSQL.
 
 - `kabacus-service` provides shared reads, reports and validated writes
@@ -18,6 +18,7 @@ a SQLite `.kabacus` file or PostgreSQL.
 - `kabacus-cli` provides local reports, atomic command scripts and stdio MCP.
 - `kabacus-wasm` builds the shared SQLite store and service for the PWA.
 - `kabacus-kde` is the Kirigami app ([README](crates/kabacus-kde/README.md)).
+- `apps/kabacus-android` is the native Android app ([README](apps/kabacus-android/README.md)).
 
 ## Build and test
 

@@ -13,7 +13,8 @@ Kabacus is a Rust app for double-entry books kept in a database (SQLite
 through an HTTP API and an MCP endpoint (`rmcp`, streamable HTTP at
 `/mcp`). All of them call the same shared libraries; books in a local
 `.kabacus` file need no server. The KDE app is one convergent Kirigami UI
-for phone, tablet and desktop.
+for phone, tablet and desktop. Android uses Jetpack Compose over the
+shared Rust libraries.
 `README.md` covers building and testing; read it first.
 
 ## Repository skills
@@ -119,10 +120,10 @@ Hard rules:
   for the pull request's CI checks, and run only small targeted tests
   locally.
 
-- **The KDE app and the web app keep parity.** A feature, fix or screen
-  that changes one changes the other in the same change, with the same
-  behaviour and tests in both. Neither lands with the other noted as
-  "not done".
+- **The Android, KDE, and web apps must always have feature parity.** A
+  feature, fix, or screen that changes one app changes all three in the same
+  change, with equivalent behaviour and tests. Each app uses its platform's
+  native interaction patterns. Land the three implementations together.
 
 - **Every UI change works on desktop and phone** and is covered by
   GUI e2e at desktop (1280 × 800) and phone (390 × 844) sizes. Tablets use
