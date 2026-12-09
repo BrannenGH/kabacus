@@ -630,7 +630,13 @@ def main():
         # Restarted without its server: the books it showed last time, with
         # every write off until the server is back.
         wait_for("the offline banner", lambda: label_starting("Can't reach kabacus-server at "))
-        cash_on_hand()
+        goto("Overview")
+        # Visible, not showing: on a phone the banner pushes it below the
+        # fold. Without the saved copy the page shows "Loading…" instead.
+        def visible_cash():
+            label = find(app(), "Available to spend $2,000.00", showing=False)
+            return label if label and label.getState().contains(pyatspi.STATE_VISIBLE) else None
+        wait_for("Cash on Hand", visible_cash)
         add = wait_for("the Add button", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
         if add.getState().contains(pyatspi.STATE_ENABLED):
             fail("Add is enabled while offline")
