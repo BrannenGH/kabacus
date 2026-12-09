@@ -510,6 +510,7 @@ impl qobject::Ledger {
             this.client.clone(),
         );
         let generation = this.sign_in_generation;
+        let started_at = this.revision;
         let thread = self.qt_thread();
         runtime().spawn(async move {
             let auth = match needs_auth {
@@ -564,6 +565,12 @@ impl qobject::Ledger {
                     }
                     if let Some((results, books)) = snapshot {
                         ledger.as_mut().refreshed(results, books);
+                    }
+                    // Loads waited for this refresh to learn the sign-in
+                    // (`load`). If it brought no revision (offline), they ask
+                    // again now, or they'd stay pending.
+                    if needs_auth && ledger.rust().revision == started_at {
+                        ledger.as_mut().set_revision(started_at + 1);
                     }
                 }
                 // A write, a pull or a server change asked meanwhile: its
