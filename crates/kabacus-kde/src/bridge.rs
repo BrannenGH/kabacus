@@ -304,6 +304,9 @@ pub struct LedgerRust {
     loads: Loads,
     /// `refresh` was called while one was under way: run it again after.
     refresh_again: bool,
+    /// A load with nothing to show waited for `refresh` to learn the
+    /// sign-in: if that brings no revision, the pages ask again.
+    deferred: bool,
     /// The server's `books` as of the last refresh (`check` compares).
     books_seen: Option<String>,
     /// `None` until the server has said how it authenticates.
@@ -419,6 +422,7 @@ impl Default for LedgerRust {
             preview_ticket: 0,
             loads: Loads::default(),
             refresh_again: false,
+            deferred: false,
             books_seen: None,
             // `refresh` learns it, so the window needn't wait for the server.
             auth: None,
@@ -566,10 +570,11 @@ impl qobject::Ledger {
                     if let Some((results, books)) = snapshot {
                         ledger.as_mut().refreshed(results, books);
                     }
-                    // Loads waited for this refresh to learn the sign-in
+                    // Loads with nothing to show waited for this refresh
                     // (`load`). If it brought no revision (offline), they ask
                     // again now, or they'd stay pending.
-                    if needs_auth && ledger.rust().revision == started_at {
+                    let deferred = std::mem::take(&mut ledger.as_mut().rust_mut().deferred);
+                    if deferred && ledger.rust().revision == started_at {
                         ledger.as_mut().set_revision(started_at + 1);
                     }
                 }
@@ -674,9 +679,15 @@ impl qobject::Ledger {
         let key = format!("{view}|{args}");
         // Until `refresh` has learnt how the server signs in, a load would go
         // without the session: wait for the revision it brings.
+        // A saved reply stands meanwhile, as it does when the server goes away.
         if self.rust().refreshing && self.rust().auth.is_none() {
-            let reply = self.rust().loads.cached(&key).unwrap_or("null").to_string();
-            return QString::from(format!(r#"{{"pending":true,"reply":{reply}}}"#).as_str());
+            let reply = self.rust().loads.cached(&key).map(str::to_string);
+            let pending = reply.is_none();
+            if pending {
+                self.as_mut().rust_mut().deferred = true;
+            }
+            let reply = reply.unwrap_or_else(|| "null".to_string());
+            return QString::from(format!(r#"{{"pending":{pending},"reply":{reply}}}"#).as_str());
         }
         let revision = self.rust().revision;
         let start = self.as_mut().rust_mut().loads.start(&key, revision);
