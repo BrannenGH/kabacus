@@ -1069,6 +1069,14 @@ def main():
         wait_for("Overview", lambda: find(app(), "Cash on Hand") or find(app(), "Available to spend"))
         if find(app(), "Sync", pyatspi.ROLE_PUSH_BUTTON):
             fail("Overview offers manual SimpleFIN sync")
+        # A second sync finds nothing new: it offers Close, not a disabled Review.
+        goto("Settings")
+        choose_action("Bank connections")
+        choose_action("Sync")
+        wait_for("the sync title", lambda: find(app(), "Sync bank transactions"))
+        choose_action("Review")
+        choose_action("Close")
+        wait_for("the sync page to close", lambda: not find(app(), "Close", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
     elif command == "statement-import":
         account, path = args
         goto("Overview")

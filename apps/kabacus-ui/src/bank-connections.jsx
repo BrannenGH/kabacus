@@ -153,7 +153,7 @@ export function BankConnections({ data, api, status, automaticProblem, startSetu
   </section>;
 }
 
-export function BankSync({ api, data, disabled, onClose, onUpdated, onCategorize, pending = false }) {
+export function BankSync({ api, data, onClose, onUpdated, onCategorize, pending = false }) {
   const dialog = useRef(null);
   const [result, setResult] = useState(null);
   const [confirmed, setConfirmed] = useState(null);
@@ -203,9 +203,10 @@ export function BankSync({ api, data, disabled, onClose, onUpdated, onCategorize
       }
     } finally { setBusy(false); }
   }
-  const canImport = result && !reviewAgain && !rangeChanged && result.counts.new + result.counts.matched > 0;
+  const reviewed = result && !reviewAgain && !rangeChanged;
+  const canImport = reviewed && result.counts.new + result.counts.matched > 0;
   return <dialog ref={dialog} className="bookkeeping-dialog" aria-labelledby="sync-title" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
-    <div className="dialog-heading"><h2 id="sync-title">{confirmed ? t("Import complete") : result || pending ? t("Review") : t("Sync bank transactions")}</h2><button className="quiet" disabled={busy} onClick={onClose}>{confirmed ? t("Close") : t("Cancel")}</button></div>
+    <div className="dialog-heading"><div><h2 id="sync-title">{confirmed ? t("Import complete") : t("Sync bank transactions")}</h2></div><button className="quiet" disabled={busy} onClick={onClose}>{confirmed ? t("Close") : t("Cancel")}</button></div>
     {error && <p role="alert" className="banner error">{error}</p>}
     {busy && <p role="status">{t("Checking with the server…")}</p>}
     {confirmed ? <><p role="status">{t("Imported %1 new and matched %2 transactions.", confirmed.counts.new, confirmed.counts.matched)}</p><button onClick={onCategorize}>{t("Categorize")}</button></> : <>
@@ -218,7 +219,9 @@ export function BankSync({ api, data, disabled, onClose, onUpdated, onCategorize
           {account.next_cursor && !reviewAgain && !rangeChanged && <button className="secondary" onClick={() => review(true, { [account.account]: account.next_cursor })} disabled={busy}>{t("Load more")}</button>}
         </>}
       </section>)}
-      <div className="dialog-actions"><button disabled={disabled || busy || (!!result && !canImport && !reviewAgain && !rangeChanged)} onClick={() => review(!canImport)}>{canImport ? t("Import") : t("Review")}</button></div>
+      <div className="dialog-actions">{reviewed && !canImport
+        ? <button disabled={busy} onClick={onClose}>{t("Close")}</button>
+        : <button disabled={busy} onClick={() => review(!canImport)}>{canImport ? t("Import") : t("Review")}</button>}</div>
     </>}
   </dialog>;
 }
