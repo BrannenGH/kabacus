@@ -138,8 +138,8 @@ Hard rules:
   Auth tests run against two different providers (Keycloak plus one with
   different claim shapes).
 
-- **All copy is to be in ASD-STE100 style.** This applies to the KDE app
-  and the web app.
+- **All copy is to be in ASD-STE100 style.** This applies to the KDE app,
+  the web app, pull request descriptions and code comments.
 
 - **Translations keep up with new features.** Every message a change
   adds or rewords (QML's `i18n()` family, Rust's `i18n!` macros) is
