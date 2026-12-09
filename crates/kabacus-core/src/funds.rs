@@ -294,8 +294,8 @@ pub fn unreserved_flags(
     chart: &Chart,
     transactions: &[Transaction],
 ) -> BTreeMap<usize, Vec<MissingReserve>> {
-    // Classifying an account the chart doesn't list matches it against
-    // every kind rule, so each account is classified once.
+    // An account that is not in the chart is compared with each kind rule.
+    // This is slow, thus the function classifies each account one time only.
     let mut is_card: HashMap<&AccountName, bool> = HashMap::new();
     transactions
         .iter()
@@ -1726,8 +1726,8 @@ mod tests {
         );
         assert!(chart.missing_reserves(&allocation).is_empty());
     }
-    /// The flags of a whole book are each transaction judged on its own,
-    /// also when the chart has only its kind rules.
+    /// The flags for all the book are the same as the flags for each
+    /// transaction alone. This is also true for a chart with only kind rules.
     #[test]
     fn book_flags_match_each_transaction_judged_alone() {
         let chart = Chart::from_rules(default_kind_rules(), DEFAULT_RESERVE_TEMPLATE.into());

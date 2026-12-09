@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// k6 load test for kabacus-server: an open-model read mix plus a stream of
-// writes that take the head from /version into If-Match.
+// A k6 load test for kabacus-server. It sends reads at a fixed rate, and
+// writes that put the head from /version in If-Match.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Counter } from 'k6/metrics';
@@ -54,7 +54,7 @@ export function reads() {
 
 const PAYEES = ['Hy-Vee', 'Fresh Thyme Market', 'Kwik Trip', 'Panera Bread', 'Target'];
 export function writes() {
-  // The head from /version goes into If-Match; a conflict is tried again.
+  // Put the head from /version in If-Match. If a conflict occurs, try again.
   for (let attempt = 0; attempt < 3; attempt++) {
     const head = http.get(BASE + '/version', { tags: { name: 'write_head' } }).json('head');
     const body = JSON.stringify({

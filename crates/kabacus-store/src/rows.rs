@@ -280,9 +280,9 @@ fn money(mantissa: &str, places: u32) -> Result<Money, RowError> {
     Ok(Money::from_big(m, places))
 }
 
-/// Whether two transactions are stored as the same row, without building
-/// the rows: equal, with every amount written to the same places (money
-/// compares by value).
+/// Whether the store keeps two transactions as the same row. The function
+/// does not make the rows. The transactions must be equal, and each amount
+/// must have the same number of decimal places. (Money compares by value.)
 fn same_row(a: &Transaction, b: &Transaction) -> bool {
     let places = |p: &Posting| {
         (
@@ -573,7 +573,7 @@ mod tests {
         assert_eq!(replayed, before);
     }
 
-    /// Money compares by value, but a row keeps how it was written.
+    /// Money compares by value, but a row keeps the number of decimal places.
     #[test]
     fn an_amount_written_to_more_places_is_a_change() {
         let before = book(&BOOK.replace("  = $954.83", "  $-45.17 = $954.83"));

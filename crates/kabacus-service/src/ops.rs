@@ -88,7 +88,7 @@ pub async fn read_all_transactions(state: &Service) -> Result<Transactions, OpEr
     Ok(Transactions(state.books_snapshot().await?))
 }
 
-/// A snapshot's transactions, shared rather than copied.
+/// The transactions of a snapshot. They are shared, not copied.
 #[derive(Clone)]
 pub struct Transactions(pub(crate) std::sync::Arc<crate::cache::Snapshot>);
 
@@ -1140,7 +1140,7 @@ pub fn check(wc: &WorkingCopy) -> Result<(), OpError> {
     check_changes(wc, &wc.changes())
 }
 
-/// [`check`], given the working copy's changes.
+/// Does the same as [`check`], with the changes of the working copy.
 fn check_changes(wc: &WorkingCopy, changes: &ChangeSet) -> Result<(), OpError> {
     let (_, failures) = kabacus_store::checked(&wc.base.book, changes)?;
     if failures.is_empty() {

@@ -272,8 +272,8 @@ pub async fn matching(
         .collect())
 }
 
-/// The transactions matching a query, by position in the snapshot, with
-/// each one's cash effect. They become DTOs only when shown.
+/// The transactions that agree with a query, by position in the snapshot,
+/// each with its cash effect. Only the transactions that show become DTOs.
 struct Matches {
     snapshot: std::sync::Arc<crate::cache::Snapshot>,
     flags: UnreservedIndex,

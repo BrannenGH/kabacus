@@ -261,7 +261,7 @@ async fn kind_rules_come_from_the_config_and_reload() {
 
     std::fs::write(&file, rules("non-liquid")).unwrap();
     server.state.reload_kinds().unwrap();
-    // The books haven't changed, but what their accounts are has.
+    // The books did not change, but the kinds of their accounts changed.
     let found = call(&client, "search_transactions", money).await;
     assert_eq!(found["total_count"], 0, "{found}");
     let kinds = call(&client, "account_kinds", json!({})).await;

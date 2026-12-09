@@ -993,7 +993,8 @@ pub async fn books_chart(state: &Service) -> Result<(Chart, ops::Transactions), 
     ))
 }
 
-/// The chart of the books in `snapshot`, worked out once per snapshot.
+/// The chart of the books in `snapshot`. It is calculated one time for each
+/// snapshot.
 pub fn snapshot_chart(state: &Service, snapshot: &crate::cache::Snapshot) -> Chart {
     snapshot
         .chart

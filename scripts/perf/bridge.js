@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Forward 127.0.0.1:<port> to kabacus-server's unix socket: k6 speaks TCP only.
-// usage: node bridge.js <socket> <port>
+// Sends 127.0.0.1:<port> to the unix socket of kabacus-server. k6 uses only TCP.
+// Usage: node bridge.js <socket> <port>
 const net = require('net');
 const [socket, port] = process.argv.slice(2);
 net.createServer((client) => {

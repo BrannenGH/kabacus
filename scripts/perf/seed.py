@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Fill scratch books with two years of synthetic household spending.
+"""Put two years of synthetic household payments in scratch books.
 
-usage: seed.py <base url> <transactions>
+Usage: seed.py <base url> <transactions>
 """
 import datetime
 import json
@@ -25,7 +25,7 @@ PAYEES = {
 }
 ACCOUNTS = [*PAYEES, "liabilities:visa", "income:salary"]
 START = datetime.date(2024, 1, 1)
-BATCH = 80  # the server takes at most 100 operations a batch
+BATCH = 80  # The server accepts a maximum of 100 operations in a batch.
 
 
 def request(method, path, body=None, head=None):

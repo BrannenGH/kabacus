@@ -628,7 +628,7 @@ fn eligible(schedule: &Schedule, today: NaiveDate) -> bool {
         && schedule.next(schedule.last_due, schedule.created).is_some()
 }
 
-/// Advance every schedule that is due, and return the books it leaves.
+/// Moves each due schedule forward. Returns the books that result.
 pub async fn reconcile(
     state: &Service,
     today: NaiveDate,

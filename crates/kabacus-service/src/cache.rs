@@ -32,7 +32,7 @@ pub struct Snapshot {
     /// The commodities the postings use, sorted (declared but unused ones
     /// aren't).
     pub commodities: Vec<String>,
-    /// The chart of accounts, worked out on first use.
+    /// The chart of accounts. The first read calculates it.
     pub chart: std::sync::OnceLock<kabacus_core::Chart>,
 }
 
@@ -85,7 +85,8 @@ impl BooksCache {
         Some(snapshot)
     }
 
-    /// Forget every revision, for when what a snapshot works out changes.
+    /// Remove all the revisions. Use this when the data in a snapshot is
+    /// not correct after a change.
     pub fn clear(&self) {
         self.entries
             .lock()

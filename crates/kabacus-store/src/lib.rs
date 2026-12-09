@@ -130,8 +130,8 @@ pub struct AuditPayload {
     pub ledger: Option<String>,
 }
 
-/// What a history listing reads of an audit payload: the row change is
-/// skipped over, not built.
+/// The part of an audit payload that a history list reads. The parser
+/// skips the row change and does not make it.
 #[derive(Deserialize)]
 struct PayloadHead {
     at: String,
@@ -141,7 +141,7 @@ struct PayloadHead {
     change: Option<serde::de::IgnoredAny>,
 }
 
-/// One revision's audit rows, with their user's name, as its summary.
+/// The summary of one revision, from its audit rows and the name of its user.
 pub(crate) fn change_info(rows: &[(AuditRow, String)]) -> Result<ChangeInfo> {
     let (first, user) = &rows[0];
     let payload: PayloadHead = serde_json::from_str(&first.payload)?;
