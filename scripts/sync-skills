@@ -11,6 +11,7 @@ root = Path(__file__).resolve().parent.parent
 vendors = {
     root / ".agents/vendor/claude-skills/skills": "**/SKILL.md",
     root / ".agents/vendor/ponytail/skills": "**/SKILL.md",
+    root / ".agents/vendor/perf-skills/skills": "perf/SKILL.md",
     root / ".agents/vendor/bencium-design": "*/skills/*/SKILL.md",
     root / ".agents/vendor/accesslint/plugins/accesslint/skills": "*/SKILL.md",
     root / ".agents/vendor/ui-ux-pro-max/.claude/skills": "ui-ux-pro-max/SKILL.md",

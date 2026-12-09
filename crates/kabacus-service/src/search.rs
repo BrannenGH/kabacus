@@ -264,11 +264,35 @@ pub async fn matching(
     state: &Service,
     q: &SearchQuery,
 ) -> Result<Vec<(TransactionDto, Money)>, ApiError> {
+    let found = matches(state, q).await?;
+    Ok(found
+        .rows
+        .iter()
+        .map(|(i, cash)| (found.dto(*i), cash.clone()))
+        .collect())
+}
+
+/// The transactions that agree with a query, by position in the snapshot,
+/// each with its cash effect. Only the transactions that show become DTOs.
+struct Matches {
+    snapshot: std::sync::Arc<crate::cache::Snapshot>,
+    flags: UnreservedIndex,
+    rows: Vec<(usize, Money)>,
+}
+
+impl Matches {
+    fn dto(&self, i: usize) -> TransactionDto {
+        let tx = &self.snapshot.transactions[i];
+        service::to_dto(tx, self.flags.get(tx))
+    }
+}
+
+async fn matches(state: &Service, q: &SearchQuery) -> Result<Matches, ApiError> {
     let from = parse_optional_date(q.from.as_deref())?;
     let to = parse_optional_date(q.to.as_deref())?;
     let snapshot = state.books_snapshot().await.map_err(ApiError::Internal)?;
     let all = &snapshot.transactions;
-    let chart = service::books_chart_from(state, all).await?;
+    let chart = service::snapshot_chart(state, &snapshot);
     let commodity = service::books_commodity(state).await?;
     let flags = UnreservedIndex::new(&chart, all);
 
@@ -337,8 +361,8 @@ pub async fn matching(
     let unreserved_only = q.unreserved_only.unwrap_or(false);
     let query = q.query.as_deref().map(str::to_lowercase);
 
-    let mut rows: Vec<(&Transaction, Money)> = Vec::new();
-    for tx in all {
+    let mut rows: Vec<(usize, Money)> = Vec::new();
+    for (i, tx) in all.iter().enumerate() {
         if from.is_some_and(|d| tx.date < d) || to.is_some_and(|d| tx.date > d) {
             continue;
         }
@@ -407,9 +431,9 @@ pub async fn matching(
         if unreserved_only && flags.get(tx).is_empty() {
             continue;
         }
-        rows.push((tx, cash));
+        rows.push((i, cash));
     }
-    rows.sort_by_key(|(tx, _)| (tx.date, tx.id));
+    rows.sort_by_key(|(i, _)| (all[*i].date, all[*i].id));
     if q.sort.as_deref() == Some("date_desc") {
         rows.reverse();
     } else if let Some(other) = q.sort.as_deref().filter(|s| *s != "date_asc") {
@@ -418,10 +442,11 @@ pub async fn matching(
             format!("{other:?}: use date_asc or date_desc"),
         ));
     }
-    Ok(rows
-        .into_iter()
-        .map(|(tx, cash)| (service::to_dto(tx, flags.get(tx)), cash))
-        .collect())
+    Ok(Matches {
+        snapshot,
+        flags,
+        rows,
+    })
 }
 
 /// `search_transactions`: a page of matching transactions.
@@ -431,14 +456,19 @@ pub async fn search(
     q: &SearchQuery,
 ) -> Result<SearchResult, ApiError> {
     require(principal, Role::Read)?;
-    let rows = matching(state, q).await?;
+    let mut found = matches(state, q).await?;
     if q.count_only.unwrap_or(false) {
         return Ok(SearchResult::Count {
-            total_count: rows.len(),
+            total_count: found.rows.len(),
         });
     }
+    let rows = std::mem::take(&mut found.rows);
     let page = page(rows, q.cursor.as_deref(), q.limit, DEFAULT_LIMIT)?;
-    let (dtos, cash): (Vec<TransactionDto>, Vec<Money>) = page.items.into_iter().unzip();
+    let (dtos, cash): (Vec<TransactionDto>, Vec<Money>) = page
+        .items
+        .into_iter()
+        .map(|(i, cash)| (found.dto(i), cash))
+        .unzip();
     let wants_cash = q
         .fields
         .as_ref()
@@ -502,8 +532,7 @@ pub async fn get_transaction(
         .iter()
         .find(|t| t.id == wanted)
         .ok_or_else(|| ApiError::NotFound(id.to_string()))?;
-    let chart = service::books_chart_from(state, all).await?;
-    let flags = UnreservedIndex::new(&chart, all);
+    let missing = service::snapshot_chart(state, &snapshot).missing_reserves(tx);
     let history = if include_history {
         Some(
             state
@@ -526,7 +555,7 @@ pub async fn get_transaction(
         None
     };
     Ok(GetTransactionDto {
-        transaction: service::to_dto(tx, flags.get(tx)),
+        transaction: service::to_dto(tx, &missing),
         history,
     })
 }

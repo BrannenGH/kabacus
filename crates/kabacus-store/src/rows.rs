@@ -181,14 +181,14 @@ impl ChangeSet {
         let new_txs: BTreeMap<u64, &Transaction> =
             after.transactions.iter().map(|t| (t.id, t)).collect();
         for (id, tx) in &new_txs {
-            let row = tx_row(tx);
             match old_txs.get(id) {
                 None => txs.push(RowChange {
                     before: None,
-                    after: Some(Row::Transaction(row)),
+                    after: Some(Row::Transaction(tx_row(tx))),
                 }),
+                Some(was) if same_row(was, tx) => {}
                 Some(was) => {
-                    let was = tx_row(was);
+                    let (was, row) = (tx_row(was), tx_row(tx));
                     if was != row {
                         txs.push(RowChange {
                             before: Some(Row::Transaction(was)),
@@ -278,6 +278,26 @@ fn money(mantissa: &str, places: u32) -> Result<Money, RowError> {
         return Err(bad(format!("{places} places")));
     }
     Ok(Money::from_big(m, places))
+}
+
+/// Whether the store keeps two transactions as the same row. The function
+/// does not make the rows. The transactions must be equal, and each amount
+/// must have the same number of decimal places. (Money compares by value.)
+fn same_row(a: &Transaction, b: &Transaction) -> bool {
+    let places = |p: &Posting| {
+        (
+            p.amount.money.places(),
+            p.cost.as_ref().map(|c| c.amount.money.places()),
+            p.balance_assertion
+                .as_ref()
+                .map(|a| a.amount.money.places()),
+        )
+    };
+    a == b
+        && a.postings
+            .iter()
+            .map(places)
+            .eq(b.postings.iter().map(places))
 }
 
 pub fn tx_row(tx: &Transaction) -> TxRow {
@@ -551,6 +571,20 @@ mod tests {
             apply(&mut replayed, &c.reversed()).unwrap();
         }
         assert_eq!(replayed, before);
+    }
+
+    /// Money compares by value, but a row keeps the number of decimal places.
+    #[test]
+    fn an_amount_written_to_more_places_is_a_change() {
+        let before = book(&BOOK.replace("  = $954.83", "  $-45.17 = $954.83"));
+        let mut after = before.clone();
+        let amount = &mut after.transactions[0].postings[0].amount;
+        amount.money = amount.money.rescaled(amount.money.places() + 1);
+        assert_eq!(after, before);
+        let changes = ChangeSet::between(&before, &after);
+        let kinds: Vec<RowKey> = changes.changes.iter().map(RowChange::key).collect();
+        assert_eq!(kinds, [RowKey::Transaction(1)]);
+        assert!(ChangeSet::between(&before, &before.clone()).is_empty());
     }
 
     #[test]

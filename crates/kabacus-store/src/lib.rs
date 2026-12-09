@@ -130,6 +130,38 @@ pub struct AuditPayload {
     pub ledger: Option<String>,
 }
 
+/// The part of an audit payload that a history list reads. The parser
+/// skips the row change and does not make it.
+#[derive(Deserialize)]
+struct PayloadHead {
+    at: String,
+    #[serde(default)]
+    who: serde_json::Value,
+    #[serde(default)]
+    change: Option<serde::de::IgnoredAny>,
+}
+
+/// The summary of one revision, from its audit rows and the name of its user.
+pub(crate) fn change_info(rows: &[(AuditRow, String)]) -> Result<ChangeInfo> {
+    let (first, user) = &rows[0];
+    let payload: PayloadHead = serde_json::from_str(&first.payload)?;
+    Ok(ChangeInfo {
+        revision: first.revision,
+        at: payload.at,
+        user: user.clone(),
+        actor: first.actor.clone(),
+        kind: first.kind.clone(),
+        summary: first.summary.clone(),
+        details: payload.who,
+        rows: rows
+            .iter()
+            .filter(|(r, _)| {
+                serde_json::from_str::<PayloadHead>(&r.payload).is_ok_and(|p| p.change.is_some())
+            })
+            .count(),
+    })
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {
     #[error("the books changed since revision {expected}; they are at revision {current}")]
