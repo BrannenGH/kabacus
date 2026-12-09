@@ -628,14 +628,18 @@ fn eligible(schedule: &Schedule, today: NaiveDate) -> bool {
         && schedule.next(schedule.last_due, schedule.created).is_some()
 }
 
-pub async fn reconcile(state: &Service, today: NaiveDate) -> Result<(), OpError> {
+/// Advance every schedule that is due, and return the books it leaves.
+pub async fn reconcile(
+    state: &Service,
+    today: NaiveDate,
+) -> Result<std::sync::Arc<crate::cache::Snapshot>, OpError> {
     let actor = crate::local::LocalCaller::new(crate::state::SERVER_USER, "recurring");
     loop {
         let snapshot = state.books_at(None).await?;
         let Some((_, schedule)) =
             schedules(&snapshot.book).find(|(_, entry)| eligible(entry, today))
         else {
-            return Ok(());
+            return Ok(snapshot);
         };
         match ops::write(
             state,

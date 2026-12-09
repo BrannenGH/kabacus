@@ -294,9 +294,19 @@ pub fn unreserved_flags(
     chart: &Chart,
     transactions: &[Transaction],
 ) -> BTreeMap<usize, Vec<MissingReserve>> {
+    // Classifying an account the chart doesn't list matches it against
+    // every kind rule, so each account is classified once.
+    let mut is_card: HashMap<&AccountName, bool> = HashMap::new();
     transactions
         .iter()
         .enumerate()
+        .filter(|(_, tx)| {
+            tx.postings.iter().any(|p| {
+                *is_card
+                    .entry(&p.account)
+                    .or_insert_with(|| chart.kind_of(&p.account) == AccountKind::RevolvingDebt)
+            })
+        })
         .map(|(i, tx)| (i, chart.missing_reserves(tx)))
         .filter(|(_, missing)| !missing.is_empty())
         .collect()
@@ -1715,6 +1725,40 @@ mod tests {
             &[(VISA_RESERVE, 1000), (CHECKING, -1000)],
         );
         assert!(chart.missing_reserves(&allocation).is_empty());
+    }
+    /// The flags of a whole book are each transaction judged on its own,
+    /// also when the chart has only its kind rules.
+    #[test]
+    fn book_flags_match_each_transaction_judged_alone() {
+        let chart = Chart::from_rules(default_kind_rules(), DEFAULT_RESERVE_TEMPLATE.into());
+        let mut txs = opened_card();
+        txs.extend([
+            purchase("2026-02-01", "Store", 4000),
+            tx(
+                "2026-02-02",
+                "Groceries",
+                &[
+                    ("expenses:household:groceries", 4000),
+                    (VISA, -4000),
+                    (CHECKING, -4000),
+                    (VISA_RESERVE, 4000),
+                ],
+            ),
+            tx(
+                "2026-02-03",
+                "Coffee",
+                &[("expenses:coffee", 650), (CHECKING, -650)],
+            ),
+            tx("2026-02-08", "Pay card", &[(VISA, 8700), (CHECKING, -8700)]),
+        ]);
+        let alone: BTreeMap<usize, Vec<MissingReserve>> = txs
+            .iter()
+            .enumerate()
+            .map(|(i, t)| (i, chart.missing_reserves(t)))
+            .filter(|(_, m)| !m.is_empty())
+            .collect();
+        assert_eq!(alone.keys().cloned().collect::<Vec<_>>(), vec![1, 4]);
+        assert_eq!(unreserved_flags(&chart, &txs), alone);
     }
     /// An overdrawn fund was paid for out of its home's free money: it
     /// sets nothing aside, and its overdraft isn't free to spend any more.

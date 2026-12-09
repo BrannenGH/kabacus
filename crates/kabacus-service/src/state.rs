@@ -92,6 +92,8 @@ impl Service {
 
     pub fn replace_kinds(&self, kinds: KindTable) {
         *self.kinds.write().unwrap_or_else(|p| p.into_inner()) = kinds;
+        // Cached snapshots hold charts made with the old rules.
+        self.books_cache.clear();
     }
 
     /// Every account currently declared.

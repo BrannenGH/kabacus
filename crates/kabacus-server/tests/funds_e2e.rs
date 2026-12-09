@@ -255,9 +255,15 @@ async fn kind_rules_come_from_the_config_and_reload() {
     );
     let report = call(&client, "cash_on_hand", json!({})).await;
     assert_eq!(exact(&report["cash_on_hand"]), "1000.00");
+    let money = json!({"kind": "money", "count_only": true});
+    let found = call(&client, "search_transactions", money.clone()).await;
+    assert_eq!(found["total_count"], 1, "{found}");
 
     std::fs::write(&file, rules("non-liquid")).unwrap();
     server.state.reload_kinds().unwrap();
+    // The books haven't changed, but what their accounts are has.
+    let found = call(&client, "search_transactions", money).await;
+    assert_eq!(found["total_count"], 0, "{found}");
     let kinds = call(&client, "account_kinds", json!({})).await;
     assert_eq!(
         find(&kinds["accounts"], "account", "assets:checking")["kind"],

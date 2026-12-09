@@ -32,6 +32,8 @@ pub struct Snapshot {
     /// The commodities the postings use, sorted (declared but unused ones
     /// aren't).
     pub commodities: Vec<String>,
+    /// The chart of accounts, worked out on first use.
+    pub chart: std::sync::OnceLock<kabacus_core::Chart>,
 }
 
 impl Snapshot {
@@ -53,6 +55,7 @@ impl Snapshot {
             transactions,
             declared,
             commodities,
+            chart: Default::default(),
         }
     }
 }
@@ -80,6 +83,14 @@ impl BooksCache {
         let snapshot = entry.2.clone();
         entries.push_front(entry);
         Some(snapshot)
+    }
+
+    /// Forget every revision, for when what a snapshot works out changes.
+    pub fn clear(&self) {
+        self.entries
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .clear();
     }
 
     pub async fn put(&self, ledger: LedgerId, snapshot: Arc<Snapshot>) {
@@ -117,7 +128,6 @@ impl Service {
 
     /// The books as they are now.
     pub async fn books_snapshot(&self) -> anyhow::Result<Arc<Snapshot>> {
-        crate::recurring::reconcile(self, crate::reserves::today()).await?;
-        self.books_at(None).await
+        Ok(crate::recurring::reconcile(self, crate::reserves::today()).await?)
     }
 }
