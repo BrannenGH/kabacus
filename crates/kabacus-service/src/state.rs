@@ -119,15 +119,6 @@ impl Service {
     pub async fn commodities(&self) -> anyhow::Result<Vec<String>> {
         Ok(self.books_snapshot().await?.commodities.clone())
     }
-
-    /// Account path -> friendly name, from account declaration metadata.
-    pub async fn friendly_account_names(&self) -> anyhow::Result<HashMap<String, String>> {
-        Ok(friendly_names(&self.books_snapshot().await?.book))
-    }
-
-    pub async fn account_types(&self) -> anyhow::Result<HashMap<String, bool>> {
-        Ok(account_types(&self.books_snapshot().await?.book))
-    }
 }
 
 pub fn account_types(book: &kabacus_ledger::Book) -> HashMap<String, bool> {

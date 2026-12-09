@@ -1846,20 +1846,16 @@ pub async fn accounts(
     filter: Option<&str>,
 ) -> Result<Vec<AccountDto>, ApiError> {
     require(principal, Role::Read)?;
-    let declared = state
-        .declared_accounts()
-        .await
-        .map_err(ApiError::Internal)?;
-    let txs = ops::read_all_transactions(state).await?;
-
-    let books = state.books_snapshot().await.map_err(ApiError::Internal)?;
+    let (chart, txs) = books_chart(state).await?;
+    let books = &txs.0;
+    let friendly = crate::state::friendly_names(&books.book);
     let simplefin = crate::simplefin::account_links(state, principal, &books.book).await;
 
     let mut balances: std::collections::BTreeMap<
         String,
         std::collections::BTreeMap<String, kabacus_core::Money>,
     > = std::collections::BTreeMap::new();
-    for account in &declared {
+    for account in &books.declared {
         balances.entry(account.as_str().to_string()).or_default();
     }
     for tx in txs.iter() {
@@ -1872,20 +1868,6 @@ pub async fn accounts(
         }
     }
 
-    let friendly = state
-        .friendly_account_names()
-        .await
-        .map_err(ApiError::Internal)?;
-    let table = state.kind_table();
-    let types = state.account_types().await.map_err(ApiError::Internal)?;
-    let chart = Chart::from_books(
-        table.rules,
-        table.reserve_template,
-        declared,
-        &txs,
-        &friendly,
-    )
-    .with_account_types(&types);
     let amounts = |commodities: &std::collections::BTreeMap<String, Money>| -> Vec<AmountDto> {
         commodities
             .iter()
