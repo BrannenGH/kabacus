@@ -636,7 +636,18 @@ def main():
         def visible_cash():
             label = find(app(), "Available to spend $2,000.00", showing=False)
             return label if label and label.getState().contains(pyatspi.STATE_VISIBLE) else None
-        wait_for("Cash on Hand", visible_cash)
+        try:
+            wait_for("Cash on Hand", visible_cash)
+        except SystemExit:
+            for name in ("Available to spend $2,000.00", "Overview"):
+                n = find(app(), name, showing=False)
+                while n is not None:
+                    print(f"diag {n.getRoleName()} {n.name!r} {n.getState().getStates()} {n.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)}", file=sys.stderr)
+                    n = n.parent
+            banner = label_starting("Can't reach kabacus-server at ")
+            if banner:
+                print(f"diag banner {banner.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)}", file=sys.stderr)
+            raise
         add = wait_for("the Add button", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
         if add.getState().contains(pyatspi.STATE_ENABLED):
             fail("Add is enabled while offline")
