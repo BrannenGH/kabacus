@@ -807,6 +807,33 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await expect(page.locator(".overview-layout")).toContainText("$4391.20");
     await expect(page.getByRole("button", { name: "Add", exact: true }).first()).toBeEnabled();
   });
+
+  test(`a reopened app shows the last copy while the provider renews the session (${viewport.width})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await setup(page, false, transaction, accounts, { symbol: "USD", places: 2 }, false, true);
+    await expect.poll(() => savedSnapshots(page)).toBe(1);
+    const issuer = "https://login.cedar.example";
+    await page.addInitScript(issuer => {
+      localStorage.setItem(`oidc.user:${issuer}:cedar-books-web`, JSON.stringify({
+        access_token: "cedar-lapsed-token", refresh_token: "cedar-refresh-5b81", expires_at: Math.floor(Date.now() / 1000) - 600,
+        token_type: "Bearer", profile: { sub: "rivera", preferred_username: "jordan.rivera" },
+      }));
+    }, issuer);
+    let refuse;
+    const held = new Promise(resolve => { refuse = resolve; });
+    await page.route(`${issuer}/**`, async route => {
+      if (route.request().url().includes("/.well-known/"))
+        return route.fulfill({ json: { issuer, authorization_endpoint: `${issuer}/authorize`, token_endpoint: `${issuer}/token` } });
+      await held;
+      return route.fulfill({ status: 400, json: { error: "invalid_grant" } });
+    });
+    await page.reload();
+    await expect(page.locator(".overview-layout")).toContainText("$4520.75");
+    refuse();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveText("Your session ended. Sign in again.");
+    await expect(page.locator(".overview-layout")).toHaveCount(0);
+  });
 }
 
 test("people statements use dates and open-item filters and export authenticated files", async ({

@@ -10,8 +10,8 @@
 //! the browser sign-in. A write's dry run takes seconds on big books, and
 //! the form previews as you type: blocking on it froze typing. Everything
 //! else blocks the GUI thread while the user waits on it: `editDraft`,
-//! the connection test, saving settings, starting sign-in, signing out,
-//! and learning the auth mode at startup (up to `AUTH_TIMEOUT`).
+//! the connection test, saving settings, starting sign-in and signing out.
+//! `refresh` learns the auth mode (up to `AUTH_TIMEOUT`) in the background.
 
 // QML invokables take one argument per form field.
 #![allow(clippy::too_many_arguments)]
@@ -258,7 +258,7 @@ pub mod qobject {
 use cxx_qt::{CxxQtType, Threading};
 use cxx_qt_lib::QString;
 
-/// How long startup waits to learn the server's auth mode.
+/// How long learning the server's auth mode may take.
 const AUTH_TIMEOUT: Duration = Duration::from_secs(5);
 
 fn runtime() -> &'static tokio::runtime::Runtime {
@@ -404,11 +404,6 @@ impl Default for LedgerRust {
         let has_books = settings.kind == ConnectionKind::Remote
             || !settings.books_path.is_empty()
             || !settings.socket_path.is_empty();
-        let auth = if deployment.is_none() && problem.is_none() && has_books {
-            connect_auth(&settings, &base, &store)
-        } else {
-            None
-        };
         let mut this = LedgerRust {
             deployment,
             settings,
@@ -425,7 +420,8 @@ impl Default for LedgerRust {
             loads: Loads::default(),
             refresh_again: false,
             books_seen: None,
-            auth,
+            // `refresh` learns it, so the window needn't wait for the server.
+            auth: None,
             store,
             sign_in_task: None,
             sign_in_generation: 0,
@@ -669,6 +665,12 @@ impl qobject::Ledger {
 
     fn load(mut self: Pin<&mut Self>, view: &QString, args: &QString) -> QString {
         let key = format!("{view}|{args}");
+        // Until `refresh` has learnt how the server signs in, a load would go
+        // without the session: wait for the revision it brings.
+        if self.rust().refreshing && self.rust().auth.is_none() {
+            let reply = self.rust().loads.cached(&key).unwrap_or("null").to_string();
+            return QString::from(format!(r#"{{"pending":true,"reply":{reply}}}"#).as_str());
+        }
         let revision = self.rust().revision;
         let start = self.as_mut().rust_mut().loads.start(&key, revision);
         if let Some(epoch) = start.fetch {
@@ -839,12 +841,11 @@ impl qobject::Ledger {
                 crate::i18nc!("%1 is the error", "Couldn't save the settings: %1", e).as_str(),
             );
         }
-        let (base, _) = connect(&new);
-        let auth = connect_auth(&new, &base, &self.rust().store);
         {
             let mut this = self.as_mut().rust_mut();
             this.settings = new;
-            this.auth = auth;
+            // `refresh` learns how it signs in, so this needn't wait for it.
+            this.auth = None;
             this.sign_in_generation += 1;
             if let Some(task) = this.sign_in_task.take() {
                 task.abort();

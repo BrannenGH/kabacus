@@ -32,7 +32,10 @@ keyring rather than the workspace file.
 The deployment profile is read at runtime, never built in. The web app asks
 the server for `deployment.json` next to `index.html` when it starts; the
 server answers with the profile its `deployment` setting names (or `null`)
-and brands `manifest.webmanifest` from it. The desktop shell, like the KDE
+and brands `manifest.webmanifest` from it. The page starts with the
+profile and the server's auth settings (`/version`) it read last, kept in
+localStorage, and asks for both again in the background; if either changed,
+it reloads. The desktop shell, like the KDE
 app, takes the first of `--deployment PATH`, `$KABACUS_DEPLOYMENT_FILE` and
 `kabacus/deployment.json` in the platform's configuration directory
 (`$XDG_CONFIG_HOME`, `~/Library/Application Support`, `%APPDATA%`). For the
@@ -46,7 +49,8 @@ token endpoints. No client secret belongs in this application. The web
 session and sign-in redirect state use localStorage to survive app restarts.
 The app requests `openid profile offline_access`, clears callback parameters,
 and renews access tokens when the provider supplies a refresh token, on
-reopening as well as while open. How long a web login lasts is then set by
+the first request after reopening as well as while open. If the provider
+refuses the refresh token, the app shows its sign-in screen. How long a web login lasts is then set by
 the provider's refresh token and SSO session lifetimes (offline or idle
 maximums), not by the app.
 Sign out removes the persisted user; the identity provider session is managed

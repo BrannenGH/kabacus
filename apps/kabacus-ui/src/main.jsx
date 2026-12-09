@@ -12,6 +12,7 @@ import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "r
 import { createRoot } from "react-dom/client";
 import { Api, exactAmount } from "./api";
 import { stored } from "./local-books";
+import { lastKnown } from "./last-known";
 import "./style.css";
 import { Reports } from "./reports";
 import { AmountField } from "./amount-field";
@@ -83,6 +84,7 @@ export function App({ auth, book, onFileAction, deployment }) {
   const [api] = useState(() => book?.api || new Api(auth.token));
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [sessionEnded, setSessionEnded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(book?.state?.page || "Overview");
   useEffect(() => { if (!phone && page === "More") setPage("Overview"); }, [phone, page]);
@@ -216,6 +218,8 @@ export function App({ auth, book, onFileAction, deployment }) {
       clearTimeout(retry.current);
       delay.current = 3000;
     } catch (e) {
+      // The session could not be renewed: sign in again rather than show old books.
+      if (e.status === 401 && auth.signIn) setSessionEnded(true);
       if (e.name !== "AbortError") {
         setError(e.message);
         clearTimeout(retry.current);
@@ -405,14 +409,14 @@ export function App({ auth, book, onFileAction, deployment }) {
     setAccountSetup(true);
   }, [auth.signedIn, auth.identity, data, book?.local, book?.source?.url, serverHost]);
 
-  if (!auth.signedIn)
+  if (!auth.signedIn || sessionEnded)
     return (
       <main className="signin">
         <img className="brand-icon" src={icon} alt="" />
         <h1>{t("Sign in to %1", book?.filename || location.host)}</h1>
         <p>{t("Not signed in")}</p>
         <button className="quiet" onClick={()=>onFileAction?.("welcome")}>{t("Back to my books")}</button>
-        <button onClick={() => auth.signIn().catch((e) => setError(e.message))}>
+        <button onClick={() => auth.signIn().then(() => { setSessionEnded(false); refresh(); }).catch((e) => setError(e.message))}>
           {t("Sign in")}
         </button>
         {error && <p role="alert">{error}</p>}
@@ -1505,7 +1509,7 @@ const nativeLauncher =
 initializeLocale().then(async () => {
   // A server's deployment profile, read at startup; anywhere else it's the ordinary app.
   const deployment = nativeLauncher ? window.__KABACUS_DEPLOYMENT__
-    : await fetch(new URL("deployment.json", document.baseURI)).then(r => r.ok ? r.json() : null).catch(() => null);
+    : await lastKnown("kabacus.deployment", () => fetch(new URL("deployment.json", document.baseURI)).then(r => r.ok ? r.json() : null)).catch(() => null);
   const root = createRoot(document.getElementById("root"));
   if (deployment) {
     root.render(<DeploymentWorkspace Application={App} deployment={deployment} native={nativeLauncher} />);
