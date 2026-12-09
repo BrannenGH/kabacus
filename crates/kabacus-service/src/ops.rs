@@ -84,16 +84,27 @@ pub async fn who(
     })
 }
 
-pub async fn read_all_transactions(state: &Service) -> Result<Vec<Transaction>, OpError> {
-    Ok(state.books_snapshot().await?.transactions.clone())
+pub async fn read_all_transactions(state: &Service) -> Result<Transactions, OpError> {
+    Ok(Transactions(state.books_snapshot().await?))
+}
+
+/// The transactions of a snapshot. They are shared, not copied.
+#[derive(Clone)]
+pub struct Transactions(pub(crate) std::sync::Arc<crate::cache::Snapshot>);
+
+impl std::ops::Deref for Transactions {
+    type Target = Vec<Transaction>;
+    fn deref(&self) -> &Vec<Transaction> {
+        &self.0.transactions
+    }
 }
 
 /// The books as they were at revision `rev`.
-pub async fn transactions_at(state: &Service, rev: &str) -> Result<Vec<Transaction>, OpError> {
+pub async fn transactions_at(state: &Service, rev: &str) -> Result<Transactions, OpError> {
     let revision = crate::books::parse_head(rev)
         .ok_or_else(|| OpError::invalid("revision", format!("{rev:?} isn't a revision")))?;
     match state.books_at(Some(revision)).await {
-        Ok(snapshot) => Ok(snapshot.transactions.clone()),
+        Ok(snapshot) => Ok(Transactions(snapshot)),
         Err(e) => match e.downcast::<StoreError>() {
             Ok(StoreError::NotFound(what)) => Err(OpError::NotFound(what)),
             Ok(other) => Err(OpError::Store(other)),
@@ -1126,8 +1137,12 @@ pub struct WriteResult {
 /// The strict check of the working copy's changes, as the commit makes
 /// it: only what they can affect is checked.
 pub fn check(wc: &WorkingCopy) -> Result<(), OpError> {
-    let changes = wc.changes();
-    let (_, failures) = kabacus_store::checked(&wc.base.book, &changes)?;
+    check_changes(wc, &wc.changes())
+}
+
+/// Does the same as [`check`], with the changes of the working copy.
+fn check_changes(wc: &WorkingCopy, changes: &ChangeSet) -> Result<(), OpError> {
+    let (_, failures) = kabacus_store::checked(&wc.base.book, changes)?;
     if failures.is_empty() {
         Ok(())
     } else {
@@ -1157,7 +1172,13 @@ pub fn cash_change(wc: &WorkingCopy) -> (Amount, Amount) {
     (totals(&wc.base.book), totals(&wc.book))
 }
 
-fn result(wc: &WorkingCopy, applied: Applied, head: String, dry_run: bool) -> WriteResult {
+fn result(
+    wc: &WorkingCopy,
+    applied: Applied,
+    head: String,
+    dry_run: bool,
+    changes: &ChangeSet,
+) -> WriteResult {
     let (balances, balances_truncated) = balance_changes(wc, &applied.before, &applied.after);
     WriteResult {
         missing_reserve: missing_reserves_of(wc, &applied.after),
@@ -1168,7 +1189,7 @@ fn result(wc: &WorkingCopy, applied: Applied, head: String, dry_run: bool) -> Wr
         balances,
         balances_truncated,
         cash_on_hand: cash_change(wc),
-        diff: wc.diff(),
+        diff: crate::books::diff_changes(&wc.base.book, &wc.book, changes),
         details: applied.details,
         warnings: applied.warnings,
     }
@@ -1221,11 +1242,11 @@ pub async fn write(
             message: "Nothing changed: the books already say this, so nothing was written"
                 .to_string(),
         });
-        return Ok(result(&wc, applied, wc.head.clone(), dry_run));
+        return Ok(result(&wc, applied, wc.head.clone(), dry_run, &changes));
     }
-    check(&wc)?;
+    check_changes(&wc, &changes)?;
     if dry_run {
-        return Ok(result(&wc, applied, wc.head.clone(), true));
+        return Ok(result(&wc, applied, wc.head.clone(), true, &changes));
     }
     // A rewrite is recorded as such, or as a delete.
     let kind = match (rewrite, applied.kind) {
@@ -1234,9 +1255,9 @@ pub async fn write(
         (false, kind) => kind,
     };
     let who = who(state, principal, kind, &applied.subject).await?;
-    let revision = commit(state, changes, &who, wc.revision).await?;
+    let revision = commit(state, changes.clone(), &who, wc.revision).await?;
     remember(state, &wc, revision).await;
-    Ok(result(&wc, applied, revision.to_string(), false))
+    Ok(result(&wc, applied, revision.to_string(), false, &changes))
 }
 
 #[cfg(test)]

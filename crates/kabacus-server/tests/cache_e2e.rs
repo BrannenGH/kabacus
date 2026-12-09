@@ -29,7 +29,11 @@ async fn unchanged_books_are_read_once() {
     let first = first.unwrap();
     let declared = declared.unwrap();
     for _ in 0..5 {
-        assert_eq!(ops::read_all_transactions(state).await.unwrap(), first);
+        let again = ops::read_all_transactions(state).await.unwrap();
+        assert!(
+            std::ptr::eq(again.as_ptr(), first.as_ptr()),
+            "shared, not copied"
+        );
         assert_eq!(state.declared_accounts().await.unwrap(), declared);
     }
     assert_eq!(state.books_cache.loads(), 1);

@@ -288,6 +288,9 @@ async fn a_corrected_purchase_is_judged_as_it_now_is() {
     assert_eq!(visa["unreserved"][0]["id"], id);
     assert_eq!(exact(&visa["difference"]), "12.00");
     assert_eq!(exact(&visa["unreserved"][0]["missing_reserve"]), "12.00");
+    let one = call(&client, "get_transaction", json!({"id": id})).await;
+    assert_eq!(one["unreserved"], true, "{one}");
+    assert_eq!(exact(&one["missing_reserve"][0]["amount"]), "12.00");
     assert!(report["warnings"]
         .as_array()
         .unwrap()

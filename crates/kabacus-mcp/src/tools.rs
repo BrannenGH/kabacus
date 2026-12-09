@@ -158,9 +158,12 @@ fn canonical_json(value: &Value) -> String {
     }
 }
 
-/// The hash of every tool the server has.
+/// The hash of all the tools of the server. The tools do not change after
+/// the build, thus the function calculates the hash one time only.
 pub fn tool_list_hash() -> String {
-    hash_tools(&KabacusMcp::tool_router().list_all())
+    static HASH: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    HASH.get_or_init(|| hash_tools(&KabacusMcp::tool_router().list_all()))
+        .clone()
 }
 
 impl KabacusMcp {

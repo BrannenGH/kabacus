@@ -314,11 +314,6 @@ impl WorkingCopy {
         changes
     }
 
-    /// A unified diff of every change, as journal text.
-    pub fn diff(&self) -> String {
-        diff_books(&self.base.book, &self.book)
-    }
-
     /// Each account's balance (one commodity) over every transaction.
     pub fn balances(
         &self,

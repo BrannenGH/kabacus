@@ -10,8 +10,8 @@ use crate::rows::{AccountRow, CommodityRow, PostingRow, Row, RowChange, TxRow};
 use crate::simplefin::{Access, Owner, RequestBudget};
 use crate::sqlite::next_id_after;
 use crate::{
-    now, AuditPayload, AuditRow, BookStore, ChangeInfo, ChangeRecord, ChangeSet, LedgerDump,
-    LedgerId, LedgerInfo, Loaded, Result, Revision, Role, StoreError, UserId, Who,
+    change_info, now, AuditPayload, AuditRow, BookStore, ChangeInfo, ChangeRecord, ChangeSet,
+    LedgerDump, LedgerId, LedgerInfo, Loaded, Result, Revision, Role, StoreError, UserId, Who,
 };
 use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod};
 use kabacus_ledger::Book;
@@ -516,26 +516,6 @@ async fn insert_audit(tx: &PgTx<'_>, ledger: LedgerId, row: &AuditRow) -> Result
     )
     .await?;
     Ok(())
-}
-
-fn change_info(rows: &[(AuditRow, String)]) -> Result<ChangeInfo> {
-    let (first, user) = &rows[0];
-    let payload: AuditPayload = serde_json::from_str(&first.payload)?;
-    Ok(ChangeInfo {
-        revision: first.revision,
-        at: payload.at,
-        user: user.clone(),
-        actor: first.actor.clone(),
-        kind: first.kind.clone(),
-        summary: first.summary.clone(),
-        details: payload.who,
-        rows: rows
-            .iter()
-            .filter(|(r, _)| {
-                serde_json::from_str::<AuditPayload>(&r.payload).is_ok_and(|p| p.change.is_some())
-            })
-            .count(),
-    })
 }
 
 async fn audit_with_users(

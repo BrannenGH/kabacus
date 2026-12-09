@@ -985,37 +985,31 @@ pub async fn history_transactions(
 
 /// The books' accounts, classified by the kind rules in use, and
 /// every transaction they were read from.
-pub async fn books_chart(
-    state: &Service,
-) -> Result<(Chart, Vec<kabacus_core::Transaction>), ApiError> {
-    let txs = ops::read_all_transactions(state).await?;
-    let chart = books_chart_from(state, &txs).await?;
-    Ok((chart, txs))
+pub async fn books_chart(state: &Service) -> Result<(Chart, ops::Transactions), ApiError> {
+    let snapshot = state.books_snapshot().await.map_err(ApiError::Internal)?;
+    Ok((
+        snapshot_chart(state, &snapshot),
+        ops::Transactions(snapshot),
+    ))
 }
 
-/// The chart of the books, given all their transactions.
-pub async fn books_chart_from(
-    state: &Service,
-    txs: &[kabacus_core::Transaction],
-) -> Result<Chart, ApiError> {
-    let declared = state
-        .declared_accounts()
-        .await
-        .map_err(ApiError::Internal)?;
-    let friendly = state
-        .friendly_account_names()
-        .await
-        .map_err(ApiError::Internal)?;
-    let table = state.kind_table();
-    let types = state.account_types().await.map_err(ApiError::Internal)?;
-    Ok(Chart::from_books(
-        table.rules,
-        table.reserve_template,
-        declared,
-        txs,
-        &friendly,
-    )
-    .with_account_types(&types))
+/// The chart of the books in `snapshot`. It is calculated one time for each
+/// snapshot.
+pub fn snapshot_chart(state: &Service, snapshot: &crate::cache::Snapshot) -> Chart {
+    snapshot
+        .chart
+        .get_or_init(|| {
+            let table = state.kind_table();
+            Chart::from_books(
+                table.rules,
+                table.reserve_template,
+                snapshot.declared.clone(),
+                &snapshot.transactions,
+                &crate::state::friendly_names(&snapshot.book),
+            )
+            .with_account_types(&crate::state::account_types(&snapshot.book))
+        })
+        .clone()
 }
 
 /// A validation warning, never a refusal.
@@ -1852,23 +1846,19 @@ pub async fn accounts(
     filter: Option<&str>,
 ) -> Result<Vec<AccountDto>, ApiError> {
     require(principal, Role::Read)?;
-    let declared = state
-        .declared_accounts()
-        .await
-        .map_err(ApiError::Internal)?;
-    let txs = ops::read_all_transactions(state).await?;
-
-    let books = state.books_snapshot().await.map_err(ApiError::Internal)?;
+    let (chart, txs) = books_chart(state).await?;
+    let books = &txs.0;
+    let friendly = crate::state::friendly_names(&books.book);
     let simplefin = crate::simplefin::account_links(state, principal, &books.book).await;
 
     let mut balances: std::collections::BTreeMap<
         String,
         std::collections::BTreeMap<String, kabacus_core::Money>,
     > = std::collections::BTreeMap::new();
-    for account in &declared {
+    for account in &books.declared {
         balances.entry(account.as_str().to_string()).or_default();
     }
-    for tx in &txs {
+    for tx in txs.iter() {
         for p in &tx.postings {
             let entry = balances.entry(p.account.as_str().to_string()).or_default();
             let commodity_total = entry
@@ -1878,20 +1868,6 @@ pub async fn accounts(
         }
     }
 
-    let friendly = state
-        .friendly_account_names()
-        .await
-        .map_err(ApiError::Internal)?;
-    let table = state.kind_table();
-    let types = state.account_types().await.map_err(ApiError::Internal)?;
-    let chart = Chart::from_books(
-        table.rules,
-        table.reserve_template,
-        declared,
-        &txs,
-        &friendly,
-    )
-    .with_account_types(&types);
     let amounts = |commodities: &std::collections::BTreeMap<String, Money>| -> Vec<AmountDto> {
         commodities
             .iter()

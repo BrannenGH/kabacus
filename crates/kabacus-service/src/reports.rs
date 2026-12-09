@@ -75,7 +75,7 @@ fn range(from: &str, to: &str) -> Result<(NaiveDate, NaiveDate), ApiError> {
 
 struct Books {
     chart: kabacus_core::Chart,
-    txs: Vec<Transaction>,
+    txs: crate::ops::Transactions,
     commodity: String,
 }
 

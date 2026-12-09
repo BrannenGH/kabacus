@@ -92,6 +92,8 @@ impl Service {
 
     pub fn replace_kinds(&self, kinds: KindTable) {
         *self.kinds.write().unwrap_or_else(|p| p.into_inner()) = kinds;
+        // The snapshots in the cache have charts from the old rules.
+        self.books_cache.clear();
     }
 
     /// Every account currently declared.
@@ -116,15 +118,6 @@ impl Service {
 
     pub async fn commodities(&self) -> anyhow::Result<Vec<String>> {
         Ok(self.books_snapshot().await?.commodities.clone())
-    }
-
-    /// Account path -> friendly name, from account declaration metadata.
-    pub async fn friendly_account_names(&self) -> anyhow::Result<HashMap<String, String>> {
-        Ok(friendly_names(&self.books_snapshot().await?.book))
-    }
-
-    pub async fn account_types(&self) -> anyhow::Result<HashMap<String, bool>> {
-        Ok(account_types(&self.books_snapshot().await?.book))
     }
 }
 
