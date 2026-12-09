@@ -79,6 +79,11 @@ impl Loads {
         (revision == current).then_some(reply)
     }
 
+    /// The last good reply for `key`, without starting a load.
+    pub fn cached(&self, key: &str) -> Option<&str> {
+        self.cache.get(key).map(|(_, reply)| reply.as_str())
+    }
+
     /// `refresh` brought `reply` for `key`, for `revision`.
     pub fn preloaded(&mut self, key: String, revision: i32, reply: String) {
         self.cache.insert(key, (revision, reply));
@@ -156,6 +161,17 @@ mod tests {
         assert!(
             start.pending && start.fetch.is_some(),
             "a failure is tried again"
+        );
+    }
+    #[test]
+    fn the_cached_reply_is_read_without_starting_a_load() {
+        let mut loads = Loads::default();
+        assert_eq!(loads.cached("overview|{}"), None);
+        loads.preloaded("overview|{}".into(), 0, "saved".into());
+        assert_eq!(loads.cached("overview|{}"), Some("saved"));
+        assert!(
+            loads.start("overview|{}", 1).fetch.is_some(),
+            "nothing was under way"
         );
     }
     #[test]

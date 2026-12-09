@@ -10,8 +10,8 @@
 //! the browser sign-in. A write's dry run takes seconds on big books, and
 //! the form previews as you type: blocking on it froze typing. Everything
 //! else blocks the GUI thread while the user waits on it: `editDraft`,
-//! the connection test, saving settings, starting sign-in, signing out,
-//! and learning the auth mode at startup (up to `AUTH_TIMEOUT`).
+//! the connection test, saving settings, starting sign-in and signing out.
+//! `refresh` learns the auth mode (up to `AUTH_TIMEOUT`) in the background.
 
 // QML invokables take one argument per form field.
 #![allow(clippy::too_many_arguments)]
@@ -19,6 +19,7 @@
 use crate::auth::{Auth, AuthStatus};
 use crate::loads::Loads;
 use crate::model;
+use crate::saved;
 use crate::secrets::{SecretServiceStore, SecretStore};
 use crate::settings::{self, ConnectionKind, Settings};
 use crate::views;
@@ -257,7 +258,7 @@ pub mod qobject {
 use cxx_qt::{CxxQtType, Threading};
 use cxx_qt_lib::QString;
 
-/// How long startup waits to learn the server's auth mode.
+/// How long learning the server's auth mode may take.
 const AUTH_TIMEOUT: Duration = Duration::from_secs(5);
 
 fn runtime() -> &'static tokio::runtime::Runtime {
@@ -303,6 +304,9 @@ pub struct LedgerRust {
     loads: Loads,
     /// `refresh` was called while one was under way: run it again after.
     refresh_again: bool,
+    /// A load with nothing to show waited for `refresh` to learn the
+    /// sign-in: if that brings no revision, the pages ask again.
+    deferred: bool,
     /// The server's `books` as of the last refresh (`check` compares).
     books_seen: Option<String>,
     /// `None` until the server has said how it authenticates.
@@ -403,11 +407,6 @@ impl Default for LedgerRust {
         let has_books = settings.kind == ConnectionKind::Remote
             || !settings.books_path.is_empty()
             || !settings.socket_path.is_empty();
-        let auth = if deployment.is_none() && problem.is_none() && has_books {
-            connect_auth(&settings, &base, &store)
-        } else {
-            None
-        };
         let mut this = LedgerRust {
             deployment,
             settings,
@@ -423,14 +422,21 @@ impl Default for LedgerRust {
             preview_ticket: 0,
             loads: Loads::default(),
             refresh_again: false,
+            deferred: false,
             books_seen: None,
-            auth,
+            // `refresh` learns it, so the window needn't wait for the server.
+            auth: None,
             store,
             sign_in_task: None,
             sign_in_generation: 0,
         };
         this.rebuild_client();
         this.auth_json = this.auth_view(None);
+        if has_books {
+            for (key, reply) in saved::load(&saved::path(&this.settings.server_id())) {
+                this.loads.preloaded(key, 0, reply);
+            }
+        }
         this
     }
 }
@@ -508,6 +514,7 @@ impl qobject::Ledger {
             this.client.clone(),
         );
         let generation = this.sign_in_generation;
+        let started_at = this.revision;
         let thread = self.qt_thread();
         runtime().spawn(async move {
             let auth = match needs_auth {
@@ -563,6 +570,13 @@ impl qobject::Ledger {
                     if let Some((results, books)) = snapshot {
                         ledger.as_mut().refreshed(results, books);
                     }
+                    // Loads with nothing to show waited for this refresh
+                    // (`load`). If it brought no revision (offline), they ask
+                    // again now, or they'd stay pending.
+                    let deferred = std::mem::take(&mut ledger.as_mut().rust_mut().deferred);
+                    if deferred && ledger.rust().revision == started_at {
+                        ledger.as_mut().set_revision(started_at + 1);
+                    }
                 }
                 // A write, a pull or a server change asked meanwhile: its
                 // answer must come from after it.
@@ -602,16 +616,19 @@ impl qobject::Ledger {
             return;
         }
         let next = self.rust().revision + 1;
+        let replies: Vec<_> = results
+            .into_iter()
+            .filter(|(_, result)| result.is_ok())
+            .map(|(view, result)| (format!("{view}|{PRELOAD_ARGS}"), reply(result).to_string()))
+            .collect();
         {
             let mut this = self.as_mut().rust_mut();
             this.books_seen = books;
-            for (view, result) in results {
-                if result.is_ok() {
-                    let key = format!("{view}|{PRELOAD_ARGS}");
-                    this.loads.preloaded(key, next, reply(result).to_string());
-                }
+            for (key, reply) in &replies {
+                this.loads.preloaded(key.clone(), next, reply.clone());
             }
         }
+        saved::save(&saved::path(&self.rust().settings.server_id()), replies);
         self.as_mut().set_error(QString::default());
         self.as_mut().set_revision(next);
     }
@@ -635,6 +652,21 @@ impl qobject::Ledger {
         });
     }
 
+    /// Forget every reply but those saved for the books now open, and have
+    /// the pages reload: they show the saved ones while `refresh` runs.
+    fn reopen(mut self: Pin<&mut Self>) {
+        let next = self.rust().revision + 1;
+        let path = saved::path(&self.rust().settings.server_id());
+        {
+            let mut this = self.as_mut().rust_mut();
+            this.loads.forget();
+            for (key, reply) in saved::load(&path) {
+                this.loads.preloaded(key, next, reply);
+            }
+        }
+        self.set_revision(next);
+    }
+
     /// Forget every reply (signed out, or another server) and have the
     /// pages reload.
     fn forget(mut self: Pin<&mut Self>) {
@@ -645,6 +677,18 @@ impl qobject::Ledger {
 
     fn load(mut self: Pin<&mut Self>, view: &QString, args: &QString) -> QString {
         let key = format!("{view}|{args}");
+        // Until `refresh` has learnt how the server signs in, a load would go
+        // without the session: wait for the revision it brings.
+        // A saved reply stands meanwhile, as it does when the server goes away.
+        if self.rust().refreshing && self.rust().auth.is_none() {
+            let reply = self.rust().loads.cached(&key).map(str::to_string);
+            let pending = reply.is_none();
+            if pending {
+                self.as_mut().rust_mut().deferred = true;
+            }
+            let reply = reply.unwrap_or_else(|| "null".to_string());
+            return QString::from(format!(r#"{{"pending":{pending},"reply":{reply}}}"#).as_str());
+        }
         let revision = self.rust().revision;
         let start = self.as_mut().rust_mut().loads.start(&key, revision);
         if let Some(epoch) = start.fetch {
@@ -815,12 +859,11 @@ impl qobject::Ledger {
                 crate::i18nc!("%1 is the error", "Couldn't save the settings: %1", e).as_str(),
             );
         }
-        let (base, _) = connect(&new);
-        let auth = connect_auth(&new, &base, &self.rust().store);
         {
             let mut this = self.as_mut().rust_mut();
             this.settings = new;
-            this.auth = auth;
+            // `refresh` learns how it signs in, so this needn't wait for it.
+            this.auth = None;
             this.sign_in_generation += 1;
             if let Some(task) = this.sign_in_task.take() {
                 task.abort();
@@ -828,7 +871,7 @@ impl qobject::Ledger {
             this.rebuild_client();
         }
         self.as_mut().publish_auth(None);
-        self.as_mut().forget();
+        self.as_mut().reopen();
         self.refresh();
         QString::default()
     }
@@ -910,6 +953,7 @@ impl qobject::Ledger {
         };
         self.as_mut().rust_mut().rebuild_client();
         self.as_mut().publish_auth(None);
+        saved::remove(&saved::path(&self.rust().settings.server_id()));
         self.as_mut().forget();
         match result {
             Ok(()) => QString::default(),
@@ -1130,10 +1174,10 @@ impl qobject::Ledger {
                     this.client = KabacusClient::from_local(books);
                     this.auth = None;
                     this.sign_in_generation += 1;
-                    this.loads = Loads::default();
                     this.books_seen = None;
                     this.control = None;
                 }
+                self.as_mut().reopen();
                 self.as_mut().set_error(QString::default());
                 self.as_mut().set_auth_json(json(
                     &serde_json::json!({"status":"off","username":"","issuer":"","warning":""}),

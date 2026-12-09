@@ -77,7 +77,8 @@ fn app_command(socket: &std::path::Path, config: &std::path::Path, size: &str) -
         // QML's warnings in the test log, not the journal.
         .env("QT_FORCE_STDERR_LOGGING", "1")
         .env("KABACUS_SOCKET", socket)
-        .env("XDG_CONFIG_HOME", config);
+        .env("XDG_CONFIG_HOME", config)
+        .env("XDG_CACHE_HOME", config.join("cache"));
     command
 }
 
@@ -939,6 +940,26 @@ async fn offline_the_app_turns_writes_off() {
         DESKTOP,
     );
     drive(&["offline"]).await;
+}
+
+// A restarted app shows the books it showed last time at once, here while
+// the server is gone, with writes off until it's back.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
+async fn a_restarted_app_shows_the_last_books_while_offline_on_desktop_and_phone() {
+    for (index, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
+        let name = format!("saved{index}");
+        let config = config_dir(&name);
+        let server = books(&name).await;
+        let socket = server.socket_path.clone();
+        {
+            let _app = launch_sized(&socket, &config, size);
+            drive(&["loaded"]).await;
+        }
+        drop(server);
+        let _app = launch_sized(&socket, &config, size);
+        drive(&["offline-saved"]).await;
+    }
 }
 
 /// The app's catalogs (po/), compiled for KI18n by scripts/gui-e2e

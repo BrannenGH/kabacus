@@ -44,7 +44,7 @@ vi.mock("oidc-client-ts", async (importOriginal) => {
     },
   };
 });
-import { User } from "oidc-client-ts";
+import { ErrorResponse, User } from "oidc-client-ts";
 import { initializeAuth } from "./auth";
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -196,9 +196,31 @@ test("reopening asks to sign in when the provider no longer honours the refresh 
     `oidc.user:${issuer}:household-web`,
     storedUser(-3600).toStorageString(),
   );
-  state.silent.mockRejectedValue(new Error("invalid_grant"));
+  state.silent.mockRejectedValue(new ErrorResponse({ error: "invalid_grant" }));
   const auth = await initializeAuth();
-  expect(auth.signedIn).toBe(false);
+  // The app opens at once; its first request finds the session over.
+  expect(auth.signedIn).toBe(true);
+  await expect(auth.token()).rejects.toMatchObject({ status: 401, message: "Your session ended. Sign in again." });
+});
+
+test("offline, a refused renewal does not end the session", async () => {
+  const issuer = "https://login.example.net";
+  fixture(issuer);
+  localStorage.setItem(`oidc.user:${issuer}:household-web`, storedUser(-3600).toStorageString());
+  state.silent.mockRejectedValue(new TypeError("Failed to fetch"));
+  const auth = await initializeAuth();
+  await expect(auth.token()).rejects.not.toHaveProperty("status");
+});
+
+test("a restart signs in with the server's settings from last time, without waiting for it", async () => {
+  const issuer = "https://login.example.net";
+  fixture(issuer);
+  await initializeAuth();
+  localStorage.setItem(`oidc.user:${issuer}:household-web`, storedUser().toStorageString());
+  vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+  const restarted = await initializeAuth();
+  expect(restarted.signedIn).toBe(true);
+  expect(state.settings[1]).toMatchObject({ authority: issuer, client_id: "household-web" });
 });
 
 test("an expired session with no refresh token is signed out without calling the provider", async () => {
