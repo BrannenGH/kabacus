@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+
+output=$1
+case "$(uname -s)" in
+    Linux) host=linux-x86_64 ;;
+    Darwin) host=darwin-x86_64 ;;
+    *) echo "Use the Android NDK on Linux or macOS." >&2; exit 1 ;;
+esac
+toolchain="${ANDROID_NDK_HOME:?Set ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/$host/bin"
+
+build() {
+    local target=$1 abi=$2 compiler=$3 cargo_target
+    cargo_target=$(printf "%s" "$target" | tr "[:lower:]" "[:upper:]")
+    cargo_target=${cargo_target//-/_}
+    local cc="CC_${target//-/_}" ar="AR_${target//-/_}"
+    env "CARGO_TARGET_${cargo_target}_LINKER=$toolchain/$compiler" \
+        "$cc=$toolchain/$compiler" "$ar=$toolchain/llvm-ar" \
+        cargo build --locked --release -p kabacus-android --target "$target"
+    mkdir -p "$output/$abi"
+    cp "${CARGO_TARGET_DIR:-target}/$target/release/libkabacus_android.so" "$output/$abi/"
+}
+
+build aarch64-linux-android arm64-v8a aarch64-linux-android28-clang
+build x86_64-linux-android x86_64 x86_64-linux-android28-clang

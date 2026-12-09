@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Android
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android (native)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/kabacus-android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Version
+        run: |
+          echo "KABACUS_VERSION=$(../../scripts/package-version)" >> "$GITHUB_ENV"
+          echo "KABACUS_VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - run: rustup target add aarch64-linux-android x86_64-linux-android
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+      - run: cargo test --locked -p kabacus-android
+      - run: gradle :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          working-directory: apps/kabacus-android
+          script: bash smoke-test
+      - name: Stage APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/kabacus-android.apk"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kabacus-android-screenshots
+          path: apps/kabacus-android/screenshots/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kabacus-android
+          path: ${{ runner.temp }}/kabacus-android.apk
+          if-no-files-found: error

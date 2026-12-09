@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+
+adb install app/build/outputs/apk/debug/app-debug.apk
+adb install -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+mkdir -p screenshots
+adb shell wm density 160
+for layout in phone tablet; do
+  if [ "$layout" = phone ]; then size=390x844; else size=1280x800; fi
+  adb shell wm size "$size"
+  adb shell pm clear me.hallb.kabacus
+  adb shell am instrument -w me.hallb.kabacus.test/androidx.test.runner.AndroidJUnitRunner | tee "screenshots/$layout-test.txt"
+  grep -F 'OK (1 test)' "screenshots/$layout-test.txt"
+  for screen in overview accounts register; do
+    adb exec-out run-as me.hallb.kabacus cat "files/$screen.png" > "screenshots/$layout-$screen.png"
+    test -s "screenshots/$layout-$screen.png"
+  done
+done

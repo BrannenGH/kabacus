@@ -15,6 +15,12 @@ vendors = {
     root / ".agents/vendor/bencium-design": "*/skills/*/SKILL.md",
     root / ".agents/vendor/accesslint/plugins/accesslint/skills": "*/SKILL.md",
     root / ".agents/vendor/ui-ux-pro-max/.claude/skills": "ui-ux-pro-max/SKILL.md",
+    root / ".agents/vendor/android-skills": (
+        "jetpack-compose/adaptive/SKILL.md",
+        "jetpack-compose/jetpack-compose-performance/SKILL.md",
+        "navigation/navigation-3/SKILL.md",
+        "testing/testing-setup/SKILL.md",
+    ),
     root / ".agents/vendor/anthropic-skills/skills": "frontend-design/SKILL.md",
     root / ".agents/vendor/vercel-agent-skills/skills": tuple(
         f"{name}/SKILL.md"

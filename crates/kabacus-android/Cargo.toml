@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
+# SPDX-License-Identifier: CC0-1.0
+
+[package]
+name = "kabacus-android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+anyhow.workspace = true
+kabacus-client = { path = "../kabacus-client" }
+kabacus-kde = { path = "../kabacus-kde" }
+kabacus-service = { path = "../kabacus-service" }
+serde_json.workspace = true
+tokio.workspace = true
+jni = "0.21"
+
+[dev-dependencies]
+tempfile = "3"

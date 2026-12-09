@@ -30,8 +30,10 @@ pub trait SecretStore: Send + Sync + 'static {
 
 /// The Secret Service over D-Bus. In a sandbox this needs
 /// `--talk-name=org.freedesktop.secrets`.
+#[cfg(not(target_os = "android"))]
 pub struct SecretServiceStore;
 
+#[cfg(not(target_os = "android"))]
 fn attributes(account: &SecretAccount) -> HashMap<&str, &str> {
     HashMap::from([
         ("application", "kabacus"),
@@ -41,6 +43,7 @@ fn attributes(account: &SecretAccount) -> HashMap<&str, &str> {
     ])
 }
 
+#[cfg(not(target_os = "android"))]
 async fn service() -> Result<secret_service::SecretService<'static>, String> {
     secret_service::SecretService::connect(secret_service::EncryptionType::Dh)
         .await
@@ -54,6 +57,7 @@ async fn service() -> Result<secret_service::SecretService<'static>, String> {
 /// GNOME's login keyring), else `login`, else any collection but the
 /// in-memory `session` one, which would forget it at logout. With none of
 /// those, ask the store to make a default one; it prompts the user.
+#[cfg(not(target_os = "android"))]
 async fn persistent_collection<'a>(
     service: &'a secret_service::SecretService<'a>,
 ) -> Result<secret_service::Collection<'a>, String> {
@@ -90,6 +94,7 @@ async fn persistent_collection<'a>(
         })
 }
 
+#[cfg(not(target_os = "android"))]
 impl SecretStore for SecretServiceStore {
     fn load<'a>(&'a self, account: &'a SecretAccount) -> StoreFuture<'a, Option<String>> {
         Box::pin(async move {

@@ -7,14 +7,14 @@ The full [upstream skill collection](https://github.com/qa-aman/claude-skills),
 [Ponytail](https://github.com/DietrichGebert/ponytail) and
 [Bencium's design skills](https://github.com/bencium/bencium-claude-code-design-skill)
 are pinned as Git submodules in `vendor/claude-skills`, `vendor/ponytail` and
-`vendor/bencium-design`. Five more pinned submodules supply the UI skills and
-the performance testing skill:
+`vendor/bencium-design`. The other pinned submodules supply UI and performance skills:
 
 | Submodule | Skills linked |
 | --- | --- |
 | `vendor/anthropic-skills` ([Anthropic](https://github.com/anthropics/skills)) | `frontend-design` |
 | `vendor/vercel-agent-skills` ([Vercel](https://github.com/vercel-labs/agent-skills)) | `web-design-guidelines`, `react-best-practices`, `composition-patterns`, `react-native-skills` |
 | `vendor/ui-ux-pro-max` ([UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)) | `ui-ux-pro-max` |
+| `vendor/android-skills` ([Android](https://github.com/android/skills)) | `adaptive`, `jetpack-compose-performance`, `navigation-3`, `testing-setup` |
 | `vendor/accesslint` ([AccessLint](https://github.com/accesslint/claude-marketplace)) | `accessibility-audit`, `-scan`, `-inspect`, `-fix`, `-diff` |
 | `vendor/perf-skills` ([QAInsights](https://github.com/QAInsights/perf-skills)) | `perf` |
 
@@ -37,7 +37,7 @@ To review an upstream update:
 git submodule update --init --remote .agents/vendor/claude-skills .agents/vendor/ponytail \
   .agents/vendor/bencium-design .agents/vendor/anthropic-skills \
   .agents/vendor/vercel-agent-skills .agents/vendor/ui-ux-pro-max .agents/vendor/accesslint \
-  .agents/vendor/perf-skills
+  .agents/vendor/perf-skills .agents/vendor/android-skills
 scripts/sync-skills
 git diff --submodule=log
 ```

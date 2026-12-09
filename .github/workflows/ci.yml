@@ -158,27 +158,36 @@ jobs:
           && WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 GTK_A11Y=always
           dbus-run-session -- xvfb-run -a python3 tests/native_smoke.py src-tauri/target/debug/kabacus-desktop'
 
+  # Master runs the same Android job in the release workflow.
+  android:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/android.yml
+
   # Keep the existing required check name while the jobs run in parallel.
   required:
     name: fmt, clippy, tests, design check
     if: always()
-    needs: [reuse, licenses, rust, qmllint, gui-e2e, web, web-e2e, tauri]
+    needs: [reuse, licenses, rust, qmllint, gui-e2e, web, web-e2e, tauri, android]
     runs-on: ubuntu-latest
     steps:
       - name: Verify required jobs passed
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          RESULTS: ${{ needs.reuse.result }} ${{ needs.licenses.result }} ${{ needs.rust.result }} ${{ needs.qmllint.result }} ${{ needs.gui-e2e.result }} ${{ needs.web.result }} ${{ needs.web-e2e.result }} ${{ needs.tauri.result }}
+          ANDROID_RESULT: ${{ needs.android.result }}
         run: |
           printf 'CI job results: %s\n' "$RESULTS"
           test -n "$RESULTS"
           for result in $RESULTS; do
             test "$result" = success || exit 1
           done
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            test "$ANDROID_RESULT" = success
+          fi
 
   failure-details:
     name: Failure details
     if: always() && contains(needs.*.result, 'failure')
-    needs: [reuse, licenses, rust, qmllint, gui-e2e, web, web-e2e, tauri]
+    needs: [reuse, licenses, rust, qmllint, gui-e2e, web, web-e2e, tauri, android]
     runs-on: ubuntu-latest
     permissions:
       contents: read
