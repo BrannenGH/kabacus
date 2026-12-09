@@ -618,15 +618,20 @@ def main():
             fail("Add is enabled while offline")
         print("ok")
         return
+    # The books' first account: further rows may be off screen on a phone,
+    # where the offline banner takes room, and aren't made until scrolled to.
+    def first_account():
+        goto("Accounts")
+        wait_for("the Checking account", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM))
     if command == "loaded":
-        books_loaded()
+        first_account()
         print("ok")
         return
     if command == "offline-saved":
         # Restarted without its server: the books it showed last time, with
         # every write off until the server is back.
         wait_for("the offline banner", lambda: label_starting("Can't reach kabacus-server at "))
-        books_loaded()
+        first_account()
         goto("Overview")
         add = wait_for("the Add button", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
         if add.getState().contains(pyatspi.STATE_ENABLED):
