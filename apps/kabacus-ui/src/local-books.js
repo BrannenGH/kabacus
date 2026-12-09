@@ -39,11 +39,17 @@ export class NativeApi extends Api {
   async download(path,filename){const response=await this.raw(path);downloadBytes(decode(response).bytes,response.filename||filename);}
 }
 export class BrowserApi extends Api {
-  constructor(record,books){super();this.record=record;this.books=books;this.stamp=record.stamp;}
+  constructor(record,books){super();this.record=record;this.books=books;this.stamp=record.stamp;this.opening=Promise.resolve();}
+  // Resolves before the engine has the books, so the window can show its last copy while they load.
   static async open(record){
     if(record.handle && !(await permission(record.handle)))throw new Error(t("Allow editing again"));
-    const bytes=record.handle?new Uint8Array(await (await record.handle.getFile()).arrayBuffer()):record.bytes;
-    const module=await wasm();return new BrowserApi(record,await module.BrowserBooks.open(bytes,record.username||"local"));
+    const api=new BrowserApi(record);
+    api.opening=(async()=>{
+      const bytes=record.handle?new Uint8Array(await (await record.handle.getFile()).arrayBuffer()):record.bytes;
+      const module=await wasm();api.books=await module.BrowserBooks.open(bytes,record.username||"local");
+    })();
+    api.opening.catch(()=>{});
+    return api;
   }
   static async create({name,currency,account,handle,username="local"}){
     const module=await wasm();const books=await module.BrowserBooks.create(name,currency,account,username);
@@ -68,6 +74,7 @@ export class BrowserApi extends Api {
   }
   async raw(path,{method="GET",body,head,signal}={}){
     signal?.throwIfAborted();
+    await this.opening;
     const bankRequest=path.startsWith("/simplefin/")||path.endsWith("/simplefin-link");
     const execute=async()=>{
       if(bankRequest||method!=="GET"||path==="/version")await this.reload();
@@ -88,7 +95,7 @@ export class BrowserApi extends Api {
   async text(path,options){return decode(await this.raw(path,options)).text;}
   async download(path,filename){const response=await this.raw(path);downloadBytes(decode(response).bytes,response.filename||filename);}
   async saveCopy(){
-    await this.reload();const bytes=await this.books.copy_bytes();
+    await this.opening;await this.reload();const bytes=await this.books.copy_bytes();
     if(window.showSaveFilePicker){
       const handle=await window.showSaveFilePicker({suggestedName:this.record.filename.replace(/\.kabacus$/i," copy.kabacus"),types:[{description:"Kabacus",accept:{"application/x-kabacus":[".kabacus"]}}]});
       if(this.record.handle&&await handle.isSameEntry(this.record.handle))throw new Error(t("These books already exist. Choose a different file name."));
@@ -103,5 +110,5 @@ export async function importFile(file,handle){
     }
   }
   const record={id:crypto.randomUUID(),name:file.name.replace(/\.kabacus$/i,""),filename:file.name,bytes:new Uint8Array(await file.arrayBuffer()),handle,stamp:Date.now(),username:"local"};
-  const api=await BrowserApi.open(record);await stored("books","put",undefined,record);return api;
+  const api=await BrowserApi.open(record);await api.opening;await stored("books","put",undefined,record);return api;
 }

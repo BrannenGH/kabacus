@@ -11,6 +11,8 @@ import { useMedia, phoneQuery, desktopQuery } from "./form-factor";
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Api, exactAmount } from "./api";
+import { stored } from "./local-books";
+import { lastKnown } from "./last-known";
 import "./style.css";
 import { Reports } from "./reports";
 import { AmountField } from "./amount-field";
@@ -82,6 +84,7 @@ export function App({ auth, book, onFileAction, deployment }) {
   const [api] = useState(() => book?.api || new Api(auth.token));
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [sessionEnded, setSessionEnded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(book?.state?.page || "Overview");
   useEffect(() => { if (!phone && page === "More") setPage("Overview"); }, [phone, page]);
@@ -190,6 +193,18 @@ export function App({ auth, book, onFileAction, deployment }) {
   const identity = deployment ? auth.identity : book?.location || auth.username;
   const delay = useRef(3000);
   const latestRefresh = useRef();
+  // The last books shown, so a reopened app shows them at once while it loads the current ones.
+  const savedKey = JSON.stringify(["snapshot", book?.id || location.origin, auth.identity || ""]);
+  useEffect(() => {
+    if (!auth.signedIn) return;
+    stored("state", "get", savedKey).then(saved => {
+      if (saved?.app === __APP_VERSION__) setData(current => current || saved.data);
+    }).catch(() => {});
+  }, [savedKey, auth.signedIn]);
+  const signOut = auth.signOut && (async () => {
+    await stored("state", "delete", savedKey).catch(() => {});
+    await auth.signOut();
+  });
   async function refresh() {
     controller.current?.abort();
     const current = new AbortController();
@@ -199,9 +214,12 @@ export function App({ auth, book, onFileAction, deployment }) {
     try {
       const snapshot = await api.snapshot(current.signal);
       setData(snapshot);
+      stored("state", "put", savedKey, { app: __APP_VERSION__, data: snapshot }).catch(() => {});
       clearTimeout(retry.current);
       delay.current = 3000;
     } catch (e) {
+      // The session could not be renewed: sign in again rather than show old books.
+      if (e.status === 401 && auth.signIn) setSessionEnded(true);
       if (e.name !== "AbortError") {
         setError(e.message);
         clearTimeout(retry.current);
@@ -391,14 +409,14 @@ export function App({ auth, book, onFileAction, deployment }) {
     setAccountSetup(true);
   }, [auth.signedIn, auth.identity, data, book?.local, book?.source?.url, serverHost]);
 
-  if (!auth.signedIn)
+  if (!auth.signedIn || sessionEnded)
     return (
       <main className="signin">
         <img className="brand-icon" src={icon} alt="" />
         <h1>{t("Sign in to %1", book?.filename || location.host)}</h1>
         <p>{t("Not signed in")}</p>
         <button className="quiet" onClick={()=>onFileAction?.("welcome")}>{t("Back to my books")}</button>
-        <button onClick={() => auth.signIn().catch((e) => setError(e.message))}>
+        <button onClick={() => auth.signIn().then(() => { setSessionEnded(false); refresh(); }).catch((e) => setError(e.message))}>
           {t("Sign in")}
         </button>
         {error && <p role="alert">{error}</p>}
@@ -464,7 +482,7 @@ export function App({ auth, book, onFileAction, deployment }) {
           <button className="quiet settings-action" aria-label={t("Settings")} title={t("Settings")} onClick={() => go("Settings")}><Icon name="Settings" />{t("Settings")}<Key>Ctrl+,</Key></button>
           <div className="location"><span className="status-dot" /> <strong>{book?.local ? t("On this computer") : serverHost}</strong><small>{identity ? t("%1 · %2", identity, t("All changes saved")) : t("All changes saved")}</small></div>
           {book?.activity?.agent && <p role="status">{t("%1 is working in these books", book.activity.agent)}</p>}
-          {auth.signOut && <button className="quiet" onClick={auth.signOut}>{t("Sign out")}</button>}
+          {signOut && <button className="quiet" onClick={signOut}>{t("Sign out")}</button>}
         </div>
       </aside></>}
       <div className="workspace">
@@ -509,7 +527,7 @@ export function App({ auth, book, onFileAction, deployment }) {
             <Settings
               data={data}
               api={api}
-              auth={auth} book={book} deployment={deployment} bankStatus={bankStatus} bankSyncProblem={bankSyncProblem?.message} replacingBankConnection={replacingBankConnection} onBankChanged={() => { setBankSyncProblem(null); reloadBankStatus(); refresh(); }} onBankSync={openBankSync}
+              auth={{ ...auth, signOut }} book={book} deployment={deployment} bankStatus={bankStatus} bankSyncProblem={bankSyncProblem?.message} replacingBankConnection={replacingBankConnection} onBankChanged={() => { setBankSyncProblem(null); reloadBankStatus(); refresh(); }} onBankSync={openBankSync}
             />
           )}
           {!data ? (
@@ -1491,7 +1509,7 @@ const nativeLauncher =
 initializeLocale().then(async () => {
   // A server's deployment profile, read at startup; anywhere else it's the ordinary app.
   const deployment = nativeLauncher ? window.__KABACUS_DEPLOYMENT__
-    : await fetch(new URL("deployment.json", document.baseURI)).then(r => r.ok ? r.json() : null).catch(() => null);
+    : await lastKnown("kabacus.deployment", () => fetch(new URL("deployment.json", document.baseURI)).then(r => r.ok ? r.json() : null)).catch(() => null);
   const root = createRoot(document.getElementById("root"));
   if (deployment) {
     root.render(<DeploymentWorkspace Application={App} deployment={deployment} native={nativeLauncher} />);

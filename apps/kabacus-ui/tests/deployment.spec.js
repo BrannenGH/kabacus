@@ -72,9 +72,22 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     for (const action of ["Books", "Switch Books…", "Connect to a Server…"]) {
       await expect(page.getByRole("button", { name: action, exact: true })).toHaveCount(0);
     }
+    const saved = JSON.stringify(["snapshot", deployment.server, "jordan.rivera"]);
+    const savedCopy = (put) => page.evaluate(({ saved, put }) => new Promise((resolve, reject) => {
+      const request = indexedDB.open("kabacus-local-books", 1);
+      request.onupgradeneeded = () => { request.result.createObjectStore("books", { keyPath: "id" }); request.result.createObjectStore("state"); };
+      request.onsuccess = () => {
+        const store = request.result.transaction("state", "readwrite").objectStore("state");
+        const query = put ? store.put({ app: "0.0.0", data: null }, saved) : store.get(saved);
+        query.onsuccess = () => { resolve(query.result); request.result.close(); };
+        query.onerror = () => reject(query.error);
+      };
+    }), { saved, put });
+    await savedCopy(true);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("button", { name: "Sign out" }).last().click();
     await expect(page.getByRole("heading", { name: "Sign in to Cedar Books" })).toBeVisible();
+    expect(await savedCopy(false)).toBeUndefined();
   });
 }
 

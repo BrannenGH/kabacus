@@ -618,6 +618,26 @@ def main():
             fail("Add is enabled while offline")
         print("ok")
         return
+    # The books' Cash on Hand, at the top of the Overview.
+    def cash_on_hand():
+        goto("Overview")
+        wait_for("Cash on Hand", lambda: find(app(), "Available to spend $2,000.00"))
+    if command == "loaded":
+        cash_on_hand()
+        print("ok")
+        return
+    if command == "offline-saved":
+        # Restarted without its server: the books it showed last time, with
+        # every write off until the server is back.
+        wait_for("the offline banner", lambda: label_starting("Can't reach kabacus-server at "))
+        # On screen at every size: on a phone the banner's buttons go
+        # under its text, so it leaves room for the page.
+        cash_on_hand()
+        add = wait_for("the Add button", lambda: find(app(), "Add", pyatspi.ROLE_PUSH_BUTTON))
+        if add.getState().contains(pyatspi.STATE_ENABLED):
+            fail("Add is enabled while offline")
+        print("ok")
+        return
     if command == "language":
         # The app in another language: the Overview and its Cash on Hand
         # (QML's i18n), then Accounts and its Money heading (Rust's i18n!),

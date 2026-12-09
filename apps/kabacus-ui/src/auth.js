@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { t } from "./i18n";
-import { UserManager, WebStorageStateStore } from "oidc-client-ts";
+import { ErrorResponse, UserManager, WebStorageStateStore } from "oidc-client-ts";
+import { lastKnown } from "./last-known";
+// Thrown when the session can't be renewed: the app asks to sign in again.
+const sessionEnded = () =>
+  Object.assign(new Error(t("Your session ended. Sign in again.")), { status: 401 });
 export async function initializeAuth({ requireOAuth = false } = {}) {
   if (window.__KABACUS_NATIVE__) {
     if (!sessionStorage.getItem("kabacus.native-token")) {
@@ -33,21 +37,26 @@ export async function initializeAuth({ requireOAuth = false } = {}) {
       },
     };
   }
-  let response;
-  try {
-    response = await fetch("/version", {
-      signal: AbortSignal.timeout(30000),
-      cache: "no-store",
-      credentials: "omit",
-      redirect: requireOAuth ? "error" : "follow",
-    });
-  } catch (error) {
-    if (error.name === "TimeoutError" || error.name === "TypeError")
-      throw new Error(t("Can't reach kabacus-server. Is it running?"));
-    throw error;
-  }
-  if (!response.ok) throw new Error(t("Can't reach kabacus-server. Is it running?"));
-  const version = await response.json();
+  // How the server signs people in, as it said last time: a restart
+  // needn't wait for it.
+  const version = { auth: await lastKnown("kabacus.server-auth", async () => {
+    let response;
+    try {
+      response = await fetch("/version", {
+        signal: AbortSignal.timeout(30000),
+        cache: "no-store",
+        credentials: "omit",
+        redirect: requireOAuth ? "error" : "follow",
+      });
+    } catch (error) {
+      if (error.name === "TimeoutError" || error.name === "TypeError")
+        throw new Error(t("Can't reach kabacus-server. Is it running?"));
+      throw error;
+    }
+    if (!response.ok) throw new Error(t("Can't reach kabacus-server. Is it running?"));
+    const { mode, issuer = null, app_client_id = null } = (await response.json()).auth;
+    return { mode, issuer, app_client_id };
+  }) };
   if (requireOAuth && version.auth.mode !== "oauth")
     throw new Error(t("Authentication off (local mode)"));
   if (version.auth.mode === "none")
@@ -88,18 +97,12 @@ export async function initializeAuth({ requireOAuth = false } = {}) {
     (renewing ??= manager.signinSilent().finally(() => {
       renewing = null;
     }));
-  let user = await manager.getUser();
+  const user = await manager.getUser();
   // The access token lapses in minutes, the refresh token lives on: a
-  // reopened app renews instead of asking to sign in again.
-  if (user?.expired && user.refresh_token) {
-    try {
-      user = (await renew()) ?? user;
-    } catch {
-      // Still expired: the sign-in screen follows.
-    }
-  }
+  // reopened app opens at once and renews with the first request. If the
+  // provider refuses, that request asks to sign in again.
   return {
-    signedIn: !!user && !user.expired,
+    signedIn: !!user && (!user.expired || !!user.refresh_token),
     identity:
       user?.profile?.preferred_username ||
       user?.profile?.name ||
@@ -107,10 +110,15 @@ export async function initializeAuth({ requireOAuth = false } = {}) {
       "",
     token: async () => {
       let current = await manager.getUser();
-      if (current?.expired && current.refresh_token)
-        current = await renew();
-      if (!current || current.expired)
-        throw new Error(t("Your session ended. Sign in again."));
+      if (current?.expired && current.refresh_token) {
+        try {
+          current = await renew();
+        } catch (error) {
+          // The provider refused the refresh token; anything else (offline) may pass.
+          throw error instanceof ErrorResponse ? sessionEnded() : error;
+        }
+      }
+      if (!current || current.expired) throw sessionEnded();
       return current.access_token;
     },
     signIn: () => manager.signinRedirect(),
