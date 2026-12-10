@@ -14,7 +14,8 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-internal class SignInSecrets(context: Context) {
+internal class SignInSecrets(private val context: Context) {
+    val cacheDirectory: String get() = context.cacheDir.absolutePath
     private val preferences = context.getSharedPreferences("sign_in", Context.MODE_PRIVATE)
     private val alias = "kabacus-sign-in"
 

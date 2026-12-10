@@ -5,6 +5,7 @@ package me.hallb.kabacus
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,11 +13,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.math.MathContext
+
+private val reportTitles = listOf("cash_flow" to "Cash flow", "income" to "Income statement", "categories" to "Categories")
 
 private fun Any?.objects(): List<JSONObject> = (this as? JSONArray)?.let { array ->
     List(array.length()) { array.optJSONObject(it) }.filterNotNull()
@@ -30,11 +39,17 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
     }
     val data = model.data as? JSONObject ?: JSONObject()
     val rows = model.data.objects()
+    var listQuery by rememberSaveable { mutableStateOf("") }
+    var reserveHistory by rememberSaveable { mutableStateOf(false) }
+    var scheduleHome by rememberSaveable { mutableStateOf("") }
     fun register(id: String, name: String) {
         model.go(Page("register", name, obj("account" to id)))
     }
-    fun report(kind: String, title: String, month: YearMonth = YearMonth.now(), root: Boolean = false) {
-        model.go(Page("report", title, obj("kind" to kind, "year" to month.year, "month" to month.monthValue)), root)
+    fun cardDetails(id: String, name: String) {
+        model.go(Page("cards", name, obj("card" to id)))
+    }
+    fun report(kind: String, month: YearMonth = YearMonth.now()) {
+        model.go(Page("report", "Reports", reportArgs(kind, month, principal = true)))
     }
     if (page.view == "bank") {
         BankConnections(model, data)
@@ -49,16 +64,25 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
         when (page.view) {
             "overview" -> {
                 item {
+                    var showBreakdown by rememberSaveable { mutableStateOf(false) }
                     ElevatedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(model.book, style = MaterialTheme.typography.labelLarge)
                             Text("Cash on hand", style = MaterialTheme.typography.titleMedium)
                             Text(data.money("cash_on_hand"), style = MaterialTheme.typography.displaySmall)
                             val change = data.money("change")
-                            if (change.isNotEmpty()) Text("$change since ${data.str("compare_to")}")
-                            Text("Money on hand  ${data.money("money_on_hand")}")
-                            Text("Future allocations  ${data.money("future_allocations")}")
-                            Text("Receivables  ${data.money("receivables")}")
+                            if (change.isNotEmpty()) {
+                                val sign = if (data.optJSONObject("change")?.str("tone") == "pos") "+" else ""
+                                Text("$sign$change since ${data.str("compare_to")}")
+                            }
+                            TextButton(onClick = { showBreakdown = !showBreakdown }) {
+                                Text(if (showBreakdown) "Hide calculation" else "How it's worked out")
+                            }
+                            if (showBreakdown) {
+                                Text("Money on hand  ${data.money("money_on_hand")}")
+                                Text("− Future allocations  ${data.money("future_allocations")}")
+                                Text("− Receivables  ${data.money("receivables")}")
+                            }
                         }
                     }
                 }
@@ -68,7 +92,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     if (warning.str("action").isNotEmpty() && target != "none") {
                         TextButton(enabled = !model.busy, onClick = {
                             when (target) {
-                                "card" -> model.go(Page("cards", "Cards"))
+                                "card" -> cardDetails(warning.str("account"), "Cards")
                                 "register" -> register(warning.str("account"), "Transactions")
                                 "funds" -> model.go(Page("funds", "Funds"), root = true)
                                 "settings" -> model.go(Page("settings", "Settings"))
@@ -76,13 +100,20 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                         }) { Text(warning.str("action")) }
                     }
                 }
-                item { Heading("Money") }
+                item { Heading("Available by account") }
+                if (data.rows("homes").isEmpty()) item { Text("No account has free money right now") }
                 items(data.rows("homes")) { home ->
                     Entry(home.str("name"), "Available  ${home.money("free")}", home.money("inclusive")) {
                         register(home.str("account"), home.str("name"))
                     }
                 }
-                if (data.rows("funds").isNotEmpty()) item { Heading("Funds") }
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { Heading("Funds") }
+                        Text(data.money("funds_total"))
+                    }
+                    if (data.rows("funds").isEmpty()) Text("Nothing is set aside in a reserve")
+                }
                 items(data.rows("funds")) { fund ->
                     Entry(fund.str("name"), amount = fund.money("amount")) {
                         register(fund.str("account"), fund.str("name"))
@@ -91,14 +122,35 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 if (data.rows("cards").isNotEmpty()) item { Heading("Cards") }
                 items(data.rows("cards")) { card ->
                     Entry(card.str("name"), "Reserve  ${card.money("reserve")}", card.money("owed")) {
-                        model.go(Page("cards", "Cards"))
+                        cardDetails(card.str("card"), card.str("name"))
+                    }
+                }
+                val problem = data.str("activity_problem")
+                if (problem.isNotEmpty()) item { Text(problem, color = MaterialTheme.colorScheme.error) }
+                data.rows("activity").forEachIndexed { index, chart ->
+                    val isCash = index == 0
+                    item {
+                        OverviewActivity(
+                            if (isCash) "Cash flow" else "Income statement",
+                            if (isCash) listOf("Received", "Spent", "Net") else listOf("Income", "Spending", "Net"),
+                            chart,
+                        )
                     }
                 }
             }
             "accounts" -> {
+                item { Entry("All transactions", onClick = { register("", "All transactions") }) }
+                val idleAccounts = rows.filter { it.str("kind") == "clearing" }.flatMap { it.rows("rows") }
+                    .filter { it.optJSONObject("balance")?.str("tone") == "zero" }
+                val idleIds = idleAccounts.map { it.str("account") }.toSet()
+                if (idleIds.isNotEmpty() || model.showAllAccounts) item {
+                    FilterChip(model.showAllAccounts, { model.showAllAccounts(!model.showAllAccounts) }, { Text("Show all") })
+                }
                 rows.forEach { group ->
+                    val visible = group.rows("rows").filter { model.showAllAccounts || it.str("account") !in idleIds }
+                    if (visible.isEmpty()) return@forEach
                     item { Heading(group.str("title")) }
-                    items(group.rows("rows")) { row ->
+                    items(visible) { row ->
                         Entry(row.str("name"), row.str("detail"), row.money("balance")) {
                             register(row.str("account"), row.str("name"))
                         }
@@ -111,38 +163,66 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 }
             }
             "register" -> {
+                val selected = model.pickers.firstOrNull { it.str("account") == page.args.str("account") }
+                val kind = selected?.str("kind")
                 item {
                     var query by rememberSaveable { mutableStateOf(page.args.str("text")) }
                     val showTransfers = page.args.optBoolean("fundTransfers")
                     val unreserved = page.args.optBoolean("unreservedOnly")
-                    fun applyFilter(transfers: Boolean, missing: Boolean) {
-                        model.filter(page.copy(args = obj("account" to page.args.str("account"), "text" to query,
+                    fun applyFilter(transfers: Boolean, missing: Boolean, text: String = query.trim()) {
+                        model.filter(page.copy(args = obj("account" to page.args.str("account"), "text" to text,
                             "fundTransfers" to transfers, "unreservedOnly" to missing)))
                     }
                     Field("Search transactions", query, { query = it })
-                    TextButton(enabled = !model.busy, onClick = { applyFilter(showTransfers, unreserved) }) { Text("Search") }
+                    Row {
+                        TextButton(enabled = !model.busy, onClick = { applyFilter(showTransfers, unreserved) }) { Text("Search") }
+                        if (query.isNotEmpty() || page.args.str("text").isNotEmpty()) {
+                            TextButton(enabled = !model.busy, onClick = {
+                                query = ""
+                                applyFilter(showTransfers, unreserved, "")
+                            }) { Text("Clear search") }
+                        }
+                    }
                     FilterChip(showTransfers, { applyFilter(!showTransfers, unreserved) }, { Text("Fund transfers") })
                     FilterChip(unreserved, { applyFilter(showTransfers, !unreserved) }, { Text("Unreserved only") })
-                    if (page.args.str("account").isNotEmpty()) {
+                    if (selected != null) {
+                        TextButton(enabled = !model.busy, onClick = {
+                            model.begin("Account type", obj("kind" to "account_type", "account" to selected.str("account"),
+                                "synthetic" to selected.optBoolean("synthetic")))
+                        }) { Text("Account type") }
+                    }
+                    if (selected != null && !selected.optBoolean("synthetic") && kind in setOf("money", "revolving-debt")) {
                         TextButton(enabled = !model.busy, onClick = { statementFile.launch(arrayOf("*/*")) }) {
                             Text("Import statement")
                         }
                     }
-                    TextButton(enabled = !model.busy && page.args.str("account").isNotEmpty(), onClick = {
-                        model.begin("Reconcile", obj("kind" to "reconcile", "account" to page.args.str("account"),
-                            "date" to LocalDate.now().toString()))
-                    }) { Text("Reconcile") }
+                    if (kind in setOf("money", "revolving-debt", "term-liability", "non-liquid") &&
+                        !page.args.str("account").startsWith("equity")) {
+                        TextButton(enabled = !model.busy, onClick = {
+                            model.begin("Reconcile", obj("kind" to "reconcile", "account" to page.args.str("account"),
+                                "date" to LocalDate.now().toString()))
+                        }) { Text("Reconcile") }
+                    }
                 }
                 items(rows) { row ->
-                    Entry(row.str("payee"), listOf(row.str("date"), row.str("account"), row.str("memo"), row.money("balance"))
-                        .filter(String::isNotBlank).joinToString("\n"), row.money("amount")) {
+                    val status = buildList {
+                        if (row.str("status") in setOf("*", "cleared")) add("Cleared")
+                        if (row.optBoolean("unreserved")) add("Unreserved")
+                        if (row.str("kind") == "move") add("Within account")
+                    }
+                    Entry(row.str("payee"), (listOf(row.str("date"), row.str("account"), row.str("memo"), row.money("balance"))
+                        .filter(String::isNotBlank) + status).joinToString("\n"), row.money("amount")) {
                         if (row.str("id").isNotEmpty()) model.edit(row.str("id"))
                     }
                 }
             }
             "funds" -> rows.forEach { group ->
                 val home = group.optJSONObject("home") ?: JSONObject()
-                item { Heading(home.str("name")) }
+                item {
+                    Heading(home.str("name"))
+                    Entry("In the bank", amount = home.money("inclusive"))
+                    HomeBreakdown(home)
+                }
                 items(group.rows("funds")) { fund ->
                     Entry(fund.str("name"), amount = fund.money("amount")) {
                         register(fund.str("account"), fund.str("name"))
@@ -150,30 +230,53 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 }
                 items(group.rows("reserves")) { reserve ->
                     Entry(reserve.str("name"), if (reserve.optBoolean("covered")) "Covered" else "Needs ${reserve.money("short")}",
-                        reserve.money("balance")) { model.go(Page("cards", "Cards")) }
+                        reserve.money("balance")) { cardDetails(reserve.str("card"), reserve.str("name")) }
                 }
             }
-            "cards" -> rows.forEach { detail ->
+            "cards" -> rows.filter { detail ->
+                page.args.str("card").isEmpty() || detail.optJSONObject("card")?.str("card") == page.args.str("card")
+            }.forEach { detail ->
                 val card = detail.optJSONObject("card") ?: JSONObject()
+                val cardId = card.str("card")
+                fun fixReserves(ids: List<String>) {
+                    model.begin("Add reserve lines", obj("kind" to "fix_reserves", "card" to cardId,
+                        "ids" to JSONArray(ids)))
+                }
                 item {
-                    Heading(card.str("name"))
-                    Entry("Balance owed", "Reserve  ${card.money("reserve")}", card.money("owed")) {
-                        register(card.str("card"), card.str("name"))
+                    if (page.args.str("card").isEmpty()) Heading(card.str("name"))
+                    Entry("Balance owed", amount = card.money("owed")) {
+                        register(cardId, card.str("name"))
                     }
-                    TextButton(enabled = !model.busy, onClick = {
-                        model.begin("Pay card", obj("kind" to "pay_card", "card" to card.str("card"),
-                            "date" to LocalDate.now().toString()))
-                    }) { Text("Pay card") }
+                    Entry("Reserve", amount = card.money("reserve"))
+                    Entry("Still to reserve", amount = card.money("short"))
+                    Row {
+                        TextButton(enabled = !model.busy, onClick = {
+                            model.begin("Record purchase", obj("kind" to "card_purchase", "card" to cardId,
+                                "date" to LocalDate.now().toString()))
+                        }) { Text("Record purchase") }
+                        TextButton(enabled = !model.busy, onClick = {
+                            model.begin("Pay card", obj("kind" to "pay_card", "card" to cardId,
+                                "amount" to card.optJSONObject("owed")?.str("exact").orEmpty(),
+                                "date" to LocalDate.now().toString()))
+                        }) { Text("Pay card") }
+                    }
                     if (detail.rows("unreserved").isNotEmpty()) {
                         TextButton(enabled = !model.busy, onClick = {
-                            model.begin("Fix reserves", obj("kind" to "fix_reserves", "card" to card.str("card"),
-                                "ids" to JSONArray(detail.rows("unreserved").map { it.str("id") })))
-                        }) { Text("Fix reserves") }
+                            fixReserves(detail.rows("unreserved").map { it.str("id") })
+                        }) { Text("Add all reserve lines") }
                     }
                 }
-                items(detail.rows("sources")) { source -> Entry(source.str("name"), amount = source.money("amount")) }
                 items(detail.rows("unreserved")) { row ->
                     Entry(row.str("description"), row.str("date"), row.money("missing")) { model.edit(row.str("id")) }
+                    TextButton(onClick = { fixReserves(listOf(row.str("id"))) }, enabled = !model.busy) {
+                        Text("Add reserve lines")
+                    }
+                }
+                if (detail.rows("sources").isNotEmpty()) item { Heading("What the reserve holds") }
+                items(detail.rows("sources")) { source ->
+                    Entry(source.str("name"), amount = source.money("amount"))
+                    LinearProgressIndicator(progress = { source.optDouble("share", 0.0).toFloat().coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth())
                 }
             }
             "people" -> items(rows) { person ->
@@ -196,56 +299,112 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     Entry(row.str("description"), "${row.str("date")} · ${row.money("running")}", row.money("amount"))
                 }
             }
-            "activity" -> items(rows) { row ->
-                Entry(row.str("summary"), listOf(row.str("date"), row.str("user"), row.str("actor_label"))
-                    .filter(String::isNotEmpty).joinToString(" · ")) {
-                    model.go(Page("diff", "Revision ${row.str("short")}", obj("hash" to row.str("hash"))))
+            "activity" -> {
+                item {
+                    Choice("Changes made by", page.args.str("actor"),
+                        listOf("" to "All", "mcp" to "MCP", "app" to "This app", "external" to "External")) { actor ->
+                        model.filter(page.copy(args = obj("actor" to actor)))
+                    }
+                }
+                items(rows) { row ->
+                    val agent = row.str("agent").takeIf(String::isNotBlank)?.let { "Agent · $it" }.orEmpty()
+                    Entry(row.str("summary"), listOf(row.str("date"),
+                        row.str("user").ifEmpty { row.str("actor_label") }, row.str("short"), agent)
+                        .filter(String::isNotEmpty).joinToString(" · ")) {
+                        model.go(Page("diff", "Revision ${row.str("short")}", row))
+                    }
                 }
             }
-            "diff" -> items(rows) { row -> Text(row.str("text")) }
+            "diff" -> {
+                item {
+                    Heading(page.args.str("summary"))
+                    Text("${page.args.str("actor_label")} · ${page.args.str("date")}")
+                    val transaction = page.args.str("transaction_id")
+                    if (transaction.isNotEmpty()) Row {
+                        TextButton(onClick = { model.edit(transaction) }, enabled = !model.busy) { Text("Open transaction") }
+                        TextButton(onClick = {
+                            model.begin("Void transaction", obj("kind" to "void", "id" to transaction))
+                        }, enabled = !model.busy) { Text("Void transaction") }
+                    }
+                }
+                items(rows) { row ->
+                    val color = when (row.str("kind")) {
+                        "add" -> MaterialTheme.colorScheme.primary
+                        "del" -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    Text(row.str("text"), color = color, fontFamily = FontFamily.Monospace)
+                }
+            }
             "report" -> {
                 val month = YearMonth.of(page.args.optInt("year"), page.args.optInt("month"))
+                val kind = page.args.str("kind")
+                val principal = page.args.optBoolean("principal", true)
+                fun selectReport(nextKind: String = kind, nextMonth: YearMonth = month, includePrincipal: Boolean = principal) {
+                    model.filter(page.copy(args = reportArgs(nextKind, nextMonth, includePrincipal)))
+                }
                 item {
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        TextButton(onClick = { model.filter(page.copy(args = reportArgs(page, month.minusMonths(1)))) }) {
+                    Choice("Report", kind, reportTitles) { selectReport(nextKind = it) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { selectReport(nextMonth = month.minusMonths(1)) }, enabled = !model.busy) {
                             Text("Previous")
                         }
-                        Text(month.toString(), Modifier.weight(1f))
-                        TextButton(onClick = { model.filter(page.copy(args = reportArgs(page, month.plusMonths(1)))) }) {
+                        Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy")), Modifier.weight(1f))
+                        TextButton(onClick = { selectReport(nextMonth = month.plusMonths(1)) }, enabled = !model.busy) {
                             Text("Next")
                         }
                     }
                 }
-                if (page.args.str("kind") == "categories") {
+                if (kind == "categories") {
+                    if (rows.isEmpty()) item { Text("No spending in ${month.format(DateTimeFormatter.ofPattern("LLLL yyyy"))}") }
                     items(rows) { row ->
-                        Entry(row.str("name"), amount = row.money("amount")) {
+                        val change = row.money("change")
+                        val uncategorized = row.optBoolean("uncategorized")
+                        Entry(row.str("name"), if (change.isEmpty()) "" else "Change from previous month  $change",
+                            row.money("amount")) {
                             register(row.str("account"), row.str("name"))
                         }
                         LinearProgressIndicator(progress = { row.optDouble("share", 0.0).toFloat().coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth())
+                            modifier = Modifier.fillMaxWidth(),
+                            color = if (uncategorized) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                     }
                 } else {
+                    if (kind == "cash_flow") item { CashFlowBridge(data.rows("bars")) }
+                    if (kind == "income") item {
+                        FilterChip(principal, { selectReport(includePrincipal = !principal) },
+                            { Text("Count loan principal as money spent") }, enabled = !model.busy)
+                    }
                     item { ReportDetails(data) }
                 }
             }
             "recurring" -> {
+                val schedules = data.rows("schedules")
+                val homes = data.rows("accounts").filter { it.str("kind") == "money" }
                 item {
+                    if (homes.size > 1) Choice("Account", scheduleHome, listOf("" to "All accounts") +
+                        homes.map { it.str("account") to it.str("display_name") }) { scheduleHome = it }
+                    if (schedules.isNotEmpty()) Field("Search schedules", listQuery, { listQuery = it })
                     Button(onClick = {
                         val definition = obj("first_due" to LocalDate.now().toString(),
                             "rule" to obj("type" to "monthly", "interval" to 1,
                                 "day" to obj("type" to "numbered", "day" to 1)))
+                        if (scheduleHome.isNotEmpty()) definition.put("home", scheduleHome)
                         model.begin("New schedule", obj("kind" to "schedule", "operation" to
                             obj("action" to "create", "active" to true, "definition" to definition)))
                     }, enabled = !model.busy) { Text("New schedule") }
                 }
-                items(data.rows("schedules")) { row ->
+                items(schedules.filter { row ->
+                    val definition = row.optJSONObject("definition") ?: JSONObject()
+                    (scheduleHome.isEmpty() || definition.str("home") == scheduleHome) &&
+                        listOf("name", "reserve_name").any { definition.str(it).contains(listQuery.trim(), ignoreCase = true) }
+                }) { row ->
                     val definition = row.optJSONObject("definition") ?: JSONObject()
                     val active = row.optBoolean("active")
                     val status = row.str("status")
                     val details = when (status) {
                         "ended" -> "Ended"
                         "paused" -> "Paused"
-                        else -> row.str("next_due")
+                        else -> row.str("next_creation").takeIf(String::isNotBlank)?.let { "Next creation $it" }.orEmpty()
                     }
                     Entry(definition.str("name"), details) {
                         model.begin("Edit schedule", obj("kind" to "schedule", "operation" to
@@ -259,24 +418,73 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 }
             }
             "reserves" -> {
+                val bills = data.rows("bills")
+                val accounts = data.rows("accounts").associate { it.str("account") to it.str("display_name") }
+                val today = data.str("today").ifEmpty { LocalDate.now().toString() }
+                fun past(row: JSONObject): Boolean {
+                    val due = row.optJSONObject("plan")?.str("due").orEmpty()
+                    return row.str("funded").toBigDecimalOrNull()?.signum() == 0 &&
+                        (row.str("payment").isNotEmpty() || due.isEmpty() || due < today)
+                }
+                val (historical, active) = bills.filter { row ->
+                    val plan = row.optJSONObject("plan") ?: JSONObject()
+                    listOf(plan.str("name"), accounts[row.str("home")].orEmpty(), accounts[plan.str("category")].orEmpty())
+                        .any { it.contains(listQuery.trim(), ignoreCase = true) }
+                }.partition(::past)
+                val visible = active.sortedWith(compareBy<JSONObject> {
+                    it.optJSONObject("plan")?.str("due").orEmpty().ifEmpty { "9999-12-31" }
+                }.thenBy { it.optJSONObject("plan")?.str("name").orEmpty() }) +
+                    if (reserveHistory || listQuery.isNotBlank()) historical.sortedByDescending {
+                        it.optJSONObject("plan")?.str("due").orEmpty()
+                    } else emptyList()
                 item {
                     Button(onClick = {
                         model.begin("New reserve", obj("kind" to "reserve", "operation" to
                             obj("action" to "create", "plan" to JSONObject())))
                     }, enabled = !model.busy) { Text("New reserve") }
+                    if (bills.isNotEmpty()) Field("Search reserves", listQuery, { listQuery = it })
+                    if (historical.isNotEmpty() && listQuery.isBlank()) {
+                        FilterChip(reserveHistory, { reserveHistory = !reserveHistory }, { Text("History") })
+                    }
+                    if (visible.isEmpty()) Text(if (listQuery.isBlank()) "No bills to fund" else "No matching reserves")
                 }
-                items(data.rows("bills")) { row ->
+                items(visible) { row ->
                     val plan = row.optJSONObject("plan") ?: JSONObject()
-                    Entry(plan.str("name"), plan.str("due"), row.str("funded") + " " + data.str("commodity")) {
+                    val details = listOf(row.str("month"), accounts[row.str("home")].orEmpty(), accounts[plan.str("category")].orEmpty(),
+                        if (row.str("payment").isNotEmpty()) "Paid" else plan.str("due").takeIf(String::isNotBlank)?.let { "Due $it" }.orEmpty())
+                    val commodity = data.str("commodity")
+                    val funded = row.str("funded")
+                    val target = plan.str("target")
+                    val inProgress = target.isNotEmpty() && row.str("payment").isEmpty()
+                    Entry(plan.str("name"), details.filter(String::isNotBlank).joinToString(" · "),
+                        if (inProgress) "$funded of $target $commodity" else "$funded $commodity") {
                         model.begin("Edit reserve", obj("kind" to "reserve", "operation" to
                             obj("action" to "update", "id" to row.str("id"), "home" to row.str("home"), "plan" to plan)))
                     }
+                    if (inProgress) {
+                        val goal = target.toBigDecimalOrNull()
+                        val amount = funded.toBigDecimalOrNull()
+                        if (goal != null && goal.signum() > 0 && amount != null) {
+                            LinearProgressIndicator(
+                                progress = { amount.divide(goal, MathContext.DECIMAL32).toFloat().coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
                     Row {
-                        listOf("Set aside" to "fund", "Free reserve" to "free").forEach { (title, action) ->
+                        val actions = if (funded.toBigDecimalOrNull()?.signum() == 1)
+                            listOf("Set aside" to "fund", "Free reserve" to "free") else listOf("Set aside" to "fund")
+                        actions.forEach { (title, action) ->
                             TextButton(onClick = {
                                 model.begin(title, obj("kind" to "reserve", "operation" to obj("action" to action,
                                     "id" to row.str("id"), "date" to LocalDate.now().toString())))
                             }, enabled = !model.busy) { Text(title) }
+                        }
+                    }
+                    row.optJSONArray("payments")?.let { payments ->
+                        repeat(payments.length()) { index ->
+                            val id = payments.optString(index)
+                            TextButton(onClick = { model.edit(id) }, enabled = !model.busy) { Text("Open transaction #$id") }
                         }
                     }
                 }
@@ -291,9 +499,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 item { Entry("Bank connections", onClick = { model.go(Page("bank", "Bank connections")) }) }
                 item { Entry("Activity", onClick = { model.go(Page("activity", "Activity")) }) }
                 item { Heading("Reports") }
-                item { Entry("Cash flow", onClick = { report("cash_flow", "Cash flow") }) }
-                item { Entry("Income statement", onClick = { report("income", "Income statement") }) }
-                item { Entry("Categories", onClick = { report("categories", "Categories") }) }
+                items(reportTitles) { (kind, title) -> Entry(title, onClick = { report(kind) }) }
                 item { Entry("Settings", onClick = { model.go(Page("settings", "Settings")) }) }
             }
             "settings" -> {
@@ -306,12 +512,61 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 item { TextButton(onClick = model::close, enabled = !model.busy) { Text("Close books") } }
             }
         }
-        if (model.data is JSONArray && rows.isEmpty()) item { Text("Nothing to show", Modifier.padding(16.dp)) }
+        if (model.data is JSONArray && rows.isEmpty() && page.view !in setOf("report", "diff")) {
+            item { Text(if (page.view == "activity") "No changes" else "Nothing to show", Modifier.padding(16.dp)) }
+        }
     }
 }
 
-private fun reportArgs(page: Page, month: YearMonth) =
-    obj("kind" to page.args.str("kind"), "year" to month.year, "month" to month.monthValue)
+private fun reportArgs(kind: String, month: YearMonth, principal: Boolean) =
+    obj("kind" to kind, "year" to month.year, "month" to month.monthValue, "principal" to principal)
+
+@Composable
+private fun HomeBreakdown(home: JSONObject) {
+    val colors = MaterialTheme.colorScheme
+    val segments = listOf(
+        Triple("free", "Available to spend", colors.primary),
+        Triple("funds", "Funds", colors.secondary),
+        Triple("reserves", "Set aside for card payments", colors.tertiary),
+    )
+    Canvas(Modifier.fillMaxWidth().height(8.dp)) {
+        var start = 0f
+        segments.forEach { (key, _, color) ->
+            val fraction = home.optDouble("${key}_share", 0.0).toFloat().coerceIn(0f, 1f - start)
+            drawRect(color, Offset(start * size.width, 0f), Size(fraction * size.width, size.height))
+            start = (start + fraction).coerceAtMost(1f)
+        }
+    }
+    segments.forEach { (key, label, color) ->
+        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Canvas(Modifier.size(8.dp)) { drawRect(color) }
+            Text("$label  ${home.money(key)}", Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun CashFlowBridge(bars: List<JSONObject>) {
+    if (bars.isEmpty()) return
+    Heading("Why cash on hand changed")
+    val colors = MaterialTheme.colorScheme
+    Canvas(Modifier.fillMaxWidth().height(124.dp)) {
+        val stride = size.width / bars.size
+        bars.forEachIndexed { index, bar ->
+            val high = bar.optDouble("hi", 0.0).toFloat().coerceIn(0f, 1f)
+            val low = bar.optDouble("lo", 0.0).toFloat().coerceIn(0f, high)
+            val color = when (bar.str("kind")) {
+                "up" -> colors.primary
+                "down" -> colors.error
+                else -> colors.secondary
+            }
+            val height = ((high - low) * size.height).coerceAtLeast(2.dp.toPx())
+            drawRect(color, Offset(stride * (index + 0.2f), ((1f - high) * size.height).coerceAtMost(size.height - height)),
+                Size(stride * 0.6f, height))
+        }
+    }
+    bars.forEach { bar -> Entry(bar.str("name"), amount = bar.money("amount")) }
+}
 
 @Composable
 private fun ReportDetails(data: JSONObject) {

@@ -18,7 +18,10 @@ use kabacus_kde::{
 };
 use kabacus_service::local::LocalCaller;
 use serde_json::{json, Value};
-use std::sync::{Arc, LazyLock};
+use std::{
+    path::Path,
+    sync::{Arc, LazyLock},
+};
 use tokio::{
     runtime::Runtime,
     sync::{Mutex, Notify},
@@ -48,6 +51,13 @@ extern "system" fn Java_me_hallb_kabacus_NativeBooks_exchange(
         if request["op"] == "cancel_sign_in" {
             SIGN_IN_CANCEL.notify_one();
             return Ok(json!({ "value": null }));
+        }
+        // Android's default temporary directory is outside the app sandbox.
+        let cache = request["cache_dir"]
+            .as_str()
+            .ok_or_else(|| anyhow!("No app cache directory."))?;
+        if let Err(existing) = tempfile::env::override_temp_dir(Path::new(cache)) {
+            ensure!(existing == Path::new(cache), "The app cache directory changed.");
         }
         let store = if request["op"] == "connect" {
             Some(Arc::new(secrets::AndroidSecrets::new(&env, secret_store)?) as Arc<dyn SecretStore>)
