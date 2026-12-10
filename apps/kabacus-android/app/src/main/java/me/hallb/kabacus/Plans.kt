@@ -32,8 +32,10 @@ internal fun PlanFields(kind: String, operation: JSONObject, accounts: List<JSON
     val homes = accounts.filter { it.str("kind") == "money" }.map { it.str("account") to it.str("name") }
     val categories = listOf("" to "None") + accounts.filter { it.str("kind") == "expense" }
         .map { it.str("account") to it.str("name") }
-    Choice("Bank account", if (recurring) plan.str("home") else operation.str("home"), homes) {
-        if (recurring) planField("home", it) else set("home", it)
+    if (recurring || action == "create") {
+        Choice("Bank account", if (recurring) plan.str("home") else operation.str("home"), homes) {
+            if (recurring) planField("home", it) else set("home", it)
+        }
     }
     Choice("Category", plan.str("category"), categories) {
         planField("category", if (it.isEmpty()) JSONObject.NULL else it)

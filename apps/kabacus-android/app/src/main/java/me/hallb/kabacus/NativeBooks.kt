@@ -34,7 +34,7 @@ internal object NativeBooks {
     private external fun exchange(input: ByteArray, secrets: SignInSecrets): ByteArray
 
     fun run(secrets: SignInSecrets, op: String, vararg fields: Pair<String, Any?>): Any {
-        val reply = JSONObject(exchange(obj("op" to op, *fields).toString().encodeToByteArray(), secrets).decodeToString())
+        val reply = JSONObject(exchange(obj("op" to op, "cache_dir" to secrets.cacheDirectory, *fields).toString().encodeToByteArray(), secrets).decodeToString())
         if (reply.has("error")) throw BooksFailure(reply.str("error"), reply.optBoolean("expired"))
         return reply.get("value")
     }
@@ -90,7 +90,14 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
         private set
     var pickers by mutableStateOf<List<JSONObject>>(emptyList())
         private set
+    var showAllAccounts by mutableStateOf(settings.getBoolean("showAllAccounts", false))
+        private set
     private val history = ArrayDeque<Page>()
+
+    fun showAllAccounts(show: Boolean) {
+        showAllAccounts = show
+        settings.edit().putBoolean("showAllAccounts", show).apply()
+    }
 
     init {
         val file = settings.getString("path", null)?.let(directory::resolve)?.takeIf(File::isFile)
@@ -261,6 +268,7 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
             loadPickers()
             return
         }
+        if (page.view == "register") loadPickers()
         data = call("load", "view" to page.view, "args" to page.args)
     }
 

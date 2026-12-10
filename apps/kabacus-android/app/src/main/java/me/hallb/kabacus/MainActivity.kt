@@ -137,9 +137,10 @@ internal fun Kabacus(model: BooksModel) {
                 }
             },
             floatingActionButton = {
-                if (showNavigation && main in setOf(Destination.Overview, Destination.Accounts, Destination.Funds)) {
+                if (showNavigation && (model.page.view == "register" ||
+                        main in setOf(Destination.Overview, Destination.Accounts, Destination.Funds))) {
                     FloatingActionButton(onClick = { if (!model.busy) add = true }) {
-                        Icon(Icons.Default.Add, "Add")
+                        Icon(Icons.Default.Add, "Add transaction")
                     }
                 }
             }
@@ -282,7 +283,18 @@ internal fun Kabacus(model: BooksModel) {
                     items(addActions) { (title, kind, mode) ->
                         TextButton(onClick = {
                             add = false
-                            model.begin(title, obj("kind" to kind, "date" to LocalDate.now().toString(), "mode" to mode))
+                            val draft = obj("kind" to kind, "date" to LocalDate.now().toString(), "mode" to mode)
+                            val account = model.page.args.str("account").takeIf { model.page.view == "register" }.orEmpty()
+                            val accountKind = model.pickers.firstOrNull { it.str("account") == account }?.str("kind")
+                            when {
+                                accountKind == "revolving-debt" && kind in setOf("card_purchase", "pay_card") ->
+                                    draft.put("card", account)
+                                accountKind == "money" && mode == "received" -> draft.put("to", account)
+                                accountKind == "money" && mode in setOf("spent", "transfer") -> draft.put("from", account)
+                                accountKind == "money" && kind == "set_aside" -> draft.put("from", account)
+                                account.isNotEmpty() && kind == "simple" && mode.isEmpty() -> draft.put("from", account)
+                            }
+                            model.begin(title, draft)
                         }, modifier = Modifier.fillMaxWidth()) { Text(title) }
                     }
                 }

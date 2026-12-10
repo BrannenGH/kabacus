@@ -67,7 +67,7 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
             return@Column
         }
 
-        if (kind !in setOf("fix_reserves", "void", "schedule", "reserve")) {
+        if (kind !in setOf("fix_reserves", "void", "schedule", "reserve", "account_type")) {
             val date = runCatching { LocalDate.parse(draft.str("date")) }.getOrDefault(LocalDate.now())
             val context = LocalContext.current
             OutlinedButton(onClick = {
@@ -90,6 +90,8 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
 
         if (kind in setOf("simple", "edit", "edit_postings", "split", "card_purchase")) field("payee", "Payee")
         when (kind) {
+            "account_type" -> Choice("Account type", draft.optBoolean("synthetic").toString(),
+                listOf("false" to "Real account", "true" to "Synthetic account")) { set("synthetic", it.toBoolean()) }
             "simple", "edit" -> {
                 val mode = draft.str("mode")
                 when (mode) {
@@ -138,16 +140,32 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
             "card_purchase" -> {
                 account("card", "Card", "revolving-debt")
                 account("category", "Category", "expense")
-                account("source", "Reserve from", "fund", free = "Available cash")
+                account("source", "Reserve from", "pre-allocation", free = "Available cash")
             }
             "set_aside" -> {
-                account("from", "From", "fund", "money")
-                var newFund by rememberSaveable { mutableStateOf(false) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(newFund, { newFund = it; set("to", "") })
-                    Text("New fund")
+                val mode = draft.str("mode").ifEmpty { "aside" }
+                Choice("Move money", mode, listOf("aside" to "Set aside", "release" to "Release", "move" to "Move between funds")) {
+                    stored = JSONObject(stored).put("mode", it).put("from", "").put("to", "").toString()
                 }
-                if (newFund) field("to", "Fund name") else account("to", "To", "fund", "money")
+                val funds = model.pickers.filter { it.str("kind") == "pre-allocation" }
+                val banks = model.pickers.filter { it.str("kind") == "money" }
+                val source = draft.str("from")
+                val sources = if (mode == "aside") banks else funds
+                val home = if (mode == "aside") source else funds.firstOrNull { it.str("account") == source }?.str("home")
+                val destinations = if (mode == "release") banks.filter { it.str("account") == home }
+                    else funds.filter { it.str("home") == home && it.str("account") != source }
+                Choice("From", source, sources.map { it.str("account") to it.str("name") }) {
+                    stored = JSONObject(stored).put("from", it).put("to", "").toString()
+                }
+                var newFund by rememberSaveable { mutableStateOf(false) }
+                if (mode == "aside") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(newFund, { newFund = it; set("to", "") })
+                        Text("New fund")
+                    }
+                }
+                if (mode == "aside" && newFund) field("to", "Fund name")
+                else Choice("To", draft.str("to"), destinations.map { it.str("account") to it.str("name") }) { set("to", it) }
                 field("description", "Description")
             }
             "pay_card" -> account("card", "Card", "revolving-debt")
@@ -167,7 +185,7 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
                 }
             }
             "reconcile" -> {
-                account("account", "Account", "money", "revolving-debt")
+                account("account", "Account", "money", "revolving-debt", "term-liability", "non-liquid")
                 field("balance", "Statement balance")
                 if (stored == initial.toString()) model.reconciliation?.let { result ->
                     Entry("Books balance", amount = result.money("ledger"))
@@ -185,7 +203,7 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
                     }
                 }
             }
-            "fix_reserves" -> account("source", "Reserve from", "fund", free = "Available cash")
+            "fix_reserves" -> account("source", "Reserve from", "pre-allocation", free = "Available cash")
             "schedule", "reserve" -> PlanFields(kind, draft.optJSONObject("operation") ?: JSONObject(), model.pickers) {
                 set("operation", it)
             }
@@ -196,7 +214,7 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
             field("amount", "Amount", KeyboardType.Decimal)
         }
         Button(onClick = {
-            if (!draft.has("date") && kind !in setOf("fix_reserves", "void", "schedule", "reserve")) draft.put("date", LocalDate.now().toString())
+            if (!draft.has("date") && kind !in setOf("fix_reserves", "void", "schedule", "reserve", "account_type")) draft.put("date", LocalDate.now().toString())
             if (kind == "settle" && !draft.has("paid")) draft.put("paid", false)
             if (kind in setOf("card_purchase", "fix_reserves") && !draft.has("source")) draft.put("source", "free")
             model.check(draft)
