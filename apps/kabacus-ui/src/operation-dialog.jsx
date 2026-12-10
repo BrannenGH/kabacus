@@ -83,6 +83,8 @@ function WriteOperationDialog({
   const [basis, setBasis] = useState({ date: tx?.date || date,
     amount: tx?.postings[0]?.amount.exact.replace(/^-/, "") || prefill?.amount || "" });
   const [checked, setChecked] = useState(null);
+  const [raw, setRaw] = useState(false);
+  const purchase = kind === "edit" && !raw ? cardPurchase(data, tx) : null;
   const paysFromReserve = kind === "purchase" || kind === "fix" || !!purchase;
   const [dues, setDues] = useState({});
   useEffect(() => {
@@ -92,8 +94,6 @@ function WriteOperationDialog({
       (result.bills || []).filter(bill => bill.plan.due).map(bill => [bill.account, bill.plan.due])))).catch(() => {});
     return () => { live = false; };
   }, [paysFromReserve]);
-  const [raw, setRaw] = useState(false);
-  const purchase = kind === "edit" && !raw ? cardPurchase(data, tx) : null;
   const presetCard = purchase?.card || card || data.cash.cards.find(c => c.card === account)?.card || "";
   const [repairCard, setRepairCard] = useState(presetCard);
   const postingEdit = kind === "edit" && !purchase && (raw || tx.postings.length !== 2 ||
