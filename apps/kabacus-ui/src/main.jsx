@@ -536,7 +536,7 @@ export function App({ auth, book, onFileAction, deployment }) {
             <button className="quiet" onClick={() => setBookMenu(true)}>{t("Switch Books…")}</button>
             <button className="quiet" onClick={() => onFileAction?.("connect")}>{t("Connect to a Server…")}</button></>}
           </section>}
-          {page === "Assistant" && <Assistant api={api} onSettings={() => go("Settings")} />}
+          {page === "Assistant" && <Assistant api={api} onSettings={() => go("Settings")} onSaved={saved} />}
           {page === "Settings" && (
             <Settings
               data={data}

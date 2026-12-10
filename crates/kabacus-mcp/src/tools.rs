@@ -1132,7 +1132,7 @@ impl KabacusMcp {
     }
 
     #[tool(
-        description = "Ask the books' AI assistant a question. It reads the books with the caller's permissions and never changes them. Send the conversation so far, ending with the question.",
+        description = "Ask the books' AI assistant a question. It reads the books with the caller's permissions and never writes them: changes it proposes come back in proposal (head, ops) as a checked batch, which the caller saves with batch and dry_run false. Send the conversation so far, ending with the question.",
         annotations(read_only_hint = true)
     )]
     async fn ai_chat(
@@ -1142,6 +1142,22 @@ impl KabacusMcp {
     ) -> Result<CallToolResult, McpError> {
         structured(
             &kabacus_service::ai::chat(&self.state, principal(&parts)?, body)
+                .await
+                .map_err(to_mcp_error)?,
+        )
+    }
+
+    #[tool(
+        description = "Read the answer of an ai_chat call while it arrives: the text so far of the chat started with this stream_id. active is false when no such chat is running.",
+        annotations(read_only_hint = true)
+    )]
+    async fn get_ai_chat_progress(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(query): Parameters<kabacus_service::ai::ProgressQuery>,
+    ) -> Result<CallToolResult, McpError> {
+        structured(
+            &kabacus_service::ai::progress(&self.state, principal(&parts)?, query)
                 .await
                 .map_err(to_mcp_error)?,
         )

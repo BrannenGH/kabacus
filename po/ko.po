@@ -273,6 +273,11 @@ msgstr "도우미"
 
 #: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Saved"
+msgstr "저장됨"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Ask about your books"
 msgstr "장부에 대해 질문하기"
 
@@ -300,6 +305,27 @@ msgstr "설정"
 #, kde-format
 msgid "Kabacus sends data from your books to this service."
 msgstr "Kabacus는 장부의 데이터를 이 서비스로 보냅니다."
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Changes to save"
+msgstr "저장할 변경 사항"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml
+#, kde-format
+msgctxt "%1 is an account, %2 its balance before and %3 after"
+msgid "%1: %2 to %3"
+msgstr "%1: %2 → %3"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Save changes"
+msgstr "변경 사항 저장"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Discard"
+msgstr "버리기"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -887,11 +913,6 @@ msgstr "입력한 내용이 저장되지 않았습니다."
 #, kde-format
 msgid "Keep editing"
 msgstr "계속 편집"
-
-#: crates/kabacus-kde/qml/Main.qml
-#, kde-format
-msgid "Discard"
-msgstr "버리기"
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3141,6 +3162,11 @@ msgstr "닫기"
 #, kde-format
 msgid "Import as %1"
 msgstr "%1(으)로 가져오기"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1: %2 to %3"
+msgstr "%1: %2 → %3"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

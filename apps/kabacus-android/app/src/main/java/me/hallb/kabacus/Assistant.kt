@@ -16,6 +16,7 @@ import java.time.YearMonth
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -38,6 +39,14 @@ internal class Assistant(
         private set
     var problem by mutableStateOf("")
         private set
+    /** The answer so far, while the service sends it. */
+    var partial by mutableStateOf("")
+        private set
+    /** Changes the chat proposes; they are written only when the person saves them. */
+    var proposal by mutableStateOf<JSONObject?>(null)
+        private set
+    var notice by mutableStateOf("")
+        private set
     val available get() = settings?.optBoolean("available") == true
 
     fun reset() {
@@ -47,6 +56,9 @@ internal class Assistant(
         messages = emptyList()
         suggestions = emptyMap()
         problem = ""
+        partial = ""
+        proposal = null
+        notice = ""
     }
 
     private fun launch(block: suspend () -> Unit) {
@@ -103,13 +115,43 @@ internal class Assistant(
 
     fun ask(question: String) = launch {
         messages = messages + obj("role" to "user", "content" to question)
-        val reply = request("POST", "/ai/chat", obj("messages" to JSONArray(messages)))
-        messages = messages + checkNotNull(reply.optJSONObject("message"))
+        proposal = null
+        notice = ""
+        val id = java.util.UUID.randomUUID().toString()
+        val poll = scope.launch {
+            while (true) {
+                delay(400)
+                runCatching { request("GET", "/ai/chat/progress?id=$id", null) }.getOrNull()
+                    ?.str("text")?.takeIf { it.isNotEmpty() }?.let { partial = it }
+            }
+        }
+        try {
+            val reply = request("POST", "/ai/chat", obj("messages" to JSONArray(messages), "stream_id" to id))
+            messages = messages + checkNotNull(reply.optJSONObject("message"))
+            proposal = reply.optJSONObject("proposal")
+        } finally {
+            poll.cancel()
+            partial = ""
+        }
+    }
+
+    fun saveProposal(saved: () -> Unit) = launch {
+        val changes = proposal ?: return@launch
+        request("POST", "/batch", obj("head" to changes.str("head"), "ops" to changes.optJSONArray("ops"), "dry_run" to false))
+        proposal = null
+        notice = "Saved"
+        saved()
+    }
+
+    fun discardProposal() {
+        proposal = null
     }
 
     fun newConversation() {
         messages = emptyList()
         problem = ""
+        proposal = null
+        notice = ""
     }
 
     fun suggest(account: String, rows: List<JSONObject>) = launch {
@@ -118,7 +160,7 @@ internal class Assistant(
                 "amount" to it.str("amount"), "description" to it.str("description"))
         })
         val path = "/accounts/${java.net.URLEncoder.encode(account, "UTF-8").replace("+", "%20")}/import/suggestions"
-        suggestions = request("POST", path, obj("rows" to asked)).rows("suggestions").associateBy { it.str("import_id") }
+        suggestions = suggestions + request("POST", path, obj("rows" to asked)).rows("suggestions").associateBy { it.str("import_id") }
     }
 }
 
@@ -177,7 +219,24 @@ internal fun AssistantChat(model: BooksModel) {
                 }
             }
         }
+        if (ai.partial.isNotEmpty()) Text(ai.partial, Modifier.padding(horizontal = 12.dp))
         if (ai.working) LinearProgressIndicator(Modifier.fillMaxWidth())
+        ai.proposal?.let { proposal ->
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Heading("Changes to save")
+                    proposal.rows("balance_changes").forEach { change ->
+                        Text("${change.str("account")}: ${change.optJSONObject("before")?.str("formatted").orEmpty()} to " +
+                            change.optJSONObject("after")?.str("formatted").orEmpty())
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { ai.saveProposal(model::reload) }, enabled = !ai.working) { Text("Save changes") }
+                        TextButton(onClick = ai::discardProposal, enabled = !ai.working) { Text("Discard") }
+                    }
+                }
+            }
+        }
+        if (ai.notice.isNotEmpty()) Text(ai.notice, color = MaterialTheme.colorScheme.primary)
         if (ai.problem.isNotEmpty()) Text(ai.problem, color = MaterialTheme.colorScheme.error)
         Text("Kabacus sends data from your books to this service.", style = MaterialTheme.typography.bodySmall)
         OutlinedTextField(question, { question = it }, label = { Text("Ask about your books") },

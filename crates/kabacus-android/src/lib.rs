@@ -68,12 +68,24 @@ extern "system" fn Java_me_hallb_kabacus_NativeBooks_exchange(
             None
         };
         RUNTIME.block_on(async {
-            let mut session = SESSION.lock().await;
-            let result = if let Some(store) = store {
-                session.connect(&request, store).await
+            // A chat can take minutes: it runs without the session lock, so
+            // its progress and the rest of the app can still be read.
+            let chat = request["op"] == "request"
+                && request["request"]["path"]
+                    .as_str()
+                    .is_some_and(|path| path.starts_with("/ai/chat"));
+            let result = if chat {
+                let client = SESSION.lock().await.client();
+                match client {
+                    Ok(client) => books_request(&client, &request).await,
+                    Err(error) => Err(error),
+                }
+            } else if let Some(store) = store {
+                SESSION.lock().await.connect(&request, store).await
             } else {
-                session.dispatch(request).await
+                SESSION.lock().await.dispatch(request).await
             };
+            let mut session = SESSION.lock().await;
             match result {
                 Ok(value) => Ok(json!({ "value": value })),
                 Err(error) => {
@@ -104,7 +116,34 @@ extern "system" fn Java_me_hallb_kabacus_NativeBooks_exchange(
         .unwrap_or(std::ptr::null_mut())
 }
 
+/// One API request through `client`, as its JSON body.
+async fn books_request(client: &KabacusClient, request: &Value) -> Result<Value> {
+    let request: BooksRequest = serde_json::from_value(request["request"].clone())?;
+    let response = client.request_books(request).await?;
+    let body: Value = serde_json::from_slice(&response.body)?;
+    ensure!(
+        (200..300).contains(&response.status),
+        "{}",
+        body["message"]
+            .as_str()
+            .unwrap_or("The books rejected this operation.")
+    );
+    Ok(body)
+}
+
 impl Session {
+    /// The open books' client, signed in when the server needs it.
+    fn client(&self) -> Result<KabacusClient> {
+        let base = self
+            .client
+            .clone()
+            .ok_or_else(|| anyhow!("Open books first."))?;
+        Ok(self
+            .auth
+            .as_ref()
+            .map_or_else(|| base.clone(), |auth| auth.client(base.clone())))
+    }
+
     async fn connect(&mut self, request: &Value, store: Arc<dyn SecretStore>) -> Result<Value> {
         let url = request["url"].as_str().unwrap_or_default();
         let ca = request["ca"].as_str().map(str::as_bytes);
@@ -188,14 +227,7 @@ impl Session {
             }
             _ => {}
         }
-        let base = self
-            .client
-            .clone()
-            .ok_or_else(|| anyhow!("Open books first."))?;
-        let client = self
-            .auth
-            .as_ref()
-            .map_or_else(|| base.clone(), |auth| auth.client(base.clone()));
+        let client = self.client()?;
         match op {
             "load" => Ok(views::load(&client, text("view"), &request["args"].to_string()).await?),
             "preview" => {
@@ -244,19 +276,7 @@ impl Session {
                     .await?)
             }
             "head" => Ok(json!(client.version().await?.head)),
-            "request" => {
-                let request: BooksRequest = serde_json::from_value(request["request"].clone())?;
-                let response = client.request_books(request).await?;
-                let body: Value = serde_json::from_slice(&response.body)?;
-                ensure!(
-                    (200..300).contains(&response.status),
-                    "{}",
-                    body["message"]
-                        .as_str()
-                        .unwrap_or("The books rejected this operation.")
-                );
-                Ok(body)
-            }
+            "request" => books_request(&client, &request).await,
             _ => Err(anyhow!("Unknown Kabacus operation.")),
         }
     }

@@ -90,6 +90,11 @@ pub const ENDPOINTS: &[Endpoint] = &[
         mcp_tools: &["clear_ai_settings"],
     },
     Endpoint {
+        method: "GET",
+        path: "/ai/chat/progress",
+        mcp_tools: &["get_ai_chat_progress"],
+    },
+    Endpoint {
         method: "POST",
         path: "/ai/chat",
         mcp_tools: &["ai_chat"],
@@ -491,6 +496,7 @@ fn parameters(tool: &str) -> serde_json::Value {
         "import_statement" => schema!(crate::bank_import::ImportParams),
         "suggest_import_categories" => schema!(crate::ai::SuggestParams),
         "set_ai_settings" => schema!(crate::ai::SettingsBody),
+        "get_ai_chat_progress" => schema!(crate::ai::ProgressQuery),
         "ai_chat" => schema!(crate::ai::ChatBody),
         "get_ai_insights" => schema!(crate::ai::InsightsQuery),
         "search_transactions" => schema!(crate::search::SearchQuery),

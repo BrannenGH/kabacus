@@ -124,6 +124,16 @@ pub struct ChatMessage {
 pub struct ChatBody {
     /// The conversation so far, oldest first, ending with the person's question.
     pub messages: Vec<ChatMessage>,
+    /// A name the caller chooses (letters, digits and dashes) to read the
+    /// answer while it arrives, with GET /ai/chat/progress.
+    #[serde(default)]
+    pub stream_id: Option<String>,
+}
+
+#[derive(Clone, Deserialize, Serialize, JsonSchema)]
+pub struct ProgressQuery {
+    /// The stream_id sent with the question.
+    pub id: String,
 }
 
 #[derive(Clone, Default, Deserialize, Serialize, JsonSchema)]
@@ -161,6 +171,8 @@ pub struct SuggestParams {
 pub struct Assistant {
     transport: Arc<dyn Transport>,
     insights: Mutex<HashMap<Owner, (String, Value)>>,
+    /// Each owner's answer while it arrives: (stream id, text so far).
+    streams: Mutex<HashMap<Owner, (String, String)>>,
 }
 
 impl Default for Assistant {
@@ -174,6 +186,13 @@ impl Assistant {
         Self {
             transport,
             insights: Default::default(),
+            streams: Default::default(),
+        }
+    }
+    fn show(&self, owner: Owner, id: &str, text: &str) {
+        let mut streams = self.streams.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((_, shown)) = streams.get_mut(&owner).filter(|(open, _)| open == id) {
+            text.clone_into(shown);
         }
     }
     fn forget(&self, owner: Owner) {
@@ -379,26 +398,107 @@ async fn ready(state: &Service, caller: &dyn Caller) -> Result<(Owner, Provider)
     Ok((owner, provider(state, stored)?))
 }
 
+/// Takes the answer's text so far while it arrives.
+#[cfg(not(target_arch = "wasm32"))]
+type Progress<'a> = dyn Fn(&str) + Send + Sync + 'a;
+#[cfg(target_arch = "wasm32")]
+type Progress<'a> = dyn Fn(&str) + 'a;
+
+/// A streamed reply, put back together from its server-sent events.
+#[derive(Default)]
+struct Events {
+    pending: Vec<u8>,
+    content: String,
+    calls: Vec<Value>,
+}
+
+impl Events {
+    fn feed(&mut self, bytes: &[u8]) {
+        self.pending.extend_from_slice(bytes);
+        while let Some(end) = self.pending.iter().position(|b| *b == b'\n') {
+            let line: Vec<u8> = self.pending.drain(..=end).collect();
+            let line = String::from_utf8_lossy(&line);
+            let Some(data) = line.trim().strip_prefix("data:") else {
+                continue;
+            };
+            if let Ok(event) = serde_json::from_str::<Value>(data.trim()) {
+                self.apply(&event["choices"][0]["delta"]);
+            }
+        }
+    }
+
+    fn apply(&mut self, delta: &Value) {
+        if let Some(text) = delta["content"].as_str() {
+            self.content.push_str(text);
+        }
+        for call in delta["tool_calls"].as_array().into_iter().flatten() {
+            let index = call["index"].as_u64().unwrap_or(0).min(31) as usize;
+            while self.calls.len() <= index {
+                self.calls.push(json!({"id": "", "type": "function",
+                    "function": {"name": "", "arguments": ""}}));
+            }
+            let slot = &mut self.calls[index];
+            if let Some(id) = call["id"].as_str().filter(|id| !id.is_empty()) {
+                slot["id"] = json!(id);
+            }
+            for field in ["name", "arguments"] {
+                if let Some(more) = call["function"][field].as_str() {
+                    let joined =
+                        format!("{}{more}", slot["function"][field].as_str().unwrap_or(""));
+                    slot["function"][field] = json!(joined);
+                }
+            }
+        }
+    }
+
+    fn message(self) -> Value {
+        let mut message = json!({"role": "assistant", "content": self.content});
+        if !self.calls.is_empty() {
+            message["tool_calls"] = Value::Array(self.calls);
+        }
+        message
+    }
+}
+
 async fn complete(
     state: &Service,
     provider: &Provider,
     messages: &[Value],
     tools: Option<Value>,
+    progress: Option<&Progress<'_>>,
 ) -> Result<Value, Error> {
     let mut body = json!({"model": provider.model, "messages": messages});
     if let Some(tools) = tools {
         body["tools"] = tools;
     }
-    let reply = state
-        .ai
-        .transport
-        .send(Request {
-            url: provider.url.clone(),
-            key: provider.key.clone(),
-            body,
-            public_only: provider.public_only,
-        })
-        .await?;
+    let request = |body| Request {
+        url: provider.url.clone(),
+        key: provider.key.clone(),
+        body,
+        public_only: provider.public_only,
+    };
+    let reply = match progress {
+        None => state.ai.transport.send(request(body)).await?,
+        Some(progress) => {
+            body["stream"] = json!(true);
+            let events = Mutex::new(Events::default());
+            let sink = |bytes: &[u8]| {
+                let mut events = events.lock().unwrap_or_else(|e| e.into_inner());
+                events.feed(bytes);
+                progress(&events.content);
+            };
+            match state.ai.transport.stream(request(body), &sink).await? {
+                Some(whole) => whole,
+                None => {
+                    let message = events
+                        .into_inner()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .message();
+                    json!({"choices": [{"message": message}]})
+                }
+            }
+        }
+    };
     reply
         .pointer("/choices/0/message")
         .filter(|message| message.is_object())
@@ -460,20 +560,127 @@ const TOOLS: &[(&str, &str, &str)] = &[
     ),
 ];
 
-fn tool_specs() -> Value {
-    Value::Array(
-        TOOLS
-            .iter()
-            .map(|(name, _, description)| {
-                let mut schema = crate::catalog::tool_parameters(name);
-                if let Some(object) = schema.as_object_mut() {
-                    object.remove("$schema");
-                    object.remove("title");
-                }
-                json!({"type": "function", "function": {"name": name, "description": description, "parameters": schema}})
-            })
-            .collect(),
-    )
+/// The writes the chat may propose. Each is a batch tool; the person
+/// saves the proposal, so nothing is written without them.
+const WRITE_TOOLS: &[(&str, &str)] = &[
+    ("add_transaction", "Add a transaction."),
+    ("edit_transaction", "Change a transaction in place."),
+    (
+        "set_cleared",
+        "Mark a transaction's posting in one account as cleared, pending or unmarked.",
+    ),
+    ("void_transaction", "Reverse a transaction with a new one."),
+    (
+        "correct_transaction",
+        "Correct a transaction with a new one.",
+    ),
+    (
+        "allocate",
+        "Move money between a money account and its funds or card reserves.",
+    ),
+    (
+        "record_card_purchase",
+        "Record a credit card purchase and its reserve.",
+    ),
+    ("pay_card", "Record a credit card payment."),
+    (
+        "record_shared_expense",
+        "Record an expense shared with other people.",
+    ),
+];
+const PROPOSE: &str = "propose_";
+const MAX_PROPOSED: usize = 20;
+
+fn tool_schema(name: &str) -> Value {
+    let mut schema = crate::catalog::tool_parameters(name);
+    if let Some(object) = schema.as_object_mut() {
+        object.remove("$schema");
+        object.remove("title");
+        // The proposal has one head, and is always checked before it is saved.
+        for field in ["head", "dry_run", "include_diff"] {
+            if let Some(properties) = object.get_mut("properties").and_then(Value::as_object_mut) {
+                properties.remove(field);
+            }
+        }
+        if let Some(required) = object.get_mut("required").and_then(Value::as_array_mut) {
+            required.retain(|field| {
+                !matches!(field.as_str(), Some("head" | "dry_run" | "include_diff"))
+            });
+        }
+    }
+    schema
+}
+
+fn tool_specs(writes: bool) -> Value {
+    let reads = TOOLS.iter().map(|(name, _, description)| {
+        json!({"type": "function", "function": {"name": name, "description": description,
+            "parameters": tool_schema(name)}})
+    });
+    let proposals = WRITE_TOOLS.iter().filter(|_| writes).map(|(name, description)| {
+        json!({"type": "function", "function": {"name": format!("{PROPOSE}{name}"),
+            "description": format!("{description} Kabacus checks it and shows it to the person, who saves it or not. \
+                Changes proposed in one answer are saved together."),
+            "parameters": tool_schema(name)}})
+    });
+    Value::Array(reads.chain(proposals).collect())
+}
+
+/// Checks the proposal with one more change, as a batch dry run on the
+/// current head. Returns what the model reads back; keeps the change only
+/// if the whole proposal still checks out.
+async fn propose(
+    state: &Service,
+    caller: &dyn Caller,
+    tool: &str,
+    arguments: &str,
+    proposal: &mut Option<Value>,
+) -> String {
+    let Ok(args) = serde_json::from_str::<Value>(arguments) else {
+        return json!({"error": "invalid arguments"}).to_string();
+    };
+    let mut ops = proposal
+        .as_ref()
+        .and_then(|p| p["ops"].as_array().cloned())
+        .unwrap_or_default();
+    if ops.len() >= MAX_PROPOSED {
+        return json!({"error": format!("propose at most {MAX_PROPOSED} changes in one answer")})
+            .to_string();
+    }
+    ops.push(json!({"tool": tool, "args": args}));
+    let head = match version_head(state).await {
+        Ok(head) => head,
+        Err(error) => return json!({"error": error.body()}).to_string(),
+    };
+    let body = json!({"head": head, "dry_run": true, "ops": ops});
+    let checked = match serde_json::from_value(body) {
+        Ok(body) => crate::batch::batch(state, caller, body).await,
+        Err(_) => return json!({"error": "invalid arguments"}).to_string(),
+    };
+    match checked {
+        Ok(result) => {
+            *proposal = Some(json!({
+                "head": head,
+                "ops": ops,
+                "balance_changes": result["balance_changes"],
+                "cash_on_hand": result["cash_on_hand"],
+            }));
+            truncate(
+                json!({"checked": true, "saved": false,
+                    "note": "The person must select Save to write these changes. Tell them what you propose.",
+                    "result": result})
+                .to_string(),
+                TOOL_RESULT_CHARS,
+            )
+        }
+        Err(error) => json!({"error": error.body()}).to_string(),
+    }
+}
+
+async fn version_head(state: &Service) -> Result<String, Error> {
+    Ok(dispatch::version(state).await?["head"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned())
 }
 
 fn truncate(mut text: String, limit: usize) -> String {
@@ -525,35 +732,50 @@ async fn call_tool(state: &Service, caller: &dyn Caller, name: &str, arguments: 
     }
 }
 
-/// Lets the model read the books until it answers.
+/// Lets the model read the books, and in a chat propose changes, until it
+/// answers. Returns the answer and the proposed changes.
 async fn converse(
     state: &Service,
     caller: &dyn Caller,
     provider: &Provider,
     mut messages: Vec<Value>,
-) -> Result<String, Error> {
+    chat: Option<&Progress<'_>>,
+    stream: bool,
+) -> Result<(String, Option<Value>), Error> {
+    let mut proposal = None;
     for _ in 0..MAX_ROUNDS {
-        let message = complete(state, provider, &messages, Some(tool_specs())).await?;
+        let tools = tool_specs(chat.is_some());
+        let message = complete(
+            state,
+            provider,
+            &messages,
+            Some(tools),
+            chat.filter(|_| stream),
+        )
+        .await?;
         let calls = message["tool_calls"]
             .as_array()
             .cloned()
             .unwrap_or_default();
         if calls.is_empty() {
-            return Ok(message["content"]
+            let answer = message["content"]
                 .as_str()
                 .unwrap_or_default()
                 .trim()
-                .to_owned());
+                .to_owned();
+            return Ok((answer, proposal));
         }
         messages.push(message);
         for call in calls {
-            let output = call_tool(
-                state,
-                caller,
-                call["function"]["name"].as_str().unwrap_or_default(),
-                call["function"]["arguments"].as_str().unwrap_or("{}"),
-            )
-            .await;
+            let name = call["function"]["name"].as_str().unwrap_or_default();
+            let arguments = call["function"]["arguments"].as_str().unwrap_or("{}");
+            let write = name
+                .strip_prefix(PROPOSE)
+                .filter(|tool| chat.is_some() && WRITE_TOOLS.iter().any(|(w, _)| w == tool));
+            let output = match write {
+                Some(tool) => propose(state, caller, tool, arguments, &mut proposal).await,
+                None => call_tool(state, caller, name, arguments).await,
+            };
             messages.push(json!({"role": "tool", "tool_call_id": call["id"], "content": output}));
         }
     }
@@ -575,8 +797,78 @@ async fn context(state: &Service) -> Result<String, Error> {
     ))
 }
 
+/// Removes an owner's stream when the answer ends, however it ends.
+struct Streaming<'a> {
+    state: &'a Service,
+    owner: Owner,
+    id: String,
+}
+
+impl Drop for Streaming<'_> {
+    fn drop(&mut self) {
+        let mut streams = self
+            .state
+            .ai
+            .streams
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        if streams
+            .get(&self.owner)
+            .is_some_and(|(id, _)| *id == self.id)
+        {
+            streams.remove(&self.owner);
+        }
+    }
+}
+
+fn stream_id(id: Option<String>) -> Result<Option<String>, Error> {
+    match id {
+        Some(id)
+            if id.is_empty()
+                || id.len() > 64
+                || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') =>
+        {
+            Err(invalid(
+                "stream_id",
+                "Use 1 to 64 letters, digits and dashes".into(),
+            ))
+        }
+        id => Ok(id),
+    }
+}
+
+/// The answer so far of the chat started with this stream id.
+pub async fn progress(
+    state: &Service,
+    caller: &dyn Caller,
+    query: ProgressQuery,
+) -> Result<Value, Error> {
+    let owner = owner(state, caller).await?;
+    let streams = state.ai.streams.lock().unwrap_or_else(|e| e.into_inner());
+    let text = streams
+        .get(&owner)
+        .filter(|(id, _)| *id == query.id)
+        .map(|(_, text)| text.clone());
+    Ok(json!({"active": text.is_some(), "text": text.unwrap_or_default()}))
+}
+
 pub async fn chat(state: &Service, caller: &dyn Caller, body: ChatBody) -> Result<Value, Error> {
-    let (_, provider) = ready(state, caller).await?;
+    let (owner, provider) = ready(state, caller).await?;
+    let id = stream_id(body.stream_id.clone())?;
+    let _streaming = id.clone().map(|id| {
+        state
+            .ai
+            .streams
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(owner, (id.clone(), String::new()));
+        Streaming { state, owner, id }
+    });
+    let show = |text: &str| {
+        if let Some(id) = &id {
+            state.ai.show(owner, id, text);
+        }
+    };
     if body.messages.is_empty() || body.messages.len() > MAX_MESSAGES {
         return Err(invalid(
             "messages",
@@ -595,8 +887,9 @@ pub async fn chat(state: &Service, caller: &dyn Caller, body: ChatBody) -> Resul
     }
     let system = format!(
         "You are the assistant in Kabacus, a double-entry bookkeeping app for a household. \
-         You help the person understand their books. Use the tools to read them; never guess numbers. \
-         You cannot change the books: tell the person which screen to use instead. \
+         You help the person understand and keep their books. Use the tools to read them; never guess numbers. \
+         To change the books, use the propose_ tools: Kabacus checks the changes and the person saves them. \
+         Never say that a change is saved. Read the accounts first and use their exact paths. \
          Answer briefly, in plain text, in the language of the person's last message. {}",
         context(state).await?
     );
@@ -606,11 +899,19 @@ pub async fn chat(state: &Service, caller: &dyn Caller, body: ChatBody) -> Resul
             .iter()
             .map(|m| json!({"role": m.role, "content": m.content})),
     );
-    let content = converse(state, caller, &provider, messages).await?;
+    let (content, proposal) = converse(
+        state,
+        caller,
+        &provider,
+        messages,
+        Some(&show),
+        id.is_some(),
+    )
+    .await?;
     if content.is_empty() {
         return Err(transport::unreadable());
     }
-    Ok(json!({"message": {"role": "assistant", "content": content}}))
+    Ok(json!({"message": {"role": "assistant", "content": content}, "proposal": proposal}))
 }
 
 /// The first JSON object in a model's reply, which may sit in a code fence.
@@ -658,7 +959,7 @@ pub async fn insights(
         json!({"role": "system", "content": system}),
         json!({"role": "user", "content": "Check my books now."}),
     ];
-    let text = converse(state, caller, &provider, messages).await?;
+    let (text, _) = converse(state, caller, &provider, messages, None, false).await?;
     let found = json_object(&text).ok_or_else(transport::unreadable)?;
     let ids: HashSet<u64> = snapshot.transactions.iter().map(|tx| tx.id).collect();
     let chart = state.kind_rules_chart();
@@ -808,7 +1109,7 @@ pub async fn suggest_categories(
         json!({"role": "system", "content": system}),
         json!({"role": "user", "content": input.to_string()}),
     ];
-    let message = complete(state, &provider, &messages, None).await?;
+    let message = complete(state, &provider, &messages, None, None).await?;
     let found = message["content"]
         .as_str()
         .and_then(json_object)

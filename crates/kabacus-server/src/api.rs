@@ -96,6 +96,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         )
         .route("/ai/chat", post(ai_chat))
         .route("/ai/insights", get(get_ai_insights))
+        .route("/ai/chat/progress", get(get_ai_chat_progress))
         .route("/accounts/kinds", get(get_account_kinds))
         .route("/accounts/rename", post(rename_account))
         .route(
@@ -455,6 +456,15 @@ async fn get_ai_insights(
 ) -> Result<Response, ApiError> {
     let caller = authenticate(&state, &headers).await?;
     Ok(Json(kabacus_service::ai::insights(&state, &caller, query).await?).into_response())
+}
+
+async fn get_ai_chat_progress(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(query): Query<kabacus_service::ai::ProgressQuery>,
+) -> Result<Response, ApiError> {
+    let caller = authenticate(&state, &headers).await?;
+    Ok(Json(kabacus_service::ai::progress(&state, &caller, query).await?).into_response())
 }
 
 /// A batch. Its head is in the body, like MCP's.

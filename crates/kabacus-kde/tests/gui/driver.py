@@ -25,7 +25,7 @@ tabs and More (phone).
   driver.py overview <account> <fund> <empty-fund>
   driver.py loans <loan> <loan-payee>
   driver.py reconcile <account> <statement-balance> <spending-account>
-  driver.py assistant <insight> <question> <answer>"""
+  driver.py assistant <insight> <question> <answer> <proposed-account>"""
 
 import os
 import subprocess
@@ -999,7 +999,7 @@ def main():
             fail("SimpleFIN is offered by a server with the feature disabled")
         wait_for("SimpleFIN availability message", lambda: find(app(), "SimpleFIN is unavailable."))
     elif command == "assistant":
-        insight, question, answer = args
+        insight, question, answer, proposed = args
         goto("Overview")
         wait_for("the insight", lambda: label_starting(insight), 60)
         press(wait_for("Open", lambda: find(app(), "Open", pyatspi.ROLE_PUSH_BUTTON)))
@@ -1008,6 +1008,9 @@ def main():
         set_text(wait_for("the question", lambda: find(app(), "Ask about your books", pyatspi.ROLE_TEXT)), question)
         press(wait_for("Send", lambda: find(app(), "Send", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
         wait_for("the answer", lambda: label_starting(answer), 60)
+        wait_for("the proposed change", lambda: label_starting(proposed + ":"))
+        press(wait_for("Save changes", lambda: find(app(), "Save changes", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
+        wait_for("the saved notice", lambda: find(app(), "Saved"), 30)
     elif command == "pending-bank-import":
         def button(name):
             return wait_for(name, lambda: find(app(), name, pyatspi.ROLE_PUSH_BUTTON, enabled=True))

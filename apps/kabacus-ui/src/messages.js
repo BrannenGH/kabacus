@@ -357,4 +357,9 @@ export const messages = [
   "Use the server's AI service",
   "Import as %1",
   "Suggest categories",
+  "%1: %2 to %3",
+  "Changes to save",
+  "Save changes",
+  "Discard",
+  "Saved",
 ];

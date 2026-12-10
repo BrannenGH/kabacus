@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use super::*;
+use crate::ai::transport::{Sink, Streamed};
 use crate::local::LocalCaller;
 use crate::state::{KindTable, Settings};
 use kabacus_store::{AnyStore, SqliteStore, Who};
@@ -43,6 +44,43 @@ impl Transport for Script {
         ));
         let reply = self.replies.lock().unwrap().pop_front();
         Box::pin(async move { reply.ok_or_else(|| problem("ai_service", "no reply scripted")) })
+    }
+
+    /// The scripted reply as server-sent events, cut in awkward places.
+    fn stream<'a>(&'a self, request: Request, sink: &'a Sink<'a>) -> Streamed<'a> {
+        let reply = self.send(request);
+        Box::pin(async move {
+            let message = reply.await?["choices"][0]["message"].clone();
+            let mut events = String::new();
+            let content = message["content"].as_str().unwrap_or_default();
+            let middle = content
+                .char_indices()
+                .nth(content.chars().count() / 2)
+                .map_or(0, |(i, _)| i);
+            for piece in [&content[..middle], &content[middle..]] {
+                let delta = json!({"choices": [{"delta": {"content": piece}}]});
+                events.push_str(&format!("data: {delta}\n\n"));
+            }
+            for (index, call) in message["tool_calls"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .enumerate()
+            {
+                let arguments = call["function"]["arguments"].as_str().unwrap_or_default();
+                let half = arguments.len() / 2;
+                let first = json!({"choices": [{"delta": {"tool_calls": [{"index": index, "id": call["id"],
+                    "function": {"name": call["function"]["name"], "arguments": &arguments[..half]}}]}}]});
+                let second = json!({"choices": [{"delta": {"tool_calls": [{"index": index,
+                    "function": {"arguments": &arguments[half..]}}]}}]});
+                events.push_str(&format!("data: {first}\n\ndata: {second}\n\n"));
+            }
+            events.push_str("data: [DONE]\n\n");
+            for chunk in events.as_bytes().chunks(7) {
+                sink(chunk);
+            }
+            Ok(None)
+        })
     }
 }
 
@@ -134,6 +172,7 @@ fn question(text: &str) -> ChatBody {
             role: Role::User,
             content: text.into(),
         }],
+        stream_id: None,
     }
 }
 
@@ -283,7 +322,8 @@ async fn chat_reads_the_books_through_the_read_routes_and_answers() {
     assert_eq!(sent.len(), 3);
     assert!(sent[0].2["tools"].as_array().unwrap().iter().all(|tool| {
         let name = tool["function"]["name"].as_str().unwrap();
-        !name.contains("add") && !name.contains("edit") && !name.contains("ai")
+        !["add_transaction", "edit_transaction", "batch", "ai_chat"].contains(&name)
+            && (!name.contains("add") || name.starts_with("propose_"))
     }));
     let register = sent[1].2["messages"].as_array().unwrap().last().unwrap()["content"]
         .as_str()
@@ -390,4 +430,148 @@ async fn import_suggestions_name_only_existing_categories_for_the_rows_asked() {
         "earlier choices are examples"
     );
     assert!(!input.contains("\"account\":\"assets:bank:checking\""));
+}
+
+#[test]
+fn streamed_events_rebuild_the_text_and_the_tool_calls() {
+    let mut events = Events::default();
+    for chunk in [
+        "data: {\"choices\":[{\"delta\":{\"content\":\"Check\"}}]}\n\nda",
+        "ta: {\"choices\":[{\"delta\":{\"content\":\"ing\"}}]}\n\n: keep-alive\n",
+        "data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_7\",\"function\":{\"name\":\"get_register\",\"arguments\":\"{\\\"acc\"}}]}}]}\n",
+        "data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"ount\\\":1}\"}}]}}]}\n",
+        "data: [DONE]\n",
+    ] {
+        events.feed(chunk.as_bytes());
+    }
+    assert_eq!(events.content, "Checking");
+    let message = events.message();
+    assert_eq!(message["tool_calls"][0]["id"], "call_7");
+    assert_eq!(message["tool_calls"][0]["function"]["name"], "get_register");
+    assert_eq!(
+        message["tool_calls"][0]["function"]["arguments"],
+        "{\"account\":1}"
+    );
+}
+
+fn streamed(text: &str, id: &str) -> ChatBody {
+    ChatBody {
+        stream_id: Some(id.into()),
+        ..question(text)
+    }
+}
+
+fn grocery_run() -> Value {
+    json!({"date": "2026-11-20", "description": "Harbor Street Market",
+        "postings": [{"account": GROCERIES, "amount": "52.40"}, {"account": CHECKING}]})
+}
+
+#[tokio::test]
+async fn chat_proposes_a_checked_change_that_is_written_only_when_saved() {
+    let script = Script::new([
+        tool_call("propose_add_transaction", grocery_run()),
+        answer("I can add the USD 52.40 grocery run. Select Save to add it."),
+    ]);
+    let (state, dana, _) = books(None, script.clone()).await;
+    set_settings(&state, &dana, own("http://localhost:11434/v1", None))
+        .await
+        .unwrap();
+    let before = version_head(&state).await.unwrap();
+    let reply = chat(
+        &state,
+        &dana,
+        streamed("Add groceries, 52.40 today", "cedar-7f2a"),
+    )
+    .await
+    .unwrap();
+
+    assert!(script.sent()[0].2["stream"].as_bool().unwrap());
+    assert_eq!(
+        reply["message"]["content"],
+        "I can add the USD 52.40 grocery run. Select Save to add it."
+    );
+    let proposal = &reply["proposal"];
+    assert_eq!(proposal["head"], before.as_str());
+    assert_eq!(proposal["ops"][0]["tool"], "add_transaction");
+    assert!(proposal["balance_changes"].to_string().contains(CHECKING));
+    assert_eq!(
+        version_head(&state).await.unwrap(),
+        before,
+        "a proposal writes nothing"
+    );
+    let done = progress(
+        &state,
+        &dana,
+        ProgressQuery {
+            id: "cedar-7f2a".into(),
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(done["active"], false);
+
+    let save = json!({"head": proposal["head"], "ops": proposal["ops"], "dry_run": false});
+    crate::batch::batch(&state, &dana, serde_json::from_value(save).unwrap())
+        .await
+        .unwrap();
+    assert_ne!(version_head(&state).await.unwrap(), before);
+}
+
+#[tokio::test]
+async fn a_change_that_does_not_check_out_is_not_proposed() {
+    let mut unbalanced = grocery_run();
+    unbalanced["postings"][1]["amount"] = json!("-10.00");
+    let script = Script::new([
+        tool_call("propose_add_transaction", unbalanced),
+        tool_call("propose_delete_transaction", json!({"id": 1})),
+        answer("Kabacus refused that change."),
+    ]);
+    // Without a stream id the chat asks for one whole reply.
+    let (state, dana, _) = books(None, script.clone()).await;
+    set_settings(&state, &dana, own("http://localhost:11434/v1", None))
+        .await
+        .unwrap();
+    let reply = chat(&state, &dana, question("Add groceries"))
+        .await
+        .unwrap();
+    assert!(reply["proposal"].is_null());
+    let sent = script.sent();
+    assert!(sent[0].2.get("stream").is_none());
+    let last = |i: usize| {
+        sent[i].2["messages"].as_array().unwrap().last().unwrap()["content"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    assert!(last(1).contains("error"), "{}", last(1));
+    assert!(
+        last(2).contains("unknown tool"),
+        "a rewrite is never offered"
+    );
+}
+
+#[tokio::test]
+async fn turning_the_servers_service_off_leaves_a_members_own_service_on() {
+    let script = Script::new([answer("From DeepSeek.")]);
+    let off = ServerConfig {
+        enabled: false,
+        ..server_config()
+    };
+    let (state, dana, riley) = books(Some(off), script.clone()).await;
+    assert_eq!(settings(&state, &riley).await.unwrap()["available"], false);
+    set_settings(
+        &state,
+        &dana,
+        own("https://api.deepseek.com/v1", Some("sk-dana-91c0")),
+    )
+    .await
+    .unwrap();
+    assert_eq!(settings(&state, &dana).await.unwrap()["source"], "user");
+    chat(&state, &dana, question("How much is in checking?"))
+        .await
+        .unwrap();
+    assert_eq!(
+        script.sent()[0].0,
+        "https://api.deepseek.com/v1/chat/completions"
+    );
 }

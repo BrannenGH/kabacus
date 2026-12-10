@@ -15,6 +15,7 @@ import org.json.JSONObject
 
 @Composable
 internal fun BankConnections(model: BooksModel, status: JSONObject) {
+    LaunchedEffect(Unit) { if (model.ai.settings == null) model.ai.load() }
     val connected = status.optBoolean("connected")
     var token by remember { mutableStateOf("") }
     var replacing by remember { mutableStateOf(false) }
@@ -101,9 +102,16 @@ internal fun BankConnections(model: BooksModel, status: JSONObject) {
                         Entry("Matched", amount = counts.str("matched"))
                     }
                 }
+                if (model.ai.available && (counts?.optInt("new") ?: 0) > 0) item {
+                    OutlinedButton(onClick = { model.ai.suggest(account, group.rows("rows")) }, enabled = !model.ai.working) {
+                        Text("Suggest categories")
+                    }
+                }
                 items(group.rows("rows")) { row ->
                     Entry(row.str("description"), row.str("date"), row.str("amount"))
-                    ImportAction(row, model.bankDecisions.rows(account)) { model.decideBank(account, row, it) }
+                    ImportAction(row, model.bankDecisions.rows(account), model.ai.suggestions[row.str("import_id")]) {
+                        model.decideBank(account, row, it)
+                    }
                 }
             }
             item {

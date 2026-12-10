@@ -105,6 +105,21 @@ pub async fn dispatch_with_transport(
     request: Request,
     transport: &dyn crate::simplefin::Transport,
 ) -> Result<Response, Error> {
+    let (segments, _) = split_path(&request.path)?;
+    let parts: Vec<&str> = segments.iter().map(String::as_str).collect();
+    // Each future is boxed, so the large ones don't grow every request's stack.
+    if parts.first() != Some(&"ai") && parts.last() != Some(&"suggestions") {
+        return Box::pin(routes(state, caller, request, transport)).await;
+    }
+    Box::pin(ai_routes(state, caller, request, transport)).await
+}
+
+async fn ai_routes(
+    state: &Service,
+    caller: &dyn Caller,
+    request: Request,
+    transport: &dyn crate::simplefin::Transport,
+) -> Result<Response, Error> {
     let (segments, qs) = split_path(&request.path)?;
     let parts: Vec<&str> = segments.iter().map(String::as_str).collect();
     let body = &request.body;
@@ -122,10 +137,13 @@ pub async fn dispatch_with_transport(
         ("POST", ["ai", "chat"]) => {
             Response::json(crate::ai::chat(state, caller, parse(body)?).await?)
         }
+        ("GET", ["ai", "chat", "progress"]) => {
+            Response::json(crate::ai::progress(state, caller, query(qs)?).await?)
+        }
         ("GET", ["ai", "insights"]) => {
             Response::json(crate::ai::insights(state, caller, query(qs)?).await?)
         }
-        _ => routes(state, caller, request, transport).await,
+        _ => Box::pin(routes(state, caller, request, transport)).await,
     }
 }
 
