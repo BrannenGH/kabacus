@@ -17,7 +17,7 @@ use kabacus_store::simplefin::Owner;
 use kabacus_store::BookStore;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use url::Url;
@@ -28,7 +28,7 @@ pub use transport::{Http, Reply, Request, Transport};
 #[cfg(test)]
 mod tests;
 
-const MAX_ROUNDS: usize = 6;
+const MAX_ROUNDS: usize = 16;
 const TOOL_RESULT_CHARS: usize = 12_000;
 const MAX_MESSAGES: usize = 40;
 const MAX_MESSAGE_CHARS: usize = 8_000;
@@ -506,174 +506,24 @@ async fn complete(
         .ok_or_else(transport::unreadable)
 }
 
-/// The read routes the model may call: (tool, path, what it returns).
-const TOOLS: &[(&str, &str, &str)] = &[
-    (
-        "list_accounts",
-        "/accounts",
-        "The accounts with their kinds, friendly names and balances.",
-    ),
-    (
-        "cash_on_hand",
-        "/cash-on-hand",
-        "Cash on Hand: the money free to spend after funds and card reserves.",
-    ),
-    (
-        "search_transactions",
-        "/transactions",
-        "Transactions found by text, account, payee, dates or amount.",
-    ),
-    (
-        "get_register",
-        "/register/{account}",
-        "The transactions of one account with a running balance.",
-    ),
-    (
-        "list_reserves",
-        "/reserves",
-        "Funds and card reserves with their targets and balances.",
-    ),
-    (
-        "list_schedules",
-        "/recurring",
-        "Recurring bills and income.",
-    ),
-    (
-        "income_statement",
-        "/reports/income-statement",
-        "Income and expenses for a period.",
-    ),
-    (
-        "category_breakdown",
-        "/reports/categories",
-        "Spending by category for a period.",
-    ),
-    (
-        "cash_flow",
-        "/reports/cash-flow",
-        "Money in and out over time.",
-    ),
-    (
-        "list_counterparties",
-        "/counterparties",
-        "People who owe money or are owed money.",
-    ),
-];
-
-/// The writes the chat may propose. Each is a batch tool; the person
-/// saves the proposal, so nothing is written without them.
-const WRITE_TOOLS: &[(&str, &str)] = &[
-    ("add_transaction", "Add a transaction."),
-    ("edit_transaction", "Change a transaction in place."),
-    (
-        "set_cleared",
-        "Mark a transaction's posting in one account as cleared, pending or unmarked.",
-    ),
-    ("void_transaction", "Reverse a transaction with a new one."),
-    (
-        "correct_transaction",
-        "Correct a transaction with a new one.",
-    ),
-    (
-        "allocate",
-        "Move money between a money account and its funds or card reserves.",
-    ),
-    (
-        "record_card_purchase",
-        "Record a credit card purchase and its reserve.",
-    ),
-    ("pay_card", "Record a credit card payment."),
-    (
-        "record_shared_expense",
-        "Record an expense shared with other people.",
-    ),
-];
-const PROPOSE: &str = "propose_";
-const MAX_PROPOSED: usize = 20;
-
-fn tool_schema(name: &str) -> Value {
-    let mut schema = crate::catalog::tool_parameters(name);
-    if let Some(object) = schema.as_object_mut() {
-        object.remove("$schema");
-        object.remove("title");
-        // The proposal has one head, and is always checked before it is saved.
-        for field in ["head", "dry_run", "include_diff"] {
-            if let Some(properties) = object.get_mut("properties").and_then(Value::as_object_mut) {
-                properties.remove(field);
+/// The tools the model may call: every MCP tool the caller can see, or
+/// only the reads.
+fn tool_specs(state: &Service, caller: &dyn Caller, writes: bool) -> Value {
+    let specs = crate::tools::TOOLS
+        .iter()
+        .filter(|tool| {
+            (writes || tool.read_only) && crate::tools::visible(state, caller, tool.name)
+        })
+        .map(|tool| {
+            let mut schema = crate::tools::schema(tool.name);
+            if let Some(object) = schema.as_object_mut() {
+                object.remove("$schema");
+                object.remove("title");
             }
-        }
-        if let Some(required) = object.get_mut("required").and_then(Value::as_array_mut) {
-            required.retain(|field| {
-                !matches!(field.as_str(), Some("head" | "dry_run" | "include_diff"))
-            });
-        }
-    }
-    schema
-}
-
-fn tool_specs(writes: bool) -> Value {
-    let reads = TOOLS.iter().map(|(name, _, description)| {
-        json!({"type": "function", "function": {"name": name, "description": description,
-            "parameters": tool_schema(name)}})
-    });
-    let proposals = WRITE_TOOLS.iter().filter(|_| writes).map(|(name, description)| {
-        json!({"type": "function", "function": {"name": format!("{PROPOSE}{name}"),
-            "description": format!("{description} Kabacus checks it and shows it to the person, who saves it or not. \
-                Changes proposed in one answer are saved together."),
-            "parameters": tool_schema(name)}})
-    });
-    Value::Array(reads.chain(proposals).collect())
-}
-
-/// Checks the proposal with one more change, as a batch dry run on the
-/// current head. Returns what the model reads back; keeps the change only
-/// if the whole proposal still checks out.
-async fn propose(
-    state: &Service,
-    caller: &dyn Caller,
-    tool: &str,
-    arguments: &str,
-    proposal: &mut Option<Value>,
-) -> String {
-    let Ok(args) = serde_json::from_str::<Value>(arguments) else {
-        return json!({"error": "invalid arguments"}).to_string();
-    };
-    let mut ops = proposal
-        .as_ref()
-        .and_then(|p| p["ops"].as_array().cloned())
-        .unwrap_or_default();
-    if ops.len() >= MAX_PROPOSED {
-        return json!({"error": format!("propose at most {MAX_PROPOSED} changes in one answer")})
-            .to_string();
-    }
-    ops.push(json!({"tool": tool, "args": args}));
-    let head = match version_head(state).await {
-        Ok(head) => head,
-        Err(error) => return json!({"error": error.body()}).to_string(),
-    };
-    let body = json!({"head": head, "dry_run": true, "ops": ops});
-    let checked = match serde_json::from_value(body) {
-        Ok(body) => crate::batch::batch(state, caller, body).await,
-        Err(_) => return json!({"error": "invalid arguments"}).to_string(),
-    };
-    match checked {
-        Ok(result) => {
-            *proposal = Some(json!({
-                "head": head,
-                "ops": ops,
-                "balance_changes": result["balance_changes"],
-                "cash_on_hand": result["cash_on_hand"],
-            }));
-            truncate(
-                json!({"checked": true, "saved": false,
-                    "note": "The person must select Save to write these changes. Tell them what you propose.",
-                    "result": result})
-                .to_string(),
-                TOOL_RESULT_CHARS,
-            )
-        }
-        Err(error) => json!({"error": error.body()}).to_string(),
-    }
+            json!({"type": "function", "function": {"name": tool.name,
+                "description": tool.description, "parameters": schema}})
+        });
+    Value::Array(specs.collect())
 }
 
 async fn version_head(state: &Service) -> Result<String, Error> {
@@ -696,44 +546,30 @@ fn truncate(mut text: String, limit: usize) -> String {
 }
 
 /// One tool call, as the text the model reads back.
-async fn call_tool(state: &Service, caller: &dyn Caller, name: &str, arguments: &str) -> String {
-    let Some((_, template, _)) = TOOLS.iter().find(|(tool, ..)| *tool == name) else {
+async fn call_tool(
+    state: &Service,
+    caller: &dyn Caller,
+    name: &str,
+    arguments: &str,
+    writes: bool,
+) -> String {
+    let read_only = crate::tools::TOOLS
+        .iter()
+        .any(|tool| tool.name == name && tool.read_only);
+    if !(writes || read_only) || !crate::tools::visible(state, caller, name) {
         return json!({"error": "unknown tool"}).to_string();
-    };
-    let mut args: Map<String, Value> = serde_json::from_str(arguments).unwrap_or_default();
-    let mut path = template.to_string();
-    if path.contains("{account}") {
-        let account = args
-            .remove("account")
-            .and_then(|v| v.as_str().map(str::to_owned))
-            .unwrap_or_default();
-        let encoded =
-            percent_encoding::utf8_percent_encode(&account, percent_encoding::NON_ALPHANUMERIC);
-        path = path.replace("{account}", &encoded.to_string());
     }
-    args.retain(|_, value| !value.is_null() && !value.is_array() && !value.is_object());
-    match serde_urlencoded::to_string(&args) {
-        Ok(query) if !query.is_empty() => path = format!("{path}?{query}"),
-        Ok(_) => (),
-        Err(_) => return json!({"error": "invalid arguments"}).to_string(),
-    }
-    let request = dispatch::Request {
-        method: "GET".into(),
-        path,
-        head: None,
-        body: Value::Null,
+    let Ok(args) = serde_json::from_str::<Value>(arguments) else {
+        return json!({"error": "invalid arguments"}).to_string();
     };
-    match dispatch::routes(state, caller, request, &crate::simplefin::Http).await {
-        Ok(response) => truncate(
-            String::from_utf8_lossy(&response.body).into_owned(),
-            TOOL_RESULT_CHARS,
-        ),
+    match crate::tools::call(state, caller, &crate::simplefin::Http, name, args).await {
+        Ok(result) => truncate(result.to_string(), TOOL_RESULT_CHARS),
         Err(error) => json!({"error": error.body()}).to_string(),
     }
 }
 
-/// Lets the model read the books, and in a chat propose changes, until it
-/// answers. Returns the answer and the proposed changes.
+/// Lets the model use the tools until it answers: in a chat, every tool
+/// the caller can use; otherwise only the reads.
 async fn converse(
     state: &Service,
     caller: &dyn Caller,
@@ -741,15 +577,15 @@ async fn converse(
     mut messages: Vec<Value>,
     chat: Option<&Progress<'_>>,
     stream: bool,
-) -> Result<(String, Option<Value>), Error> {
-    let mut proposal = None;
+) -> Result<String, Error> {
+    let writes = chat.is_some();
+    let tools = tool_specs(state, caller, writes);
     for _ in 0..MAX_ROUNDS {
-        let tools = tool_specs(chat.is_some());
         let message = complete(
             state,
             provider,
             &messages,
-            Some(tools),
+            Some(tools.clone()),
             chat.filter(|_| stream),
         )
         .await?;
@@ -758,24 +594,17 @@ async fn converse(
             .cloned()
             .unwrap_or_default();
         if calls.is_empty() {
-            let answer = message["content"]
+            return Ok(message["content"]
                 .as_str()
                 .unwrap_or_default()
                 .trim()
-                .to_owned();
-            return Ok((answer, proposal));
+                .to_owned());
         }
         messages.push(message);
         for call in calls {
             let name = call["function"]["name"].as_str().unwrap_or_default();
             let arguments = call["function"]["arguments"].as_str().unwrap_or("{}");
-            let write = name
-                .strip_prefix(PROPOSE)
-                .filter(|tool| chat.is_some() && WRITE_TOOLS.iter().any(|(w, _)| w == tool));
-            let output = match write {
-                Some(tool) => propose(state, caller, tool, arguments, &mut proposal).await,
-                None => call_tool(state, caller, name, arguments).await,
-            };
+            let output = call_tool(state, caller, name, arguments, writes).await;
             messages.push(json!({"role": "tool", "tool_call_id": call["id"], "content": output}));
         }
     }
@@ -887,11 +716,11 @@ pub async fn chat(state: &Service, caller: &dyn Caller, body: ChatBody) -> Resul
     }
     let system = format!(
         "You are the assistant in Kabacus, a double-entry bookkeeping app for a household. \
-         You help the person understand and keep their books. Use the tools to read them; never guess numbers. \
-         To change the books, use the propose_ tools: Kabacus checks the changes and the person saves them. \
-         Never say that a change is saved. Read the accounts first and use their exact paths. \
-         Answer briefly, in plain text, in the language of the person's last message. {}",
-        context(state).await?
+         You help the person understand and keep their books, with the same tools Kabacus offers over MCP. \
+         Use the tools to read the books; never guess numbers. Read the accounts first and use their exact paths. \
+         Answer briefly, in plain text, in the language of the person's last message. {}\n\n{}",
+        context(state).await?,
+        crate::skills::instructions()
     );
     let mut messages = vec![json!({"role": "system", "content": system})];
     messages.extend(
@@ -899,7 +728,8 @@ pub async fn chat(state: &Service, caller: &dyn Caller, body: ChatBody) -> Resul
             .iter()
             .map(|m| json!({"role": m.role, "content": m.content})),
     );
-    let (content, proposal) = converse(
+    let head = version_head(state).await?;
+    let content = converse(
         state,
         caller,
         &provider,
@@ -911,7 +741,9 @@ pub async fn chat(state: &Service, caller: &dyn Caller, body: ChatBody) -> Resul
     if content.is_empty() {
         return Err(transport::unreadable());
     }
-    Ok(json!({"message": {"role": "assistant", "content": content}, "proposal": proposal}))
+    // Tells the app to load the books again when the chat changed them.
+    let changed = version_head(state).await? != head;
+    Ok(json!({"message": {"role": "assistant", "content": content}, "changed": changed}))
 }
 
 /// The first JSON object in a model's reply, which may sit in a code fence.
@@ -959,7 +791,7 @@ pub async fn insights(
         json!({"role": "system", "content": system}),
         json!({"role": "user", "content": "Check my books now."}),
     ];
-    let (text, _) = converse(state, caller, &provider, messages, None, false).await?;
+    let text = converse(state, caller, &provider, messages, None, false).await?;
     let found = json_object(&text).ok_or_else(transport::unreadable)?;
     let ids: HashSet<u64> = snapshot.transactions.iter().map(|tx| tx.id).collect();
     let chart = state.kind_rules_chart();

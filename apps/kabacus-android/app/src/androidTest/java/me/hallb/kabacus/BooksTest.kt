@@ -76,7 +76,7 @@ class BooksTest {
         waitFor("Cash on hand")
     }
 
-    @Test fun theAssistantOpensAnInsightAndSavesAProposedChange() {
+    @Test fun theAssistantOpensAnInsightAndRecordsAChange() {
         val service = fakeService()
         newBooks("Maple household")
         compose.onNodeWithText("More").performClick()
@@ -101,12 +101,14 @@ class BooksTest {
         compose.onNodeWithText("Assistant").performClick()
         compose.onNodeWithText("Ask about your books").performTextInput("Record the 25.00 gift from Grandma Ruth")
         compose.onNodeWithText("Send").performClick()
-        waitFor(ANSWER, 60_000)
-        waitFor("Changes to save")
+        waitFor(ASKED, 60_000)
         screenshot("assistant")
-        compose.onNodeWithText("Save changes").performClick()
-        waitFor("Saved", 30_000)
-        check(compose.onAllNodesWithText("Changes to save").fetchSemanticsNodes().isEmpty()) { "the proposal is still open" }
+        compose.onNodeWithText("Ask about your books").performTextInput("Yes")
+        compose.onNodeWithText("Send").performClick()
+        waitFor(ANSWER, 60_000)
+        check(saved.size == 2 && saved[0].optBoolean("dry_run") && !saved[1].optBoolean("dry_run") && !saved[1].has("error")) {
+            "the chat did not preview and then save the gift: $saved"
+        }
         service.close()
     }
 
@@ -146,20 +148,36 @@ class BooksTest {
         return server
     }
 
-    /** The chat streams: it proposes a gift, then answers once it has the check. */
+    /** What the books' tools answered the fake service's add_transaction calls. */
+    private val saved = java.util.Collections.synchronizedList(mutableListOf<org.json.JSONObject>())
+
+    /**
+     * The chat streams and uses the books' tools: it reads the head, previews the gift and
+     * asks; after "Yes" it saves the gift.
+     */
     private fun events(asked: org.json.JSONObject): String {
         val messages = asked.getJSONArray("messages")
-        val proposed = (0 until messages.length()).any { messages.getJSONObject(it).optString("role") == "tool" }
-        val gift = org.json.JSONObject().put("date", "2026-12-05").put("description", "Grandma Ruth | Birthday gift")
-            .put("postings", org.json.JSONArray()
-                .put(org.json.JSONObject().put("account", "expenses:food:groceries").put("amount", "25.00"))
-                .put(org.json.JSONObject().put("account", "income:gifts")))
-            .put("new_accounts", org.json.JSONArray().put("expenses:food:groceries").put("income:gifts"))
-        val deltas = if (proposed) ANSWER.chunked(12).map { org.json.JSONObject().put("content", it) }
-        else listOf(org.json.JSONObject().put("tool_calls", org.json.JSONArray().put(org.json.JSONObject()
-            .put("index", 0).put("id", "call_gift").put("function", org.json.JSONObject()
-                .put("name", "propose_add_transaction").put("arguments", gift.toString())))))
-        return deltas.joinToString("") { "data: ${org.json.JSONObject().put("choices", org.json.JSONArray().put(org.json.JSONObject().put("delta", it)))}\n\n" } +
+        val all = (0 until messages.length()).map { messages.getJSONObject(it) }
+        val tools = all.filter { it.optString("role") == "tool" }
+        val saving = all.last { it.optString("role") == "user" }.optString("content") == "Yes"
+        fun call(name: String, arguments: org.json.JSONObject) = org.json.JSONObject().put("tool_calls",
+            org.json.JSONArray().put(org.json.JSONObject().put("index", 0).put("id", "call_$name")
+                .put("function", org.json.JSONObject().put("name", name).put("arguments", arguments.toString()))))
+        val delta = when (tools.size) {
+            0 -> call("get_version", org.json.JSONObject())
+            1 -> call("add_transaction", org.json.JSONObject()
+                .put("head", org.json.JSONObject(tools[0].getString("content")).optString("head"))
+                .put("dry_run", !saving).put("date", "2026-12-05").put("description", "Grandma Ruth | Birthday gift")
+                .put("postings", org.json.JSONArray()
+                    .put(org.json.JSONObject().put("account", "expenses:food:groceries").put("amount", "25.00"))
+                    .put(org.json.JSONObject().put("account", "income:gifts")))
+                .put("new_accounts", org.json.JSONArray().put("expenses:food:groceries").put("income:gifts")))
+            else -> {
+                saved.add(org.json.JSONObject(tools[1].getString("content")))
+                org.json.JSONObject().put("content", if (saving) ANSWER else ASKED)
+            }
+        }
+        return "data: ${org.json.JSONObject().put("choices", org.json.JSONArray().put(org.json.JSONObject().put("delta", delta)))}\n\n" +
             "data: [DONE]\n\n"
     }
 
@@ -180,6 +198,7 @@ class BooksTest {
 
     private companion object {
         const val INSIGHT = "Set money aside for the winter heating bill."
-        const val ANSWER = "I can record the 25.00 USD gift. Select Save changes to record it."
+        const val ASKED = "This records the 25.00 USD gift from Grandma Ruth. Save it?"
+        const val ANSWER = "I saved the 25.00 USD gift."
     }
 }

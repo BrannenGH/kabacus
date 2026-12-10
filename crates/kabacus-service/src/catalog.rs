@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/// One route of the API and the MCP tools that do the same (the
-/// MCP endpoint has every function the API has).
+/// One route of the API and the MCP tools that do the same. The MCP
+/// endpoint has every function the API has except the AI assistant's:
+/// MCP clients bring their own AI.
 #[derive(Debug, serde::Serialize)]
 pub struct Endpoint {
     pub method: &'static str,
@@ -72,37 +73,37 @@ pub const ENDPOINTS: &[Endpoint] = &[
     Endpoint {
         method: "POST",
         path: "/accounts/{account}/import/suggestions",
-        mcp_tools: &["suggest_import_categories"],
+        mcp_tools: &[],
     },
     Endpoint {
         method: "GET",
         path: "/ai/settings",
-        mcp_tools: &["get_ai_settings"],
+        mcp_tools: &[],
     },
     Endpoint {
         method: "PUT",
         path: "/ai/settings",
-        mcp_tools: &["set_ai_settings"],
+        mcp_tools: &[],
     },
     Endpoint {
         method: "DELETE",
         path: "/ai/settings",
-        mcp_tools: &["clear_ai_settings"],
+        mcp_tools: &[],
     },
     Endpoint {
         method: "GET",
         path: "/ai/chat/progress",
-        mcp_tools: &["get_ai_chat_progress"],
+        mcp_tools: &[],
     },
     Endpoint {
         method: "POST",
         path: "/ai/chat",
-        mcp_tools: &["ai_chat"],
+        mcp_tools: &[],
     },
     Endpoint {
         method: "GET",
         path: "/ai/insights",
-        mcp_tools: &["get_ai_insights"],
+        mcp_tools: &[],
     },
     Endpoint {
         method: "GET",
@@ -494,11 +495,6 @@ fn parameters(tool: &str) -> serde_json::Value {
         "link_simplefin_account" => schema!(crate::simplefin::LinkParams),
         "sync_simplefin" => schema!(crate::simplefin::SyncParams),
         "import_statement" => schema!(crate::bank_import::ImportParams),
-        "suggest_import_categories" => schema!(crate::ai::SuggestParams),
-        "set_ai_settings" => schema!(crate::ai::SettingsBody),
-        "get_ai_chat_progress" => schema!(crate::ai::ProgressQuery),
-        "ai_chat" => schema!(crate::ai::ChatBody),
-        "get_ai_insights" => schema!(crate::ai::InsightsQuery),
         "search_transactions" => schema!(crate::search::SearchQuery),
         "declare_account" => schema!(DeclareAccountParams),
         "rename_account" => schema!(RenameAccountParams),

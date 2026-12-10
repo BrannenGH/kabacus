@@ -25,8 +25,10 @@ pub mod search;
 pub mod service;
 pub mod settle;
 pub mod simplefin;
+pub mod skills;
 pub mod split;
 pub mod state;
+pub mod tools;
 
 pub use state::Service;
 

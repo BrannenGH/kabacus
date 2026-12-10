@@ -12,9 +12,9 @@
 //! 401 pointing at this server's RFC 9728 protected resource metadata, which
 //! names the configured issuer, so an MCP client can sign the user in itself.
 //!
-//! The tools mirror the API one for one ([`crate::api::ENDPOINTS`]) and call
-//! the same [`crate::service`] functions, so they have the same role checks
-//! and gates. The rewrite tools are listed only to a caller who can
+//! The tools mirror the API ([`crate::api::ENDPOINTS`]), except the AI
+//! assistant's routes, which MCP never offers, and run the same
+//! [`kabacus_service::tools`], so they have the same role checks and gates. The rewrite tools are listed only to a caller who can
 //! use them: the server doesn't ban rewrites (`--no-rewrite`) and the
 //! caller holds `ledger-rewrite`. Like every write tool they default to a
 //! dry run.

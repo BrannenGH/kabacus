@@ -273,11 +273,6 @@ msgstr "सहाय्यक"
 
 #: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Saved"
-msgstr "जतन केले"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Ask about your books"
 msgstr "तुमच्या खातेवह्यांबद्दल विचारा"
 
@@ -305,27 +300,6 @@ msgstr "सेटिंग्ज"
 #, kde-format
 msgid "Kabacus sends data from your books to this service."
 msgstr "Kabacus तुमच्या खातेवह्यांमधील डेटा या सेवेला पाठवते."
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Changes to save"
-msgstr "जतन करायचे बदल"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml
-#, kde-format
-msgctxt "%1 is an account, %2 its balance before and %3 after"
-msgid "%1: %2 to %3"
-msgstr "%1: %2 वरून %3"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Save changes"
-msgstr "बदल जतन करा"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Discard"
-msgstr "टाकून द्या"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -914,6 +888,11 @@ msgstr "तुम्ही जे टाइप केले ते जतन झ
 #, kde-format
 msgid "Keep editing"
 msgstr "संपादन सुरू ठेवा"
+
+#: crates/kabacus-kde/qml/Main.qml
+#, kde-format
+msgid "Discard"
+msgstr "टाकून द्या"
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3168,10 +3147,26 @@ msgstr "काढा"
 msgid "Import as %1"
 msgstr "%1 म्हणून आयात करा"
 
-#: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1: %2 to %3"
-msgstr "%1: %2 वरून %3"
+#~ msgid "Saved"
+#~ msgstr "जतन केले"
+
+#, kde-format
+#~ msgid "Changes to save"
+#~ msgstr "जतन करायचे बदल"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 its balance before and %3 after"
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: %2 वरून %3"
+
+#, kde-format
+#~ msgid "Save changes"
+#~ msgstr "बदल जतन करा"
+
+#, kde-format
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: %2 वरून %3"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

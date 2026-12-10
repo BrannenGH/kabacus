@@ -10,10 +10,10 @@ use serde_json::{json, Value};
 
 /// The insight the fake service gives, with a link to Funds.
 pub const INSIGHT: &str = "Set money aside for the winter heating bill.";
-/// The fake service's answer, after it proposes [`PROPOSED`].
-pub const ANSWER: &str = "I can record the 18.40 USD lunch. Select Save changes to record it.";
-/// The account the proposed change spends from.
-pub const PROPOSED: &str = "assets:bank:checking";
+/// What the fake service asks after it previews the lunch.
+pub const ASKED: &str = "This records the 18.40 USD lunch at Harbor Street Cafe. Save it?";
+/// Its answer after the person says yes and it saves the lunch.
+pub const ANSWER: &str = "I saved the 18.40 USD lunch.";
 
 /// Serve the fake service; returns its base URL (`http://127.0.0.1:<port>/v1`).
 pub async fn spawn_fake_service() -> String {
@@ -27,22 +27,36 @@ pub async fn spawn_fake_service() -> String {
             )
             .into_response();
         }
-        // The chat streams: it proposes a lunch, then answers.
-        let proposed = request["messages"]
-            .as_array()
-            .is_some_and(|messages| messages.iter().any(|m| m["role"] == "tool"));
-        let lunch = json!({"date": "2026-10-25", "description": "Harbor Street Cafe",
-            "postings": [{"account": "expenses:dining", "amount": "18.40"}, {"account": PROPOSED}]});
-        let deltas = if proposed {
-            vec![
-                json!({"content": "I can record the 18.40 USD lunch. "}),
-                json!({"content": "Select Save changes to record it."}),
-            ]
-        } else {
-            vec![
-                json!({"tool_calls": [{"index": 0, "id": "call_lunch", "function":
-                {"name": "propose_add_transaction", "arguments": lunch.to_string()}}]}),
-            ]
+        // The chat streams and uses the books' tools: it reads the head,
+        // previews the lunch and asks; after "Yes" it saves the lunch.
+        let messages = request["messages"].as_array().cloned().unwrap_or_default();
+        let tools: Vec<&Value> = messages.iter().filter(|m| m["role"] == "tool").collect();
+        let saving = messages
+            .iter()
+            .rev()
+            .find(|m| m["role"] == "user")
+            .is_some_and(|m| m["content"] == "Yes");
+        let call = |id: &str, name: &str, arguments: Value| {
+            json!({"tool_calls": [{"index": 0, "id": id, "function":
+                {"name": name, "arguments": arguments.to_string()}}]})
+        };
+        let deltas = match tools.as_slice() {
+            [] => vec![call("call_head", "get_version", json!({}))],
+            [version] => {
+                let head =
+                    serde_json::from_str::<Value>(version["content"].as_str().unwrap_or("{}"))
+                        .unwrap_or_default()["head"]
+                        .clone();
+                vec![call(
+                    "call_lunch",
+                    "add_transaction",
+                    json!({"head": head, "dry_run": !saving,
+                    "date": "2026-10-25", "description": "Harbor Street Cafe",
+                    "postings": [{"account": "expenses:dining", "amount": "18.40"},
+                        {"account": "assets:bank:checking"}]}),
+                )]
+            }
+            _ => vec![json!({"content": if saving { ANSWER } else { ASKED }})],
         };
         let mut events: String = deltas
             .iter()

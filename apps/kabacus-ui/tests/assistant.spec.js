@@ -5,6 +5,8 @@ import { expect, test } from '@playwright/test';
 // A stand-in for an OpenAI-compatible service, which local books call from the browser.
 async function fakeService(page) {
   const keys = [];
+  const results = [];
+  keys.results = results;
   await page.route('https://llm.cedar-household.example/v1/chat/completions', async route => {
     keys.push(route.request().headers().authorization);
     const body = route.request().postDataJSON();
@@ -15,16 +17,26 @@ async function fakeService(page) {
         body: JSON.stringify({ choices: [{ message: { role: 'assistant', content } }] }) });
       return;
     }
-    // The chat streams: first it proposes the gift, then it answers.
-    const proposed = body.messages.some(message => message.role === 'tool');
-    const gift = { date: '2026-12-05', description: 'Grandma Ruth | Birthday gift',
-      postings: [{ account: 'expenses:food:groceries', amount: '25.00' }, { account: 'income:gifts' }],
-      new_accounts: ['expenses:food:groceries', 'income:gifts'] };
-    const deltas = proposed
-      ? [{ content: 'I can record the ' }, { content: '$25.00 gift. Select Save changes to record it.' }]
-      : [{ tool_calls: [{ index: 0, id: 'call_gift', function: { name: 'propose_add_transaction', arguments: JSON.stringify(gift) } }] }];
+    // The chat streams and uses the books' tools: it reads the head, previews the gift and asks;
+    // after "Yes" it saves the gift with the head it reads again.
+    const tools = body.messages.filter(message => message.role === 'tool');
+    const asked = body.messages.filter(message => message.role === 'user').at(-1).content;
+    const saving = asked === 'Yes';
+    let delta;
+    if (tools.length === 0) {
+      delta = { tool_calls: [{ index: 0, id: 'call_head', function: { name: 'get_version', arguments: '{}' } }] };
+    } else if (tools.length === 1) {
+      const gift = { head: JSON.parse(tools[0].content).head, dry_run: !saving, date: '2026-12-05',
+        description: 'Grandma Ruth | Birthday gift',
+        postings: [{ account: 'expenses:food:groceries', amount: '25.00' }, { account: 'income:gifts' }],
+        new_accounts: ['expenses:food:groceries', 'income:gifts'] };
+      delta = { tool_calls: [{ index: 0, id: 'call_gift', function: { name: 'add_transaction', arguments: JSON.stringify(gift) } }] };
+    } else {
+      results.push(JSON.parse(tools[1].content));
+      delta = { content: saving ? 'I saved the $25.00 gift.' : 'This records the $25.00 gift from Grandma Ruth. Save it?' };
+    }
     await route.fulfill({ status: 200, contentType: 'text/event-stream', headers,
-      body: deltas.map(delta => `data: ${JSON.stringify({ choices: [{ delta }] })}\n\n`).join('') + 'data: [DONE]\n\n' });
+      body: `data: ${JSON.stringify({ choices: [{ delta }] })}\n\ndata: [DONE]\n\n` });
   });
   return keys;
 }
@@ -53,19 +65,22 @@ async function useAssistant(page, press, keys) {
   await press(page.locator('[data-insight="funds"]').getByRole('button', { name: 'Open', exact: true }));
   await expect(page.getByRole('heading', { name: 'Reserves', exact: true, level: 1 })).toBeVisible();
   return async () => {
-    await page.getByLabel('Ask about your books').fill('Grandma Ruth gave us $25 for groceries today');
-    await press(page.getByRole('button', { name: 'Send', exact: true }));
-    await expect(page.locator('.chat li.assistant')).toHaveText('I can record the $25.00 gift. Select Save changes to record it.');
-    const proposal = page.getByRole('region', { name: 'Changes to save' });
-    await expect(proposal).toContainText('expenses:food:groceries');
-    await press(proposal.getByRole('button', { name: 'Save changes', exact: true }));
-    await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
-    await expect(proposal).toHaveCount(0);
+    const send = async text => {
+      await page.getByLabel('Ask about your books').fill(text);
+      await press(page.getByRole('button', { name: 'Send', exact: true }));
+    };
+    await send('Grandma Ruth gave us $25 for groceries today');
+    await expect(page.locator('.chat li.assistant')).toHaveText('This records the $25.00 gift from Grandma Ruth. Save it?');
+    expect(keys.results[0].dry_run).toBe(true);
+    await send('Yes');
+    await expect(page.locator('.chat li.assistant').last()).toHaveText('I saved the $25.00 gift.');
+    expect(keys.results[1].dry_run).toBe(false);
+    expect(keys.results[1].error).toBeUndefined();
     expect(keys.every(key => key === 'Bearer sk-cedar-2f61')).toBe(true);
   };
 }
 
-test('desktop: set up the assistant, open an insight and save a proposed change', async ({ page }) => {
+test('desktop: set up the assistant, open an insight and record a change through the chat', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const keys = await fakeService(page);
   const click = locator => locator.click();
@@ -80,7 +95,7 @@ test('desktop: set up the assistant, open an insight and save a proposed change'
 
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  test('set up the assistant, open an insight and save a proposed change', async ({ page }) => {
+  test('set up the assistant, open an insight and record a change through the chat', async ({ page }) => {
     const keys = await fakeService(page);
     const tap = locator => locator.tap();
     await newBooks(page, tap);

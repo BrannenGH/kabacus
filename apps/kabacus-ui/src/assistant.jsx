@@ -44,22 +44,15 @@ export function Insights({ api, revision, onOpen }) {
   </section>;
 }
 
-// A balance change of a proposal, as one line.
-export function changeLine(change) {
-  return t("%1: %2 to %3", change.account, change.before.formatted, change.after.formatted);
-}
-
-export function Assistant({ api, onSettings, onSaved }) {
+export function Assistant({ api, onSettings, onChanged }) {
   const [settings] = useAiSettings(api);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [partial, setPartial] = useState("");
-  const [proposal, setProposal] = useState(null);
-  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const end = useRef(null);
-  useEffect(() => { end.current?.scrollIntoView?.({ block: "nearest" }); }, [messages, busy, partial, proposal]);
+  useEffect(() => { end.current?.scrollIntoView?.({ block: "nearest" }); }, [messages, busy, partial]);
   if (settings && !settings.available) return <div className="panel">
     <p>{t("Set up the AI assistant in Settings to use this")}</p>
     <button onClick={onSettings}>{t("Settings")}</button>
@@ -69,7 +62,7 @@ export function Assistant({ api, onSettings, onSaved }) {
     const question = text.trim();
     if (!question || busy) return;
     const asked = [...messages, { role: "user", content: question }];
-    setMessages(asked); setText(""); setBusy(true); setError(""); setNotice(""); setPartial(""); setProposal(null);
+    setMessages(asked); setText(""); setBusy(true); setError(""); setPartial("");
     const stream_id = crypto.randomUUID();
     let answered = false;
     (async () => {
@@ -82,19 +75,11 @@ export function Assistant({ api, onSettings, onSaved }) {
     try {
       const reply = await api.request("/ai/chat", { method: "POST", body: { messages: asked, stream_id }, ...slow });
       setMessages([...asked, reply.message]);
-      setProposal(reply.proposal || null);
+      if (reply.changed) onChanged?.();
     } catch (failure) {
       setError(failure.message);
       setMessages(messages); setText(question);
     } finally { answered = true; setPartial(""); setBusy(false); }
-  }
-  async function save() {
-    setBusy(true); setError("");
-    try {
-      await api.request("/batch", { method: "POST", body: { head: proposal.head, ops: proposal.ops, dry_run: false } });
-      setProposal(null); setNotice(t("Saved")); onSaved?.();
-    } catch (failure) { setError(failure.message); }
-    finally { setBusy(false); }
   }
   return <div className="panel assistant">
     <p className="muted">{t("Kabacus sends data from your books to this service.")}</p>
@@ -103,22 +88,13 @@ export function Assistant({ api, onSettings, onSaved }) {
       {busy && <li className="assistant" role="status">{partial || t("Loading…")}</li>}
       <li ref={end} aria-hidden="true" />
     </ol>
-    {proposal && <section className="proposal" aria-labelledby="proposal-title">
-      <h3 id="proposal-title">{t("Changes to save")}</h3>
-      <ul>{proposal.balance_changes.map(change => <li key={change.account}>{changeLine(change)}</li>)}</ul>
-      <div className="dialog-actions">
-        <button disabled={busy} onClick={save}>{t("Save changes")}</button>
-        <button type="button" className="secondary" disabled={busy} onClick={() => setProposal(null)}>{t("Discard")}</button>
-      </div>
-    </section>}
-    {notice && <p className="banner" role="status">{notice}</p>}
     {error && <p className="banner error" role="alert">{error}</p>}
     <form className="chat-input" onSubmit={send}>
       <textarea name="question" rows={2} aria-label={t("Ask about your books")} placeholder={t("Ask about your books")} value={text}
         onChange={event => setText(event.target.value)}
         onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) send(event); }} />
       <button disabled={busy || !text.trim()}>{t("Send")}</button>
-      {messages.length > 0 && <button type="button" className="secondary" disabled={busy} onClick={() => { setMessages([]); setError(""); setProposal(null); setNotice(""); }}>{t("New conversation")}</button>}
+      {messages.length > 0 && <button type="button" className="secondary" disabled={busy} onClick={() => { setMessages([]); setError(""); }}>{t("New conversation")}</button>}
     </form>
   </div>;
 }

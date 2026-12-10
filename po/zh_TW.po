@@ -273,11 +273,6 @@ msgstr "助理"
 
 #: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Saved"
-msgstr "已儲存"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Ask about your books"
 msgstr "詢問有關帳簿的問題"
 
@@ -305,27 +300,6 @@ msgstr "設定"
 #, kde-format
 msgid "Kabacus sends data from your books to this service."
 msgstr "Kabacus 會將帳簿中的資料傳送到此服務。"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Changes to save"
-msgstr "要儲存的變更"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml
-#, kde-format
-msgctxt "%1 is an account, %2 its balance before and %3 after"
-msgid "%1: %2 to %3"
-msgstr "%1: %2 → %3"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Save changes"
-msgstr "儲存變更"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Discard"
-msgstr "放棄"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -913,6 +887,11 @@ msgstr "你輸入的內容尚未儲存。"
 #, kde-format
 msgid "Keep editing"
 msgstr "繼續編輯"
+
+#: crates/kabacus-kde/qml/Main.qml
+#, kde-format
+msgid "Discard"
+msgstr "放棄"
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3163,10 +3142,26 @@ msgstr "忽略"
 msgid "Import as %1"
 msgstr "匯入為 %1"
 
-#: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1: %2 to %3"
-msgstr "%1: %2 → %3"
+#~ msgid "Saved"
+#~ msgstr "已儲存"
+
+#, kde-format
+#~ msgid "Changes to save"
+#~ msgstr "要儲存的變更"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 its balance before and %3 after"
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: %2 → %3"
+
+#, kde-format
+#~ msgid "Save changes"
+#~ msgstr "儲存變更"
+
+#, kde-format
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: %2 → %3"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

@@ -273,11 +273,6 @@ msgstr "Assistent"
 
 #: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Saved"
-msgstr "S'ha desat"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Ask about your books"
 msgstr "Pregunteu sobre els vostres llibres"
 
@@ -305,27 +300,6 @@ msgstr "Configuració"
 #, kde-format
 msgid "Kabacus sends data from your books to this service."
 msgstr "El Kabacus envia dades dels vostres llibres a aquest servei."
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Changes to save"
-msgstr "Canvis per desar"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml
-#, kde-format
-msgctxt "%1 is an account, %2 its balance before and %3 after"
-msgid "%1: %2 to %3"
-msgstr "%1: de %2 a %3"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Save changes"
-msgstr "Desa els canvis"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Discard"
-msgstr "Descarta"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -914,6 +888,11 @@ msgstr "El que heu escrit no s'ha desat."
 #, kde-format
 msgid "Keep editing"
 msgstr "Continua editant"
+
+#: crates/kabacus-kde/qml/Main.qml
+#, kde-format
+msgid "Discard"
+msgstr "Descarta"
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3168,10 +3147,26 @@ msgstr "Descarta"
 msgid "Import as %1"
 msgstr "Importa com a %1"
 
-#: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1: %2 to %3"
-msgstr "%1: de %2 a %3"
+#~ msgid "Saved"
+#~ msgstr "S'ha desat"
+
+#, kde-format
+#~ msgid "Changes to save"
+#~ msgstr "Canvis per desar"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 its balance before and %3 after"
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: de %2 a %3"
+
+#, kde-format
+#~ msgid "Save changes"
+#~ msgstr "Desa els canvis"
+
+#, kde-format
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: de %2 a %3"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

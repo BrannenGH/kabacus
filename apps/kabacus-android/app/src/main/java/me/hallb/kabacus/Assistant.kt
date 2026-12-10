@@ -42,11 +42,6 @@ internal class Assistant(
     /** The answer so far, while the service sends it. */
     var partial by mutableStateOf("")
         private set
-    /** Changes the chat proposes; they are written only when the person saves them. */
-    var proposal by mutableStateOf<JSONObject?>(null)
-        private set
-    var notice by mutableStateOf("")
-        private set
     val available get() = settings?.optBoolean("available") == true
 
     fun reset() {
@@ -57,8 +52,6 @@ internal class Assistant(
         suggestions = emptyMap()
         problem = ""
         partial = ""
-        proposal = null
-        notice = ""
     }
 
     private fun launch(block: suspend () -> Unit) {
@@ -113,10 +106,9 @@ internal class Assistant(
         }
     }
 
-    fun ask(question: String) = launch {
+    /** Asks the chat, which has the same tools as MCP; [changed] runs when it changed the books. */
+    fun ask(question: String, changed: () -> Unit) = launch {
         messages = messages + obj("role" to "user", "content" to question)
-        proposal = null
-        notice = ""
         val id = java.util.UUID.randomUUID().toString()
         val poll = scope.launch {
             while (true) {
@@ -128,30 +120,16 @@ internal class Assistant(
         try {
             val reply = request("POST", "/ai/chat", obj("messages" to JSONArray(messages), "stream_id" to id))
             messages = messages + checkNotNull(reply.optJSONObject("message"))
-            proposal = reply.optJSONObject("proposal")
+            if (reply.optBoolean("changed")) changed()
         } finally {
             poll.cancel()
             partial = ""
         }
     }
 
-    fun saveProposal(saved: () -> Unit) = launch {
-        val changes = proposal ?: return@launch
-        request("POST", "/batch", obj("head" to changes.str("head"), "ops" to changes.optJSONArray("ops"), "dry_run" to false))
-        proposal = null
-        notice = "Saved"
-        saved()
-    }
-
-    fun discardProposal() {
-        proposal = null
-    }
-
     fun newConversation() {
         messages = emptyList()
         problem = ""
-        proposal = null
-        notice = ""
     }
 
     fun suggest(account: String, rows: List<JSONObject>) = launch {
@@ -221,28 +199,12 @@ internal fun AssistantChat(model: BooksModel) {
         }
         if (ai.partial.isNotEmpty()) Text(ai.partial, Modifier.padding(horizontal = 12.dp))
         if (ai.working) LinearProgressIndicator(Modifier.fillMaxWidth())
-        ai.proposal?.let { proposal ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Heading("Changes to save")
-                    proposal.rows("balance_changes").forEach { change ->
-                        Text("${change.str("account")}: ${change.optJSONObject("before")?.str("formatted").orEmpty()} to " +
-                            change.optJSONObject("after")?.str("formatted").orEmpty())
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { ai.saveProposal(model::reload) }, enabled = !ai.working) { Text("Save changes") }
-                        TextButton(onClick = ai::discardProposal, enabled = !ai.working) { Text("Discard") }
-                    }
-                }
-            }
-        }
-        if (ai.notice.isNotEmpty()) Text(ai.notice, color = MaterialTheme.colorScheme.primary)
         if (ai.problem.isNotEmpty()) Text(ai.problem, color = MaterialTheme.colorScheme.error)
         Text("Kabacus sends data from your books to this service.", style = MaterialTheme.typography.bodySmall)
         OutlinedTextField(question, { question = it }, label = { Text("Ask about your books") },
             modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { ai.ask(question.trim()); question = "" },
+            Button(onClick = { ai.ask(question.trim(), model::reload); question = "" },
                 enabled = question.isNotBlank() && !ai.working && ai.available) { Text("Send") }
             TextButton(onClick = ai::newConversation, enabled = ai.messages.isNotEmpty() && !ai.working) {
                 Text("New conversation")

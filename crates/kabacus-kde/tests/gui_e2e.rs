@@ -824,7 +824,7 @@ async fn simplefin_availability_in_settings_on_desktop_and_phone() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
-async fn the_assistant_opens_an_insight_and_saves_a_proposed_change_on_desktop_and_phone() {
+async fn the_assistant_opens_an_insight_and_records_a_change_on_desktop_and_phone() {
     let service = kabacus_testkit::ai::spawn_fake_service().await;
     for (index, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
         let name = format!("assistant{index}");
@@ -841,8 +841,8 @@ async fn the_assistant_opens_an_insight_and_saves_a_proposed_change_on_desktop_a
             "assistant",
             kabacus_testkit::ai::INSIGHT,
             "Add lunch at Harbor Street Cafe, 18.40",
+            kabacus_testkit::ai::ASKED,
             kabacus_testkit::ai::ANSWER,
-            kabacus_testkit::ai::PROPOSED,
         ])
         .await;
         let saved = client.version().await.unwrap().head.unwrap();

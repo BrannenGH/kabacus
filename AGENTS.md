@@ -75,6 +75,12 @@ Hard rules:
   `/mcp`; no app links the server's HTTP, MCP or sign-in code. Every API
   route has its MCP tool(s) (`api::ENDPOINTS`), and local MCP
   (`kabacus-cli mcp`) offers the same tools: add a route, add its tool.
+  The tools are implemented once, in `kabacus_service::tools`; MCP and the
+  AI assistant's chat both use that registry, so the chat can do
+  everything MCP can.
+- **AI features are never exposed over MCP.** The AI assistant's routes
+  (settings, chat, insights, import category suggestions) have no MCP
+  tools: an MCP client brings its own AI and uses its own compute.
 - **The store owns versioning.** One store revision per write, recorded
   with who made it. The caller passes the head it previewed on (`If-Match`
   over HTTP, `head` over MCP and in a library call), and a stale head is a

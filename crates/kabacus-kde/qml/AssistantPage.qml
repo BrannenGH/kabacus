@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Questions about the books, answered by the AI assistant. It reads the
-// books, and the changes it proposes are saved only when the person saves them.
+// Questions about the books, answered by the AI assistant with the same
+// tools as MCP. When it changes the books, the app loads them again.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -25,8 +25,6 @@ Kirigami.ScrollablePage {
     property string streamId: ""
     property string partial: ""
     property int pollTicket: 0
-    property var proposal: null
-    property string notice: ""
 
     function request(method, path, body, next) {
         phase = next
@@ -36,16 +34,10 @@ Kirigami.ScrollablePage {
         const asked = question.text.trim()
         if (asked === "" || busy) return
         problem = ""
-        notice = ""
-        proposal = null
         messages = messages.concat([{role: "user", content: asked}])
         question.text = ""
         streamId = Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36)
         request("POST", "/ai/chat", {messages, stream_id: streamId}, "chat")
-    }
-    function save() {
-        problem = ""
-        request("POST", "/batch", {head: proposal.head, ops: proposal.ops, dry_run: false}, "save")
     }
     function scrollDown() {
         Qt.callLater(() => page.flickable.contentY = Math.max(0, page.flickable.contentHeight - page.flickable.height))
@@ -79,13 +71,6 @@ Kirigami.ScrollablePage {
             const response = JSON.parse(reply)
             if (asked === "settings") {
                 page.settings = response.status === 200 ? response.body : null
-            } else if (asked === "save") {
-                if (response.status >= 400) page.problem = response.body.message || ""
-                else {
-                    page.proposal = null
-                    page.notice = i18n("Saved")
-                    page.ledger.refresh()
-                }
             } else if (response.status >= 400) {
                 page.problem = response.body.message || ""
                 const last = page.messages[page.messages.length - 1]
@@ -93,7 +78,7 @@ Kirigami.ScrollablePage {
                 question.text = last ? last.content : ""
             } else {
                 page.messages = page.messages.concat([response.body.message])
-                page.proposal = response.body.proposal || null
+                if (response.body.changed) page.ledger.refresh()
                 page.scrollDown()
             }
         }
@@ -130,7 +115,7 @@ Kirigami.ScrollablePage {
             text: i18n("New conversation")
             icon.name: "edit-clear-history"
             enabled: page.messages.length > 0 && !page.busy
-            onTriggered: { page.messages = []; page.problem = ""; page.proposal = null; page.notice = "" }
+            onTriggered: { page.messages = []; page.problem = "" }
         }
     ]
 
@@ -180,46 +165,7 @@ Kirigami.ScrollablePage {
             wrapMode: Text.Wrap
             Layout.fillWidth: true
         }
-        Controls.BusyIndicator { visible: page.phase === "chat" || page.phase === "save"; running: visible }
-        Kirigami.Card {
-            objectName: "proposal"
-            visible: page.proposal !== null
-            Layout.fillWidth: true
-            header: Kirigami.Heading { level: 3; text: i18n("Changes to save"); padding: Kirigami.Units.largeSpacing }
-            contentItem: ColumnLayout {
-                Repeater {
-                    model: page.proposal?.balance_changes || []
-                    delegate: Controls.Label {
-                        required property var modelData
-                        text: i18nc("%1 is an account, %2 its balance before and %3 after", "%1: %2 to %3",
-                            modelData.account, modelData.before.formatted, modelData.after.formatted)
-                        textFormat: Text.PlainText
-                        wrapMode: Text.Wrap
-                        Layout.fillWidth: true
-                    }
-                }
-            }
-            actions: [
-                Kirigami.Action {
-                    text: i18n("Save changes")
-                    icon.name: "document-save"
-                    enabled: !page.busy
-                    onTriggered: page.save()
-                },
-                Kirigami.Action {
-                    text: i18n("Discard")
-                    icon.name: "edit-delete-remove"
-                    enabled: !page.busy
-                    onTriggered: page.proposal = null
-                }
-            ]
-        }
-        Kirigami.InlineMessage {
-            visible: page.notice !== ""
-            text: page.notice
-            type: Kirigami.MessageType.Positive
-            Layout.fillWidth: true
-        }
+        Controls.BusyIndicator { visible: page.phase === "chat"; running: visible }
         Kirigami.InlineMessage {
             visible: page.problem !== ""
             text: page.problem

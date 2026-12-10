@@ -660,3 +660,17 @@ pub fn op_from_args(tool: &str, mut args: Value, commodity: &str) -> Result<Writ
         other => Err(invalid("tool", format!("{other:?} isn't a write tool"))),
     }
 }
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct SharedExpenseParams {
+    pub head: String,
+    #[serde(flatten)]
+    pub body: crate::split::SplitBody,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct SettleUpParams {
+    pub head: String,
+    #[serde(flatten)]
+    pub body: crate::settle::SettleBody,
+}

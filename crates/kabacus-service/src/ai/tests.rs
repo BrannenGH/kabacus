@@ -29,6 +29,9 @@ impl Script {
             ..Default::default()
         })
     }
+    fn then(&self, reply: Value) {
+        self.replies.lock().unwrap().push_back(reply);
+    }
     fn sent(&self) -> Vec<Sent> {
         self.sent.lock().unwrap().clone()
     }
@@ -304,10 +307,10 @@ async fn turning_it_off_or_having_no_endpoint_stops_every_request() {
 }
 
 #[tokio::test]
-async fn chat_reads_the_books_through_the_read_routes_and_answers() {
+async fn chat_has_the_mcp_tools_and_reads_the_books_with_them() {
     let script = Script::new([
         tool_call("get_register", json!({"account": CHECKING})),
-        tool_call("add_transaction", json!({})),
+        tool_call("ai_chat", json!({})),
         answer("Checking holds USD 2,315.88."),
     ]);
     let (state, dana, _) = books(None, script.clone()).await;
@@ -318,13 +321,27 @@ async fn chat_reads_the_books_through_the_read_routes_and_answers() {
         .await
         .unwrap();
     assert_eq!(reply["message"]["content"], "Checking holds USD 2,315.88.");
+    assert_eq!(reply["changed"], false);
     let sent = script.sent();
     assert_eq!(sent.len(), 3);
-    assert!(sent[0].2["tools"].as_array().unwrap().iter().all(|tool| {
-        let name = tool["function"]["name"].as_str().unwrap();
-        !["add_transaction", "edit_transaction", "batch", "ai_chat"].contains(&name)
-            && (!name.contains("add") || name.starts_with("propose_"))
-    }));
+    let offered: Vec<&str> = sent[0].2["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|tool| tool["function"]["name"].as_str().unwrap())
+        .collect();
+    let expected: Vec<&str> = crate::tools::TOOLS
+        .iter()
+        .map(|tool| tool.name)
+        .filter(|name| crate::tools::visible(&state, &dana, name))
+        .collect();
+    assert_eq!(offered, expected, "every MCP tool the caller may use");
+    assert!(offered.contains(&"batch") && offered.contains(&"get_skill_guide"));
+    let system = sent[0].2["messages"][0]["content"].as_str().unwrap();
+    assert!(
+        system.contains("kabacus-bookkeeping"),
+        "the MCP instructions"
+    );
     let register = sent[1].2["messages"].as_array().unwrap().last().unwrap()["content"]
         .as_str()
         .unwrap()
@@ -334,7 +351,7 @@ async fn chat_reads_the_books_through_the_read_routes_and_answers() {
         .as_str()
         .unwrap()
         .to_owned();
-    assert!(refused.contains("unknown tool"));
+    assert!(refused.contains("unknown tool"), "AI tools are not tools");
 }
 
 #[tokio::test]
@@ -467,16 +484,19 @@ fn grocery_run() -> Value {
 }
 
 #[tokio::test]
-async fn chat_proposes_a_checked_change_that_is_written_only_when_saved() {
-    let script = Script::new([
-        tool_call("propose_add_transaction", grocery_run()),
-        answer("I can add the USD 52.40 grocery run. Select Save to add it."),
-    ]);
+async fn chat_previews_then_writes_the_books_as_mcp_does() {
+    let script = Script::new([]);
     let (state, dana, _) = books(None, script.clone()).await;
     set_settings(&state, &dana, own("http://localhost:11434/v1", None))
         .await
         .unwrap();
     let before = version_head(&state).await.unwrap();
+    let mut preview = grocery_run();
+    preview["head"] = json!(before);
+    let mut commit = preview.clone();
+    commit["dry_run"] = json!(false);
+    script.then(tool_call("add_transaction", preview));
+    script.then(answer("This adds USD 52.40 to groceries. Save it?"));
     let reply = chat(
         &state,
         &dana,
@@ -484,21 +504,18 @@ async fn chat_proposes_a_checked_change_that_is_written_only_when_saved() {
     )
     .await
     .unwrap();
-
     assert!(script.sent()[0].2["stream"].as_bool().unwrap());
-    assert_eq!(
-        reply["message"]["content"],
-        "I can add the USD 52.40 grocery run. Select Save to add it."
-    );
-    let proposal = &reply["proposal"];
-    assert_eq!(proposal["head"], before.as_str());
-    assert_eq!(proposal["ops"][0]["tool"], "add_transaction");
-    assert!(proposal["balance_changes"].to_string().contains(CHECKING));
-    assert_eq!(
-        version_head(&state).await.unwrap(),
-        before,
-        "a proposal writes nothing"
-    );
+    assert_eq!(reply["changed"], false, "a preview writes nothing");
+    assert_eq!(version_head(&state).await.unwrap(), before);
+    let previewed = script.sent()[1].2["messages"]
+        .as_array()
+        .unwrap()
+        .last()
+        .unwrap()["content"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(previewed.contains("balance_changes"), "{previewed}");
     let done = progress(
         &state,
         &dana,
@@ -510,44 +527,45 @@ async fn chat_proposes_a_checked_change_that_is_written_only_when_saved() {
     .unwrap();
     assert_eq!(done["active"], false);
 
-    let save = json!({"head": proposal["head"], "ops": proposal["ops"], "dry_run": false});
-    crate::batch::batch(&state, &dana, serde_json::from_value(save).unwrap())
-        .await
-        .unwrap();
+    script.then(tool_call("add_transaction", commit));
+    script.then(answer("Saved."));
+    let mut yes = question("Add groceries, 52.40 today");
+    yes.messages.push(ChatMessage {
+        role: Role::Assistant,
+        content: "This adds USD 52.40 to groceries. Save it?".into(),
+    });
+    yes.messages.push(ChatMessage {
+        role: Role::User,
+        content: "Yes".into(),
+    });
+    let reply = chat(&state, &dana, yes).await.unwrap();
+    assert_eq!(reply["changed"], true);
     assert_ne!(version_head(&state).await.unwrap(), before);
 }
 
 #[tokio::test]
-async fn a_change_that_does_not_check_out_is_not_proposed() {
-    let mut unbalanced = grocery_run();
-    unbalanced["postings"][1]["amount"] = json!("-10.00");
+async fn a_member_who_may_only_read_gets_only_the_reads() {
     let script = Script::new([
-        tool_call("propose_add_transaction", unbalanced),
-        tool_call("propose_delete_transaction", json!({"id": 1})),
-        answer("Kabacus refused that change."),
+        tool_call("add_transaction", grocery_run()),
+        answer("You can only read these books."),
     ]);
-    // Without a stream id the chat asks for one whole reply.
-    let (state, dana, _) = books(None, script.clone()).await;
-    set_settings(&state, &dana, own("http://localhost:11434/v1", None))
+    let (state, _, mut riley) = books(Some(server_config()), script.clone()).await;
+    riley.read_only = true;
+    let reply = chat(&state, &riley, question("Add groceries"))
         .await
         .unwrap();
-    let reply = chat(&state, &dana, question("Add groceries"))
-        .await
-        .unwrap();
-    assert!(reply["proposal"].is_null());
+    assert_eq!(reply["changed"], false);
     let sent = script.sent();
-    assert!(sent[0].2.get("stream").is_none());
-    let last = |i: usize| {
-        sent[i].2["messages"].as_array().unwrap().last().unwrap()["content"]
-            .as_str()
-            .unwrap()
-            .to_owned()
-    };
-    assert!(last(1).contains("error"), "{}", last(1));
-    assert!(
-        last(2).contains("unknown tool"),
-        "a rewrite is never offered"
-    );
+    assert!(sent[0].2["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|tool| tool["function"]["name"] != "add_transaction"));
+    let refused = sent[1].2["messages"].as_array().unwrap().last().unwrap()["content"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(refused.contains("unknown tool"), "{refused}");
 }
 
 #[tokio::test]

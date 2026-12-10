@@ -273,11 +273,6 @@ msgstr "Aðstoð"
 
 #: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Saved"
-msgstr "Vistað"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Ask about your books"
 msgstr "Spyrðu um bókhaldið þitt"
 
@@ -305,27 +300,6 @@ msgstr "Stillingar"
 #, kde-format
 msgid "Kabacus sends data from your books to this service."
 msgstr "Kabacus sendir gögn úr bókhaldinu þínu til þessarar þjónustu."
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Changes to save"
-msgstr "Breytingar til að vista"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml
-#, kde-format
-msgctxt "%1 is an account, %2 its balance before and %3 after"
-msgid "%1: %2 to %3"
-msgstr "%1: úr %2 í %3"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Save changes"
-msgstr "Vista breytingar"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Discard"
-msgstr "Henda"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -914,6 +888,11 @@ msgstr "Það sem þú skrifaðir hefur ekki verið vistað."
 #, kde-format
 msgid "Keep editing"
 msgstr "Halda áfram að breyta"
+
+#: crates/kabacus-kde/qml/Main.qml
+#, kde-format
+msgid "Discard"
+msgstr "Henda"
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3168,10 +3147,26 @@ msgstr "Hafna"
 msgid "Import as %1"
 msgstr "Flytja inn sem %1"
 
-#: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1: %2 to %3"
-msgstr "%1: úr %2 í %3"
+#~ msgid "Saved"
+#~ msgstr "Vistað"
+
+#, kde-format
+#~ msgid "Changes to save"
+#~ msgstr "Breytingar til að vista"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 its balance before and %3 after"
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: úr %2 í %3"
+
+#, kde-format
+#~ msgid "Save changes"
+#~ msgstr "Vista breytingar"
+
+#, kde-format
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: úr %2 í %3"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

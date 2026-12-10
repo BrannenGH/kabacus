@@ -273,11 +273,6 @@ msgstr "Көмекші"
 
 #: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Saved"
-msgstr "Сақталды"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Ask about your books"
 msgstr "Кітаптарыңыз туралы сұраңыз"
 
@@ -305,27 +300,6 @@ msgstr "Баптаулар"
 #, kde-format
 msgid "Kabacus sends data from your books to this service."
 msgstr "Kabacus кітаптарыңыздағы деректерді осы қызметке жібереді."
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Changes to save"
-msgstr "Сақталатын өзгерістер"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml
-#, kde-format
-msgctxt "%1 is an account, %2 its balance before and %3 after"
-msgid "%1: %2 to %3"
-msgstr "%1: %2 → %3"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Save changes"
-msgstr "Өзгерістерді сақтау"
-
-#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Discard"
-msgstr "Тастау"
 
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -913,6 +887,11 @@ msgstr "Енгізгеніңіз сақталмады."
 #, kde-format
 msgid "Keep editing"
 msgstr "Өңдеуді жалғастыру"
+
+#: crates/kabacus-kde/qml/Main.qml
+#, kde-format
+msgid "Discard"
+msgstr "Тастау"
 
 #: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3163,10 +3142,26 @@ msgstr "Жабу"
 msgid "Import as %1"
 msgstr "%1 ретінде импорттау"
 
-#: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "%1: %2 to %3"
-msgstr "%1: %2 → %3"
+#~ msgid "Saved"
+#~ msgstr "Сақталды"
+
+#, kde-format
+#~ msgid "Changes to save"
+#~ msgstr "Сақталатын өзгерістер"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 its balance before and %3 after"
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: %2 → %3"
+
+#, kde-format
+#~ msgid "Save changes"
+#~ msgstr "Өзгерістерді сақтау"
+
+#, kde-format
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: %2 → %3"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

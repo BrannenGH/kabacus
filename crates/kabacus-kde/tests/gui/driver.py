@@ -25,7 +25,7 @@ tabs and More (phone).
   driver.py overview <account> <fund> <empty-fund>
   driver.py loans <loan> <loan-payee>
   driver.py reconcile <account> <statement-balance> <spending-account>
-  driver.py assistant <insight> <question> <answer> <proposed-account>"""
+  driver.py assistant <insight> <question> <its question back> <answer>"""
 
 import os
 import subprocess
@@ -999,18 +999,20 @@ def main():
             fail("SimpleFIN is offered by a server with the feature disabled")
         wait_for("SimpleFIN availability message", lambda: find(app(), "SimpleFIN is unavailable."))
     elif command == "assistant":
-        insight, question, answer, proposed = args
+        insight, question, asked, answer = args
         goto("Overview")
         wait_for("the insight", lambda: label_starting(insight), 60)
         press(wait_for("Open", lambda: find(app(), "Open", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("Reserves", lambda: find_any("Reserves", {pyatspi.ROLE_HEADING}))
         goto("Assistant")
-        set_text(wait_for("the question", lambda: find(app(), "Ask about your books", pyatspi.ROLE_TEXT)), question)
-        press(wait_for("Send", lambda: find(app(), "Send", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
+        def say(text):
+            set_text(wait_for("the question", lambda: find(app(), "Ask about your books", pyatspi.ROLE_TEXT)), text)
+            press(wait_for("Send", lambda: find(app(), "Send", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
+
+        say(question)
+        wait_for("the question back", lambda: label_starting(asked), 60)
+        say("Yes")
         wait_for("the answer", lambda: label_starting(answer), 60)
-        wait_for("the proposed change", lambda: label_starting(proposed + ":"))
-        press(wait_for("Save changes", lambda: find(app(), "Save changes", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
-        wait_for("the saved notice", lambda: find(app(), "Saved"), 30)
     elif command == "pending-bank-import":
         def button(name):
             return wait_for(name, lambda: find(app(), name, pyatspi.ROLE_PUSH_BUTTON, enabled=True))
