@@ -151,7 +151,7 @@ async fn scratch_with_history(
         store,
         ledger,
         Settings {
-            simplefin_per_member: per_member,
+            per_member,
             ..Default::default()
         },
         KindTable {

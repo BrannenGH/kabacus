@@ -1065,6 +1065,105 @@ impl KabacusMcp {
     }
 
     #[tool(
+        description = "Suggest a category for each new row of a statement preview, from the books' own expense and income accounts. Needs the AI assistant to be set up. To use a suggestion, send it in import_statement as a decision {import_id, action: \"add\", category}. Show the suggestions to the person before you save.",
+        annotations(read_only_hint = true)
+    )]
+    async fn suggest_import_categories(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(p): Parameters<kabacus_service::ai::SuggestParams>,
+    ) -> Result<CallToolResult, McpError> {
+        structured(
+            &kabacus_service::ai::suggest_categories(
+                &self.state,
+                principal(&parts)?,
+                &p.account,
+                p.body,
+            )
+            .await
+            .map_err(to_mcp_error)?,
+        )
+    }
+
+    #[tool(
+        description = "Show the caller's AI assistant settings: their own endpoint and model, if a key is saved (never the key), and if the server has an endpoint. Their own endpoint wins over the server's.",
+        annotations(read_only_hint = true)
+    )]
+    async fn get_ai_settings(
+        &self,
+        Extension(parts): Extension<Parts>,
+    ) -> Result<CallToolResult, McpError> {
+        structured(
+            &kabacus_service::ai::settings(&self.state, principal(&parts)?)
+                .await
+                .map_err(to_mcp_error)?,
+        )
+    }
+
+    #[tool(
+        description = "Replace the caller's own AI assistant settings: an OpenAI-compatible base_url, its model and api_key. Only do this when the person asks. Leave api_key out to keep the saved key for the same endpoint.",
+        annotations(read_only_hint = false, destructive_hint = false)
+    )]
+    async fn set_ai_settings(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(body): Parameters<kabacus_service::ai::SettingsBody>,
+    ) -> Result<CallToolResult, McpError> {
+        structured(
+            &kabacus_service::ai::set_settings(&self.state, principal(&parts)?, body)
+                .await
+                .map_err(to_mcp_error)?,
+        )
+    }
+
+    #[tool(
+        description = "Remove the caller's own AI assistant settings and key, so the server's endpoint applies again.",
+        annotations(read_only_hint = false, destructive_hint = true)
+    )]
+    async fn clear_ai_settings(
+        &self,
+        Extension(parts): Extension<Parts>,
+    ) -> Result<CallToolResult, McpError> {
+        structured(
+            &kabacus_service::ai::clear_settings(&self.state, principal(&parts)?)
+                .await
+                .map_err(to_mcp_error)?,
+        )
+    }
+
+    #[tool(
+        description = "Ask the books' AI assistant a question. It reads the books with the caller's permissions and never changes them. Send the conversation so far, ending with the question.",
+        annotations(read_only_hint = true)
+    )]
+    async fn ai_chat(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(body): Parameters<kabacus_service::ai::ChatBody>,
+    ) -> Result<CallToolResult, McpError> {
+        structured(
+            &kabacus_service::ai::chat(&self.state, principal(&parts)?, body)
+                .await
+                .map_err(to_mcp_error)?,
+        )
+    }
+
+    #[tool(
+        description = "Get the AI assistant's warnings and suggestions for the books. Each has a link: a page (account, transaction, funds, cards, recurring, reports, people, import or bank) and a target where the page needs one. The result is kept until the books change; set refresh to true to check again.",
+        annotations(read_only_hint = true)
+    )]
+    async fn get_ai_insights(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(query): Parameters<kabacus_service::ai::InsightsQuery>,
+    ) -> Result<CallToolResult, McpError> {
+        structured(
+            &kabacus_service::ai::insights(&self.state, principal(&parts)?, query)
+                .await
+                .map_err(to_mcp_error)?,
+        )
+    }
+
+    #[tool(
         description = "Show the caller's own SimpleFIN connection and remaining request budget.",
         annotations(read_only_hint = true)
     )]

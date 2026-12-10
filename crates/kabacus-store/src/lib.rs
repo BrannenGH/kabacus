@@ -326,6 +326,21 @@ pub trait BookStore: Send + Sync {
         owner: simplefin::Owner,
     ) -> impl Future<Output = Result<()>> + Send;
 
+    /// The owner's AI assistant settings, as the service stored them.
+    fn ai_settings(
+        &self,
+        ledger: LedgerId,
+        owner: simplefin::Owner,
+    ) -> impl Future<Output = Result<Option<String>>> + Send;
+
+    /// Replaces the owner's AI assistant settings; `None` removes them.
+    fn set_ai_settings(
+        &self,
+        ledger: LedgerId,
+        owner: simplefin::Owner,
+        settings: Option<&str>,
+    ) -> impl Future<Output = Result<()>> + Send;
+
     fn save_simplefin_pending(
         &self,
         ledger: LedgerId,
@@ -531,6 +546,21 @@ impl BookStore for AnyStore {
         owner: simplefin::Owner,
     ) -> Result<()> {
         delegate!(self, s => s.delete_simplefin_access(ledger, owner))
+    }
+    async fn ai_settings(
+        &self,
+        ledger: LedgerId,
+        owner: simplefin::Owner,
+    ) -> Result<Option<String>> {
+        delegate!(self, s => s.ai_settings(ledger, owner))
+    }
+    async fn set_ai_settings(
+        &self,
+        ledger: LedgerId,
+        owner: simplefin::Owner,
+        settings: Option<&str>,
+    ) -> Result<()> {
+        delegate!(self, s => s.set_ai_settings(ledger, owner, settings))
     }
     async fn save_simplefin_pending(
         &self,

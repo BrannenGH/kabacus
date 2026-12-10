@@ -1036,3 +1036,62 @@ async fn simplefin_local_access_survives_reopening_the_same_file() {
         .unwrap()
         .is_none());
 }
+
+async fn ai_settings_contract(fixture: Fixture) {
+    use kabacus_store::simplefin::Owner;
+    let store = fixture.store;
+    let dana = store.local_user("Dana Okafor").await.unwrap();
+    let riley = store.local_user("Riley Chen").await.unwrap();
+    let ledger = store
+        .create_ledger("Cedar Street Household", dana)
+        .await
+        .unwrap();
+    store
+        .set_membership(ledger, riley, Some(kabacus_store::Role::Read))
+        .await
+        .unwrap();
+    let before = store.revision(ledger).await.unwrap();
+    let settings = r#"{"base_url":"https://api.deepseek.com/v1","api_key":"sk-cedar-7f3a9c"}"#;
+    store
+        .set_ai_settings(ledger, Owner::Member(dana), Some(settings))
+        .await
+        .unwrap();
+    assert_eq!(
+        store
+            .ai_settings(ledger, Owner::Member(dana))
+            .await
+            .unwrap()
+            .as_deref(),
+        Some(settings)
+    );
+    assert!(store
+        .ai_settings(ledger, Owner::Member(riley))
+        .await
+        .unwrap()
+        .is_none());
+    assert_eq!(store.revision(ledger).await.unwrap(), before);
+    let bytes = store.export_bytes(&[ledger]).await.unwrap();
+    let key = b"sk-cedar-7f3a9c";
+    assert!(!bytes.windows(key.len()).any(|window| window == key));
+    store
+        .set_ai_settings(ledger, Owner::Member(dana), None)
+        .await
+        .unwrap();
+    assert!(store
+        .ai_settings(ledger, Owner::Member(dana))
+        .await
+        .unwrap()
+        .is_none());
+}
+
+#[tokio::test]
+async fn ai_settings_are_private_and_excluded_from_sqlite_exports() {
+    ai_settings_contract(sqlite()).await;
+}
+
+#[tokio::test]
+async fn ai_settings_are_private_and_excluded_from_postgres_exports() {
+    if let Some(fixture) = postgres().await {
+        ai_settings_contract(fixture).await;
+    }
+}

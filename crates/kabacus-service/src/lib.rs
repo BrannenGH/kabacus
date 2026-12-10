@@ -9,6 +9,7 @@
 pub const VERSION: &str = kabacus_ledger::VERSION;
 
 pub mod account_edit;
+pub mod ai;
 pub mod bank_import;
 pub mod batch;
 pub mod books;

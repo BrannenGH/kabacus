@@ -66,8 +66,9 @@ impl AppState {
                 import_max_bytes: config.import_max_bytes,
                 statement_limits: config.import.limits,
                 simplefin: Some(config.import.simplefin.clone()),
-                simplefin_per_member: config.auth.mode != crate::config::AuthMode::None,
+                per_member: config.auth.mode != crate::config::AuthMode::None,
                 app_client_id: config.auth.clients.app.clone(),
+                ai: Some(config.ai.clone()),
             },
             kinds,
         ));

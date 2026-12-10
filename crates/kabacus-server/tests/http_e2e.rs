@@ -816,3 +816,26 @@ async fn signed_in_writers_can_connect_and_import_their_own_bank_accounts() {
         head = Some(saved["head"].as_str().unwrap().into());
     }
 }
+
+#[tokio::test]
+async fn ai_settings_fall_back_to_the_server_and_refuse_a_private_endpoint() {
+    let server = spawn_server_with_config(|cfg| {
+        cfg.ai.base_url = Some("https://llm.cedar-household.example/v1".into());
+        cfg.ai.model = Some("household-small".into());
+        cfg.ai.api_key = Some("sk-server-4b21".into());
+    })
+    .await;
+    let (status, body, _) = server.request("GET", "/ai/settings", None, None).await;
+    assert_eq!(status, 200, "{body:?}");
+    assert_eq!(body["source"], "server");
+    assert!(!body.to_string().contains("sk-server-4b21"));
+    let private = json!({"base_url": "https://192.168.1.20:11434/v1", "model": "llama3"});
+    let (status, body, _) = server
+        .request("PUT", "/ai/settings", None, Some(private))
+        .await;
+    assert_eq!(
+        (status, body["code"].as_str()),
+        (422, Some("ai_url")),
+        "{body:?}"
+    );
+}

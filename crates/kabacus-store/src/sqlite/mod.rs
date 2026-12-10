@@ -960,6 +960,46 @@ impl BookStore for SqliteStore {
         .await
     }
 
+    async fn ai_settings(&self, ledger: LedgerId, owner: Owner) -> Result<Option<String>> {
+        let slot = owner.user()?.unwrap_or_default();
+        self.call(move |conn| {
+            Ok(conn
+                .query_row(
+                    "SELECT settings FROM ai_settings WHERE ledger_id = ?1 AND slot = ?2",
+                    params![ledger, slot],
+                    |row| row.get(0),
+                )
+                .optional()?)
+        })
+        .await
+    }
+
+    async fn set_ai_settings(
+        &self,
+        ledger: LedgerId,
+        owner: Owner,
+        settings: Option<&str>,
+    ) -> Result<()> {
+        let user = owner.user()?;
+        let slot = user.unwrap_or_default();
+        let settings = settings.map(str::to_owned);
+        self.call(move |conn| {
+            match settings {
+                Some(text) => conn.execute(
+                    "INSERT INTO ai_settings (ledger_id, slot, user_id, settings) VALUES (?1, ?2, ?3, ?4)
+                     ON CONFLICT (ledger_id, slot) DO UPDATE SET settings = excluded.settings",
+                    params![ledger, slot, user, text],
+                )?,
+                None => conn.execute(
+                    "DELETE FROM ai_settings WHERE ledger_id = ?1 AND slot = ?2",
+                    params![ledger, slot],
+                )?,
+            };
+            Ok(())
+        })
+        .await
+    }
+
     async fn save_simplefin_pending(
         &self,
         ledger: LedgerId,

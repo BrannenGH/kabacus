@@ -70,6 +70,36 @@ pub const ENDPOINTS: &[Endpoint] = &[
         mcp_tools: &["import_statement"],
     },
     Endpoint {
+        method: "POST",
+        path: "/accounts/{account}/import/suggestions",
+        mcp_tools: &["suggest_import_categories"],
+    },
+    Endpoint {
+        method: "GET",
+        path: "/ai/settings",
+        mcp_tools: &["get_ai_settings"],
+    },
+    Endpoint {
+        method: "PUT",
+        path: "/ai/settings",
+        mcp_tools: &["set_ai_settings"],
+    },
+    Endpoint {
+        method: "DELETE",
+        path: "/ai/settings",
+        mcp_tools: &["clear_ai_settings"],
+    },
+    Endpoint {
+        method: "POST",
+        path: "/ai/chat",
+        mcp_tools: &["ai_chat"],
+    },
+    Endpoint {
+        method: "GET",
+        path: "/ai/insights",
+        mcp_tools: &["get_ai_insights"],
+    },
+    Endpoint {
         method: "GET",
         path: "/commands",
         mcp_tools: &["get_commands"],
@@ -427,6 +457,11 @@ pub fn commands_with_simplefin(enabled: bool) -> serde_json::Value {
     serde_json::json!({"add": ADD_COMMANDS, "commands":actions,"endpoints": endpoints})
 }
 
+/// The JSON schema of a tool's parameters.
+pub fn tool_parameters(tool: &str) -> serde_json::Value {
+    parameters(tool)
+}
+
 fn parameters(tool: &str) -> serde_json::Value {
     use crate::commands::*;
     macro_rules! schema {
@@ -454,6 +489,10 @@ fn parameters(tool: &str) -> serde_json::Value {
         "link_simplefin_account" => schema!(crate::simplefin::LinkParams),
         "sync_simplefin" => schema!(crate::simplefin::SyncParams),
         "import_statement" => schema!(crate::bank_import::ImportParams),
+        "suggest_import_categories" => schema!(crate::ai::SuggestParams),
+        "set_ai_settings" => schema!(crate::ai::SettingsBody),
+        "ai_chat" => schema!(crate::ai::ChatBody),
+        "get_ai_insights" => schema!(crate::ai::InsightsQuery),
         "search_transactions" => schema!(crate::search::SearchQuery),
         "declare_account" => schema!(DeclareAccountParams),
         "rename_account" => schema!(RenameAccountParams),

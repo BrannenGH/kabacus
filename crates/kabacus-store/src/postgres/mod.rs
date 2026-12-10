@@ -24,6 +24,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0001_initial.sql"),
     include_str!("migrations/0002_simplefin.sql"),
     include_str!("migrations/0003_simplefin_pending.sql"),
+    include_str!("migrations/0004_ai_settings.sql"),
 ];
 
 /// Serializes migrations between replicas starting together.
@@ -1003,6 +1004,46 @@ impl BookStore for PostgresStore {
             },
         )
         .await
+    }
+
+    async fn ai_settings(&self, ledger: LedgerId, owner: Owner) -> Result<Option<String>> {
+        let slot = owner.user()?.unwrap_or_default();
+        self.with(
+            Scope::Access(ledger, slot),
+            IsolationLevel::ReadCommitted,
+            move |tx| {
+                Box::pin(async move {
+                    let row = tx
+                        .query_opt(
+                            "SELECT settings FROM ai_settings WHERE ledger_id = $1 AND slot = $2",
+                            &[&ledger, &slot],
+                        )
+                        .await?;
+                    Ok(row.map(|row| row.get(0)))
+                })
+            },
+        )
+        .await
+    }
+
+    async fn set_ai_settings(
+        &self,
+        ledger: LedgerId,
+        owner: Owner,
+        settings: Option<&str>,
+    ) -> Result<()> {
+        let user = owner.user()?;
+        let slot = user.unwrap_or_default();
+        let settings = settings.map(str::to_owned);
+        self.with(Scope::Access(ledger, slot), IsolationLevel::ReadCommitted, move |tx| Box::pin(async move {
+            match settings {
+                Some(text) => tx.execute("INSERT INTO ai_settings (ledger_id, slot, user_id, settings) VALUES ($1, $2, $3, $4)
+                    ON CONFLICT (ledger_id, slot) DO UPDATE SET settings = excluded.settings",
+                    &[&ledger, &slot, &user, &text]).await?,
+                None => tx.execute("DELETE FROM ai_settings WHERE ledger_id = $1 AND slot = $2", &[&ledger, &slot]).await?,
+            };
+            Ok(())
+        })).await
     }
 
     async fn save_simplefin_pending(

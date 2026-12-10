@@ -66,9 +66,16 @@ pub struct Decision {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(tag = "action", rename_all = "snake_case")]
 pub enum Action {
-    Add,
+    /// Adds the row as a new transaction. Its other side goes to
+    /// `category` (an expense or income account), or uncategorized.
+    Add {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        category: Option<String>,
+    },
     Skip,
-    Match { transaction: u64 },
+    Match {
+        transaction: u64,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -135,7 +142,18 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
     }
     for decision in decisions {
         let id = decision.import_id.as_str();
-        if !row_ids.contains_key(id) || overrides.insert(id, &decision.action).is_some() {
+        let category_ok = match &decision.action {
+            Action::Add {
+                category: Some(category),
+            } => chart
+                .get(category)
+                .is_some_and(|a| matches!(a.kind, AccountKind::Expense | AccountKind::Income)),
+            _ => true,
+        };
+        if !category_ok
+            || !row_ids.contains_key(id)
+            || overrides.insert(id, &decision.action).is_some()
+        {
             return Err(ImportError::Decision(id.into()));
         }
     }
@@ -241,7 +259,7 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
                         Some(*transaction)
                     }
                     Some(Action::Match { .. }) => return Err(ImportError::Decision(row.import_id)),
-                    Some(Action::Add) => None,
+                    Some(Action::Add { .. }) => None,
                     _ => candidates.first().copied(),
                 };
                 ids.insert(row.import_id.clone());
@@ -249,11 +267,17 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
                     claimed.insert(id);
                     Outcome::Matched(id)
                 } else {
+                    let category = match override_action {
+                        Some(Action::Add {
+                            category: Some(category),
+                        }) => category.as_str(),
+                        _ => UNCATEGORIZED,
+                    };
                     Outcome::New(if account.kind == AccountKind::RevolvingDebt {
                         plan_card_purchase(
                             chart,
                             target,
-                            UNCATEGORIZED,
+                            category,
                             -row.amount.clone(),
                             &PurchaseSource::Free,
                             &row.description,
@@ -263,7 +287,7 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
                             description: row.description.clone(),
                             postings: vec![
                                 (account.account.clone(), row.amount.clone()),
-                                (AccountName::new(UNCATEGORIZED), -row.amount.clone()),
+                                (AccountName::new(category), -row.amount.clone()),
                             ],
                         }
                     })
