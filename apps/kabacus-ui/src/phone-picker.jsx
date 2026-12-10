@@ -65,9 +65,12 @@ export function PhonePicker({ form }) {
     .filter(option => option.value)
     .map(option => pathOf(option) === option.textContent && option.textContent.includes(":") && !option.value.includes(":")
       ? { value: option.value, path: option.textContent, label: option.value }
-      : { value: option.value, path: option.value, label: option.label || option.textContent || option.value });
-  const tree = all.some(option => option.path.includes(":"));
-  const rows = query ? search(all, query) : browse(all, tree ? path : []);
+      : { value: option.value, path: option.value, label: option.dataset.name || option.label || option.textContent || option.value,
+        detail: option.dataset.detail, group: option.parentElement.tagName === "OPTGROUP" ? option.parentElement.label : "" });
+  // A flat field keeps its own order and groups, and shows each option's detail.
+  const flat = field.hasAttribute("data-flat");
+  const tree = !flat && all.some(option => option.path.includes(":"));
+  const rows = query ? search(all, query) : flat ? all.map(option => ({ option })) : browse(all, tree ? path : []);
   function select(value) {
     const prototype = field.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(prototype, "value").set.call(field, value);
@@ -83,8 +86,11 @@ export function PhonePicker({ form }) {
         <button className="quiet" key={i} disabled={i === path.length} onClick={() => setPath(path.slice(0, i))}>{i ? words(name) : name}</button>)}</nav>}
       <div className="picker-options">{rows.map((row, i) => row.group
         ? <button className="quiet" key={`g-${i}`} onClick={() => setPath(row.group)}>{row.label} ›</button>
-        : <button className="quiet" key={`${row.option.value}-${i}`} aria-label={row.option.label} onClick={() => select(row.option.value)}>
-          {row.option.label}{row.path && <small>{row.path}</small>}{row.option.value === field.value && " ✓"}</button>)}</div>
+        : <React.Fragment key={`${row.option.value}-${i}`}>
+          {!query && row.option.group && row.option.group !== rows[i - 1]?.option?.group && <h3>{row.option.group}</h3>}
+          <button className="quiet" aria-label={[row.option.label, row.option.detail].filter(Boolean).join(", ")} onClick={() => select(row.option.value)}>
+          {row.option.label}{(row.option.detail || row.path) && <small>{row.option.detail || row.path}</small>}{row.option.value === field.value && " ✓"}</button>
+        </React.Fragment>)}</div>
       {field.tagName !== "SELECT" && query && <button onClick={() => select(query)}>{query}</button>}
     </>}
   </dialog>, document.body);

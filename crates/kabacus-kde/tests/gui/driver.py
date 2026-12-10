@@ -584,6 +584,25 @@ def main():
         wait_for("Visa among the matches", lambda: find(app(), "Visa", pyatspi.ROLE_LIST_ITEM))
         print("ok")
         return
+    if command == "reserve-choices":
+        # Reserves with money come first with their balance; empty ones
+        # with no due date wait under History.
+        open_card_purchase("Visa")
+        fill_fields(Amount="20.00")
+        click(wait_for("A reserve", lambda: find(app(), "A reserve", pyatspi.ROLE_RADIO_BUTTON)))
+        click(wait_for("the Reserve field", lambda: find(app(), "Reserve", pyatspi.ROLE_COMBO_BOX)))
+        wait_for("the reserve picker", lambda: find(app(), "Search", pyatspi.ROLE_TEXT))
+        gifts = wait_for("Gifts with its balance", lambda: find(app(), "Gifts, $150.00", pyatspi.ROLE_LIST_ITEM))
+        history = wait_for("the History heading", lambda: find(app(), "History", pyatspi.ROLE_LIST_ITEM))
+        insurance = wait_for("Insurance under History", lambda: find(app(), "Insurance, $0.00", pyatspi.ROLE_LIST_ITEM))
+        top = lambda node: node.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)[1]
+        if not top(gifts) < top(history) < top(insurance):
+            fail("the reserves are not in the order Gifts, History, Insurance")
+        click(gifts)
+        wait_for("the picker to close", lambda: not find(app(), "Search", pyatspi.ROLE_TEXT))
+        wait_for("Gifts chosen", lambda: find(app(), "Reserve", pyatspi.ROLE_COMBO_BOX).description == "Gifts")
+        print("ok")
+        return
     if command == "about":
         version, source_url = args
         books_loaded()

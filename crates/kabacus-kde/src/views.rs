@@ -1316,6 +1316,10 @@ pub struct Pick {
     pub synthetic: bool,
     pub simplefin_linked: bool,
     pub balance: String,
+    /// The exact balance in the books' commodity, for ordering reserves.
+    pub amount: String,
+    /// A reserve's due date (YYYY-MM-DD), or empty.
+    pub due: String,
 }
 
 /// The forms' pickers: every account, with its kind and home so a form
@@ -1330,11 +1334,31 @@ pub struct Pickers {
 }
 
 pub async fn picker(client: &KabacusClient) -> Result<Pickers, ModelError> {
-    let (accounts, commodity) = tokio::try_join!(client.list_accounts(None), client.commodity())?;
+    let (accounts, commodity, reserves) = tokio::try_join!(
+        client.list_accounts(None),
+        client.commodity(),
+        client.reserves()
+    )?;
+    let due = |account: &str| {
+        reserves["bills"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|bill| bill["account"] == account)
+            .and_then(|bill| bill["plan"]["due"].as_str())
+            .unwrap_or_default()
+            .to_string()
+    };
     let accounts = accounts
         .into_iter()
         .filter(|a| a.kind != "parent")
         .map(|a| Pick {
+            amount: a
+                .balance_exclusive
+                .iter()
+                .find(|b| b.commodity == commodity.symbol)
+                .map_or("0".into(), |b| b.exact.clone()),
+            due: due(&a.account),
             name: if a.display_name.is_empty() {
                 a.account.clone()
             } else {

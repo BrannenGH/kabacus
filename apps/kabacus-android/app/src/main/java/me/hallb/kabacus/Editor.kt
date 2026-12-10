@@ -13,11 +13,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 internal data class AddAction(val title: String, val kind: String, val mode: String = "")
 
@@ -81,6 +85,14 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
             Field(label, draft.str(key), { set(key, it) }, keyboard)
         }
 
+        @Composable fun reserve(date: String, amount: String) {
+            val funds = model.pickers.filter { it.str("kind") == "pre-allocation" }.map {
+                ReserveOption(it.str("account"), it.str("name"), it.str("amount"), it.str("due"), it.str("balance"))
+            }
+            val (ready, empty) = reserveChoices(funds, date, amount, LocalDate.now().toString())
+            ReserveChoice(draft.str("source"), ready, empty) { set("source", it) }
+        }
+
         @Composable fun account(key: String, label: String, vararg kinds: String, free: String? = null) {
             val accounts = model.pickers.filter { kinds.isEmpty() || it.str("kind") in kinds }
             val options = accounts.map { it.str("account") to it.str("name") }.toMutableList()
@@ -140,7 +152,7 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
             "card_purchase" -> {
                 account("card", "Card", "revolving-debt")
                 account("category", "Category", "expense")
-                account("source", "Reserve from", "pre-allocation", free = "Available cash")
+                reserve(draft.str("date"), draft.str("amount"))
             }
             "set_aside" -> {
                 val mode = draft.str("mode").ifEmpty { "aside" }
@@ -203,7 +215,7 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
                     }
                 }
             }
-            "fix_reserves" -> account("source", "Reserve from", "pre-allocation", free = "Available cash")
+            "fix_reserves" -> reserve("", "")
             "schedule", "reserve" -> PlanFields(kind, draft.optJSONObject("operation") ?: JSONObject(), model.pickers) {
                 set("operation", it)
             }
@@ -240,6 +252,41 @@ internal fun Choice(label: String, selected: String, options: List<Pair<String, 
         ExposedDropdownMenu(expanded, onDismissRequest = { expanded = false }) {
             options.forEach { (id, title) ->
                 DropdownMenuItem(text = { Text(title) }, onClick = { choose(id); expanded = false })
+            }
+        }
+    }
+}
+
+/** Where a purchase's reserve money comes from: available cash, the reserves in order, then empty ones under History. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ReserveChoice(
+    selected: String, ready: List<ReserveOption>, empty: List<ReserveOption>, choose: (String) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val dates = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+    fun detail(fund: ReserveOption) =
+        listOf(fund.balance, fund.due.takeIf { it.isNotEmpty() }?.let { dates.format(LocalDate.parse(it)) })
+            .filterNotNull().joinToString(" · ")
+    ExposedDropdownMenuBox(expanded, { expanded = it }) {
+        OutlinedTextField(
+            value = (ready + empty).firstOrNull { it.account == selected }?.name ?: "Available cash",
+            onValueChange = {}, readOnly = true, label = { Text("Reserve from") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+        )
+        ExposedDropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(text = { Text("Available cash") }, onClick = { choose("free"); expanded = false })
+            @Composable fun item(fund: ReserveOption) = DropdownMenuItem(
+                text = { Column { Text(fund.name); Text(detail(fund), style = MaterialTheme.typography.bodySmall) } },
+                onClick = { choose(fund.account); expanded = false },
+            )
+            ready.forEach { item(it) }
+            if (empty.isNotEmpty()) {
+                HorizontalDivider()
+                Text("History", style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp).semantics { heading() })
+                empty.forEach { item(it) }
             }
         }
     }
