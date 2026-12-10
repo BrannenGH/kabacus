@@ -98,6 +98,8 @@ fn main() {
             "qml/StatementImportPage.qml",
             "qml/BankConnectionsPage.qml",
             "qml/AccountSetupPage.qml",
+            "qml/AssistantPage.qml",
+            "qml/Insights.qml",
         ];
         for page in pages
             .iter()

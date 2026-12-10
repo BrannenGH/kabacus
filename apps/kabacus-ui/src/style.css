@@ -1521,3 +1521,37 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
   .account-workspace .account-list .line-icon { grid-column: 3; margin: 0; }
   .account-workspace-actions { margin-block-end: 16px; }
 }
+
+.insights .banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.insights .banner span { flex: 1; }
+.insights { margin-bottom: 20px; }
+.chat {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chat li {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat li.user { align-self: flex-end; background: var(--badge-bg); border: 1px solid var(--badge-border); }
+.chat li.assistant { align-self: flex-start; border: 1px solid var(--border); }
+.chat li[aria-hidden] { padding: 0; border: 0; }
+.chat-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+.chat-input textarea { flex: 1 1 240px; min-height: 48px; }
+.chat-input button { min-height: 44px; }

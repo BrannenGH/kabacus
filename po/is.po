@@ -266,6 +266,41 @@ msgstr "Færslur"
 msgid "Any two accounts"
 msgstr "Hvaða tveir reikningar sem er"
 
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Assistant"
+msgstr "Aðstoð"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Ask about your books"
+msgstr "Spyrðu um bókhaldið þitt"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Send"
+msgstr "Senda"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "New conversation"
+msgstr "Nýtt samtal"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set up the AI assistant in Settings to use this"
+msgstr "Settu upp gervigreindaraðstoðina í Stillingum til að nota þetta"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Settings"
+msgstr "Stillingar"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Kabacus sends data from your books to this service."
+msgstr "Kabacus sendir gögn úr bókhaldinu þínu til þessarar þjónustu."
+
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
@@ -464,7 +499,7 @@ msgstr "Upphæð"
 msgid "Cash on Hand"
 msgstr "Ráðstöfunarfé"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Save"
 msgstr "Vista"
@@ -623,6 +658,11 @@ msgstr "Ekki tókst að hlaða inn forðum"
 msgid "No bank accounts with reserves yet"
 msgstr "Engir bankareikningar með forða enn"
 
+#: crates/kabacus-kde/qml/Insights.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open"
+msgstr "Opna"
+
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
 msgid "No loans"
@@ -691,11 +731,6 @@ msgstr "Færslur til innflutnings (%1)"
 #, kde-format
 msgid "Search payee, memo, account"
 msgstr "Leita að viðtakanda, athugasemd, reikningi"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Settings"
-msgstr "Stillingar"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1629,6 +1664,56 @@ msgstr "SimpleFIN er ekki tiltækt."
 
 #: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "AI assistant"
+msgstr "Gervigreindaraðstoð"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses your own AI service."
+msgstr "Notar þína eigin gervigreindarþjónustu."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses the server's AI service."
+msgstr "Notar gervigreindarþjónustu þjónsins."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "The AI assistant is off."
+msgstr "Slökkt er á gervigreindaraðstoðinni."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the AI assistant"
+msgstr "Nota gervigreindaraðstoðina"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Service address"
+msgstr "Vistfang þjónustu"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Model"
+msgstr "Líkan"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "API key"
+msgstr "API-lykill"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "A key is saved"
+msgstr "Lykill er vistaður"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the server's AI service"
+msgstr "Nota gervigreindarþjónustu þjónsins"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Sign out"
 msgstr "Skrá út"
 
@@ -1775,6 +1860,11 @@ msgstr "Mismunur"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Suggest categories"
+msgstr "Stinga upp á flokkum"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Action"
 msgstr "Aðgerð"
 
@@ -1783,6 +1873,12 @@ msgstr "Aðgerð"
 msgctxt "%1 is a transaction number"
 msgid "Match transaction %1"
 msgstr "Passa við viðskipti %1"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml
+#, kde-format
+msgctxt "%1 is a category"
+msgid "Import as %1"
+msgstr "Flytja inn sem %1"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3040,6 +3136,16 @@ msgstr "Eftirstöðvar í dag: %1"
 #, kde-format
 msgid "Clearing"
 msgstr "Millifærsla"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Dismiss"
+msgstr "Hafna"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Import as %1"
+msgstr "Flytja inn sem %1"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

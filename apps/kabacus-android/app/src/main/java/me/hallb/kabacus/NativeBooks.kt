@@ -46,6 +46,7 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
     private val secrets = SignInSecrets(app)
     private val directory = File(app.filesDir, "books").apply { mkdirs() }
     private val settings = app.getSharedPreferences("workspace", 0)
+    val ai = Assistant(viewModelScope) { method, path, body -> request(method, path, body) }
     var book by mutableStateOf("")
         private set
     var local by mutableStateOf(false)
@@ -149,6 +150,7 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
         bankAccounts = JSONObject()
         dismissBankReview()
         bankConfirmation = null
+        ai.reset()
     }
 
     fun open(file: File) = job {
@@ -262,7 +264,8 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
     }
 
     private suspend fun refresh() {
-        if (page.view in setOf("more", "settings")) return
+        if (page.view in setOf("more", "settings", "assistant")) return
+        if (page.view == "overview") ai.loadInsights()
         if (page.view == "bank") {
             data = request("GET", "/simplefin/connection")
             loadPickers()

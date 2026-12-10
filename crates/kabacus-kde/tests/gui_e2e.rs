@@ -824,6 +824,29 @@ async fn simplefin_availability_in_settings_on_desktop_and_phone() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
+async fn the_assistant_opens_an_insight_and_answers_on_desktop_and_phone() {
+    let service = kabacus_testkit::ai::spawn_fake_service().await;
+    for (index, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
+        let name = format!("assistant{index}");
+        let server = kabacus_testkit::spawn_server_with_journal(BOOKS, |config| {
+            config.socket_path = socket_path(&name);
+            config.ai.base_url = Some(service.clone());
+            config.ai.model = Some("household-small".into());
+        })
+        .await;
+        let _app = launch_sized(&server.socket_path, &config_dir(&name), size);
+        drive(&[
+            "assistant",
+            kabacus_testkit::ai::INSIGHT,
+            "How much is in checking?",
+            kabacus_testkit::ai::ANSWER,
+        ])
+        .await;
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
 async fn simplefin_reviews_one_snapshot_on_desktop_and_phone() {
     for (index, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
         let bank = kabacus_testkit::simplefin::books_requiring_payment_on_first_fetch().await;

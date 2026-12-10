@@ -266,6 +266,41 @@ msgstr "분개"
 msgid "Any two accounts"
 msgstr "임의의 두 계좌"
 
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Assistant"
+msgstr "도우미"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Ask about your books"
+msgstr "장부에 대해 질문하기"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Send"
+msgstr "보내기"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "New conversation"
+msgstr "새 대화"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set up the AI assistant in Settings to use this"
+msgstr "이 기능을 사용하려면 설정에서 AI 도우미를 설정하십시오"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Settings"
+msgstr "설정"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Kabacus sends data from your books to this service."
+msgstr "Kabacus는 장부의 데이터를 이 서비스로 보냅니다."
+
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
@@ -464,7 +499,7 @@ msgstr "금액"
 msgid "Cash on Hand"
 msgstr "쓸 수 있는 돈"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Save"
 msgstr "저장"
@@ -622,6 +657,11 @@ msgstr "준비금을 불러올 수 없음"
 msgid "No bank accounts with reserves yet"
 msgstr "아직 준비금이 있는 은행 계좌가 없음"
 
+#: crates/kabacus-kde/qml/Insights.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open"
+msgstr "열기"
+
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
 msgid "No loans"
@@ -690,11 +730,6 @@ msgstr "가져올 거래 (%1건)"
 #, kde-format
 msgid "Search payee, memo, account"
 msgstr "받는 곳, 메모, 계좌 검색"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Settings"
-msgstr "설정"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1628,6 +1663,56 @@ msgstr "SimpleFIN을 사용할 수 없습니다."
 
 #: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "AI assistant"
+msgstr "AI 도우미"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses your own AI service."
+msgstr "사용자의 AI 서비스를 사용합니다."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses the server's AI service."
+msgstr "서버의 AI 서비스를 사용합니다."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "The AI assistant is off."
+msgstr "AI 도우미가 꺼져 있습니다."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the AI assistant"
+msgstr "AI 도우미 사용"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Service address"
+msgstr "서비스 주소"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Model"
+msgstr "모델"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "API key"
+msgstr "API 키"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "A key is saved"
+msgstr "키가 저장되어 있습니다"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the server's AI service"
+msgstr "서버의 AI 서비스 사용"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Sign out"
 msgstr "로그아웃"
 
@@ -1774,6 +1859,11 @@ msgstr "차이"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Suggest categories"
+msgstr "분류 제안"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Action"
 msgstr "액션"
 
@@ -1782,6 +1872,12 @@ msgstr "액션"
 msgctxt "%1 is a transaction number"
 msgid "Match transaction %1"
 msgstr "거래 %1와 일치"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml
+#, kde-format
+msgctxt "%1 is a category"
+msgid "Import as %1"
+msgstr "%1(으)로 가져오기"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3035,6 +3131,16 @@ msgstr "오늘 남은 요청: %1"
 #, kde-format
 msgid "Clearing"
 msgstr "정산 계정"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Dismiss"
+msgstr "닫기"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Import as %1"
+msgstr "%1(으)로 가져오기"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

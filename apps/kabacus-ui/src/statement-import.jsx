@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { t } from "./i18n";
 import { useDialogHistory } from "./phone-history";
+import { suggestCategories, useAiSettings } from "./assistant";
 
 function encoded(bytes) {
   let text = "";
@@ -35,7 +36,18 @@ function Mapping({ inspection, value, onChange }) {
   </div>;
 }
 
-export function ImportReview({ result, decisions, onDecision }) {
+// "add", "add:<category>", "skip" or "match:<transaction>" by row.
+export function decisionList(decisions) {
+  return Object.entries(decisions).map(([import_id, value]) => {
+    // A category path has colons of its own.
+    const [action, ...rest] = value.split(":");
+    const detail = rest.join(":");
+    if (action === "add") return { import_id, action, ...(detail && { category: detail }) };
+    return { import_id, action, ...(detail && { transaction: Number(detail) }) };
+  });
+}
+
+export function ImportReview({ result, decisions, onDecision, suggestions = {} }) {
   const { counts, balance_check: balance } = result;
   const currency = result.source?.currency;
   const amount = value => currency ? `${value} ${currency}` : value;
@@ -50,6 +62,7 @@ export function ImportReview({ result, decisions, onDecision }) {
       <div className="list-row"><span><strong>{row.description}</strong><small>{row.date}</small></span><span className="amount">{amount(row.amount)}</span></div>
       {row.outcome !== "duplicate" && <label>{t("Action")}<select aria-label={`${t("Action")} ${row.description}`} value={decisions[row.import_id] ?? (row.transaction ? `match:${row.transaction}` : row.outcome === "skipped" ? "skip" : "add")} onChange={event => onDecision(row.import_id, event.target.value)}>
         {row.candidates?.map(id => <option key={id} value={`match:${id}`}>{t("Match transaction %1", id)}</option>)}
+        {suggestions[row.import_id] && <option value={`add:${suggestions[row.import_id].category}`}>{t("Import as %1", suggestions[row.import_id].name)}</option>}
         <option value="add">{t("Import as new")}</option><option value="skip">{t("Skip")}</option>
       </select></label>}
     </li>)}</ul>
@@ -73,6 +86,8 @@ export function StatementImport({ account, api, data, disabled, onClose, onUpdat
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [stale, setStale] = useState(false);
+  const [ai] = useAiSettings(api);
+  const [suggestions, setSuggestions] = useState({});
   const accountName = data.accounts.find(item => item.account === account)?.display_name || account;
   const path = `/accounts/${encodeURIComponent(account)}/import`;
   useEffect(() => { dialog.current.show(); }, []);
@@ -125,11 +140,7 @@ export function StatementImport({ account, api, data, disabled, onClose, onUpdat
     } catch (failure) { setError(failure.message); setBusy(false); }
   }
   function options() {
-    const selected = Object.entries(decisions).map(([import_id, value]) => {
-      const [action, transaction] = value.split(":");
-      return { import_id, action, ...(transaction && { transaction: Number(transaction) }) };
-    });
-    return { ...(inspection && { mapping }), ...(selection && { statement }), decisions: selected, limit: 100 };
+    return { ...(inspection && { mapping }), ...(selection && { statement }), decisions: decisionList(decisions), limit: 100 };
   }
   async function review(cursor) {
     if (stale) {
@@ -137,6 +148,16 @@ export function StatementImport({ account, api, data, disabled, onClose, onUpdat
       catch (failure) { setError(failure.message); return; }
     }
     await request(file, { ...options(), cursor }, true);
+  }
+  async function suggest() {
+    setBusy(true); setError("");
+    try {
+      const found = await suggestCategories(api, account, result.rows);
+      const byRow = Object.fromEntries(found.map(item => [item.import_id, item]));
+      setSuggestions(old => ({ ...old, ...byRow }));
+      setDecisions(old => ({ ...Object.fromEntries(found.map(item => [item.import_id, `add:${item.category}`])), ...old }));
+    } catch (failure) { setError(failure.message); }
+    finally { setBusy(false); }
   }
   const mappingComplete = !inspection || (mapping.date != null && mapping.description?.length && (mapping.amount != null || (mapping.debit != null && mapping.credit != null)));
   const canSave = result && reviewed === decisions && !stale && (result.counts.new + result.counts.matched > 0);
@@ -148,7 +169,8 @@ export function StatementImport({ account, api, data, disabled, onClose, onUpdat
       {!result && <label>{t("Statement file")}<input type="file" accept=".ofx,.qfx,.csv" disabled={disabled || busy} onChange={choose}/></label>}
       {selection && !result && <label>{t("Statement")}<select value={statement} onChange={event => setStatement(Number(event.target.value))}>{selection.map(item => <option key={item.statement} value={item.statement}>{item.account_hint || item.statement + 1} · {item.kind === "money" ? t("Bank & cash") : t("Credit")} · {item.rows}</option>)}</select></label>}
       {inspection && !result && <Mapping inspection={inspection} value={mapping} onChange={setMapping}/>}
-      {result && <ImportReview result={result} decisions={decisions} onDecision={(id, value) => setDecisions(old => ({ ...old, [id]: value }))}/>}
+      {result && ai?.available && result.counts.new > 0 && <button type="button" className="secondary" data-action="suggest-categories" disabled={busy} onClick={suggest}>{t("Suggest categories")}</button>}
+      {result && <ImportReview result={result} decisions={decisions} suggestions={suggestions} onDecision={(id, value) => setDecisions(old => ({ ...old, [id]: value }))}/>}
       {result?.next_cursor && reviewed === decisions && <button className="secondary" disabled={busy} onClick={() => review(result.next_cursor)}>{t("Load more")}</button>}
       <div className="dialog-actions">
         {result && <button type="button" className="secondary" disabled={busy} onClick={() => setResult(null)}>{t("Back to edit")}</button>}

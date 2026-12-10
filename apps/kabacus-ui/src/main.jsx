@@ -21,6 +21,7 @@ import { accountCurrency, currencies } from "./operations";
 import { OperationDialog } from "./operation-dialog";
 import { Loans, People } from "./accounts";
 import { Settings } from "./settings";
+import { Assistant, Insights, linkDestination } from "./assistant";
 import { Overview } from "./overview";
 import { Activity } from "./activity";
 import { AccountSetup } from "./account-setup";
@@ -268,6 +269,17 @@ export function App({ auth, book, onFileAction, deployment }) {
       if (!keepsUnsavedChange()) openRegister(warning.code === "uncategorized" ? uncategorizedAccount : warning.accounts[0]);
     } else go(warning.code?.includes("reserve") ? "Cards" : warning.code?.includes("fund") ? "Funds" : "Register");
   };
+  const openInsight = (link) => {
+    if (keepsUnsavedChange()) return;
+    if (link.page === "account" || link.page === "import") {
+      openRegister(link.target);
+      if (link.page === "import") setOperationForm({ kind: "statement-import", account: link.target });
+    } else if (link.page === "transaction") {
+      const tx = data?.transactions.find(item => String(item.id) === link.target);
+      if (tx) setOperationForm({ kind: "edit", tx });
+      else openRegister("");
+    } else go(linkDestination(link) || "Overview");
+  };
   const beginAdd=()=>{
     if(keepsUnsavedChange())return;
     setForm(null);setOperationForm(null);setChooser(true);
@@ -479,6 +491,7 @@ export function App({ auth, book, onFileAction, deployment }) {
           ))}
         </nav>
         <div className="sidebar-bottom">
+          <button className="quiet" data-destination="Assistant" aria-current={page === "Assistant" ? "page" : undefined} onClick={() => go("Assistant")}><Icon name="Assistant" />{t("Assistant")}</button>
           <button className="quiet settings-action" aria-label={t("Settings")} title={t("Settings")} onClick={() => go("Settings")}><Icon name="Settings" />{t("Settings")}<Key>Ctrl+,</Key></button>
           <div className="location"><span className="status-dot" /> <strong>{book?.local ? t("On this computer") : serverHost}</strong><small>{identity ? t("%1 · %2", identity, t("All changes saved")) : t("All changes saved")}</small></div>
           {book?.activity?.agent && <p role="status">{t("%1 is working in these books", book.activity.agent)}</p>}
@@ -518,11 +531,12 @@ export function App({ auth, book, onFileAction, deployment }) {
             </div>
           )}
           {phone && page === "More" && <section className="phone-more">
-            {["Recurring", "Loans", "People", "Reports", "Activity", "Settings"].map(item => <button key={item} data-destination={item} className={item === "Settings" ? "quiet settings-action" : "quiet"} onClick={() => go(item)}><Icon name={item} />{t(pageLabels[item])}<Icon name="Forward" /></button>)}
+            {["Recurring", "Loans", "People", "Reports", "Activity", "Assistant", "Settings"].map(item => <button key={item} data-destination={item} className={item === "Settings" ? "quiet settings-action" : "quiet"} onClick={() => go(item)}><Icon name={item} />{t(pageLabels[item])}<Icon name="Forward" /></button>)}
             {!deployment && <><h2>{t("Books")}</h2><div className="location"><strong>{book?.name || "Kabacus"}</strong><small>{book?.local ? t("On this computer") : location.host} · {book?.location || auth.username || ""}</small></div>
             <button className="quiet" onClick={() => setBookMenu(true)}>{t("Switch Books…")}</button>
             <button className="quiet" onClick={() => onFileAction?.("connect")}>{t("Connect to a Server…")}</button></>}
           </section>}
+          {page === "Assistant" && <Assistant api={api} onSettings={() => go("Settings")} />}
           {page === "Settings" && (
             <Settings
               data={data}
@@ -548,6 +562,7 @@ export function App({ auth, book, onFileAction, deployment }) {
                     </button>
                   </div>
                 ))}
+              {page === "Overview" && <Insights api={api} revision={data.version?.head} onOpen={openInsight} />}
               {page === "Overview" && <Overview data={data} api={api} onFix={fixWarning}
                 onAccount={openRegister} onReserve={(fund)=>setForm({kind:"allocation",from:fund?.home,to:fund?.account})}
                 onReserves={() => go("Funds")} onCredit={() => go("Cards")}
@@ -617,8 +632,8 @@ export function App({ auth, book, onFileAction, deployment }) {
         </main>
       </div>
       {phone && <>
-        <nav className="phone-tabs" aria-label={t("Go")}>{["Overview", "Register", "Funds", "Cards", "More"].map(item => <button key={item} data-destination={item} aria-label={t(item === "More" ? "More" : pageLabels[item])} aria-current={(item === page || (item === "More" && ["Loans", "People", "Reports", "Activity", "Recurring", "Settings"].includes(page))) ? "page" : undefined} onClick={() => go(item)}><Icon name={item} /><span>{t(item === "More" ? "More" : pageLabels[item])}</span></button>)}</nav>
-        {!["More", "Reports", "Activity", "Recurring", "Settings"].includes(page) && <button className="phone-fab" aria-label={t("Add")} title={t("Add")} disabled={!data || loading || !!error} onClick={beginAdd}><Icon name="Add" /></button>}
+        <nav className="phone-tabs" aria-label={t("Go")}>{["Overview", "Register", "Funds", "Cards", "More"].map(item => <button key={item} data-destination={item} aria-label={t(item === "More" ? "More" : pageLabels[item])} aria-current={(item === page || (item === "More" && ["Loans", "People", "Reports", "Activity", "Recurring", "Assistant", "Settings"].includes(page))) ? "page" : undefined} onClick={() => go(item)}><Icon name={item} /><span>{t(item === "More" ? "More" : pageLabels[item])}</span></button>)}</nav>
+        {!["More", "Reports", "Activity", "Recurring", "Assistant", "Settings"].includes(page) && <button className="phone-fab" aria-label={t("Add")} title={t("Add")} disabled={!data || loading || !!error} onClick={beginAdd}><Icon name="Add" /></button>}
       </>}
       {chooser && data?.commands?.add && <AddChooser commands={data.commands.add} onChoose={choose}
         onSetup={() => { setChooser(false); setAccountSetup(true); }}

@@ -5,7 +5,7 @@ import { t } from "./i18n";
 import { useDialogHistory } from "./phone-history";
 
 export const destinations = ["Overview", "Register", "Funds", "Cards", "Loans", "People", "Reports", "Activity", "Recurring"];
-export const pageLabels = { Overview: "Overview", Register: "Accounts", Funds: "Reserves", Recurring: "Recurring", Cards: "Credit", Loans: "Loans", People: "People", Reports: "Reports", Activity: "Activity", Settings: "Settings" };
+export const pageLabels = { Overview: "Overview", Register: "Accounts", Funds: "Reserves", Recurring: "Recurring", Cards: "Credit", Loans: "Loans", People: "People", Reports: "Reports", Activity: "Activity", Assistant: "Assistant", Settings: "Settings" };
 const paths = {
   Overview: "M3 10l9-7 9 7M5 9v12h14V9M9 21v-8h6v8",
   Register: "M4 4h16v16H4zM8 8h8M8 12h8M8 16h5",
@@ -18,6 +18,7 @@ const paths = {
   Activity: "M3 12a9 9 0 1 0 3-7M3 3v5h5M12 7v5l3 2",
   Settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M8 3l1 2h6l1-2 4 4-2 1v8l2 1-4 4-1-2H9l-1 2-4-4 2-1V8L4 7z",
   More: "M4 12h1M11 12h1M18 12h1",
+  Assistant: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
   Search: "M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15M16 16l5 5",
   Chevron: "M6 9l6 6 6-6",
   Back: "M15 5l-7 7 7 7",

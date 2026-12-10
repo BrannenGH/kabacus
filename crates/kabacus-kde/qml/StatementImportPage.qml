@@ -24,7 +24,26 @@ Kirigami.ScrollablePage {
 
     property bool syncMode: false
     property bool pendingMode: false
-    Component.onCompleted: if (pendingMode) start()
+    Component.onCompleted: {
+        if (pendingMode) start()
+        if (!syncMode) {
+            aiPhase = "settings"
+            aiTicket = ledger.startRequest(JSON.stringify({method: "GET", path: "/ai/settings"}))
+        }
+    }
+    // The AI assistant's category for each new row, by import id.
+    property bool aiAvailable: false
+    property var suggestions: ({})
+    property int aiTicket: 0
+    property string aiPhase: ""
+    function suggest() {
+        problem = ""
+        stage = "suggest"
+        aiPhase = "suggest"
+        const rows = (result?.rows || []).filter(row => row.outcome === "new")
+            .map(row => ({import_id: row.import_id, date: row.date, amount: row.amount, description: row.description}))
+        aiTicket = ledger.startRequest(JSON.stringify({method: "POST", path: "/accounts/" + encodeURIComponent(account) + "/import/suggestions", body: {rows}}))
+    }
     property var starts: ({})
     property bool rangeChanged: false
     property var file: null
@@ -77,9 +96,12 @@ Kirigami.ScrollablePage {
     }
     function reviewChoice(group: var, row: var, value: string) {
         const next = Object.assign({}, decisions)
+        // A category path has colons of its own.
         const components = value.split(":")
+        const detail = components.slice(1).join(":")
         const decision = {import_id: row.import_id, action: components[0]}
-        if (components.length === 2) decision.transaction = Number(components[1])
+        if (decision.action === "add" && detail) decision.category = detail
+        else if (detail) decision.transaction = Number(detail)
         if (syncMode) {
             const rows = Object.assign({}, next[group])
             rows[row.import_id] = decision
@@ -95,6 +117,31 @@ Kirigami.ScrollablePage {
     Connections {
         target: page.ledger
         function onRequestFinished(ticket: int, reply: string) {
+            if (ticket === page.aiTicket) {
+                page.aiTicket = 0
+                const answer = JSON.parse(reply)
+                const asked = page.aiPhase
+                page.aiPhase = ""
+                if (asked === "settings") {
+                    page.aiAvailable = answer.status === 200 && answer.body.available === true
+                    return
+                }
+                page.stage = ""
+                if (answer.status >= 400) {
+                    page.problem = answer.body.message || ""
+                    return
+                }
+                const next = Object.assign({}, page.suggestions)
+                const choices = Object.assign({}, page.decisions)
+                for (const item of answer.body.suggestions) {
+                    next[item.import_id] = item
+                    if (!choices[item.import_id]) choices[item.import_id] = {import_id: item.import_id, action: "add", category: item.category}
+                }
+                page.suggestions = next
+                page.decisions = choices
+                page.needsReview = answer.body.suggestions.length > 0 || page.needsReview
+                return
+            }
             if (ticket !== page.ticket) return
             const phase = page.stage
             page.stage = ""
@@ -357,6 +404,14 @@ Kirigami.ScrollablePage {
                             Controls.Label { text: review.amount(balanceRow.modelData.value); textFormat: Text.PlainText }
                         }
                     }
+                    Controls.Button {
+                        objectName: "suggestCategories"
+                        text: i18n("Suggest categories")
+                        visible: !page.syncMode && page.aiAvailable && (group.modelData.counts?.new || 0) > 0
+                        enabled: !page.busy
+                        Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
+                        onClicked: page.suggest()
+                    }
                     Repeater {
                         model: group.modelData?.rows || []
                         delegate: ColumnLayout {
@@ -373,12 +428,15 @@ Kirigami.ScrollablePage {
                                 Layout.fillWidth: true
                                 Accessible.name: i18n("Action")
                                 textRole: "label"
+                                readonly property var suggestion: page.syncMode ? undefined : page.suggestions[row.modelData.import_id]
                                 readonly property var choices: (row.modelData.candidates || []).map(id => ({key: "match:" + id, label: i18nc("%1 is a transaction number", "Match transaction %1", id)}))
+                                    .concat(suggestion ? [{key: "add:" + suggestion.category, label: i18nc("%1 is a category", "Import as %1", suggestion.name)}] : [])
                                     .concat([{key: "add", label: i18n("Import as new")}, {key: "skip", label: i18n("Skip")}])
                                 model: choices
                                 currentIndex: {
                                     const decision = page.syncMode ? page.decisions[group.modelData.account]?.[row.modelData.import_id] : page.decisions[row.modelData.import_id]
-                                    const key = decision ? (decision.action === "match" ? "match:" + decision.transaction : decision.action)
+                                    const key = decision ? (decision.action === "match" ? "match:" + decision.transaction
+                                            : decision.category ? "add:" + decision.category : decision.action)
                                         : row.modelData.outcome === "matched" ? "match:" + row.modelData.transaction : row.modelData.outcome === "skipped" ? "skip" : "add"
                                     return choices.findIndex(choice => choice.key === key)
                                 }

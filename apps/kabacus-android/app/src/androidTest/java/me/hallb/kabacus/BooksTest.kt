@@ -6,6 +6,8 @@ package me.hallb.kabacus
 import android.graphics.Bitmap
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
+import java.net.ServerSocket
+import kotlin.concurrent.thread
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -16,24 +18,30 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
 import org.junit.Test
 
 class BooksTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    @Test fun newBooksShowAccountsThroughRust() {
+    private fun newBooks(name: String) {
         if (compose.onAllNodesWithText("Cash on hand").fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithText("More").performClick()
+            compose.onNode(hasScrollAction()).performScrollToNode(hasText("Settings"))
             compose.onNodeWithText("Settings").performClick()
             compose.onNodeWithText("Close books").performClick()
             waitFor("New books")
         }
         compose.onNodeWithText("New books").performClick()
-        compose.onNodeWithText("Book name").performTextInput("Garden household")
+        compose.onNodeWithText("Book name").performTextInput(name)
         compose.onNodeWithText("First bank account").performTextInput("Community checking")
         compose.onNodeWithText("Create").performClick()
         waitFor("Cash on hand")
+    }
+
+    @Test fun newBooksShowAccountsThroughRust() {
+        newBooks("Garden household")
         compose.onNodeWithText("Garden household").assertIsDisplayed()
         screenshot("overview")
         compose.onNodeWithText("Accounts").performClick()
@@ -68,6 +76,70 @@ class BooksTest {
         waitFor("Cash on hand")
     }
 
+    @Test fun theAssistantOpensAnInsightAndAnswers() {
+        val service = fakeService()
+        newBooks("Maple household")
+        compose.onNodeWithText("More").performClick()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Settings"))
+        compose.onNodeWithText("Settings").performClick()
+        waitFor("AI assistant")
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Use the AI assistant"))
+        compose.onNodeWithText("Service address").performScrollTo().performTextInput("http://127.0.0.1:${service.localPort}/v1")
+        compose.onNodeWithText("Model").performScrollTo().performTextInput("household-small")
+        compose.onNodeWithText("API key").performScrollTo().performTextInput("sk-maple-7c19")
+        compose.onNodeWithText("Save").performScrollTo().performClick()
+        waitFor("Uses your own AI service.")
+        compose.onNodeWithText("Overview").performClick()
+        waitFor(INSIGHT, 60_000)
+        screenshot("insight")
+        compose.onNodeWithText("Open").performClick()
+        compose.waitUntil(timeoutMillis = 15_000) {
+            compose.onAllNodesWithText(INSIGHT).fetchSemanticsNodes().isEmpty()
+        }
+        compose.onAllNodesWithText("Funds").fetchSemanticsNodes().let { check(it.size >= 2) { "the Funds page is not open" } }
+        compose.onNodeWithText("More").performClick()
+        compose.onNodeWithText("Assistant").performClick()
+        compose.onNodeWithText("Ask about your books").performTextInput("How much is in checking?")
+        compose.onNodeWithText("Send").performClick()
+        waitFor(ANSWER, 60_000)
+        screenshot("assistant")
+        service.close()
+    }
+
+    /** A stand-in OpenAI-compatible service on a loopback port. */
+    private fun fakeService(): ServerSocket {
+        val server = ServerSocket(0, 8, java.net.InetAddress.getLoopbackAddress())
+        thread(isDaemon = true) {
+            while (!server.isClosed) {
+                val socket = try { server.accept() } catch (_: Exception) { break }
+                socket.use {
+                    val input = it.getInputStream().bufferedReader()
+                    var length = 0
+                    while (true) {
+                        val line = input.readLine() ?: break
+                        if (line.isEmpty()) break
+                        if (line.lowercase().startsWith("content-length:")) length = line.substringAfter(':').trim().toInt()
+                    }
+                    val body = CharArray(length).also { chars -> var read = 0; while (read < length) read += input.read(chars, read, length - read) }
+                    val content = if (String(body).contains("You check a household"))
+                        org.json.JSONObject().put("insights", org.json.JSONArray().put(org.json.JSONObject()
+                            .put("kind", "suggestion").put("message", INSIGHT)
+                            .put("link", org.json.JSONObject().put("page", "funds")))).toString()
+                    else ANSWER
+                    val reply = org.json.JSONObject().put("choices", org.json.JSONArray().put(org.json.JSONObject()
+                        .put("message", org.json.JSONObject().put("role", "assistant").put("content", content))))
+                        .toString().toByteArray()
+                    it.getOutputStream().apply {
+                        write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${reply.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                        write(reply)
+                        flush()
+                    }
+                }
+            }
+        }
+        return server
+    }
+
     private fun screenshot(screen: String) {
         compose.waitForIdle()
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -77,9 +149,14 @@ class BooksTest {
         }
     }
 
-    private fun waitFor(text: String) {
-        compose.waitUntil(timeoutMillis = 15_000) {
+    private fun waitFor(text: String, timeout: Long = 15_000) {
+        compose.waitUntil(timeoutMillis = timeout) {
             compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    private companion object {
+        const val INSIGHT = "Set money aside for the winter heating bill."
+        const val ANSWER = "Checking holds 1,000.00 USD."
     }
 }

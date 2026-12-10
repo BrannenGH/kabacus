@@ -18,7 +18,7 @@ export class Api {
     this.token = token;
     this.network = locked ? { mode: "same-origin", redirect: "error" } : {};
   }
-  async request(path, { method = "GET", body, head, signal } = {}) {
+  async request(path, { method = "GET", body, head, signal, timeout = 30000 } = {}) {
     const token = await this.token();
     const headers = {
       Accept: "application/json",
@@ -30,8 +30,8 @@ export class Api {
     const readSignal =
       method === "GET"
         ? signal
-          ? AbortSignal.any([signal, AbortSignal.timeout(30000)])
-          : AbortSignal.timeout(30000)
+          ? AbortSignal.any([signal, AbortSignal.timeout(timeout)])
+          : AbortSignal.timeout(timeout)
         : signal;
     let response;
     try {
