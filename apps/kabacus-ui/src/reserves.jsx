@@ -17,7 +17,7 @@ function localDate() {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-function formatReserveDate(date, options = { dateStyle: "medium" }) {
+export function formatReserveDate(date, options = { dateStyle: "medium" }) {
   if (!date) return "";
   return new Intl.DateTimeFormat(document.documentElement.lang || undefined, { ...options, timeZone: "UTC" })
     .format(new Date(date + "T00:00:00Z"));

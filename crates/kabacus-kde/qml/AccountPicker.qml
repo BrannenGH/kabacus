@@ -19,8 +19,12 @@ ColumnLayout {
     property string label: ""
     property bool showBalance: false
     readonly property string balance: showBalance ? accounts.find(a => a.account === value)?.balance || "" : ""
-    // [{account, name, kind, home}]
+    // [{account, name, kind, home}], with an optional detail and section
+    // for a flat picker.
     property var accounts: []
+    // Keeps the accounts' order and sections, and shows each one's detail,
+    // instead of browsing the account groups.
+    property bool flat: false
     // The chosen account path.
     property string value: ""
     property string error: ""
@@ -51,7 +55,17 @@ ColumnLayout {
         const q = query.trim().toLowerCase()
         if (q !== "")
             return accounts.filter(a => (a.name + " " + a.account).toLowerCase().includes(q))
-                .map(a => ({ account: a.account, name: a.name, sub: a.account.split(":").slice(0, -1).map(words).join(" › "), group: [] }))
+                .map(a => ({ account: a.account, name: a.name, group: [],
+                    sub: flat ? a.detail || "" : a.account.split(":").slice(0, -1).map(words).join(" › ") }))
+        if (flat) {
+            const list = []
+            accounts.forEach((a, i) => {
+                if (a.section && a.section !== (i > 0 ? accounts[i - 1].section : ""))
+                    list.push({ account: "", name: a.section, sub: "", group: [], header: true })
+                list.push({ account: a.account, name: a.name, sub: a.detail || "", group: [] })
+            })
+            return list
+        }
         const rows = []
         const seen = {}
         for (const a of accounts) {
@@ -175,7 +189,7 @@ ColumnLayout {
             Flow {
                 Layout.fillWidth: true
                 spacing: 4
-                visible: accountSearch.text.trim() === "" && picker.accounts.some(a => a.account.includes(":"))
+                visible: !picker.flat && accountSearch.text.trim() === "" && picker.accounts.some(a => a.account.includes(":"))
                 Repeater {
                     model: [picker.label].concat(picker.sheetPath.map(s => picker.words(s)))
                     delegate: Controls.Button {
@@ -202,10 +216,12 @@ ColumnLayout {
                     width: ListView.view.width
                     implicitHeight: modelData.sub !== "" ? 64 : 48
                     text: modelData.name
-                    Accessible.name: modelData.name
+                    // A section's heading, not a choice.
+                    enabled: !modelData.header
+                    Accessible.name: modelData.sub !== "" && picker.flat ? modelData.name + ", " + modelData.sub : modelData.name
                     contentItem: ColumnLayout {
                         spacing: 0
-                        Controls.Label { text: row.modelData.name; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Controls.Label { text: row.modelData.name; font.bold: !!row.modelData.header; elide: Text.ElideRight; Layout.fillWidth: true }
                         Controls.Label { visible: row.modelData.sub !== ""; text: row.modelData.sub; opacity: 0.7; font: Kirigami.Theme.smallFont; elide: Text.ElideRight; Layout.fillWidth: true }
                     }
                     onClicked: {

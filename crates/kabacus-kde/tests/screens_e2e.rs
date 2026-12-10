@@ -717,18 +717,42 @@ async fn payee_memory_and_pickers_come_from_the_books() {
     assert_eq!(gifts.kind, "pre-allocation");
     assert_eq!(gifts.home, CHECKING);
     assert_eq!(gifts.balance, "$0.00");
+    assert_eq!((gifts.amount.as_str(), gifts.due.as_str()), ("0", ""));
     let insurance = picks
         .accounts
         .iter()
         .find(|p| p.account == INSURANCE)
         .unwrap();
     assert_eq!(insurance.balance, "$300.00");
+    assert_eq!(insurance.amount, "300.00");
     let checking = picks
         .accounts
         .iter()
         .find(|p| p.account == CHECKING)
         .unwrap();
     assert_eq!(checking.balance, "$1,700.00");
+}
+
+/// A reserve's due date reaches the pickers, so forms can put the reserve
+/// due nearest the transaction first.
+#[tokio::test]
+async fn pickers_carry_a_reserves_due_date() {
+    let (_server, client) = books().await;
+    let plan = Draft::Reserve {
+        operation: serde_json::json!({ "action": "create", "home": CHECKING, "adopt": INSURANCE,
+            "plan": { "name": "Car insurance", "category": null, "target": null, "due": "2026-11-28" } }),
+    };
+    save(&client, &plan).await;
+    let picks = views::picker(&client).await.unwrap();
+    let insurance = picks
+        .accounts
+        .iter()
+        .find(|p| p.account == INSURANCE)
+        .unwrap();
+    assert_eq!(
+        (insurance.amount.as_str(), insurance.due.as_str()),
+        ("300.00", "2026-11-28")
+    );
 }
 
 /// Every row carries its transaction's number, and an edit keeps it.
