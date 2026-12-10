@@ -57,7 +57,10 @@ extern "system" fn Java_me_hallb_kabacus_NativeBooks_exchange(
             .as_str()
             .ok_or_else(|| anyhow!("No app cache directory."))?;
         if let Err(existing) = tempfile::env::override_temp_dir(Path::new(cache)) {
-            ensure!(existing == Path::new(cache), "The app cache directory changed.");
+            ensure!(
+                existing == Path::new(cache),
+                "The app cache directory changed."
+            );
         }
         let store = if request["op"] == "connect" {
             Some(Arc::new(secrets::AndroidSecrets::new(&env, secret_store)?) as Arc<dyn SecretStore>)
