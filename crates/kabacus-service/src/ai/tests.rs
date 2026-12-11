@@ -174,6 +174,7 @@ fn question(text: &str) -> ChatBody {
         messages: vec![ChatMessage {
             role: Role::User,
             content: text.into(),
+            attachments: vec![],
         }],
         stream_id: None,
     }
@@ -533,10 +534,12 @@ async fn chat_previews_then_writes_the_books_as_mcp_does() {
     yes.messages.push(ChatMessage {
         role: Role::Assistant,
         content: "This adds USD 52.40 to groceries. Save it?".into(),
+        attachments: vec![],
     });
     yes.messages.push(ChatMessage {
         role: Role::User,
         content: "Yes".into(),
+        attachments: vec![],
     });
     let reply = chat(&state, &dana, yes).await.unwrap();
     assert_eq!(reply["changed"], true);
@@ -592,4 +595,75 @@ async fn turning_the_servers_service_off_leaves_a_members_own_service_on() {
         script.sent()[0].0,
         "https://api.deepseek.com/v1/chat/completions"
     );
+}
+
+#[tokio::test]
+async fn the_chat_sends_attached_files_to_the_model() {
+    let script = Script::new([answer("I see two rows.")]);
+    let (state, dana, _) = books(Some(server_config()), script.clone()).await;
+    let mut body = question("Record these");
+    body.messages[0].attachments = vec![
+        Attachment {
+            filename: "checking-may.csv".into(),
+            content_type: "text/csv".into(),
+            text: Some("date,payee,amount\n2026-05-02,Fresh Thyme,-48.17\n".into()),
+            base64: None,
+        },
+        Attachment {
+            filename: "receipt.jpg".into(),
+            content_type: "image/jpeg".into(),
+            text: None,
+            base64: Some("/9j/4AAQSkZJRg==".into()),
+        },
+    ];
+    chat(&state, &dana, body).await.unwrap();
+    let sent = &script.sent()[0].2["messages"];
+    let parts = &sent[sent.as_array().unwrap().len() - 1]["content"];
+    let text = parts[0]["text"].as_str().unwrap();
+    assert!(text.starts_with("Record these"));
+    assert!(text.contains("checking-may.csv") && text.contains("Fresh Thyme,-48.17"));
+    assert_eq!(parts[1]["type"], "image_url");
+    assert_eq!(
+        parts[1]["image_url"]["url"],
+        "data:image/jpeg;base64,/9j/4AAQSkZJRg=="
+    );
+
+    for wrong in [
+        Attachment {
+            filename: "statement.pdf".into(),
+            content_type: "application/pdf".into(),
+            text: None,
+            base64: Some("JVBERi0x".into()),
+        },
+        Attachment {
+            filename: "notes.txt".into(),
+            content_type: "text/plain".into(),
+            text: None,
+            base64: None,
+        },
+    ] {
+        let mut body = question("Read this");
+        body.messages[0].attachments = vec![wrong];
+        let error = chat(&state, &dana, body).await.unwrap_err();
+        assert!(
+            matches!(&error, Error::Invalid { rule, .. } if rule == "attachments"),
+            "{error:?}"
+        );
+    }
+    assert_eq!(script.sent().len(), 1);
+}
+
+#[test]
+fn a_file_from_disk_becomes_text_or_an_image() {
+    let csv = attachment("checking-may.csv", b"date,payee,amount\n").unwrap();
+    assert_eq!(
+        (csv.content_type.as_str(), csv.text.as_deref()),
+        ("text/csv", Some("date,payee,amount\n"))
+    );
+    let photo = attachment("Receipt.JPG", &[0xff, 0xd8, 0xff]).unwrap();
+    assert_eq!(
+        (photo.content_type.as_str(), photo.base64.as_deref()),
+        ("image/jpeg", Some("/9j/"))
+    );
+    assert!(attachment("statement.pdf", &[0x25, 0x50, 0x44, 0x46, 0xe2, 0xff]).is_err());
 }

@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.net.ServerSocket
 import kotlin.concurrent.thread
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -99,6 +100,7 @@ class BooksTest {
         compose.onAllNodesWithText("Funds").fetchSemanticsNodes().let { check(it.size >= 2) { "the Funds page is not open" } }
         compose.onNodeWithText("More").performClick()
         compose.onNodeWithText("Assistant").performClick()
+        compose.onNodeWithText("Attach file").assertIsEnabled()
         compose.onNodeWithText("Ask about your books").performTextInput("Record the 25.00 gift from Grandma Ruth")
         compose.onNodeWithText("Send").performClick()
         waitFor(ASKED, 60_000)

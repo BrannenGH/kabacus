@@ -32,6 +32,13 @@ const MAX_ROUNDS: usize = 16;
 const TOOL_RESULT_CHARS: usize = 12_000;
 const MAX_MESSAGES: usize = 40;
 const MAX_MESSAGE_CHARS: usize = 8_000;
+const MAX_ATTACHMENTS: usize = 4;
+const MAX_ATTACHMENT_TEXT: usize = 200_000;
+/// About 5 MB of image once decoded.
+const MAX_ATTACHMENT_BASE64: usize = 7_000_000;
+/// What a request to /ai/chat may carry, images in earlier messages included.
+pub const MAX_CHAT_BYTES: usize = 24 * 1024 * 1024;
+const IMAGE_TYPES: &[&str] = &["image/png", "image/jpeg", "image/webp", "image/gif"];
 const MAX_IMPORT_ROWS: usize = 100;
 const MAX_INSIGHTS: usize = 5;
 const MAX_EXAMPLES: usize = 150;
@@ -117,7 +124,118 @@ pub enum Role {
 #[derive(Clone, Deserialize, Serialize, JsonSchema)]
 pub struct ChatMessage {
     pub role: Role,
+    /// May be empty when the message has attachments.
+    #[serde(default)]
     pub content: String,
+    /// Files the person attached to this message.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attachments: Vec<Attachment>,
+}
+
+/// A file attached to a chat message: a text file, or an image as base64.
+#[derive(Clone, Deserialize, Serialize, JsonSchema)]
+pub struct Attachment {
+    /// The file's name, such as checking-may.csv.
+    pub filename: String,
+    /// The file's media type, such as text/csv or image/jpeg.
+    pub content_type: String,
+    /// The contents of a text file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    /// The contents of a PNG, JPEG, WebP or GIF image, base64-encoded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base64: Option<String>,
+}
+
+fn check_attachments(attachments: &[Attachment]) -> Result<(), Error> {
+    let fail = |message: String| Err(invalid("attachments", message));
+    if attachments.len() > MAX_ATTACHMENTS {
+        return fail(format!(
+            "Attach at most {MAX_ATTACHMENTS} files to a message"
+        ));
+    }
+    for file in attachments {
+        match (&file.text, &file.base64) {
+            (Some(text), None) if text.len() <= MAX_ATTACHMENT_TEXT => {}
+            (None, Some(data))
+                if IMAGE_TYPES.contains(&file.content_type.as_str())
+                    && data.len() <= MAX_ATTACHMENT_BASE64 => {}
+            _ => {
+                return fail(format!(
+                    "{} must be a text file of at most {MAX_ATTACHMENT_TEXT} characters, or a PNG, JPEG, WebP or GIF image of at most 5 MB",
+                    file.filename
+                ))
+            }
+        }
+    }
+    Ok(())
+}
+
+/// An attachment of a file read from disk: an image by its extension, otherwise UTF-8 text.
+pub fn attachment(filename: &str, bytes: &[u8]) -> Result<Attachment, Error> {
+    use base64::{engine::general_purpose::STANDARD, Engine};
+    let extension = filename
+        .rsplit_once('.')
+        .map(|(_, extension)| extension.to_ascii_lowercase())
+        .unwrap_or_default();
+    let image = match extension.as_str() {
+        "png" => Some("image/png"),
+        "jpg" | "jpeg" => Some("image/jpeg"),
+        "webp" => Some("image/webp"),
+        "gif" => Some("image/gif"),
+        _ => None,
+    };
+    let file = match image {
+        Some(content_type) => Attachment {
+            filename: filename.into(),
+            content_type: content_type.into(),
+            text: None,
+            base64: Some(STANDARD.encode(bytes)),
+        },
+        None => Attachment {
+            filename: filename.into(),
+            content_type: if extension == "csv" {
+                "text/csv"
+            } else {
+                "text/plain"
+            }
+            .into(),
+            text: Some(String::from_utf8(bytes.to_vec()).map_err(|_| {
+                invalid(
+                    "attachments",
+                    format!("{filename} is not a text file or a PNG, JPEG, WebP or GIF image"),
+                )
+            })?),
+            base64: None,
+        },
+    };
+    check_attachments(std::slice::from_ref(&file))?;
+    Ok(file)
+}
+
+/// A message as the model reads it: text files follow the words, images are parts.
+fn model_message(m: &ChatMessage) -> Value {
+    if m.attachments.is_empty() {
+        return json!({"role": m.role, "content": m.content});
+    }
+    let mut text = m.content.clone();
+    let mut images = Vec::new();
+    for file in &m.attachments {
+        match (&file.text, &file.base64) {
+            (Some(body), _) => text.push_str(&format!(
+                "\n\nAttached file {} ({}):\n{body}",
+                file.filename, file.content_type
+            )),
+            (_, Some(data)) => images.push(json!({
+                "type": "image_url",
+                "image_url": {"url": format!("data:{};base64,{data}", file.content_type)},
+            })),
+            _ => {}
+        }
+    }
+    let mut parts = vec![json!({"type": "text", "text": text})];
+    parts.extend(images);
+    json!({"role": m.role, "content": parts})
 }
 
 #[derive(Clone, Deserialize, Serialize, JsonSchema)]
@@ -704,30 +822,29 @@ pub async fn chat(state: &Service, caller: &dyn Caller, body: ChatBody) -> Resul
             format!("Send 1 to {MAX_MESSAGES} messages"),
         ));
     }
-    if body
-        .messages
-        .iter()
-        .any(|m| m.content.trim().is_empty() || m.content.len() > MAX_MESSAGE_CHARS)
-    {
+    if body.messages.iter().any(|m| {
+        (m.content.trim().is_empty() && m.attachments.is_empty())
+            || m.content.len() > MAX_MESSAGE_CHARS
+    }) {
         return Err(invalid(
             "messages",
             format!("Each message must have 1 to {MAX_MESSAGE_CHARS} characters"),
         ));
     }
+    for m in &body.messages {
+        check_attachments(&m.attachments)?;
+    }
     let system = format!(
         "You are the assistant in Kabacus, a double-entry bookkeeping app for a household. \
          You help the person understand and keep their books, with the same tools Kabacus offers over MCP. \
          Use the tools to read the books; never guess numbers. Read the accounts first and use their exact paths. \
+         The person may attach files, such as a bank statement or a photo of a receipt: read them and use the tools to record what they show. \
          Answer briefly, in plain text, in the language of the person's last message. {}\n\n{}",
         context(state).await?,
         crate::skills::instructions()
     );
     let mut messages = vec![json!({"role": "system", "content": system})];
-    messages.extend(
-        body.messages
-            .iter()
-            .map(|m| json!({"role": m.role, "content": m.content})),
-    );
+    messages.extend(body.messages.iter().map(model_message));
     let head = version_head(state).await?;
     let content = converse(
         state,

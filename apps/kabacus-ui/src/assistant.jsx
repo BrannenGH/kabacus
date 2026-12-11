@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React, { useEffect, useRef, useState } from "react";
 import { t } from "./i18n";
+import { Icon } from "./navigation";
 
 // The model can take more than a read's usual 30 seconds.
 const slow = { timeout: 120000 };
@@ -44,25 +45,56 @@ export function Insights({ api, revision, onOpen }) {
   </section>;
 }
 
+const imageTypes = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+const maxImageBytes = 5 * 1024 * 1024;
+const maxTextChars = 200_000;
+
+/** Reads a chosen file as the chat sends it: text, or an image as base64. */
+export async function readAttachment(file) {
+  const content_type = file.type || "text/plain";
+  if (imageTypes.includes(content_type)) {
+    if (file.size > maxImageBytes) throw new Error(t("%1 is too large to attach.", file.name));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return { filename: file.name, content_type, base64: btoa(binary) };
+  }
+  if (content_type.startsWith("image/")) throw new Error(t("Kabacus cannot attach %1. Attach a text file or an image.", file.name));
+  const text = await file.text();
+  if (text.length > maxTextChars) throw new Error(t("%1 is too large to attach.", file.name));
+  return { filename: file.name, content_type, text };
+}
+
 export function Assistant({ api, onSettings, onChanged }) {
   const [settings] = useAiSettings(api);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
+  const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
   const [partial, setPartial] = useState("");
   const [error, setError] = useState("");
   const end = useRef(null);
+  const picker = useRef(null);
   useEffect(() => { end.current?.scrollIntoView?.({ block: "nearest" }); }, [messages, busy, partial]);
-  if (settings && !settings.available) return <div className="panel">
+  if (settings && !settings.available) return <div className="panel assistant">
     <p>{t("Set up the AI assistant in Settings to use this")}</p>
-    <button onClick={onSettings}>{t("Settings")}</button>
+    <div className="chat-actions"><button onClick={onSettings}>{t("Settings")}</button></div>
   </div>;
+  async function attach(event) {
+    const chosen = [...event.target.files];
+    event.target.value = "";
+    setError("");
+    try {
+      const read = await Promise.all(chosen.map(readAttachment));
+      setFiles(current => [...current, ...read].slice(0, 4));
+    } catch (failure) { setError(failure.message); }
+  }
   async function send(event) {
     event.preventDefault();
     const question = text.trim();
-    if (!question || busy) return;
-    const asked = [...messages, { role: "user", content: question }];
-    setMessages(asked); setText(""); setBusy(true); setError(""); setPartial("");
+    if ((!question && !files.length) || busy) return;
+    const asked = [...messages, { role: "user", content: question, ...(files.length && { attachments: files }) }];
+    setMessages(asked); setText(""); setFiles([]); setBusy(true); setError(""); setPartial("");
     const stream_id = crypto.randomUUID();
     let answered = false;
     (async () => {
@@ -78,23 +110,37 @@ export function Assistant({ api, onSettings, onChanged }) {
       if (reply.changed) onChanged?.();
     } catch (failure) {
       setError(failure.message);
-      setMessages(messages); setText(question);
+      setMessages(messages); setText(question); setFiles(asked.at(-1).attachments || []);
     } finally { answered = true; setPartial(""); setBusy(false); }
   }
   return <div className="panel assistant">
-    <p className="muted">{t("Kabacus sends data from your books to this service.")}</p>
+    <div className="assistant-heading">
+      <p className="muted">{t("Kabacus sends data from your books to this service.")}</p>
+      {messages.length > 0 && <button type="button" className="secondary" disabled={busy} onClick={() => { setMessages([]); setFiles([]); setError(""); }}>{t("New conversation")}</button>}
+    </div>
     <ol className="chat" aria-live="polite">
-      {messages.map((message, index) => <li key={index} className={message.role}>{message.content}</li>)}
+      {messages.map((message, index) => <li key={index} className={message.role}>
+        {message.content}
+        {message.attachments?.length > 0 && <ul className="attachments">{message.attachments.map((file, i) => <li key={i}><Icon name="Attach" />{file.filename}</li>)}</ul>}
+      </li>)}
       {busy && <li className="assistant" role="status">{partial || t("Loading…")}</li>}
       <li ref={end} aria-hidden="true" />
     </ol>
     {error && <p className="banner error" role="alert">{error}</p>}
     <form className="chat-input" onSubmit={send}>
+      {files.length > 0 && <ul className="attachments" aria-label={t("Attached files")}>
+        {files.map((file, index) => <li key={index}><Icon name="Attach" />{file.filename}
+          <button type="button" className="quiet" aria-label={t("Remove %1", file.filename)} onClick={() => setFiles(files.filter((_, i) => i !== index))}><Icon name="Close" /></button>
+        </li>)}
+      </ul>}
       <textarea name="question" rows={2} aria-label={t("Ask about your books")} placeholder={t("Ask about your books")} value={text}
         onChange={event => setText(event.target.value)}
         onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) send(event); }} />
-      <button disabled={busy || !text.trim()}>{t("Send")}</button>
-      {messages.length > 0 && <button type="button" className="secondary" disabled={busy} onClick={() => { setMessages([]); setError(""); }}>{t("New conversation")}</button>}
+      <div className="chat-actions">
+        <input ref={picker} type="file" name="attachment" multiple hidden accept=".csv,.tsv,.ofx,.qfx,.qif,.txt,.json,text/*,image/png,image/jpeg,image/webp,image/gif" onChange={attach} />
+        <button type="button" className="secondary" disabled={busy || files.length >= 4} onClick={() => picker.current?.click()}><Icon name="Attach" />{t("Attach file")}</button>
+        <button disabled={busy || (!text.trim() && !files.length)}>{t("Send")}</button>
+      </div>
     </form>
   </div>;
 }

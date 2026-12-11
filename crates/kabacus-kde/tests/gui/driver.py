@@ -1009,6 +1009,7 @@ def main():
             set_text(wait_for("the question", lambda: find(app(), "Ask about your books", pyatspi.ROLE_TEXT)), text)
             press(wait_for("Send", lambda: find(app(), "Send", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
 
+        wait_for("Attach file", lambda: find(app(), "Attach file", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
         say(question)
         wait_for("the question back", lambda: label_starting(asked), 60)
         say("Yes")

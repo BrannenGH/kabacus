@@ -28,6 +28,7 @@ const paths = {
   Overflow: "M12 5.5v.01M12 12v.01M12 18.5v.01",
   Add: "M12 4v16M4 12h16", Refresh: "M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 2M4 17l2 2a8 8 0 0 0 13-3",
   Window: "M4 4h16v16H4zM4 8h16M14 12l3 3 3-3M17 8v7",
+  Attach: "M21 11l-9 9a6 6 0 0 1-8.5-8.5l8.6-8.6A4 4 0 1 1 18 8.8l-8.6 8.6a2 2 0 0 1-2.8-2.8L15 6.2",
 };
 // Back and Forward point the other way in a right-to-left language.
 const directional = new Set(["Back", "Forward"]);

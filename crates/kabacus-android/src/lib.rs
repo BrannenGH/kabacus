@@ -266,6 +266,14 @@ impl Session {
                 local.save_copy(text("path")).await?;
                 Ok(Value::Null)
             }
+            "attachment" => {
+                use base64::{engine::general_purpose::STANDARD, Engine};
+                let bytes = STANDARD.decode(text("content_base64"))?;
+                Ok(serde_json::to_value(kabacus_service::ai::attachment(
+                    text("filename"),
+                    &bytes,
+                )?)?)
+            }
             "import_limit" => Ok(json!(
                 kabacus_service::bank_import::Limits::default().max_bytes
             )),

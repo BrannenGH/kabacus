@@ -3,6 +3,9 @@
 
 package me.hallb.kabacus
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -11,6 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.YearMonth
 import java.util.Locale
@@ -25,6 +30,7 @@ import org.json.JSONObject
 internal class Assistant(
     private val scope: CoroutineScope,
     private val request: suspend (String, String, JSONObject?) -> JSONObject,
+    private val read: suspend (Uri) -> JSONObject,
 ) {
     var settings by mutableStateOf<JSONObject?>(null)
         private set
@@ -33,6 +39,8 @@ internal class Assistant(
     var dismissed by mutableStateOf(setOf<String>())
     var messages by mutableStateOf<List<JSONObject>>(emptyList())
         private set
+    /** Files to send with the next question. */
+    var files by mutableStateOf<List<JSONObject>>(emptyList())
     var suggestions by mutableStateOf<Map<String, JSONObject>>(emptyMap())
         private set
     var working by mutableStateOf(false)
@@ -49,6 +57,7 @@ internal class Assistant(
         insights = emptyList()
         dismissed = emptySet()
         messages = emptyList()
+        files = emptyList()
         suggestions = emptyMap()
         problem = ""
         partial = ""
@@ -107,8 +116,15 @@ internal class Assistant(
     }
 
     /** Asks the chat, which has the same tools as MCP; [changed] runs when it changed the books. */
+    fun attach(uris: List<Uri>) = launch {
+        files = (files + uris.map { read(it) }).take(4)
+    }
+
     fun ask(question: String, changed: () -> Unit) = launch {
-        messages = messages + obj("role" to "user", "content" to question)
+        val message = obj("role" to "user", "content" to question)
+        if (files.isNotEmpty()) message.put("attachments", JSONArray(files))
+        messages = messages + message
+        files = emptyList()
         val id = java.util.UUID.randomUUID().toString()
         val poll = scope.launch {
             while (true) {
@@ -129,6 +145,7 @@ internal class Assistant(
 
     fun newConversation() {
         messages = emptyList()
+        files = emptyList()
         problem = ""
     }
 
@@ -177,38 +194,65 @@ internal fun Insights(model: BooksModel) {
     }
 }
 
+/** One height for every control in the chat, the touch target on a phone. */
+private val Control = 48.dp
+
 @Composable
 internal fun AssistantChat(model: BooksModel) {
     val ai = model.ai
     LaunchedEffect(Unit) { if (ai.settings == null) ai.load() }
     var question by rememberSaveable { mutableStateOf("") }
-    Column(Modifier.widthIn(max = 720.dp).fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { ai.attach(it) }
+    Column(Modifier.widthIn(max = 720.dp).fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (ai.settings != null && !ai.available) {
             Text("Set up the AI assistant in Settings to use this")
-            Button(onClick = { model.go(Page("settings", "Settings")) }) { Text("Settings") }
+            Button(onClick = { model.go(Page("settings", "Settings")) }, Modifier.heightIn(min = Control)) { Text("Settings") }
             return@Column
         }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = Control), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Kabacus sends data from your books to this service.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            if (ai.messages.isNotEmpty()) TextButton(onClick = ai::newConversation, enabled = !ai.working,
+                modifier = Modifier.heightIn(min = Control)) { Text("New conversation") }
+        }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(ai.messages) { message ->
                 val asked = message.str("role") == "user"
-                Card(Modifier.fillMaxWidth(0.9f), colors = CardDefaults.cardColors(containerColor =
-                    if (asked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
-                    Text(message.str("content"), Modifier.padding(12.dp))
+                Box(Modifier.fillMaxWidth(), contentAlignment = if (asked) Alignment.CenterEnd else Alignment.CenterStart) {
+                    Card(Modifier.fillMaxWidth(0.88f).wrapContentWidth(if (asked) Alignment.End else Alignment.Start),
+                        colors = CardDefaults.cardColors(containerColor =
+                            if (asked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
+                        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (message.str("content").isNotEmpty()) Text(message.str("content"))
+                            message.rows("attachments").forEach { file ->
+                                AssistChip(onClick = {}, enabled = false, label = { Text(file.str("filename")) })
+                            }
+                        }
+                    }
                 }
             }
         }
-        if (ai.partial.isNotEmpty()) Text(ai.partial, Modifier.padding(horizontal = 12.dp))
+        if (ai.partial.isNotEmpty()) Text(ai.partial, Modifier.padding(horizontal = 14.dp))
         if (ai.working) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (ai.problem.isNotEmpty()) Text(ai.problem, color = MaterialTheme.colorScheme.error)
-        Text("Kabacus sends data from your books to this service.", style = MaterialTheme.typography.bodySmall)
-        OutlinedTextField(question, { question = it }, label = { Text("Ask about your books") },
-            modifier = Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { ai.ask(question.trim(), model::reload); question = "" },
-                enabled = question.isNotBlank() && !ai.working && ai.available) { Text("Send") }
-            TextButton(onClick = ai::newConversation, enabled = ai.messages.isNotEmpty() && !ai.working) {
-                Text("New conversation")
+        HorizontalDivider()
+        if (ai.files.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ai.files.forEachIndexed { index, file ->
+                InputChip(selected = false, onClick = { ai.files = ai.files.filterIndexed { i, _ -> i != index } },
+                    label = { Text(file.str("filename")) },
+                    trailingIcon = { Text("✕", Modifier.semantics { contentDescription = "Remove ${file.str("filename")}" }) })
             }
+        }
+        OutlinedTextField(question, { question = it }, label = { Text("Ask about your books") },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = { picker.launch(arrayOf("text/*", "image/png", "image/jpeg", "image/webp", "image/gif", "application/octet-stream")) },
+                enabled = !ai.working && ai.files.size < 4, modifier = Modifier.heightIn(min = Control).widthIn(min = 112.dp)) {
+                Text("Attach file")
+            }
+            Button(onClick = { ai.ask(question.trim(), model::reload); question = "" },
+                enabled = (question.isNotBlank() || ai.files.isNotEmpty()) && !ai.working && ai.available,
+                modifier = Modifier.heightIn(min = Control).widthIn(min = 112.dp)) { Text("Send") }
         }
     }
 }

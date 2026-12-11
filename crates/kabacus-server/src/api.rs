@@ -94,7 +94,12 @@ pub fn router(state: Arc<AppState>) -> Router {
                 .put(set_ai_settings)
                 .delete(clear_ai_settings),
         )
-        .route("/ai/chat", post(ai_chat))
+        .route(
+            "/ai/chat",
+            post(ai_chat).layer(axum::extract::DefaultBodyLimit::max(
+                kabacus_service::ai::MAX_CHAT_BYTES,
+            )),
+        )
         .route("/ai/insights", get(get_ai_insights))
         .route("/ai/chat/progress", get(get_ai_chat_progress))
         .route("/accounts/kinds", get(get_account_kinds))

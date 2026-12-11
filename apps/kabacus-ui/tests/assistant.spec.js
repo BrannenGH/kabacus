@@ -23,7 +23,10 @@ async function fakeService(page) {
     const asked = body.messages.filter(message => message.role === 'user').at(-1).content;
     const saving = asked === 'Yes';
     let delta;
-    if (tools.length === 0) {
+    if (Array.isArray(asked)) {
+      keys.attached = asked;
+      delta = { content: 'The statement has one row: Fresh Thyme, $48.17.' };
+    } else if (tools.length === 0) {
       delta = { tool_calls: [{ index: 0, id: 'call_head', function: { name: 'get_version', arguments: '{}' } }] };
     } else if (tools.length === 1) {
       const gift = { head: JSON.parse(tools[0].content).head, dry_run: !saving, date: '2026-12-05',
@@ -70,13 +73,26 @@ async function useAssistant(page, press, keys) {
       await press(page.getByRole('button', { name: 'Send', exact: true }));
     };
     await send('Grandma Ruth gave us $25 for groceries today');
-    await expect(page.locator('.chat li.assistant')).toHaveText('This records the $25.00 gift from Grandma Ruth. Save it?');
+    await expect(page.locator('.chat > li.assistant')).toHaveText('This records the $25.00 gift from Grandma Ruth. Save it?');
     expect(keys.results[0].dry_run).toBe(true);
     await send('Yes');
-    await expect(page.locator('.chat li.assistant').last()).toHaveText('I saved the $25.00 gift.');
+    await expect(page.locator('.chat > li.assistant').last()).toHaveText('I saved the $25.00 gift.');
     expect(keys.results[1].dry_run).toBe(false);
     expect(keys.results[1].error).toBeUndefined();
     expect(keys.every(key => key === 'Bearer sk-cedar-2f61')).toBe(true);
+
+    const statement = { name: 'checking-may.csv', mimeType: 'text/csv', buffer: Buffer.from('date,payee,amount\n2026-05-02,Fresh Thyme,-48.17\n') };
+    const picker = page.locator('input[name="attachment"]');
+    await picker.setInputFiles(statement);
+    const attached = page.getByRole('list', { name: 'Attached files' });
+    await expect(attached).toContainText('checking-may.csv');
+    await press(attached.getByRole('button', { name: 'Remove checking-may.csv' }));
+    await expect(attached).toHaveCount(0);
+    await picker.setInputFiles(statement);
+    await send('What is in this statement?');
+    await expect(page.locator('.chat > li.assistant').last()).toHaveText('The statement has one row: Fresh Thyme, $48.17.');
+    await expect(page.locator('.chat > li.user').last()).toContainText('checking-may.csv');
+    expect(keys.attached[0].text).toContain('Fresh Thyme,-48.17');
   };
 }
 
