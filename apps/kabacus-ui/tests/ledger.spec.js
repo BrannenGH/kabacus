@@ -319,6 +319,44 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
 }
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`money in reads green and its category picker starts at the top at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const category = "expenses:uncategorized";
+    const refund = { ...transaction, id: 14, payee: "Harbor Street Cafe Refund", memo: "", postings: [
+      { account: category, amount: amount("-18.40") }, { account: accounts[0].account, amount: amount("18.40") },
+    ] };
+    const renewal = { account: "assets:bank:checking:passport-renewal", display_name: "Passport renewal",
+      kind: "pre-allocation", synthetic: true, home: accounts[0].account };
+    await setup(page, false, transaction, [...accounts, renewal, { account: category, display_name: "Uncategorized", kind: "expense" }]);
+    await page.route("**/cash-on-hand?*", route => route.fulfill({ json: {
+      ...cash, funds: [...cash.funds, { ...renewal, balance: amount("0.00") }],
+      warnings: [{ code: "uncategorized", message: "1 transaction needs a category", accounts: [category] }],
+    } }));
+    await page.route("**/transactions", route => route.fulfill({ json: [transaction, refund] }));
+    await page.route("**/register/expenses%3Auncategorized", route => route.fulfill({ json: [{
+      id: refund.id, date: refund.date, payee: refund.payee, memo: "", other_account: accounts[0].account,
+      amount: amount("-18.40"), balance: amount("-18.40"),
+    }] }));
+    await page.reload();
+
+    const main = page.getByRole("main");
+    await main.locator(".overview-warnings").getByRole("button", { name: "Fix" }).click();
+    const register = main.locator(".transactions-workspace > section");
+    await expect(register.locator(".amount.positive").first()).toHaveText("$18.40");
+    await expect(register.locator(".amount.negative")).toHaveCount(0);
+    await register.getByText("Harbor Street Cafe Refund", { exact: true }).click();
+    const form = page.locator(".bookkeeping-dialog");
+    await form.locator('select[name="from"]').click();
+    const picker = page.locator(".phone-picker");
+    await expect(picker.locator(".picker-path button")).toHaveText(["From"]);
+    await expect(picker.getByRole("button", { name: "Income ›", exact: true })).toBeVisible();
+    for (const group of ["Assets", "Bank", "Checking"]) await picker.getByRole("button", { name: `${group} ›`, exact: true }).click();
+    await expect(picker.locator(".picker-options button")).toHaveText([/^Everyday card reserve$/, /^Travel\$1800\.00$/, /^Passport renewal\$0\.00$/]);
+    await expect(picker.getByRole("heading", { name: "History" })).toBeVisible();
+  });
+}
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
   test(`Accounts shows bank and credit balances without reserve rows (${viewport.width})`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await setup(page, false, transaction, [

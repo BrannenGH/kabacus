@@ -25,6 +25,9 @@ ColumnLayout {
     // Keeps the accounts' order and sections, and shows each one's detail,
     // instead of browsing the account groups.
     property bool flat: false
+    // Browse from the top of the account groups, not from the chosen
+    // account's group.
+    property bool browseTop: false
     // The chosen account path.
     property string value: ""
     property string error: ""
@@ -68,12 +71,17 @@ ColumnLayout {
         }
         const rows = []
         const seen = {}
+        let section = ""
         for (const a of accounts) {
             const p = a.account.split(":")
             if (p.length <= path.length || path.some((s, i) => p[i] !== s)) continue
             const next = p[path.length]
-            if (p.length === path.length + 1) rows.push({ account: a.account, name: a.name, sub: "", group: [] })
-            else if (!seen[next]) {
+            if (p.length === path.length + 1) {
+                if (a.section && a.section !== section)
+                    rows.push({ account: "", name: a.section, sub: "", group: [], header: true })
+                section = a.section || ""
+                rows.push({ account: a.account, name: a.name, sub: a.detail || "", group: [] })
+            } else if (!seen[next]) {
                 seen[next] = true
                 rows.push({ account: "", name: words(next) + " ›", sub: "", group: path.concat([next]) })
             }
@@ -165,7 +173,7 @@ ColumnLayout {
         onOpened: {
             accountSearch.text = ""
             accountSearch.forceActiveFocus()
-            picker.sheetPath = picker.accounts.some(a => a.account === picker.value)
+            picker.sheetPath = !picker.browseTop && picker.accounts.some(a => a.account === picker.value)
                 ? picker.value.split(":").slice(0, -1) : []
         }
         header: Controls.ToolBar {
@@ -218,7 +226,7 @@ ColumnLayout {
                     text: modelData.name
                     // A section's heading, not a choice.
                     enabled: !modelData.header
-                    Accessible.name: modelData.sub !== "" && picker.flat ? modelData.name + ", " + modelData.sub : modelData.name
+                    Accessible.name: modelData.sub !== "" && (picker.flat || modelData.group.length === 0 && accountSearch.text.trim() === "") ? modelData.name + ", " + modelData.sub : modelData.name
                     contentItem: ColumnLayout {
                         spacing: 0
                         Controls.Label { text: row.modelData.name; font.bold: !!row.modelData.header; elide: Text.ElideRight; Layout.fillWidth: true }

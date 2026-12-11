@@ -94,10 +94,20 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
         }
 
         @Composable fun account(key: String, label: String, vararg kinds: String, free: String? = null) {
-            val accounts = model.pickers.filter { kinds.isEmpty() || it.str("kind") in kinds }
-            val options = accounts.map { it.str("account") to it.str("name") }.toMutableList()
-            if (free != null) options.add(0, "free" to free)
-            Choice(label, draft.str(key), options) { set(key, it) }
+            if (kinds.isEmpty()) {
+                // Every account, with the reserves shown and ordered as in Reserve from.
+                val funds = model.pickers.filter { it.str("kind") == "pre-allocation" }.map {
+                    ReserveOption(it.str("account"), it.str("name"), it.str("amount"), it.str("due"), it.str("balance"))
+                }
+                val (ready, empty) = reserveChoices(funds, draft.str("date"), draft.str("amount"), LocalDate.now().toString())
+                val others = model.pickers.filter { it.str("kind") != "pre-allocation" }.map { it.str("account") to it.str("name") }
+                AccountChoice(label, draft.str(key), others, ready, empty) { set(key, it) }
+            } else {
+                val accounts = model.pickers.filter { it.str("kind") in kinds }
+                val options = accounts.map { it.str("account") to it.str("name") }.toMutableList()
+                if (free != null) options.add(0, "free" to free)
+                Choice(label, draft.str(key), options) { set(key, it) }
+            }
         }
 
         if (kind in setOf("simple", "edit", "edit_postings", "split", "card_purchase")) field("payee", "Payee")
@@ -258,10 +268,17 @@ internal fun Choice(label: String, selected: String, options: List<Pair<String, 
 }
 
 /** Where a purchase's reserve money comes from: available cash, the reserves in order, then empty ones under History. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ReserveChoice(
     selected: String, ready: List<ReserveOption>, empty: List<ReserveOption>, choose: (String) -> Unit,
+) = AccountChoice("Reserve from", selected.ifEmpty { "free" }, listOf("free" to "Available cash"), ready, empty, choose)
+
+/** The `accounts`, then the reserves in order with their balance and due date, then empty ones under History. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AccountChoice(
+    label: String, selected: String, accounts: List<Pair<String, String>>,
+    ready: List<ReserveOption>, empty: List<ReserveOption>, choose: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val dates = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
@@ -270,13 +287,16 @@ internal fun ReserveChoice(
             .filterNotNull().joinToString(" · ")
     ExposedDropdownMenuBox(expanded, { expanded = it }) {
         OutlinedTextField(
-            value = (ready + empty).firstOrNull { it.account == selected }?.name ?: "Available cash",
-            onValueChange = {}, readOnly = true, label = { Text("Reserve from") },
+            value = accounts.firstOrNull { it.first == selected }?.second
+                ?: (ready + empty).firstOrNull { it.account == selected }?.name ?: selected,
+            onValueChange = {}, readOnly = true, label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
         )
         ExposedDropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(text = { Text("Available cash") }, onClick = { choose("free"); expanded = false })
+            accounts.forEach { (id, title) ->
+                DropdownMenuItem(text = { Text(title) }, onClick = { choose(id); expanded = false })
+            }
             @Composable fun item(fund: ReserveOption) = DropdownMenuItem(
                 text = { Column { Text(fund.name); Text(detail(fund), style = MaterialTheme.typography.bodySmall) } },
                 onClick = { choose(fund.account); expanded = false },

@@ -25,9 +25,9 @@ const titles = {
   settle: "Settle up with someone",
   "account-type": "Account type",
 };
-// The reserves that can pay for it: those that cover the amount and are due
-// nearest its date first, then empty reserves under History.
-function ReserveSelect({ data, dues, basis, today, defaultValue }) {
+// Reserves in the order that suits paying for it: those that cover the
+// amount and are due nearest its date first, then empty reserves under History.
+function reserveOptions(data, dues, basis, today) {
   const funds = data.cash.funds.map(f => ({ account: f.account, name: f.display_name || f.account,
     amount: f.balance.exact, formatted: f.balance.formatted, due: dues[f.account] || "" }));
   const { ready, empty } = reserveChoices(funds, { ...basis, today, places: data.commodity.places });
@@ -35,12 +35,15 @@ function ReserveSelect({ data, dues, basis, today, defaultValue }) {
     const detail = [f.formatted, f.due && formatReserveDate(f.due)].filter(Boolean).join(" · ");
     return <option key={f.account} value={f.account} data-name={f.name} data-detail={detail}>{`${f.name} · ${detail}`}</option>;
   };
+  return <>{ready.map(option)}{empty.length > 0 && <optgroup label={t("History")}>{empty.map(option)}</optgroup>}</>;
+}
+function ReserveSelect({ data, dues, basis, today, defaultValue }) {
   return <select name="source" defaultValue={defaultValue} data-flat="">
     <option value="free">{t("Free money")}</option>
-    {ready.map(option)}
-    {empty.length > 0 && <optgroup label={t("History")}>{empty.map(option)}</optgroup>}
+    {reserveOptions(data, dues, basis, today)}
   </select>;
 }
+const uncategorized = "expenses:uncategorized";
 export function OperationDialog(props) {
   if (props.kind === "bank-sync") return <BankSync {...props} />;
   return props.kind === "statement-import" ? <StatementImport {...props} /> : <WriteOperationDialog {...props} />;
@@ -85,7 +88,7 @@ function WriteOperationDialog({
   const [checked, setChecked] = useState(null);
   const [raw, setRaw] = useState(false);
   const purchase = kind === "edit" && !raw ? cardPurchase(data, tx) : null;
-  const paysFromReserve = kind === "purchase" || kind === "fix" || !!purchase;
+  const paysFromReserve = kind === "purchase" || kind === "fix" || kind === "edit";
   const [dues, setDues] = useState({});
   useEffect(() => {
     if (!paysFromReserve) return;
@@ -421,27 +424,24 @@ function WriteOperationDialog({
                     [
                       ["from", "From", true],
                       ["to", "To", false],
-                    ].map(([field, label, negative]) => (
-                      <label key={field}>
-                        {t(label)}
-                        <select
-                          name={field}
-                          defaultValue={
-                            tx.postings.find(
-                              (p) =>
-                                p.amount.exact.startsWith("-") === negative,
-                            )?.account
-                          }
-                          required
-                        >
-                          {data.accounts.map((a) => (
-                            <option key={a.account} value={a.account}>
-                              {a.display_name || a.account}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    ))}
+                    ].map(([field, label, negative]) => {
+                      const current = tx.postings.find((p) => p.amount.exact.startsWith("-") === negative)?.account;
+                      return (
+                        <label key={field}>
+                          {t(label)}
+                          {/* Money that came in from no category yet: browse from the top, where Income is. */}
+                          <select name={field} defaultValue={current} required
+                            data-browse-top={(negative && current === uncategorized) || undefined}>
+                            {data.accounts.filter((a) => !data.cash.funds.some((f) => f.account === a.account)).map((a) => (
+                              <option key={a.account} value={a.account}>
+                                {a.display_name || a.account}
+                              </option>
+                            ))}
+                            {reserveOptions(data, dues, basis, date)}
+                          </select>
+                        </label>
+                      );
+                    })}
                   {kind === "purchase" && (
                     <p className="banner">
                       {t("This is a card purchase. Kabacus adds its reserve lines for you.")}{" "}

@@ -727,6 +727,11 @@ async fn fix_opens_only_transactions_needing_a_category_on_desktop_and_phone() {
     let journal = format!(
         "{BOOKS}
 account expenses:uncategorized
+account income:refunds
+
+2026-09-11 Set aside for gifts
+    assets:bank:checking:gifts  150.00 USD
+    assets:bank:checking
 
 2026-09-12 Harbor Street Cafe
     expenses:uncategorized  18.40 USD
