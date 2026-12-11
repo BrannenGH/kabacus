@@ -116,20 +116,24 @@ class BooksTest {
 
     /** A stand-in OpenAI-compatible service on a loopback port. */
     private fun fakeService(): ServerSocket {
-        val server = ServerSocket(0, 8, java.net.InetAddress.getLoopbackAddress())
+        // Android's getLoopbackAddress() is ::1, and the app is given 127.0.0.1.
+        val server = ServerSocket(0, 8, java.net.InetAddress.getByName("127.0.0.1"))
         thread(isDaemon = true) {
             while (!server.isClosed) {
                 val socket = try { server.accept() } catch (_: Exception) { break }
                 socket.use {
-                    val input = it.getInputStream().bufferedReader()
+                    // Content-Length counts bytes, and the tools' descriptions are not all ASCII.
+                    val input = it.getInputStream().buffered()
+                    fun line() = generateSequence { input.read().takeIf { b -> b >= 0 && b != '\n'.code } }
+                        .map { b -> b.toByte() }.toList().toByteArray().toString(Charsets.UTF_8).trimEnd('\r')
                     var length = 0
                     while (true) {
-                        val line = input.readLine() ?: break
-                        if (line.isEmpty()) break
-                        if (line.lowercase().startsWith("content-length:")) length = line.substringAfter(':').trim().toInt()
+                        val header = line()
+                        if (header.isEmpty()) break
+                        if (header.lowercase().startsWith("content-length:")) length = header.substringAfter(':').trim().toInt()
                     }
-                    val body = CharArray(length).also { chars -> var read = 0; while (read < length) read += input.read(chars, read, length - read) }
-                    val asked = org.json.JSONObject(String(body))
+                    val body = ByteArray(length).also { bytes -> var read = 0; while (read < length) read += input.read(bytes, read, length - read).also { n -> check(n >= 0) } }
+                    val asked = org.json.JSONObject(String(body, Charsets.UTF_8))
                     val (type, reply) = if (asked.optBoolean("stream")) "text/event-stream" to events(asked)
                     else {
                         val content = org.json.JSONObject().put("insights", org.json.JSONArray().put(org.json.JSONObject()

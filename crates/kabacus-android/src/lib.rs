@@ -340,4 +340,66 @@ mod tests {
         assert_eq!(rows[0]["payee"], "Northwind Payroll");
         assert_eq!(rows[0]["amount"]["exact"], "42.18");
     }
+
+    /// A stand-in OpenAI-compatible service that answers every request with one insight.
+    async fn insight_service() -> u16 {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let mut seen = Vec::new();
+                let mut buffer = [0; 8192];
+                loop {
+                    let read = socket.read(&mut buffer).await.unwrap();
+                    seen.extend_from_slice(&buffer[..read]);
+                    let text = String::from_utf8_lossy(&seen);
+                    if let Some(end) = text.find("\r\n\r\n") {
+                        let length: usize = text[..end]
+                            .lines()
+                            .find_map(|line| {
+                                line.to_ascii_lowercase()
+                                    .strip_prefix("content-length:")
+                                    .map(|v| v.trim().parse().unwrap())
+                            })
+                            .unwrap_or(0);
+                        if seen.len() >= end + 4 + length || read == 0 {
+                            break;
+                        }
+                    }
+                }
+                let content = json!({"insights": [{"kind": "suggestion",
+                    "message": "Set money aside for the winter heating bill.", "link": {"page": "funds"}}]});
+                let body = json!({"choices": [{"message": {"role": "assistant", "content": content.to_string()}}]}).to_string();
+                let reply = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                socket.write_all(reply.as_bytes()).await.unwrap();
+            }
+        });
+        port
+    }
+
+    #[tokio::test]
+    async fn android_local_books_get_insights_from_a_service_on_this_device() {
+        let scratch = tempfile::tempdir().unwrap();
+        let mut session = Session::default();
+        session
+            .dispatch(
+                json!({"op": "create", "path": scratch.path().join("maple.kabacus"),
+                "name": "Maple household", "currency": "USD", "account": "assets:bank:checking"}),
+            )
+            .await
+            .unwrap();
+        let port = insight_service().await;
+        let saved = session
+            .dispatch(json!({"op": "request", "request": {"method": "PUT", "path": "/ai/settings",
+                "body": {"base_url": format!("http://127.0.0.1:{port}/v1"), "model": "household-small", "api_key": "sk-maple-7c19"}}}))
+            .await
+            .unwrap();
+        assert_eq!(saved["available"], true, "{saved}");
+        let found = session
+            .dispatch(json!({"op": "request", "request": {"method": "GET", "path": "/ai/insights?language=en_US"}}))
+            .await
+            .unwrap();
+        assert_eq!(found["insights"][0]["link"]["page"], "funds", "{found}");
+    }
 }
