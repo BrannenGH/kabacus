@@ -1693,6 +1693,33 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await page.keyboard.press("r");
       await expect(page.getByRole("button", { name: "Add all reserve lines", exact: true })).toBeVisible();
     });
+    test("a purchase offers the reserves that cover it and are due soonest first", async ({ page }) => {
+      await setup(page);
+      const fund = (name, exact) => ({ account: `assets:bank:checking:${name.toLowerCase().replace(/ /g, "-")}`,
+        display_name: name, home: "assets:bank:checking", balance: amount(exact) });
+      const funds = [fund("Car insurance", "112.40"), fund("Holiday gifts", "60.00"),
+        fund("Passport renewal", "0.00"), fund("Bathroom renovation", "0.00"), ...cash.funds];
+      const bill = (name, due) => ({ id: name, account: fund(name, "0").account, home: "assets:bank:checking",
+        funded: "0", payment: null, payments: [], plan: { name, category: null, target: null, due } });
+      await page.route("**/cash-on-hand?**", route => route.fulfill({ json: { ...cash, funds } }));
+      await page.route("**/reserves", route => route.fulfill({ json: { head: "42", commodity: "USD", today: "2026-12-10",
+        bills: [bill("Car insurance", "2026-12-12"), bill("Holiday gifts", "2026-12-11"), bill("Passport renewal", "2026-10-17")] } }));
+      await page.keyboard.press("r");
+      await page.locator('[data-destination="Cards"]:visible').click();
+      if (phone) await page.locator(".account-list button").first().click();
+      await page.getByRole("button", { name: "Record purchase", exact: true }).click();
+      const form = page.locator(".bookkeeping-dialog");
+      await form.locator('input[name="date"]').fill("2026-12-10");
+      await form.locator('input[name="amount"]').fill("100.00");
+      await form.locator('select[name="source"]').click();
+      const picker = page.locator(".phone-picker");
+      await expect(picker.locator(".picker-options button")).toHaveText([
+        /^Free money/, /^Car insurance\$112\.40 · Dec 12, 2026/, /^Travel\$1800\.00$/,
+        /^Holiday gifts\$60\.00 · Dec 11, 2026/, /^Bathroom renovation\$0\.00$/, /^Passport renewal\$0\.00 · Oct 17, 2026/,
+      ]);
+      await expect(picker.getByRole("heading", { name: "History" })).toBeVisible();      await picker.getByRole("button", { name: /^Car insurance/ }).click();
+      await expect(form.locator('select[name="source"]')).toHaveValue("assets:bank:checking:car-insurance");
+    });
     test("reserves name their bank account", async ({ page }) => {
       await setup(page);
       await page.locator('[data-destination="Funds"]:visible').click();

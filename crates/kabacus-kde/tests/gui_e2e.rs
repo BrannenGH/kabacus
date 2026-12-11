@@ -485,6 +485,25 @@ account assets:clearing:honda  ; display-name:Honda
     }
 }
 
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
+async fn a_purchase_offers_reserves_with_money_first_on_desktop_and_phone() {
+    let journal = format!(
+        "{BOOKS}
+2026-09-12 Set aside for gifts
+    assets:bank:checking:gifts  150.00 USD
+    assets:bank:checking
+"
+    );
+    for (index, size) in [DESKTOP, "390x844"].into_iter().enumerate() {
+        let name = format!("reserve-choices{index}");
+        let socket = socket_path(&name);
+        let server = spawn_server_with_journal(&journal, |c| c.socket_path = socket.clone()).await;
+        let _app = launch_sized(&server.socket_path, &config_dir(&name), size);
+        drive(&["reserve-choices"]).await;
+    }
+}
+
 async fn books(name: &str) -> kabacus_testkit::TestServer {
     let socket = socket_path(name);
     kabacus_testkit::spawn_server_with_journal(BOOKS, |c| c.socket_path = socket.clone()).await

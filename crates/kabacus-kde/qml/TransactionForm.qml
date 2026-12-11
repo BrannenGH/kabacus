@@ -78,6 +78,38 @@ Kirigami.ScrollablePage {
     readonly property var cards: of(["revolving-debt"])
     readonly property var money: of(["money"])
     readonly property var funds: of(["pre-allocation"])
+    // Reserves that cover the amount come first, then by how near their
+    // due date is to the transaction's (undated last). Empty reserves with
+    // no due date or one before today go under History.
+    readonly property var fundChoices: {
+        const today = Qt.formatDate(new Date(), "yyyy-MM-dd")
+        const when = kind === "fix_reserves" ? today : (date.text || today)
+        const need = kind === "fix_reserves" ? "" : amount.text
+        const scaled = text => {
+            const m = /^(-?)(\d*)(?:\.(\d*))?$/.exec(String(text).replace(/,/g, "").trim())
+            const digits = m ? ((m[2] || "") + ((m[3] || "") + "0".repeat(places)).slice(0, places)).replace(/^0+/, "") : ""
+            return { neg: !!m && m[1] === "-" && digits !== "", digits: digits }
+        }
+        // Exact: compares the decimal digits, never a floating-point number.
+        const compare = (a, b) => {
+            const x = scaled(a), y = scaled(b)
+            if (x.neg !== y.neg) return x.neg ? -1 : 1
+            const c = x.digits.length - y.digits.length || (x.digits < y.digits ? -1 : x.digits > y.digits ? 1 : 0)
+            return x.neg ? -c : c
+        }
+        const day = d => Date.parse(d + "T00:00:00Z") / 86400000
+        const near = f => f.due ? Math.abs(day(f.due) - day(when)) : Infinity
+        const isEmpty = f => scaled(f.amount).digits === "" && (!f.due || f.due < today)
+        const covers = f => compare(f.amount, need) >= 0
+        const byName = (a, b) => a.name.localeCompare(b.name)
+        const detail = f => f.due ? i18n("%1 · %2", f.balance,
+            new Date(f.due + "T12:00:00").toLocaleDateString(Qt.locale(), Locale.ShortFormat)) : f.balance
+        const ready = funds.filter(f => !isEmpty(f)).sort((a, b) =>
+            Number(covers(b)) - Number(covers(a)) || (near(a) === near(b) ? 0 : near(a) - near(b)) || byName(a, b))
+        const empty = funds.filter(isEmpty).sort(byName)
+        return ready.map(f => Object.assign({}, f, { detail: detail(f), section: "" }))
+            .concat(empty.map(f => Object.assign({}, f, { detail: detail(f), section: i18n("History") })))
+    }
     readonly property var people: of(["receivable"]).map(a => ({ account: a.account, name: a.account.split(":").pop(), kind: a.kind, home: "" }))
     // Only accounts with the same home are offered.
     readonly property var asideFrom: mode === "aside" ? money : funds
@@ -655,7 +687,8 @@ Kirigami.ScrollablePage {
                     id: fundPicker
                     visible: ["card_purchase", "fix_reserves"].includes(page.kind) && page.source === "fund"
                     label: i18nc("money set aside", "Reserve")
-                    accounts: page.funds
+                    flat: true
+                    accounts: page.fundChoices
                     onEdited: page.edited()
                 }
                 RowLayout {

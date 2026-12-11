@@ -9,6 +9,8 @@ import { operation, accountCurrency, cardPurchase } from "./operations";
 import { t } from "./i18n";
 import { BankSync } from "./bank-connections";
 import { StatementImport } from "./statement-import";
+import { reserveChoices } from "./reserve-list";
+import { formatReserveDate } from "./reserves";
 const titles = {
   postings: "Postings",
   transfer: "Transfer",
@@ -23,6 +25,22 @@ const titles = {
   settle: "Settle up with someone",
   "account-type": "Account type",
 };
+// The reserves that can pay for it: those that cover the amount and are due
+// nearest its date first, then empty reserves under History.
+function ReserveSelect({ data, dues, basis, today, defaultValue }) {
+  const funds = data.cash.funds.map(f => ({ account: f.account, name: f.display_name || f.account,
+    amount: f.balance.exact, formatted: f.balance.formatted, due: dues[f.account] || "" }));
+  const { ready, empty } = reserveChoices(funds, { ...basis, today, places: data.commodity.places });
+  const option = f => {
+    const detail = [f.formatted, f.due && formatReserveDate(f.due)].filter(Boolean).join(" · ");
+    return <option key={f.account} value={f.account} data-name={f.name} data-detail={detail}>{`${f.name} · ${detail}`}</option>;
+  };
+  return <select name="source" defaultValue={defaultValue} data-flat="">
+    <option value="free">{t("Free money")}</option>
+    {ready.map(option)}
+    {empty.length > 0 && <optgroup label={t("History")}>{empty.map(option)}</optgroup>}
+  </select>;
+}
 export function OperationDialog(props) {
   if (props.kind === "bank-sync") return <BankSync {...props} />;
   return props.kind === "statement-import" ? <StatementImport {...props} /> : <WriteOperationDialog {...props} />;
@@ -60,9 +78,22 @@ function WriteOperationDialog({
   async function theirChange(){const history=await api.request("/history");if(history[0])setConflictDiff(await api.text(`/history/${history[0].hash}`));}
   const [dirty, setDirty] = useState(false);
   useDialogHistory({ onClose, preview, setPreview, dirty, busy });
+  const localDate = new Date();
+  const date = `${localDate.getFullYear()}-${String(localDate.getMonth() + 1).padStart(2, "0")}-${String(localDate.getDate()).padStart(2, "0")}`;
+  const [basis, setBasis] = useState({ date: tx?.date || date,
+    amount: tx?.postings[0]?.amount.exact.replace(/^-/, "") || prefill?.amount || "" });
   const [checked, setChecked] = useState(null);
   const [raw, setRaw] = useState(false);
   const purchase = kind === "edit" && !raw ? cardPurchase(data, tx) : null;
+  const paysFromReserve = kind === "purchase" || kind === "fix" || !!purchase;
+  const [dues, setDues] = useState({});
+  useEffect(() => {
+    if (!paysFromReserve) return;
+    let live = true;
+    api.request("/reserves").then(result => live && setDues(Object.fromEntries(
+      (result.bills || []).filter(bill => bill.plan.due).map(bill => [bill.account, bill.plan.due])))).catch(() => {});
+    return () => { live = false; };
+  }, [paysFromReserve]);
   const presetCard = purchase?.card || card || data.cash.cards.find(c => c.card === account)?.card || "";
   const [repairCard, setRepairCard] = useState(presetCard);
   const postingEdit = kind === "edit" && !purchase && (raw || tx.postings.length !== 2 ||
@@ -129,6 +160,7 @@ function WriteOperationDialog({
     setChecked(null);
     const form = new FormData(event.currentTarget);
     draft.current = Object.fromEntries(form);
+    setBasis({ date: form.get("date") || "", amount: form.get("amount") || "" });
     if (kind === "fix") draft.current.ids = form.getAll("ids");
     generation.current++;
     setPreview(null);
@@ -199,9 +231,7 @@ function WriteOperationDialog({
       setBusy(false);
     }
   }
-  const localDate = new Date();
   const typeAccount = snapshot.current.accounts.find((a) => a.account === account);
-  const date = `${localDate.getFullYear()}-${String(localDate.getMonth() + 1).padStart(2, "0")}-${String(localDate.getDate()).padStart(2, "0")}`;
   const amountField = !postingEdit && !["fix", "status", "postings", "transfer", "account-type"].includes(kind) &&
     <AmountField data={data} input={{name:"amount",autoFocus:phone,
       pattern:kind === "reconcile" ? "-?[0-9]+([.][0-9]+)?" : "[0-9]+([.][0-9]+)?",
@@ -575,14 +605,7 @@ function WriteOperationDialog({
                       </label>
                       <label>
                         {t("Paid from:")}
-                        <select name="source" defaultValue={purchase?.source}>
-                          <option value="free">{t("Free money")}</option>
-                          {data.cash.funds.map((f) => (
-                            <option key={f.account} value={f.account}>
-                              {f.display_name || f.account}
-                            </option>
-                          ))}
-                        </select>
+                        <ReserveSelect data={data} dues={dues} basis={basis} today={date} defaultValue={purchase?.source} />
                       </label>
                     </>
                   )}
@@ -605,14 +628,7 @@ function WriteOperationDialog({
                   {kind === "fix" && (
                     <label>
                       {t("Paid from:")}
-                      <select name="source">
-                        <option value="free">{t("Free money")}</option>
-                        {data.cash.funds.map((f) => (
-                          <option key={f.account} value={f.account}>
-                            {f.display_name || f.account}
-                          </option>
-                        ))}
-                      </select>
+                      <ReserveSelect data={data} dues={dues} basis={{ date, amount: "" }} today={date} />
                     </label>
                   )}
                   {kind === "reconcile" && (
