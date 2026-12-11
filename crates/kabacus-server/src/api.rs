@@ -84,6 +84,24 @@ pub fn router(state: Arc<AppState>) -> Router {
                 state.config.import.limits.max_request_bytes(),
             )),
         )
+        .route(
+            "/accounts/{account}/import/suggestions",
+            post(suggest_import_categories),
+        )
+        .route(
+            "/ai/settings",
+            get(get_ai_settings)
+                .put(set_ai_settings)
+                .delete(clear_ai_settings),
+        )
+        .route(
+            "/ai/chat",
+            post(ai_chat).layer(axum::extract::DefaultBodyLimit::max(
+                kabacus_service::ai::MAX_CHAT_BYTES,
+            )),
+        )
+        .route("/ai/insights", get(get_ai_insights))
+        .route("/ai/chat/progress", get(get_ai_chat_progress))
         .route("/accounts/kinds", get(get_account_kinds))
         .route("/accounts/rename", post(rename_account))
         .route(
@@ -389,6 +407,69 @@ async fn import_statement(
         kabacus_service::bank_import::import_statement(&state, &principal, &account, &head, body)
             .await?;
     Ok(Json(result).into_response())
+}
+
+async fn suggest_import_categories(
+    State(state): State<Arc<AppState>>,
+    Path(account): Path<String>,
+    headers: HeaderMap,
+    Json(body): Json<kabacus_service::ai::SuggestBody>,
+) -> Result<Response, ApiError> {
+    let caller = authenticate(&state, &headers).await?;
+    let result = kabacus_service::ai::suggest_categories(&state, &caller, &account, body).await?;
+    Ok(Json(result).into_response())
+}
+
+async fn get_ai_settings(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> Result<Response, ApiError> {
+    let caller = authenticate(&state, &headers).await?;
+    Ok(Json(kabacus_service::ai::settings(&state, &caller).await?).into_response())
+}
+
+async fn set_ai_settings(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<kabacus_service::ai::SettingsBody>,
+) -> Result<Response, ApiError> {
+    let caller = authenticate(&state, &headers).await?;
+    Ok(Json(kabacus_service::ai::set_settings(&state, &caller, body).await?).into_response())
+}
+
+async fn clear_ai_settings(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> Result<Response, ApiError> {
+    let caller = authenticate(&state, &headers).await?;
+    Ok(Json(kabacus_service::ai::clear_settings(&state, &caller).await?).into_response())
+}
+
+async fn ai_chat(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<kabacus_service::ai::ChatBody>,
+) -> Result<Response, ApiError> {
+    let caller = authenticate(&state, &headers).await?;
+    Ok(Json(kabacus_service::ai::chat(&state, &caller, body).await?).into_response())
+}
+
+async fn get_ai_insights(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(query): Query<kabacus_service::ai::InsightsQuery>,
+) -> Result<Response, ApiError> {
+    let caller = authenticate(&state, &headers).await?;
+    Ok(Json(kabacus_service::ai::insights(&state, &caller, query).await?).into_response())
+}
+
+async fn get_ai_chat_progress(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(query): Query<kabacus_service::ai::ProgressQuery>,
+) -> Result<Response, ApiError> {
+    let caller = authenticate(&state, &headers).await?;
+    Ok(Json(kabacus_service::ai::progress(&state, &caller, query).await?).into_response())
 }
 
 /// A batch. Its head is in the body, like MCP's.

@@ -46,6 +46,7 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
     private val secrets = SignInSecrets(app)
     private val directory = File(app.filesDir, "books").apply { mkdirs() }
     private val settings = app.getSharedPreferences("workspace", 0)
+    val ai = Assistant(viewModelScope, { method, path, body -> request(method, path, body) }, ::readAttachment)
     var book by mutableStateOf("")
         private set
     var local by mutableStateOf(false)
@@ -149,6 +150,7 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
         bankAccounts = JSONObject()
         dismissBankReview()
         bankConfirmation = null
+        ai.reset()
     }
 
     fun open(file: File) = job {
@@ -262,7 +264,8 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
     }
 
     private suspend fun refresh() {
-        if (page.view in setOf("more", "settings")) return
+        if (page.view in setOf("more", "settings", "assistant")) return
+        if (page.view == "overview") ai.loadInsights()
         if (page.view == "bank") {
             data = request("GET", "/simplefin/connection")
             loadPickers()
@@ -390,6 +393,27 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
         val state = StatementImport(account, body)
         statement = state
         previewStatement(state)
+    }
+
+    /** A file for the assistant's chat, made by the shared libraries: text, or an image as base64. */
+    private suspend fun readAttachment(uri: Uri): JSONObject {
+        val (name, bytes) = withContext(Dispatchers.IO) {
+            val resolver = app.contentResolver
+            val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { if (it.moveToFirst()) it.getString(0) else null }.orEmpty()
+            name to checkNotNull(resolver.openInputStream(uri)).use { input ->
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    require(output.size() + read <= 6 * 1024 * 1024) { "$name is too large to attach." }
+                    output.write(buffer, 0, read)
+                }
+                output.toByteArray()
+            }
+        }
+        return call("attachment", "filename" to name, "content_base64" to Base64.encodeToString(bytes, Base64.NO_WRAP)) as JSONObject
     }
 
     private suspend fun previewStatement(state: StatementImport) {

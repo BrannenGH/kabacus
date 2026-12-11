@@ -68,12 +68,24 @@ extern "system" fn Java_me_hallb_kabacus_NativeBooks_exchange(
             None
         };
         RUNTIME.block_on(async {
-            let mut session = SESSION.lock().await;
-            let result = if let Some(store) = store {
-                session.connect(&request, store).await
+            // A chat can take minutes: it runs without the session lock, so
+            // its progress and the rest of the app can still be read.
+            let chat = request["op"] == "request"
+                && request["request"]["path"]
+                    .as_str()
+                    .is_some_and(|path| path.starts_with("/ai/chat"));
+            let result = if chat {
+                let client = SESSION.lock().await.client();
+                match client {
+                    Ok(client) => books_request(&client, &request).await,
+                    Err(error) => Err(error),
+                }
+            } else if let Some(store) = store {
+                SESSION.lock().await.connect(&request, store).await
             } else {
-                session.dispatch(request).await
+                SESSION.lock().await.dispatch(request).await
             };
+            let mut session = SESSION.lock().await;
             match result {
                 Ok(value) => Ok(json!({ "value": value })),
                 Err(error) => {
@@ -104,7 +116,34 @@ extern "system" fn Java_me_hallb_kabacus_NativeBooks_exchange(
         .unwrap_or(std::ptr::null_mut())
 }
 
+/// One API request through `client`, as its JSON body.
+async fn books_request(client: &KabacusClient, request: &Value) -> Result<Value> {
+    let request: BooksRequest = serde_json::from_value(request["request"].clone())?;
+    let response = client.request_books(request).await?;
+    let body: Value = serde_json::from_slice(&response.body)?;
+    ensure!(
+        (200..300).contains(&response.status),
+        "{}",
+        body["message"]
+            .as_str()
+            .unwrap_or("The books rejected this operation.")
+    );
+    Ok(body)
+}
+
 impl Session {
+    /// The open books' client, signed in when the server needs it.
+    fn client(&self) -> Result<KabacusClient> {
+        let base = self
+            .client
+            .clone()
+            .ok_or_else(|| anyhow!("Open books first."))?;
+        Ok(self
+            .auth
+            .as_ref()
+            .map_or_else(|| base.clone(), |auth| auth.client(base.clone())))
+    }
+
     async fn connect(&mut self, request: &Value, store: Arc<dyn SecretStore>) -> Result<Value> {
         let url = request["url"].as_str().unwrap_or_default();
         let ca = request["ca"].as_str().map(str::as_bytes);
@@ -188,14 +227,7 @@ impl Session {
             }
             _ => {}
         }
-        let base = self
-            .client
-            .clone()
-            .ok_or_else(|| anyhow!("Open books first."))?;
-        let client = self
-            .auth
-            .as_ref()
-            .map_or_else(|| base.clone(), |auth| auth.client(base.clone()));
+        let client = self.client()?;
         match op {
             "load" => Ok(views::load(&client, text("view"), &request["args"].to_string()).await?),
             "preview" => {
@@ -234,6 +266,14 @@ impl Session {
                 local.save_copy(text("path")).await?;
                 Ok(Value::Null)
             }
+            "attachment" => {
+                use base64::{engine::general_purpose::STANDARD, Engine};
+                let bytes = STANDARD.decode(text("content_base64"))?;
+                Ok(serde_json::to_value(kabacus_service::ai::attachment(
+                    text("filename"),
+                    &bytes,
+                )?)?)
+            }
             "import_limit" => Ok(json!(
                 kabacus_service::bank_import::Limits::default().max_bytes
             )),
@@ -244,19 +284,7 @@ impl Session {
                     .await?)
             }
             "head" => Ok(json!(client.version().await?.head)),
-            "request" => {
-                let request: BooksRequest = serde_json::from_value(request["request"].clone())?;
-                let response = client.request_books(request).await?;
-                let body: Value = serde_json::from_slice(&response.body)?;
-                ensure!(
-                    (200..300).contains(&response.status),
-                    "{}",
-                    body["message"]
-                        .as_str()
-                        .unwrap_or("The books rejected this operation.")
-                );
-                Ok(body)
-            }
+            "request" => books_request(&client, &request).await,
             _ => Err(anyhow!("Unknown Kabacus operation.")),
         }
     }
@@ -311,5 +339,127 @@ mod tests {
             .unwrap();
         assert_eq!(rows[0]["payee"], "Northwind Payroll");
         assert_eq!(rows[0]["amount"]["exact"], "42.18");
+    }
+
+    /// A stand-in OpenAI-compatible service: `answer` turns each request's body into a reply.
+    async fn fake_service(answer: fn(&Value) -> (&'static str, String)) -> u16 {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let mut seen = Vec::new();
+                let mut buffer = [0; 8192];
+                let body = loop {
+                    let read = socket.read(&mut buffer).await.unwrap();
+                    seen.extend_from_slice(&buffer[..read]);
+                    let text = String::from_utf8_lossy(&seen).into_owned();
+                    if let Some(end) = text.find("\r\n\r\n") {
+                        let length: usize = text[..end]
+                            .lines()
+                            .find_map(|line| {
+                                line.to_ascii_lowercase()
+                                    .strip_prefix("content-length:")
+                                    .map(|v| v.trim().parse().unwrap())
+                            })
+                            .unwrap_or(0);
+                        if seen.len() >= end + 4 + length {
+                            break serde_json::from_slice::<Value>(
+                                &seen[end + 4..end + 4 + length],
+                            )
+                            .unwrap();
+                        }
+                    }
+                    assert!(read > 0, "the request ended early");
+                };
+                let (kind, reply) = answer(&body);
+                let head = format!("HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", reply.len());
+                socket.write_all(head.as_bytes()).await.unwrap();
+                socket.write_all(reply.as_bytes()).await.unwrap();
+            }
+        });
+        port
+    }
+
+    /// The Android test's stand-in: insights, then a chat that previews a gift and saves it after "Yes".
+    fn household_service(body: &Value) -> (&'static str, String) {
+        if body["stream"] != true {
+            let content = json!({"insights": [{"kind": "suggestion",
+                "message": "Set money aside for the winter heating bill.", "link": {"page": "funds"}}]});
+            return ("application/json", json!({"choices": [{"message": {"role": "assistant", "content": content.to_string()}}]}).to_string());
+        }
+        let messages = body["messages"].as_array().unwrap();
+        let tools: Vec<&Value> = messages.iter().filter(|m| m["role"] == "tool").collect();
+        let saving =
+            messages.iter().rev().find(|m| m["role"] == "user").unwrap()["content"] == "Yes";
+        let call = |name: &str, arguments: Value| {
+            json!({"tool_calls": [{"index": 0, "id": format!("call_{name}"),
+            "function": {"name": name, "arguments": arguments.to_string()}}]})
+        };
+        let delta = match tools.len() {
+            0 => call("get_version", json!({})),
+            1 => {
+                let head = serde_json::from_str::<Value>(tools[0]["content"].as_str().unwrap())
+                    .unwrap()["head"]
+                    .clone();
+                call(
+                    "add_transaction",
+                    json!({"head": head, "dry_run": !saving, "date": "2026-12-05",
+                    "description": "Grandma Ruth | Birthday gift",
+                    "postings": [{"account": "expenses:food:groceries", "amount": "25.00"}, {"account": "income:gifts"}],
+                    "new_accounts": ["expenses:food:groceries", "income:gifts"]}),
+                )
+            }
+            _ => json!({"content": if saving { "Saved." } else { "Save it?" }}),
+        };
+        (
+            "text/event-stream",
+            format!(
+                "data: {}\n\ndata: [DONE]\n\n",
+                json!({"choices": [{"delta": delta}]})
+            ),
+        )
+    }
+
+    #[tokio::test]
+    async fn android_local_books_get_insights_from_a_service_on_this_device() {
+        let scratch = tempfile::tempdir().unwrap();
+        let mut session = Session::default();
+        session
+            .dispatch(
+                json!({"op": "create", "path": scratch.path().join("maple.kabacus"),
+                "name": "Maple household", "currency": "USD", "account": "assets:bank:checking"}),
+            )
+            .await
+            .unwrap();
+        let port = fake_service(household_service).await;
+        let saved = session
+            .dispatch(json!({"op": "request", "request": {"method": "PUT", "path": "/ai/settings",
+                "body": {"base_url": format!("http://127.0.0.1:{port}/v1"), "model": "household-small", "api_key": "sk-maple-7c19"}}}))
+            .await
+            .unwrap();
+        assert_eq!(saved["available"], true, "{saved}");
+        let found = session
+            .dispatch(json!({"op": "request", "request": {"method": "GET", "path": "/ai/insights?language=en_US"}}))
+            .await
+            .unwrap();
+        assert_eq!(found["insights"][0]["link"]["page"], "funds", "{found}");
+
+        let mut messages =
+            vec![json!({"role": "user", "content": "Record the 25.00 gift from Grandma Ruth"})];
+        for (asked, answer) in [(None, "Save it?"), (Some("Yes"), "Saved.")] {
+            if let Some(asked) = asked {
+                messages.push(json!({"role": "user", "content": asked}));
+            }
+            let reply = session
+                .dispatch(
+                    json!({"op": "request", "request": {"method": "POST", "path": "/ai/chat",
+                    "body": {"messages": messages, "stream_id": "maple-chat-1"}}}),
+                )
+                .await
+                .unwrap();
+            assert_eq!(reply["message"]["content"], answer, "{reply}");
+            messages.push(reply["message"].clone());
+        }
     }
 }

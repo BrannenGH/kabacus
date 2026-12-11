@@ -208,7 +208,7 @@ Kirigami.ApplicationWindow {
     readonly property var pages: ({
         "Overview": overviewPage, "Accounts": accountsPage, "Funds": fundsPage, "Recurring": recurringPage,
         "Loans": loansPage, "Cards": cardsPage, "People": peoplePage, "Reports": reportsPage,
-        "Activity": activityPage, "More": morePage,
+        "Activity": activityPage, "Assistant": assistantPage, "More": morePage,
     })
     // What each destination is called, wherever it's shown (the drawer,
     // the bottom tabs, More, the Go menu, the page's title). The keys
@@ -223,6 +223,7 @@ Kirigami.ApplicationWindow {
         "People": i18n("People"),
         "Reports": i18n("Reports"),
         "Activity": i18n("Activity"),
+        "Assistant": i18n("Assistant"),
     })
 
     // An open form with something typed into it, or null.
@@ -307,7 +308,7 @@ Kirigami.ApplicationWindow {
     }
 
     function leaveFor(name, props) {
-        const fromMore = narrow && current === "More" && ["Loans", "People", "Reports", "Activity", "Recurring"].includes(name)
+        const fromMore = narrow && current === "More" && ["Loans", "People", "Reports", "Activity", "Recurring", "Assistant"].includes(name)
         ledger.check()
         closeDialogs()
         if (!fromMore) pageStack.clear()
@@ -653,7 +654,8 @@ Kirigami.ApplicationWindow {
             Kirigami.Action { text: root.labels.People; icon.name: "system-users"; checked: !root.settingsOpen && root.current === "People"; onTriggered: root.go("People") },
             Kirigami.Action { text: root.labels.Reports; icon.name: "office-chart-bar"; checked: !root.settingsOpen && root.current === "Reports"; onTriggered: root.go("Reports") },
             Kirigami.Action { text: root.labels.Activity; icon.name: "view-history"; checked: !root.settingsOpen && root.current === "Activity"; onTriggered: root.go("Activity") },
-            Kirigami.Action { text: root.labels.Recurring; icon.name: "view-refresh"; checked: !root.settingsOpen && root.current === "Recurring"; onTriggered: root.go("Recurring") }
+            Kirigami.Action { text: root.labels.Recurring; icon.name: "view-refresh"; checked: !root.settingsOpen && root.current === "Recurring"; onTriggered: root.go("Recurring") },
+            Kirigami.Action { text: root.labels.Assistant; icon.name: "dialog-messages"; checked: !root.settingsOpen && root.current === "Assistant"; onTriggered: root.go("Assistant") }
         ]
     }
     component DeploymentBrand: RowLayout {
@@ -734,6 +736,7 @@ Kirigami.ApplicationWindow {
                 Labs.MenuItem { text: root.labels.People; icon.name: "system-users"; onTriggered: root.go("People") }
                 Labs.MenuItem { text: root.labels.Reports; icon.name: "office-chart-bar"; onTriggered: root.go("Reports") }
                 Labs.MenuItem { text: root.labels.Activity; icon.name: "view-history"; onTriggered: root.go("Activity") }
+                Labs.MenuItem { text: root.labels.Assistant; icon.name: "dialog-messages"; onTriggered: root.go("Assistant") }
             }
             Labs.Menu {
                 title: i18n("Settings")
@@ -783,6 +786,7 @@ Kirigami.ApplicationWindow {
                 Controls.MenuItem { text: root.labels.People; icon.name: "system-users"; onTriggered: root.go("People") }
                 Controls.MenuItem { text: root.labels.Reports; icon.name: "office-chart-bar"; onTriggered: root.go("Reports") }
                 Controls.MenuItem { text: root.labels.Activity; icon.name: "view-history"; onTriggered: root.go("Activity") }
+                Controls.MenuItem { text: root.labels.Assistant; icon.name: "dialog-messages"; onTriggered: root.go("Assistant") }
             }
             Controls.Menu {
                 title: i18n("Settings")
@@ -808,7 +812,7 @@ Kirigami.ApplicationWindow {
             Kirigami.Action { text: root.labels.Cards; icon.name: "view-financial-account-credit-card"; checked: root.current === "Cards"; onTriggered: root.go("Cards") },
             Kirigami.Action {
                 text: i18nc("the other destinations", "More"); icon.name: "overflow-menu"
-                checked: ["More", "People", "Loans", "Reports", "Activity", "Recurring"].includes(root.current) && root.activePage?.objectName !== "register"
+                checked: ["More", "People", "Loans", "Reports", "Activity", "Recurring", "Assistant"].includes(root.current) && root.activePage?.objectName !== "register"
                 onTriggered: root.go("More")
             }
         ]
@@ -962,7 +966,7 @@ Kirigami.ApplicationWindow {
     // The floating Add button on a phone.
     Controls.RoundButton {
         objectName: "fab"
-        visible: root.narrow && root.canWrite && root.pageStack.layers.depth === 1 && !["More", "Reports", "Activity", "Recurring"].includes(root.current)
+        visible: root.narrow && root.canWrite && root.pageStack.layers.depth === 1 && !["More", "Reports", "Activity", "Recurring", "Assistant"].includes(root.current)
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: Kirigami.Units.gridUnit
@@ -1012,6 +1016,7 @@ Kirigami.ApplicationWindow {
     Component { id: statementImportPage; StatementImportPage { app: root } }
     Component { id: activityPage; ActivityPage { app: root } }
     Component { id: morePage; MorePage { app: root } }
+    Component { id: assistantPage; AssistantPage { app: root } }
     Component { id: settingsPage; SettingsPage { app: root } }
     Component { id: formPage; TransactionForm { app: root } }
 

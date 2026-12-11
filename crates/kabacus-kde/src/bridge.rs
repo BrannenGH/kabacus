@@ -137,6 +137,11 @@ pub mod qobject {
         #[cxx_name = "readStatement"]
         fn read_statement(self: &Ledger, path: &QString) -> QString;
 
+        /// A file for the assistant's chat: `{"ok": attachment}` or `{"error": …}`.
+        #[qinvokable]
+        #[cxx_name = "readAttachment"]
+        fn read_attachment(self: &Ledger, path: &QString) -> QString;
+
         #[qinvokable]
         #[cxx_name = "statementMapping"]
         fn statement_mapping(self: &Ledger, account: &QString) -> QString;
@@ -961,6 +966,27 @@ impl qobject::Ledger {
         let reply = match read() {
             Ok(file) => serde_json::json!({"ok": file}),
             Err(error) => serde_json::json!({"error": error.to_string()}),
+        };
+        json(&reply)
+    }
+
+    fn read_attachment(&self, path: &QString) -> QString {
+        use std::io::Read;
+        let path = std::path::PathBuf::from(path.to_string());
+        let name = path
+            .file_name()
+            .and_then(std::ffi::OsStr::to_str)
+            .unwrap_or_default()
+            .to_string();
+        let mut bytes = Vec::new();
+        // Larger files are refused by the check below; reading more is wasted.
+        let read = std::fs::File::open(&path)
+            .and_then(|file| file.take(6 * 1024 * 1024).read_to_end(&mut bytes));
+        let reply = match read.map_err(|error| error.to_string()).and_then(|_| {
+            kabacus_service::ai::attachment(&name, &bytes).map_err(|error| error.to_string())
+        }) {
+            Ok(file) => serde_json::json!({"ok": file}),
+            Err(error) => serde_json::json!({"error": error}),
         };
         json(&reply)
     }

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React, { useEffect, useRef, useState } from "react";
 import { t } from "./i18n";
-import { ImportReview } from "./statement-import";
+import { ImportReview, decisionList } from "./statement-import";
+import { suggestCategories, useAiSettings } from "./assistant";
 import { useDialogHistory } from "./phone-history";
 
 function bankError(error) {
@@ -159,6 +160,8 @@ export function BankSync({ api, data, onClose, onUpdated, onCategorize, pending 
   const [confirmed, setConfirmed] = useState(null);
   const [starts, setStarts] = useState({});
   const [decisions, setDecisions] = useState({});
+  const [suggestions, setSuggestions] = useState({});
+  const [ai] = useAiSettings(api);
   const [reviewAgain, setReviewAgain] = useState(false);
   const [rangeChanged, setRangeChanged] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -187,10 +190,7 @@ export function BankSync({ api, data, onClose, onUpdated, onCategorize, pending 
     setError(""); setBusy(true);
     try {
       const head = !dryRun || (result && !rangeChanged) ? result.head : (await api.request("/version")).head;
-      const choices = Object.fromEntries(Object.entries(decisions).map(([account, rows]) => [account, Object.entries(rows).map(([import_id, value]) => {
-        const [action, transaction] = value.split(":");
-        return { import_id, action, ...(transaction && { transaction: Number(transaction) }) };
-      })]));
+      const choices = Object.fromEntries(Object.entries(decisions).map(([account, rows]) => [account, decisionList(rows)]));
       const reply = await api.request("/simplefin/sync", { method: "POST", head, body: { dry_run: dryRun, snapshot: rangeChanged ? null : result?.snapshot, ...(pending ? { pending } : { starts }), decisions: choices, cursors, limit: 100 } });
       if (dryRun) { setResult(reply); setReviewAgain(false); setRangeChanged(false); }
       else { setConfirmed(reply); onUpdated(); }
@@ -202,6 +202,18 @@ export function BankSync({ api, data, onClose, onUpdated, onCategorize, pending 
         setRangeChanged(true);
       }
     } finally { setBusy(false); }
+  }
+  async function suggest(account) {
+    setError(""); setBusy(true);
+    try {
+      const found = await suggestCategories(api, account.account, account.rows);
+      setSuggestions(previous => ({ ...previous, [account.account]: { ...previous[account.account], ...Object.fromEntries(found.map(item => [item.import_id, item])) } }));
+      if (found.length) {
+        setDecisions(previous => ({ ...previous, [account.account]: { ...Object.fromEntries(found.map(item => [item.import_id, `add:${item.category}`])), ...previous[account.account] } }));
+        setReviewAgain(true);
+      }
+    } catch (failure) { setError(failure.message); }
+    finally { setBusy(false); }
   }
   const reviewed = result && !reviewAgain && !rangeChanged;
   const canImport = reviewed && result.counts.new + result.counts.matched > 0;
@@ -215,7 +227,8 @@ export function BankSync({ api, data, onClose, onUpdated, onCategorize, pending 
         <h3>{accountName(account.account)}</h3>
         {account.other_connection ? <p>{t("Linked through another member’s connection")}</p> : account.unavailable ? <p>{t("This account is unavailable")}</p> : <>
           {!pending && <label>{t("Start date")}<input type="date" value={starts[account.account] ?? account.since ?? ""} onChange={event => setStart(account.account, event.target.value)}/></label>}
-          <ImportReview result={account} decisions={decisions[account.account] || {}} onDecision={(id, choice) => { setDecisions(previous => ({ ...previous, [account.account]: { ...previous[account.account], [id]: choice } })); setReviewAgain(true); }}/>
+          {ai?.available && account.rows?.some(row => row.outcome === "new") && <button type="button" className="secondary" data-action="suggest-categories" disabled={busy} onClick={() => suggest(account)}>{t("Suggest categories")}</button>}
+          <ImportReview result={account} decisions={decisions[account.account] || {}} suggestions={suggestions[account.account]} onDecision={(id, choice) => { setDecisions(previous => ({ ...previous, [account.account]: { ...previous[account.account], [id]: choice } })); setReviewAgain(true); }}/>
           {account.next_cursor && !reviewAgain && !rangeChanged && <button className="secondary" onClick={() => review(true, { [account.account]: account.next_cursor })} disabled={busy}>{t("Load more")}</button>}
         </>}
       </section>)}

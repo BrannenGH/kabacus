@@ -36,7 +36,7 @@ tracing.workspace = true
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
-web-sys = { version = "0.3", features = ["Headers", "Request", "RequestCredentials", "RequestInit", "RequestMode", "RequestRedirect", "Response", "Window"] }
+web-sys = { version = "0.3", features = ["Headers", "Request", "RequestCredentials", "RequestInit", "RequestMode", "ReadableStream", "ReadableStreamDefaultReader", "RequestRedirect", "Response", "Window"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots"] }

@@ -23,7 +23,7 @@ use std::sync::{Arc, Mutex};
 use url::Url;
 
 mod pending;
-mod transport;
+pub(crate) mod transport;
 #[cfg(target_arch = "wasm32")]
 pub use transport::Checkpoint;
 pub use transport::{Http, Reply, Request, Response, Transport, BRIDGE_HOSTS};
@@ -160,7 +160,7 @@ async fn owner(
         return Err(Error::NotFound("SimpleFIN".into()));
     }
     require(caller, permission)?;
-    if !state.settings.simplefin_per_member {
+    if !state.settings.per_member {
         return Ok(Owner::Local);
     }
     let user = state.user_of(caller).await.map_err(|_| reconnect())?;

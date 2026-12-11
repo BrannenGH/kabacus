@@ -266,6 +266,66 @@ msgstr "分录"
 msgid "Any two accounts"
 msgstr "任意两个账户"
 
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Assistant"
+msgstr "助手"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Attach file"
+msgstr "附加文件"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml
+#, kde-format
+msgid "Text files and images (%1)"
+msgstr "文本文件和图像 (%1)"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/StatementImportPage.qml
+#, kde-format
+msgid "All files (%1)"
+msgstr "所有文件 (%1)"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Attached files"
+msgstr "已附加的文件"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Remove %1"
+msgstr "移除 %1"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Ask about your books"
+msgstr "询问有关账簿的问题"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Send"
+msgstr "发送"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "New conversation"
+msgstr "新对话"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set up the AI assistant in Settings to use this"
+msgstr "请在设置中配置 AI 助手以使用此功能"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Settings"
+msgstr "设置"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Kabacus sends data from your books to this service."
+msgstr "Kabacus 会将账簿中的数据发送到此服务。"
+
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
@@ -464,7 +524,7 @@ msgstr "金额"
 msgid "Cash on Hand"
 msgstr "可用资金"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Save"
 msgstr "保存"
@@ -622,6 +682,11 @@ msgstr "无法加载准备金"
 msgid "No bank accounts with reserves yet"
 msgstr "还没有带准备金的银行账户"
 
+#: crates/kabacus-kde/qml/Insights.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open"
+msgstr "打开"
+
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
 msgid "No loans"
@@ -690,11 +755,6 @@ msgstr "待导入交易（%1 笔）"
 #, kde-format
 msgid "Search payee, memo, account"
 msgstr "搜索收款方、备注、账户"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Settings"
-msgstr "设置"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1628,6 +1688,56 @@ msgstr "SimpleFIN 不可用。"
 
 #: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "AI assistant"
+msgstr "AI 助手"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses your own AI service."
+msgstr "使用您自己的 AI 服务。"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses the server's AI service."
+msgstr "使用服务器的 AI 服务。"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "The AI assistant is off."
+msgstr "AI 助手已关闭。"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the AI assistant"
+msgstr "使用 AI 助手"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Service address"
+msgstr "服务地址"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Model"
+msgstr "模型"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "API key"
+msgstr "API 密钥"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "A key is saved"
+msgstr "已保存密钥"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the server's AI service"
+msgstr "使用服务器的 AI 服务"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Sign out"
 msgstr "退出登录"
 
@@ -1650,11 +1760,6 @@ msgstr "导入完成"
 #, kde-format
 msgid "Statements (%1)"
 msgstr "银行对账单 (%1)"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml
-#, kde-format
-msgid "All files (%1)"
-msgstr "所有文件 (%1)"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1774,6 +1879,11 @@ msgstr "差异"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Suggest categories"
+msgstr "建议类别"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Action"
 msgstr "行动"
 
@@ -1782,6 +1892,12 @@ msgstr "行动"
 msgctxt "%1 is a transaction number"
 msgid "Match transaction %1"
 msgstr "与交易%1匹配"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml
+#, kde-format
+msgctxt "%1 is a category"
+msgid "Import as %1"
+msgstr "导入为 %1"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3035,6 +3151,47 @@ msgstr "今天剩余的请求：%1"
 #, kde-format
 msgid "Clearing"
 msgstr "过渡账户"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Dismiss"
+msgstr "忽略"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 is too large to attach."
+msgstr "%1 太大，无法附加。"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Kabacus cannot attach %1. Attach a text file or an image."
+msgstr "Kabacus 无法附加 %1。请附加文本文件或图像。"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Import as %1"
+msgstr "导入为 %1"
+
+#, kde-format
+#~ msgid "Saved"
+#~ msgstr "已保存"
+
+#, kde-format
+#~ msgid "Changes to save"
+#~ msgstr "要保存的更改"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 its balance before and %3 after"
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: %2 → %3"
+
+#, kde-format
+#~ msgid "Save changes"
+#~ msgstr "保存更改"
+
+#, kde-format
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: %2 → %3"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

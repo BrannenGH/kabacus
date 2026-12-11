@@ -27,6 +27,8 @@ internal fun StatementReview(model: BooksModel, state: StatementImport) {
     val inspection = state.result.optJSONObject("csv")
     val statements = state.result.rows("statements")
     val counts = state.result.optJSONObject("counts")
+    val ai = model.ai
+    LaunchedEffect(Unit) { if (ai.settings == null) ai.load() }
     fun update(key: String, value: Any) =
         model.updateStatement(state.copy(body = JSONObject(state.body.toString()).put(key, value)))
     LazyColumn(Modifier.widthIn(max = 720.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp),
@@ -97,12 +99,18 @@ internal fun StatementReview(model: BooksModel, state: StatementImport) {
                 Entry(row.str("description"), row.str("date"), row.str("amount"))
                 val decisions = state.body.rows("decisions")
                 val id = row.str("import_id")
-                ImportAction(row, decisions) { action ->
+                ImportAction(row, decisions, ai.suggestions[id]) { action ->
                     update("decisions", JSONArray(decisions.filterNot { it.str("import_id") == id } + importDecision(id, action)))
                 }
             }
         }
         item {
+            if (ai.available && counts != null && counts.optInt("new") > 0) {
+                OutlinedButton(onClick = { ai.suggest(state.account, state.result.rows("rows")) }, enabled = !ai.working) {
+                    Text("Suggest categories")
+                }
+            }
+            if (ai.problem.isNotEmpty()) Text(ai.problem, color = MaterialTheme.colorScheme.error)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = model::reviewStatement, enabled = !model.busy) { Text("Review") }
                 OutlinedButton(onClick = model::saveStatement, enabled = !model.busy && state.head.isNotEmpty()
@@ -115,20 +123,27 @@ internal fun StatementReview(model: BooksModel, state: StatementImport) {
 
 internal fun importDecision(id: String, action: String): JSONObject =
     obj("import_id" to id, "action" to action.substringBefore(':')).apply {
-        action.substringAfter(':', "").toLongOrNull()?.let { put("transaction", it) }
+        val detail = action.substringAfter(':', "")
+        if (action.startsWith("add:")) put("category", detail)
+        else detail.toLongOrNull()?.let { put("transaction", it) }
     }
 
 @Composable
-internal fun ImportAction(row: JSONObject, decisions: List<JSONObject>, decide: (String) -> Unit) {
+internal fun ImportAction(row: JSONObject, decisions: List<JSONObject>, suggestion: JSONObject? = null, decide: (String) -> Unit) {
     val candidates = row.optJSONArray("candidates") ?: JSONArray()
     val current = decisions.firstOrNull { it.str("import_id") == row.str("import_id") }
     val selected = current?.let {
-        if (it.str("action") == "match") "match:${it.str("transaction")}" else it.str("action")
+        when {
+            it.str("action") == "match" -> "match:${it.str("transaction")}"
+            it.str("action") == "add" && it.str("category").isNotEmpty() -> "add:${it.str("category")}"
+            else -> it.str("action")
+        }
     }.orEmpty()
     val choices = listOf("" to "Automatic") + List(candidates.length()) {
         val transaction = candidates.getString(it)
         "match:$transaction" to "Match transaction $transaction"
-    } + listOf("add" to "Import as new", "skip" to "Skip")
+    } + listOfNotNull(suggestion?.let { "add:${it.str("category")}" to "Import as ${it.str("name")}" }) +
+        listOf("add" to "Import as new", "skip" to "Skip")
     Choice("Action", selected, choices.filter { it.first.isNotEmpty() || selected.isEmpty() }) {
         if (it.isNotEmpty()) decide(it)
     }

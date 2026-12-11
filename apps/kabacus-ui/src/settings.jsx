@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { t } from "./i18n";
 import { BankConnections } from "./bank-connections";
+import { AiSettings } from "./assistant";
 
 export function Settings({ data, auth, book, api, deployment, bankStatus, bankSyncProblem, replacingBankConnection, onBankChanged, onBankSync }) {
   const [error, setError] = useState("");
@@ -29,6 +30,7 @@ export function Settings({ data, auth, book, api, deployment, bankStatus, bankSy
     </section>}
     {error && <p role="alert" className="banner error">{error}</p>}
     {data && <BankConnections data={data} api={api} status={bankStatus} automaticProblem={bankSyncProblem} startSetup={replacingBankConnection} onChanged={onBankChanged} onSync={onBankSync} local={book?.local}/>}
+    <AiSettings api={api} />
     <section>
       <h2>{t("Account")}</h2>
       <p>{book?.local ? t("On this computer") : auth.identity || book?.location}</p>

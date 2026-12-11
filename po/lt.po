@@ -266,6 +266,66 @@ msgstr "Įrašai"
 msgid "Any two accounts"
 msgstr "Bet kurios dvi sąskaitos"
 
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Assistant"
+msgstr "Asistentas"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Attach file"
+msgstr "Pridėti failą"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml
+#, kde-format
+msgid "Text files and images (%1)"
+msgstr "Tekstiniai failai ir paveikslai (%1)"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/StatementImportPage.qml
+#, kde-format
+msgid "All files (%1)"
+msgstr "Visi failai (%1)"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Attached files"
+msgstr "Pridėti failai"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Remove %1"
+msgstr "Pašalinti %1"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Ask about your books"
+msgstr "Klauskite apie savo knygas"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Send"
+msgstr "Siųsti"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "New conversation"
+msgstr "Naujas pokalbis"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set up the AI assistant in Settings to use this"
+msgstr "Norėdami tai naudoti, nustatykite DI asistentą nuostatose"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Settings"
+msgstr "Nuostatos"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Kabacus sends data from your books to this service."
+msgstr "Kabacus siunčia duomenis iš jūsų knygų šiai paslaugai."
+
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
@@ -464,7 +524,7 @@ msgstr "Suma"
 msgid "Cash on Hand"
 msgstr "Išleidžiami pinigai"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Save"
 msgstr "Įrašyti"
@@ -625,6 +685,11 @@ msgstr "Nepavyksta įkelti rezervų"
 msgid "No bank accounts with reserves yet"
 msgstr "Kol kas nėra banko sąskaitų su rezervais"
 
+#: crates/kabacus-kde/qml/Insights.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open"
+msgstr "Atverti"
+
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
 msgid "No loans"
@@ -693,11 +758,6 @@ msgstr "Importuotinos operacijos (%1)"
 #, kde-format
 msgid "Search payee, memo, account"
 msgstr "Ieškoti gavėjo, pastabos, sąskaitos"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Settings"
-msgstr "Nuostatos"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1631,6 +1691,56 @@ msgstr "SimpleFIN nepasiekiama."
 
 #: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "AI assistant"
+msgstr "DI asistentas"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses your own AI service."
+msgstr "Naudoja jūsų DI paslaugą."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses the server's AI service."
+msgstr "Naudoja serverio DI paslaugą."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "The AI assistant is off."
+msgstr "DI asistentas išjungtas."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the AI assistant"
+msgstr "Naudoti DI asistentą"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Service address"
+msgstr "Paslaugos adresas"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Model"
+msgstr "Modelis"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "API key"
+msgstr "API raktas"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "A key is saved"
+msgstr "Raktas įrašytas"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the server's AI service"
+msgstr "Naudoti serverio DI paslaugą"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Sign out"
 msgstr "Atsijungti"
 
@@ -1653,11 +1763,6 @@ msgstr "Importavimas baigtas"
 #, kde-format
 msgid "Statements (%1)"
 msgstr "Banko išrašai (%1)"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml
-#, kde-format
-msgid "All files (%1)"
-msgstr "Visi failai (%1)"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1777,6 +1882,11 @@ msgstr "Skirtumas"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Suggest categories"
+msgstr "Siūlyti kategorijas"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Action"
 msgstr "Veiksmas"
 
@@ -1785,6 +1895,12 @@ msgstr "Veiksmas"
 msgctxt "%1 is a transaction number"
 msgid "Match transaction %1"
 msgstr "Suderinti su sandoriu %1"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml
+#, kde-format
+msgctxt "%1 is a category"
+msgid "Import as %1"
+msgstr "Importuoti kaip %1"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3050,6 +3166,47 @@ msgstr "Šiandien likusių užklausų: %1"
 #, kde-format
 msgid "Clearing"
 msgstr "Kliringas"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Dismiss"
+msgstr "Atmesti"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 is too large to attach."
+msgstr "%1 yra per didelis, kad būtų pridėtas."
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Kabacus cannot attach %1. Attach a text file or an image."
+msgstr "Kabacus negali pridėti %1. Pridėkite tekstinį failą arba paveikslą."
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Import as %1"
+msgstr "Importuoti kaip %1"
+
+#, kde-format
+#~ msgid "Saved"
+#~ msgstr "Įrašyta"
+
+#, kde-format
+#~ msgid "Changes to save"
+#~ msgstr "Įrašytini pakeitimai"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 its balance before and %3 after"
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: iš %2 į %3"
+
+#, kde-format
+#~ msgid "Save changes"
+#~ msgstr "Įrašyti pakeitimus"
+
+#, kde-format
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: iš %2 į %3"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

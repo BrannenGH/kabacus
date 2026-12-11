@@ -55,6 +55,10 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
         BankConnections(model, data)
         return
     }
+    if (page.view == "assistant") {
+        AssistantChat(model)
+        return
+    }
     LazyColumn(
         Modifier.widthIn(max = 840.dp).fillMaxWidth(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 90.dp),
@@ -63,6 +67,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
         if (model.data == null && page.view !in setOf("more", "settings")) return@LazyColumn
         when (page.view) {
             "overview" -> {
+                item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Insights(model) } }
                 item {
                     var showBreakdown by rememberSaveable { mutableStateOf(false) }
                     ElevatedCard(Modifier.fillMaxWidth()) {
@@ -490,6 +495,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 }
             }
             "more" -> {
+                item { Entry("Assistant", onClick = { model.go(Page("assistant", "Assistant")) }) }
                 item { Entry("Transactions", onClick = { register("", "Transactions") }) }
                 item { Entry("Recurring", onClick = { model.go(Page("recurring", "Recurring")) }) }
                 item { Entry("Bill reserves", onClick = { model.go(Page("reserves", "Bill reserves")) }) }
@@ -510,6 +516,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     TextButton(onClick = model::signOut, enabled = !model.busy) { Text("Sign out") }
                 }
                 item { TextButton(onClick = model::close, enabled = !model.busy) { Text("Close books") } }
+                item { AiSettings(model) }
             }
         }
         if (model.data is JSONArray && rows.isEmpty() && page.view !in setOf("report", "diff")) {
@@ -518,7 +525,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
     }
 }
 
-private fun reportArgs(kind: String, month: YearMonth, principal: Boolean) =
+internal fun reportArgs(kind: String, month: YearMonth, principal: Boolean) =
     obj("kind" to kind, "year" to month.year, "month" to month.monthValue, "principal" to principal)
 
 @Composable

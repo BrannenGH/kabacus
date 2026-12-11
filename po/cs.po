@@ -266,6 +266,66 @@ msgstr "Zaúčtování"
 msgid "Any two accounts"
 msgstr "Libovolné dva účty"
 
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Assistant"
+msgstr "Asistent"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Attach file"
+msgstr "Přiložit soubor"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml
+#, kde-format
+msgid "Text files and images (%1)"
+msgstr "Textové soubory a obrázky (%1)"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/StatementImportPage.qml
+#, kde-format
+msgid "All files (%1)"
+msgstr "Všechny soubory (%1)"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Attached files"
+msgstr "Přiložené soubory"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Remove %1"
+msgstr "Odstranit %1"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Ask about your books"
+msgstr "Zeptejte se na své účetní knihy"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Send"
+msgstr "Odeslat"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "New conversation"
+msgstr "Nová konverzace"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set up the AI assistant in Settings to use this"
+msgstr "Chcete-li toto použít, nastavte asistenta AI v Nastavení"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Settings"
+msgstr "Nastavení"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Kabacus sends data from your books to this service."
+msgstr "Kabacus odesílá data z vašich knih této službě."
+
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
@@ -464,7 +524,7 @@ msgstr "Částka"
 msgid "Cash on Hand"
 msgstr "Dostupné peníze"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Save"
 msgstr "Uložit"
@@ -624,6 +684,11 @@ msgstr "Rezervy nelze načíst"
 msgid "No bank accounts with reserves yet"
 msgstr "Zatím nejsou žádné bankovní účty s rezervami"
 
+#: crates/kabacus-kde/qml/Insights.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open"
+msgstr "Otevřít"
+
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
 msgid "No loans"
@@ -692,11 +757,6 @@ msgstr "Transakce k importu (%1)"
 #, kde-format
 msgid "Search payee, memo, account"
 msgstr "Hledat příjemce, poznámku, účet"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Settings"
-msgstr "Nastavení"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1630,6 +1690,56 @@ msgstr "SimpleFIN není k dispozici."
 
 #: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "AI assistant"
+msgstr "Asistent AI"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses your own AI service."
+msgstr "Používá vaši vlastní službu AI."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses the server's AI service."
+msgstr "Používá službu AI serveru."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "The AI assistant is off."
+msgstr "Asistent AI je vypnutý."
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the AI assistant"
+msgstr "Používat asistenta AI"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Service address"
+msgstr "Adresa služby"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Model"
+msgstr "Model"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "API key"
+msgstr "Klíč API"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "A key is saved"
+msgstr "Klíč je uložen"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the server's AI service"
+msgstr "Používat službu AI serveru"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Sign out"
 msgstr "Odhlásit"
 
@@ -1652,11 +1762,6 @@ msgstr "Import dokončen"
 #, kde-format
 msgid "Statements (%1)"
 msgstr "Bankovní výpisy (%1)"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml
-#, kde-format
-msgid "All files (%1)"
-msgstr "Všechny soubory (%1)"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1776,6 +1881,11 @@ msgstr "Rozdíl"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Suggest categories"
+msgstr "Navrhnout kategorie"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Action"
 msgstr "Akce"
 
@@ -1784,6 +1894,12 @@ msgstr "Akce"
 msgctxt "%1 is a transaction number"
 msgid "Match transaction %1"
 msgstr "Porovnejte s transakcí %1"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml
+#, kde-format
+msgctxt "%1 is a category"
+msgid "Import as %1"
+msgstr "Importovat jako %1"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3045,6 +3161,47 @@ msgstr "Zbývající požadavky dnes: %1"
 #, kde-format
 msgid "Clearing"
 msgstr "Zúčtování"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Dismiss"
+msgstr "Zavřít"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 is too large to attach."
+msgstr "%1 je příliš velký pro přiložení."
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Kabacus cannot attach %1. Attach a text file or an image."
+msgstr "Kabacus nemůže přiložit %1. Přiložte textový soubor nebo obrázek."
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Import as %1"
+msgstr "Importovat jako %1"
+
+#, kde-format
+#~ msgid "Saved"
+#~ msgstr "Uloženo"
+
+#, kde-format
+#~ msgid "Changes to save"
+#~ msgstr "Změny k uložení"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 its balance before and %3 after"
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: z %2 na %3"
+
+#, kde-format
+#~ msgid "Save changes"
+#~ msgstr "Uložit změny"
+
+#, kde-format
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: z %2 na %3"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

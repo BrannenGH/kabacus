@@ -9,6 +9,7 @@
 pub const VERSION: &str = kabacus_ledger::VERSION;
 
 pub mod account_edit;
+pub mod ai;
 pub mod bank_import;
 pub mod batch;
 pub mod books;
@@ -24,8 +25,10 @@ pub mod search;
 pub mod service;
 pub mod settle;
 pub mod simplefin;
+pub mod skills;
 pub mod split;
 pub mod state;
+pub mod tools;
 
 pub use state::Service;
 

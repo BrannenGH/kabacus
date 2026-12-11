@@ -84,14 +84,9 @@ pub async fn dispatch(
     dispatch_with_transport(state, caller, request, &crate::simplefin::Http).await
 }
 
-pub async fn dispatch_with_transport(
-    state: &Service,
-    caller: &dyn Caller,
-    request: Request,
-    transport: &dyn crate::simplefin::Transport,
-) -> Result<Response, Error> {
-    let (path, qs) = request.path.split_once('?').unwrap_or((&request.path, ""));
-    let segments: Vec<String> = path
+fn split_path(path: &str) -> Result<(Vec<String>, &str), Error> {
+    let (path, qs) = path.split_once('?').unwrap_or((path, ""));
+    let segments = path
         .trim_matches('/')
         .split('/')
         .map(|s| {
@@ -101,6 +96,65 @@ pub async fn dispatch_with_transport(
                 .map_err(|e| s::invalid("path", e.to_string()))
         })
         .collect::<Result<_, _>>()?;
+    Ok((segments, qs))
+}
+
+pub async fn dispatch_with_transport(
+    state: &Service,
+    caller: &dyn Caller,
+    request: Request,
+    transport: &dyn crate::simplefin::Transport,
+) -> Result<Response, Error> {
+    let (segments, _) = split_path(&request.path)?;
+    let parts: Vec<&str> = segments.iter().map(String::as_str).collect();
+    // Each future is boxed, so the large ones don't grow every request's stack.
+    if parts.first() != Some(&"ai") && parts.last() != Some(&"suggestions") {
+        return Box::pin(routes(state, caller, request, transport)).await;
+    }
+    Box::pin(ai_routes(state, caller, request, transport)).await
+}
+
+async fn ai_routes(
+    state: &Service,
+    caller: &dyn Caller,
+    request: Request,
+    transport: &dyn crate::simplefin::Transport,
+) -> Result<Response, Error> {
+    let (segments, qs) = split_path(&request.path)?;
+    let parts: Vec<&str> = segments.iter().map(String::as_str).collect();
+    let body = &request.body;
+    match (request.method.as_str(), parts.as_slice()) {
+        ("POST", ["accounts", account, "import", "suggestions"]) => Response::json(
+            crate::ai::suggest_categories(state, caller, account, parse(body)?).await?,
+        ),
+        ("GET", ["ai", "settings"]) => Response::json(crate::ai::settings(state, caller).await?),
+        ("PUT", ["ai", "settings"]) => {
+            Response::json(crate::ai::set_settings(state, caller, parse(body)?).await?)
+        }
+        ("DELETE", ["ai", "settings"]) => {
+            Response::json(crate::ai::clear_settings(state, caller).await?)
+        }
+        ("POST", ["ai", "chat"]) => {
+            Response::json(crate::ai::chat(state, caller, parse(body)?).await?)
+        }
+        ("GET", ["ai", "chat", "progress"]) => {
+            Response::json(crate::ai::progress(state, caller, query(qs)?).await?)
+        }
+        ("GET", ["ai", "insights"]) => {
+            Response::json(crate::ai::insights(state, caller, query(qs)?).await?)
+        }
+        _ => Box::pin(routes(state, caller, request, transport)).await,
+    }
+}
+
+/// Every route but the AI ones, which the AI's own tools reach through this.
+pub(crate) async fn routes(
+    state: &Service,
+    caller: &dyn Caller,
+    request: Request,
+    transport: &dyn crate::simplefin::Transport,
+) -> Result<Response, Error> {
+    let (segments, qs) = split_path(&request.path)?;
     let parts: Vec<&str> = segments.iter().map(String::as_str).collect();
     let body = &request.body;
     let head = request.head.as_deref().unwrap_or("").trim_matches('"');
@@ -366,6 +420,10 @@ pub async fn dispatch_with_transport(
             let bytes: Vec<u8> = parse(body)?;
             result!(crate::import::import_file(state, caller, &bytes))
         }
-        _ => Err(Error::NotFound(format!("{} {path}", request.method))),
+        _ => Err(Error::NotFound(format!(
+            "{} /{}",
+            request.method,
+            segments.join("/")
+        ))),
     }
 }

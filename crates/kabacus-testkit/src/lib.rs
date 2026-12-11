@@ -4,6 +4,7 @@
 
 //! Shared test fixtures. Not shipped; used only from `[dev-dependencies]`.
 
+pub mod ai;
 pub mod provider;
 pub mod simplefin;
 

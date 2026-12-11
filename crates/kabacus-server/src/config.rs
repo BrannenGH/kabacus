@@ -41,6 +41,8 @@ pub struct Config {
     /// HTTPS for remote devices.
     pub remote: Option<RemoteConfig>,
     pub mcp: McpConfig,
+    /// The AI assistant's endpoint for members who don't set their own.
+    pub ai: kabacus_service::ai::ServerConfig,
     /// Built React bundle served at `/app/`; unset disables web hosting.
     pub web_dir: Option<PathBuf>,
     /// A deployment profile (JSON) that turns the web app at `/app/` into
@@ -97,6 +99,7 @@ impl Default for Config {
             auth: AuthConfig::default(),
             remote: None,
             mcp: McpConfig::default(),
+            ai: Default::default(),
             web_dir: None,
             deployment: None,
             deployment_profile: None,
@@ -265,6 +268,13 @@ impl Config {
             anyhow::bail!(
                 "refusing to start: --auth=none can't be combined with the remote HTTPS listener"
             );
+        }
+        if let Some(base) = &self.ai.base_url {
+            if !(base.starts_with("https://") || base.starts_with("http://"))
+                || self.ai.model.is_none()
+            {
+                anyhow::bail!("[ai] needs an http(s) base_url and a model");
+            }
         }
         self.validate_kinds()
     }
@@ -494,5 +504,18 @@ mod tests {
         );
         let opted_out: Config = toml::from_str("[import.simplefin]\nenabled = false").unwrap();
         assert!(!opted_out.import.simplefin.enabled);
+    }
+
+    #[test]
+    fn an_ai_endpoint_needs_a_model_and_its_key_stays_out_of_debug_output() {
+        let mut config = Config::load_from_str(
+            "database = \"/srv/cedar.kabacus\"\n[ai]\nbase_url = \"https://api.openai.com/v1\"\napi_key = \"sk-cedar-55e1\"\n",
+        )
+        .unwrap();
+        config.resolve_store().unwrap();
+        assert!(config.validate().is_err());
+        config.ai.model = Some("gpt-4.1-mini".into());
+        config.validate().unwrap();
+        assert!(!format!("{config:?}").contains("sk-cedar-55e1"));
     }
 }

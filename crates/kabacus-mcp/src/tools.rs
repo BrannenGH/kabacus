@@ -2,20 +2,17 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The MCP tools: one or more per API route ([`kabacus_service::catalog::ENDPOINTS`]),
-//! each calling the same [`crate::service`] function as the route, plus
-//! `get_balance` and `get_skill_guide`, which only MCP needs.
+//! The MCP tools: one or more per API route ([`kabacus_service::catalog::ENDPOINTS`])
+//! except the AI assistant's, plus `get_balance` and `get_skill_guide`. Each
+//! runs [`kabacus_service::tools`], which the AI assistant's chat also uses.
 
 use crate::skills;
 use crate::{CallerHandle, Metadata, ToolLists};
-use base64::Engine;
-use kabacus_service::caller::{Caller, Permission};
+use kabacus_service::caller::Caller;
 use kabacus_service::error::Error as ApiError;
-use kabacus_service::ops::WriteOp;
 use kabacus_service::search::SearchQuery;
-use kabacus_service::service::{self, WriteResultDto};
+use kabacus_service::simplefin;
 use kabacus_service::Service;
-use kabacus_service::{catalog::SIMPLEFIN_TOOLS, simplefin};
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::tool::Extension;
 use rmcp::handler::server::wrapper::Parameters;
@@ -36,17 +33,7 @@ use kabacus_service::reserves::{FreeReserveParams, ManageReserveParams};
 
 type Parts = http::request::Parts;
 
-/// The rewrite tools, listed only when the rewrite gates are open for the caller.
-pub const REWRITE_TOOLS: &[&str] = &[
-    "rewrite_transaction",
-    "delete_transaction",
-    "declare_account",
-    "set_account_type",
-    "rename_account",
-    "remove_account",
-    "set_balance_assertion",
-    "convert_money_assertions",
-];
+pub use kabacus_service::tools::REWRITE_TOOLS;
 
 /// Every error as `{code, message, path?, details?}` in the error's
 /// data, with the message also as the error's own.
@@ -69,20 +56,6 @@ fn structured<T: Serialize>(value: &T) -> Result<CallToolResult, McpError> {
     ))
 }
 
-/// A write's result as MCP shows it: the compact preview (`before`,
-/// `after`, `balance_changes`) without the app's `preview`.
-fn write_result(dto: WriteResultDto) -> Result<CallToolResult, McpError> {
-    let mut value =
-        serde_json::to_value(&dto).map_err(|e| McpError::internal_error(e.to_string(), None))?;
-    if let Some(object) = value.as_object_mut() {
-        object.remove("preview");
-        if let Some(balances) = object.remove("balances") {
-            object.insert("balance_changes".to_string(), balances);
-        }
-    }
-    Ok(CallToolResult::structured(value))
-}
-
 /// The caller, as `/mcp`'s middleware authenticated it.
 fn principal(parts: &Parts) -> Result<&dyn Caller, McpError> {
     parts
@@ -92,21 +65,32 @@ fn principal(parts: &Parts) -> Result<&dyn Caller, McpError> {
         .ok_or_else(|| McpError::internal_error("the request wasn't authenticated", None))
 }
 
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct SharedExpenseParams {
-    pub head: String,
-    #[serde(flatten)]
-    pub body: kabacus_service::split::SplitBody,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct SettleUpParams {
-    pub head: String,
-    #[serde(flatten)]
-    pub body: kabacus_service::settle::SettleBody,
-}
-
 // --- shared params ---------------------------------------------------------
+
+/// A tool's arguments as JSON, described by `T`'s schema;
+/// [`kabacus_service::tools`] parses them.
+pub struct Args<T>(Value, std::marker::PhantomData<T>);
+
+impl<'de, T> Deserialize<'de> for Args<T> {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Value::deserialize(deserializer).map(|value| Args(value, std::marker::PhantomData))
+    }
+}
+
+impl<T: schemars::JsonSchema> schemars::JsonSchema for Args<T> {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        T::schema_name()
+    }
+    fn schema_id() -> std::borrow::Cow<'static, str> {
+        T::schema_id()
+    }
+    fn inline_schema() -> bool {
+        T::inline_schema()
+    }
+    fn json_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        T::json_schema(generator)
+    }
+}
 
 pub use kabacus_service::commands::*;
 
@@ -234,20 +218,10 @@ impl KabacusMcp {
     /// The tools `principal` may see: all but the rewrite tools unless the
     /// rewrite gates are open for them.
     pub fn visible_tools(&self, principal: &dyn Caller) -> Vec<rmcp::model::Tool> {
-        let read_only = principal.require(Permission::Write).is_err();
-        let rewrites_open = service::check_rewrite_gates(&self.state, principal).is_ok();
         self.tool_router
             .list_all()
             .into_iter()
-            .filter(|t| {
-                (simplefin::enabled(&self.state) || !SIMPLEFIN_TOOLS.contains(&t.name.as_ref()))
-                    && (rewrites_open || !REWRITE_TOOLS.contains(&t.name.as_ref()))
-                    && (!read_only
-                        || t.annotations
-                            .as_ref()
-                            .and_then(|a| a.read_only_hint)
-                            .unwrap_or(false))
-            })
+            .filter(|t| kabacus_service::tools::visible(&self.state, principal, &t.name))
             .collect()
     }
 
@@ -256,74 +230,45 @@ impl KabacusMcp {
         hash_tools(&self.visible_tools(principal))
     }
 
-    async fn commodity(&self) -> Result<String, McpError> {
-        service::books_commodity(&self.state)
-            .await
-            .map_err(to_mcp_error)
-    }
-
-    async fn write(
+    /// Runs a tool of [`kabacus_service::tools`], the implementation MCP and
+    /// the AI assistant share.
+    async fn run(
         &self,
         parts: &Parts,
-        op: Result<WriteOp, kabacus_service::error::Error>,
-        head: &str,
-        dry_run: Option<bool>,
-        include_diff: Option<bool>,
+        name: &str,
+        args: Value,
     ) -> Result<CallToolResult, McpError> {
-        let principal = principal(parts)?;
-        service::require(principal, Permission::Write).map_err(to_mcp_error)?;
-        let op = op.map_err(to_mcp_error)?;
-        let dto = service::run_write(
+        let value = kabacus_service::tools::call(
             &self.state,
-            principal,
-            op,
-            head,
-            dry_run.unwrap_or(true),
-            include_diff.unwrap_or(false),
+            principal(parts)?,
+            self.simplefin_transport.as_ref(),
+            name,
+            args,
         )
         .await
         .map_err(to_mcp_error)?;
-        write_result(dto)
-    }
-
-    async fn rewrite(
-        &self,
-        parts: &Parts,
-        op: Result<WriteOp, kabacus_service::error::Error>,
-        head: &str,
-        dry_run: Option<bool>,
-    ) -> Result<CallToolResult, McpError> {
-        let principal = principal(parts)?;
-        service::check_rewrite_gates(&self.state, principal).map_err(to_mcp_error)?;
-        let op = op.map_err(to_mcp_error)?;
-        let dto = service::run_rewrite(&self.state, principal, op, head, dry_run.unwrap_or(true))
-            .await
-            .map_err(to_mcp_error)?;
-        write_result(dto)
+        Ok(CallToolResult::structured(value))
     }
 }
 
 #[tool_router]
 impl KabacusMcp {
     #[tool(
-        description = "List shared command ids, labels, keyboard shortcuts and API/MCP mappings.",
+        description = kabacus_service::tools::description("get_commands"),
         annotations(read_only_hint = true)
     )]
     async fn get_commands(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(_): Parameters<NoParams>,
+        Parameters(args): Parameters<Args<NoParams>>,
     ) -> Result<CallToolResult, McpError> {
-        service::require(principal(&parts)?, Permission::Read).map_err(to_mcp_error)?;
-        structured(&kabacus_service::catalog::commands_with_simplefin(
-            simplefin::enabled(&self.state),
-        ))
+        self.run(&parts, "get_commands", args.0).await
     }
 
     // --- read tools ---------------------------------------------------------
 
     #[tool(
-        description = "The server's version, the books' current head (for the next write), how it authenticates, and tool_list_hash: a stable hash of every tool's name and schema, which changes whenever the tools do (refresh your tool list if it differs from what you saw).",
+        description = kabacus_service::tools::description("get_version"),
         annotations(read_only_hint = true)
     )]
     async fn get_version(
@@ -345,692 +290,497 @@ impl KabacusMcp {
     }
 
     #[tool(
-        description = "The books' commodity and how many decimal places its amounts show. A write with an amount with more is refused.",
+        description = kabacus_service::tools::description("get_commodity"),
         annotations(read_only_hint = true)
     )]
     async fn get_commodity(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(_): Parameters<NoParams>,
+        Parameters(args): Parameters<Args<NoParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let commodity = service::books_commodity_info(&self.state, principal(&parts)?)
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&commodity)
+        self.run(&parts, "get_commodity", args.0).await
     }
 
     #[tool(
-        description = "Account tree with balances; optional fuzzy filter on path or friendly name, best match first, and filters by kind, depth and zero balance. Each account has its read-only kind (money, pre-allocation = fund, debt-reserve = card reserve, receivable, revolving-debt = card, ...), its home (the money account holding a fund or card reserve), synthetic (defaults false except funds and card reserves), physical_home (the real account holding its cash, or null for wholly synthetic accounts), a display_name, and balance_exclusive (its own postings; a money account's free money) and balance_inclusive (with sub-accounts; what the bank shows). fields picks which fields each account has.",
+        description = kabacus_service::tools::description("list_accounts"),
         annotations(read_only_hint = true)
     )]
     async fn list_accounts(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<ListAccountsParams>,
+        Parameters(args): Parameters<Args<ListAccountsParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let q = service::AccountsQuery {
-            filter: p.filter,
-            kind: p.kind,
-            depth: p.depth,
-            include_zero: p.include_zero,
-        };
-        let accounts = service::accounts_filtered(&self.state, principal(&parts)?, &q)
-            .await
-            .map_err(to_mcp_error)?;
-        let rows = kabacus_service::search::project(&accounts, p.fields.as_deref(), |_| {
-            Default::default()
-        });
-        structured(&rows)
+        self.run(&parts, "list_accounts", args.0).await
     }
 
     #[tool(
-        description = "Known payees, most recently used first, each with a use count and its last transaction, to fill in a new transaction like the last one.",
+        description = kabacus_service::tools::description("list_payees"),
         annotations(read_only_hint = true)
     )]
     async fn list_payees(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<ListPayeesParams>,
+        Parameters(args): Parameters<Args<ListPayeesParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let payees = service::payees(&self.state, principal(&parts)?, p.query.as_deref())
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&payees)
+        self.run(&parts, "list_payees", args.0).await
     }
 
     #[tool(
-        description = "Search transactions. Filters combine with AND: plain-text query, date range, account (path or prefix; repeatable), kind, amount_min/amount_max (decimal strings, against the largest posting), payee and memo (substring or /regex/), tag ({key, value?}; repeatable), has_tag/lacks_tag, status (on any posting), cash_effect (zero or nonzero: postings to money accounts), unreserved_only (card transactions missing their reserve lines). Returns {transactions, next_cursor, total_count, truncated}: 200 rows by default (limit up to 1000), sort date_asc or date_desc, continue with cursor; fields picks columns (add \"cash_effect\" for each row's); count_only returns only {total_count}.",
+        description = kabacus_service::tools::description("search_transactions"),
         annotations(read_only_hint = true)
     )]
     async fn search_transactions(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(q): Parameters<SearchQuery>,
+        Parameters(args): Parameters<Args<SearchQuery>>,
     ) -> Result<CallToolResult, McpError> {
-        let result = kabacus_service::search::search(&self.state, principal(&parts)?, &q)
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&result)
+        self.run(&parts, "search_transactions", args.0).await
     }
 
     #[tool(
-        description = "One transaction, in the same shape as search_transactions, by id. include_history: true adds the writes that changed it (hash = revision, date, actor, kind, user).",
+        description = kabacus_service::tools::description("get_transaction"),
         annotations(read_only_hint = true)
     )]
     async fn get_transaction(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<GetTransactionParams>,
+        Parameters(args): Parameters<Args<GetTransactionParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let tx = kabacus_service::search::get_transaction(
-            &self.state,
-            principal(&parts)?,
-            &p.id.to_string(),
-            p.include_history.unwrap_or(false),
-        )
-        .await
-        .map_err(to_mcp_error)?;
-        structured(&tx)
+        self.run(&parts, "get_transaction", args.0).await
     }
 
     #[tool(
-        description = "One account's register: every posting with the other side of the transaction and a running balance, oldest first, paged: {lines, next_cursor, total_count, truncated}, 200 lines by default. Lines of card transactions missing their reserve line carry unreserved: true and missing_reserve.",
+        description = kabacus_service::tools::description("get_register"),
         annotations(read_only_hint = true)
     )]
     async fn get_register(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<GetRegisterParams>,
+        Parameters(args): Parameters<Args<GetRegisterParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let page = kabacus_service::search::register_page(
-            &self.state,
-            principal(&parts)?,
-            &p.account,
-            p.from.as_deref(),
-            p.to.as_deref(),
-            p.cursor.as_deref(),
-            p.limit,
-        )
-        .await
-        .map_err(to_mcp_error)?;
-        structured(&page)
+        self.run(&parts, "get_register", args.0).await
     }
 
     #[tool(
-        description = "Total balance for an account or account prefix over a period (e.g. monthly spending by category), summed per commodity over every transaction.",
+        description = kabacus_service::tools::description("get_balance"),
         annotations(read_only_hint = true)
     )]
     async fn get_balance(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<GetBalanceParams>,
+        Parameters(args): Parameters<Args<GetBalanceParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let result = service::get_balance(
-            &self.state,
-            principal(&parts)?,
-            &p.account_prefix,
-            p.from.as_deref(),
-            p.to.as_deref(),
-        )
-        .await
-        .map_err(to_mcp_error)?;
-        structured(&result)
+        self.run(&parts, "get_balance", args.0).await
     }
 
     #[tool(
-        description = "Every counterparty with their net position: \"Owes you $X\" or \"You owe $X\".",
+        description = kabacus_service::tools::description("list_counterparties"),
         annotations(read_only_hint = true)
     )]
     async fn list_counterparties(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(_): Parameters<NoParams>,
+        Parameters(args): Parameters<Args<NoParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let list = service::counterparties(&self.state, principal(&parts)?)
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&list)
+        self.run(&parts, "list_counterparties", args.0).await
     }
 
     #[tool(
-        description = "A netted statement for one counterparty over a date range: one line per transaction, opening/closing net balance.",
+        description = kabacus_service::tools::description("counterparty_statement"),
         annotations(read_only_hint = true)
     )]
     async fn counterparty_statement(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<CounterpartyStatementParams>,
+        Parameters(args): Parameters<Args<CounterpartyStatementParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let query = service::StatementQuery {
-            from: p.from,
-            to: p.to,
-            open_items: p.open_items.unwrap_or(false),
-            ..Default::default()
-        };
-        let stmt = service::statement(&self.state, principal(&parts)?, &p.name, &query)
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&service::statement_dto(stmt))
+        self.run(&parts, "counterparty_statement", args.0).await
     }
 
     #[tool(
-        description = "Export a counterparty statement as a CSV or PDF file, the same file the app exports. Returned as an embedded resource named statement-<name>-<end-date>.<ext>.",
+        description = kabacus_service::tools::description("export_statement"),
         annotations(read_only_hint = true)
     )]
     async fn export_statement(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<ExportStatementParams>,
+        Parameters(args): Parameters<Args<ExportStatementParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let query = service::StatementQuery {
-            from: p.from,
-            to: p.to,
-            open_items: p.open_items.unwrap_or(false),
-            format: Some(p.format),
-            sender_name: p.sender_name,
-            sender_address: p.sender_address,
-            statement_date: p.statement_date,
-        };
-        let stmt = service::statement(&self.state, principal(&parts)?, &p.name, &query)
-            .await
-            .map_err(to_mcp_error)?;
-        let file = service::statement_file(&stmt, &query).map_err(to_mcp_error)?;
-        let uri = format!("kabacus://statements/{}", file.filename);
-        let mime = file.content_type.split(';').next().unwrap_or_default();
-        let contents = if mime.starts_with("text/") {
-            ResourceContents::text(String::from_utf8_lossy(&file.body), uri)
-        } else {
-            ResourceContents::blob(
-                base64::engine::general_purpose::STANDARD.encode(&file.body),
-                uri,
-            )
+        let file = kabacus_service::tools::call(
+            &self.state,
+            principal(&parts)?,
+            self.simplefin_transport.as_ref(),
+            "export_statement",
+            args.0,
+        )
+        .await
+        .map_err(to_mcp_error)?;
+        let filename = file["filename"].as_str().unwrap_or_default();
+        let uri = format!("kabacus://statements/{filename}");
+        let mime = file["content_type"].as_str().unwrap_or_default();
+        let contents = match file["text"].as_str() {
+            Some(text) => ResourceContents::text(text, uri),
+            None => ResourceContents::blob(file["base64"].as_str().unwrap_or_default(), uri),
         }
         .with_mime_type(mime);
         Ok(CallToolResult::success(vec![
-            ContentBlock::text(format!("Exported {}", file.filename)),
+            ContentBlock::text(format!("Exported {filename}")),
             ContentBlock::resource(contents),
         ]))
     }
 
     #[tool(
-        description = "Recent writes to the books, newest first, with date, actor (app/mcp/client), user and kind. Each one's hash is the revision it made; the first entry's is the current head.",
+        description = kabacus_service::tools::description("get_history"),
         annotations(read_only_hint = true)
     )]
     async fn get_history(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(_): Parameters<NoParams>,
+        Parameters(args): Parameters<Args<NoParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let history = service::history(&self.state, principal(&parts)?)
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&history)
+        self.run(&parts, "get_history", args.0).await
     }
 
     #[tool(
-        description = "What one write changed, as a diff of journal text before and after.",
+        description = kabacus_service::tools::description("get_history_diff"),
         annotations(read_only_hint = true)
     )]
     async fn get_history_diff(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<RevisionParams>,
+        Parameters(args): Parameters<Args<RevisionParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let diff = service::history_diff(&self.state, principal(&parts)?, &p.rev)
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&json!({ "rev": p.rev, "diff": diff }))
+        self.run(&parts, "get_history_diff", args.0).await
     }
 
     #[tool(
-        description = "The transactions as they were at a past revision, in the same shape as search_transactions' rows.",
+        description = kabacus_service::tools::description("get_transactions_at"),
         annotations(read_only_hint = true)
     )]
     async fn get_transactions_at(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<TransactionsAtParams>,
+        Parameters(args): Parameters<Args<TransactionsAtParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let txs = service::history_transactions(&self.state, principal(&parts)?, &p.rev)
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&txs)
+        self.run(&parts, "get_transactions_at", args.0).await
     }
 
     #[tool(
-        description = "Cash on Hand: how much can be spent right now. Money on Hand (money + funds + card reserves + receivables), Future Allocations (funds + card reserves), Receivables, and Cash on Hand = Money on Hand - Future Allocations - Receivables, the free money in the money accounts. An overdrawn fund or negative card reserve counts as zero in Future Allocations; its overdraft comes off its home's free money. Also each account by kind, free money per home, every fund, every card with its reserve, difference (owed minus reserve), unreserved_count, and validation warnings (unreserved-unaccounted when a card's flagged transactions don't explain its difference). detail \"summary\" (default) has no transaction lists; \"full\" adds each card's first unreserved_limit (20) flagged transactions and a next_cursor to continue with search_transactions (unreserved_only, account = the card). as_of (YYYY-MM-DD) for another day, today by default, so a future-dated transaction counts only from its day; compare_to adds each component's change since a second day.",
+        description = kabacus_service::tools::description("cash_on_hand"),
         annotations(read_only_hint = true)
     )]
     async fn cash_on_hand(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<CashOnHandParams>,
+        Parameters(args): Parameters<Args<CashOnHandParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let q = service::CashOnHandQuery {
-            as_of: p.as_of,
-            detail: p.detail,
-            unreserved_limit: p.unreserved_limit,
-            compare_to: p.compare_to,
-        };
-        let report = service::cash_on_hand(&self.state, principal(&parts)?, &q)
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&report)
+        self.run(&parts, "cash_on_hand", args.0).await
     }
 
     #[tool(
-        description = "The account kind rule table from the server's config, every account (parents included) with its kind and the rule it matched, the unclassified accounts, and validation warnings. Kinds come from account paths; they can't be set on an account.",
+        description = kabacus_service::tools::description("account_kinds"),
         annotations(read_only_hint = true)
     )]
     async fn account_kinds(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(_): Parameters<NoParams>,
+        Parameters(args): Parameters<Args<NoParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let kinds = service::account_kinds(&self.state, principal(&parts)?)
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&kinds)
+        self.run(&parts, "account_kinds", args.0).await
     }
 
     #[tool(
-        description = "Each card (or one) with its balance owed and its reserve's balance, which should be equal, and the reserve split by source: free (discretionary) and each fund (planned), from the counter-account of each posting to the reserve since it last reached zero, payments taken from the oldest first (FIFO). The response states the rule.",
+        description = kabacus_service::tools::description("card_reserves"),
         annotations(read_only_hint = true)
     )]
     async fn card_reserves(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<CardReservesParams>,
+        Parameters(args): Parameters<Args<CardReservesParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let reserves = service::card_reserves(&self.state, principal(&parts)?, p.card.as_deref())
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&reserves)
+        self.run(&parts, "card_reserves", args.0).await
     }
 
     // --- reports ------------------------------------------------------------
 
     #[tool(
-        description = "Income statement for from..to by interval (none, month, quarter, year): income (as positive amounts) and expense rows rolled up to depth (default 2), totals per period, and an equity_conversion section: the decrease in what is owed on term-liability accounts (loan principal paid), split into cash and non_cash; conversion_kinds adds e.g. non-liquid (money moved into investments). net = income - expenses - equity conversion; net_before_conversion = income - expenses. equity_conversion: false leaves the section out; exclude leaves kinds or account prefixes out. Amounts are decimal strings in the books' commodity.",
+        description = kabacus_service::tools::description("income_statement"),
         annotations(read_only_hint = true)
     )]
     async fn income_statement(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<kabacus_service::reports::IncomeStatementParams>,
+        Parameters(args): Parameters<Args<kabacus_service::reports::IncomeStatementParams>>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &kabacus_service::reports::income_statement(&self.state, principal(&parts)?, &p)
-                .await
-                .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "income_statement", args.0).await
     }
 
     #[tool(
-        description = "Balance sheet as_of a day: assets and liabilities (as booked: negative while owed), grouped by kind (default) or account (to depth), per-kind subtotals, the liquid subtotal (money, funds, card reserves), and net worth (assets + liabilities).",
+        description = kabacus_service::tools::description("balance_sheet"),
         annotations(read_only_hint = true)
     )]
     async fn balance_sheet(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<kabacus_service::reports::BalanceSheetParams>,
+        Parameters(args): Parameters<Args<kabacus_service::reports::BalanceSheetParams>>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &kabacus_service::reports::balance_sheet(&self.state, principal(&parts)?, &p)
-                .await
-                .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "balance_sheet", args.0).await
     }
 
     #[tool(
-        description = "The top expense categories (limit, default 20) over from..to, rolled up to depth (default 2), with each one's amount and share of all spending; compare_previous adds the change from the equal period just before.",
+        description = kabacus_service::tools::description("category_breakdown"),
         annotations(read_only_hint = true)
     )]
     async fn category_breakdown(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<kabacus_service::reports::CategoryBreakdownParams>,
+        Parameters(args): Parameters<Args<kabacus_service::reports::CategoryBreakdownParams>>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &kabacus_service::reports::category_breakdown(&self.state, principal(&parts)?, &p)
-                .await
-                .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "category_breakdown", args.0).await
     }
 
     #[tool(
-        description = "Cash on Hand at the end of each period (interval month by default, quarter, year, or none for every day) from..to: cash on hand, money on hand, free money, funds, reserves and receivables. At most 366 points.",
+        description = kabacus_service::tools::description("cash_on_hand_history"),
         annotations(read_only_hint = true)
     )]
     async fn cash_on_hand_history(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<kabacus_service::reports::CashHistoryParams>,
+        Parameters(args): Parameters<Args<kabacus_service::reports::CashHistoryParams>>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &kabacus_service::reports::cash_on_hand_history(&self.state, principal(&parts)?, &p)
-                .await
-                .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "cash_on_hand_history", args.0).await
     }
 
     #[tool(
-        description = "Cash flow from..to: why Cash on Hand changed. opening_cash (end of the day before from), closing_cash, change, and lines grouped by kind (default; loan principal shows as equity_conversion) or account. Each line has cash (from transactions that move free money), non_cash (from those that don't, e.g. interest accruals and true-ups) and total. Card and card-reserve postings that cancel are left out. The cash column sums to change and the non_cash column to zero. exclude (kinds or prefixes) gives change_excluding without their cash. include_transactions lists each line's transactions (limit per line, next_cursor to page one line).",
+        description = kabacus_service::tools::description("cash_flow"),
         annotations(read_only_hint = true)
     )]
     async fn cash_flow(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<kabacus_service::reports::CashFlowParams>,
+        Parameters(args): Parameters<Args<kabacus_service::reports::CashFlowParams>>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &kabacus_service::reports::cash_flow(&self.state, principal(&parts)?, &p)
-                .await
-                .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "cash_flow", args.0).await
     }
 
     #[tool(
-        description = "Receivables activity from..to, per counterparty (receivable account) and in total: opening, filed (debits), collected (credits), closing; filed_by_counter_account says what each filing was set against, netted_against_expense when it credited an expense. include_entries lists each entry with its counter postings.",
+        description = kabacus_service::tools::description("receivables_activity"),
         annotations(read_only_hint = true)
     )]
     async fn receivables_activity(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<kabacus_service::reports::ReceivablesParams>,
+        Parameters(args): Parameters<Args<kabacus_service::reports::ReceivablesParams>>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &kabacus_service::reports::receivables_activity(&self.state, principal(&parts)?, &p)
-                .await
-                .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "receivables_activity", args.0).await
     }
 
     #[tool(
-        description = "Record a shared expense, netting their share against existing payables first. Card payments include reserve lines. Requires current head; dry_run previews without writing.",
+        description = kabacus_service::tools::description("record_shared_expense"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn record_shared_expense(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<SharedExpenseParams>,
+        Parameters(args): Parameters<Args<SharedExpenseParams>>,
     ) -> Result<CallToolResult, McpError> {
-        write_result(
-            kabacus_service::split::record(&self.state, principal(&parts)?, p.body, &p.head)
-                .await
-                .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "record_shared_expense", args.0).await
     }
 
     #[tool(
-        description = "Settle up with a person: you paid them or they paid you. A payment nets against what's already owed first (what you owe them when you pay, what they owe you when they pay), then builds the other side. Requires current head; dry_run previews without writing.",
+        description = kabacus_service::tools::description("settle_up"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn settle_up(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<SettleUpParams>,
+        Parameters(args): Parameters<Args<SettleUpParams>>,
     ) -> Result<CallToolResult, McpError> {
-        write_result(
-            kabacus_service::settle::record(&self.state, principal(&parts)?, p.body, &p.head)
-                .await
-                .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "settle_up", args.0).await
     }
 
     // --- write tools --------------------------------------------------------
 
     #[tool(
-        description = "Add a new transaction. Kabacus records transfers but cannot perform them. Accounts default to real physical accounts, except reserves are synthetic. Compare synthetic and physical_home with list_accounts; if physical homes differ and at least one is non-null, refuse to preview or record a transfer unless the user explicitly confirms it already happened in the real world. Never use this tool or batch to bypass allocate's physical-boundary rejection without that confirmation. Amounts are decimal strings (\"-12.34\"). Defaults to dry_run=true: the same validation as a commit (balance assertions included), returning a compact preview {id, before, after, balance_changes} and the head to commit with; call again with dry_run=false and that same head to commit. include_diff adds a unified diff of the changed text. Postings to funds and card reserves are ordinary postings. A card transaction without its matching reserve line is written but flagged unreserved: true, with missing_reserve.",
+        description = kabacus_service::tools::description("add_transaction"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn add_transaction(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<AddTransactionParams>,
+        Parameters(args): Parameters<Args<AddTransactionParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let (head, dry_run, diff) = (p.head.clone(), p.dry_run, p.include_diff);
-        let commodity = self.commodity().await?;
-        self.write(&parts, p.op(&commodity), &head, dry_run, diff)
-            .await
+        self.run(&parts, "add_transaction", args.0).await
     }
 
     #[tool(
-        description = "List recurring schedules with schedule IDs, repeat rules, active/paused/ended status, next creation dates, and upcoming due dates.",
+        description = kabacus_service::tools::description("list_schedules"),
         annotations(read_only_hint = true)
     )]
     async fn list_schedules(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(_): Parameters<NoParams>,
+        Parameters(args): Parameters<Args<NoParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let result = kabacus_service::recurring::list(&self.state, principal(&parts)?)
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&result)
+        self.run(&parts, "list_schedules", args.0).await
     }
 
     #[tool(
-        description = "Create a schedule, edit future occurrences, or set Active using a schedule ID. Rules are daily, weekly on selected weekdays, monthly on a numbered day, last day or ordinal weekday, yearly on a month/day, or specific dates. End on an inclusive due date, after a positive occurrence count, or run indefinitely. Active creation saves the first reserve immediately. Edits update eligible existing reserves and report warnings for reserves needing review. If scheduler_due is true, the background scheduler can advance the head. Defaults to preview.",
+        description = kabacus_service::tools::description("manage_schedule"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn manage_schedule(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<kabacus_service::recurring::ManageScheduleParams>,
+        Parameters(args): Parameters<Args<kabacus_service::recurring::ManageScheduleParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let result = kabacus_service::recurring::write(
-            &self.state,
-            principal(&parts)?,
-            kabacus_service::recurring::WriteBody {
-                action: p.operation,
-                dry_run: p.dry_run.unwrap_or(true),
-            },
-            &p.head,
-        )
-        .await
-        .map_err(to_mcp_error)?;
-        write_result(result)
+        self.run(&parts, "manage_schedule", args.0).await
     }
 
     #[tool(
-        description = "List individual reserves with reserve IDs, funding accounts, due dates, balances and payment history.",
+        description = kabacus_service::tools::description("list_reserves"),
         annotations(read_only_hint = true)
     )]
     async fn list_reserves(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(_): Parameters<NoParams>,
+        Parameters(args): Parameters<Args<NoParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let result = kabacus_service::reserves::list(&self.state, principal(&parts)?)
-            .await
-            .map_err(to_mcp_error)?;
-        structured(&result)
+        self.run(&parts, "list_reserves", args.0).await
     }
 
     #[tool(
-        description = "Create or edit a reserve, set money aside, record or link a payment, or archive an empty reserve with no payments or future postings. Use an individual reserve ID for an existing reserve. Targets and due dates are optional. Defaults to preview.",
+        description = kabacus_service::tools::description("manage_reserve"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn manage_reserve(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<ManageReserveParams>,
+        Parameters(args): Parameters<Args<ManageReserveParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let result = kabacus_service::reserves::write(
-            &self.state,
-            principal(&parts)?,
-            kabacus_service::reserves::WriteBody {
-                action: p.operation,
-                dry_run: p.dry_run.unwrap_or(true),
-            },
-            &p.head,
-        )
-        .await
-        .map_err(to_mcp_error)?;
-        write_result(result)
+        self.run(&parts, "manage_reserve", args.0).await
     }
 
     #[tool(
-        description = "Release the money still held by a bill reserve back to its funding account. Defaults to preview.",
+        description = kabacus_service::tools::description("free_reserve"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn free_reserve(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<FreeReserveParams>,
+        Parameters(args): Parameters<Args<FreeReserveParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let date = service::parse_date(&p.date).map_err(to_mcp_error)?;
-        let result = kabacus_service::reserves::write(
-            &self.state,
-            principal(&parts)?,
-            kabacus_service::reserves::WriteBody {
-                action: kabacus_service::reserves::Action::Free { id: p.id, date },
-                dry_run: p.dry_run.unwrap_or(true),
-            },
-            &p.head,
-        )
-        .await
-        .map_err(to_mcp_error)?;
-        write_result(result)
+        self.run(&parts, "free_reserve", args.0).await
     }
 
     #[tool(
-        description = "Allocate money: from a money account's free money to one of its funds or card reserves, back again (release), or between two funds or reserves of the same money account. With new_fund, sets money aside into a new fund directly in the money account `from`, declaring it in the same commit. Checked by account kind; refused if it takes more than the source holds on its date or any later one, naming the shortfall. Adds one ordinary allocation transaction. Check synthetic and physical_home: reserves in different physical accounts require a real transfer. Explain this and refuse to preview or record it unless the user explicitly confirms the real transfer already happened. Kabacus cannot perform bank transfers; never bypass this rejection with add_transaction or batch without that confirmation. amount is a decimal string. Defaults to dry_run=true.",
+        description = kabacus_service::tools::description("allocate"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn allocate(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<AllocateParams>,
+        Parameters(args): Parameters<Args<AllocateParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let (head, dry_run, diff) = (p.head.clone(), p.dry_run, p.include_diff);
-        let commodity = self.commodity().await?;
-        self.write(&parts, p.op(&commodity), &head, dry_run, diff)
-            .await
+        self.run(&parts, "allocate", args.0).await
     }
 
     #[tool(
-        description = "Record a purchase on a credit card as one transaction with its four lines: the expense, the charge to the card, and the amount moved from its source (\"free\" money or a fund) into the card's reserve. A negative amount (decimal string) is a refund back to the same source. Defaults to dry_run=true.",
+        description = kabacus_service::tools::description("record_card_purchase"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn record_card_purchase(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<RecordCardPurchaseParams>,
+        Parameters(args): Parameters<Args<RecordCardPurchaseParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let (head, dry_run, diff) = (p.head.clone(), p.dry_run, p.include_diff);
-        let commodity = self.commodity().await?;
-        self.write(&parts, p.op(&commodity), &head, dry_run, diff)
-            .await
+        self.run(&parts, "record_card_purchase", args.0).await
     }
 
     #[tool(
-        description = "Pay a credit card from its reserve: the card goes up by the amount and its reserve down. Defaults to dry_run=true.",
+        description = kabacus_service::tools::description("pay_card"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn pay_card(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<PayCardParams>,
+        Parameters(args): Parameters<Args<PayCardParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let (head, dry_run, diff) = (p.head.clone(), p.dry_run, p.include_diff);
-        let commodity = self.commodity().await?;
-        self.write(&parts, p.op(&commodity), &head, dry_run, diff)
-            .await
+        self.run(&parts, "pay_card", args.0).await
     }
 
     #[tool(
-        description = "Edit a transaction in place: replaces its date, description and postings, keeping its id and, unless given, its tags; postings keep their comments and assertions. Validated like any write and recorded as one revision, so the old version stays in history. For typos and wrong amounts, accounts, dates or payees, and for adding a card's reserve lines. Defaults to dry_run=true, returning {id, before, after, balance_changes}; include_diff adds a diff of the changed text. Flagged unreserved: true if the card's reserve line is still missing.",
+        description = kabacus_service::tools::description("edit_transaction"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn edit_transaction(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<EditTransactionParams>,
+        Parameters(args): Parameters<Args<EditTransactionParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let (head, dry_run, diff) = (p.head.clone(), p.dry_run, p.include_diff);
-        let commodity = self.commodity().await?;
-        self.write(&parts, p.op(&commodity), &head, dry_run, diff)
-            .await
+        self.run(&parts, "edit_transaction", args.0).await
     }
 
     #[tool(
-        description = "Correct a transaction: an edit in place of its description and postings, keeping its id and date; history keeps the old version. Defaults to dry_run=true.",
+        description = kabacus_service::tools::description("correct_transaction"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn correct_transaction(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<CorrectTransactionParams>,
+        Parameters(args): Parameters<Args<CorrectTransactionParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let (head, dry_run, diff) = (p.head.clone(), p.dry_run, p.include_diff);
-        let commodity = self.commodity().await?;
-        self.write(&parts, p.op(&commodity), &head, dry_run, diff)
-            .await
+        self.run(&parts, "correct_transaction", args.0).await
     }
 
     #[tool(
-        description = "Void a transaction: adds its reversal, dated today, whose comment says which transaction it reverses. Never removes the original. Defaults to dry_run=true.",
+        description = kabacus_service::tools::description("void_transaction"),
         annotations(read_only_hint = false, destructive_hint = true)
     )]
     async fn void_transaction(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<VoidTransactionParams>,
+        Parameters(args): Parameters<Args<VoidTransactionParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let (head, dry_run, diff) = (p.head.clone(), p.dry_run, p.include_diff);
-        let commodity = self.commodity().await?;
-        self.write(&parts, p.op(&commodity), &head, dry_run, diff)
-            .await
+        self.run(&parts, "void_transaction", args.0).await
     }
 
     #[tool(
-        description = "Set one account's posting status on a transaction: unmarked, pending or cleared. Changes nothing else. Defaults to dry_run=true.",
+        description = kabacus_service::tools::description("set_cleared"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn set_cleared(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<SetClearedParams>,
+        Parameters(args): Parameters<Args<SetClearedParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let (head, dry_run, diff) = (p.head.clone(), p.dry_run, p.include_diff);
-        self.write(&parts, p.op(), &head, dry_run, diff).await
+        self.run(&parts, "set_cleared", args.0).await
     }
 
     #[tool(
-        description = "Reconcile an account (money, revolving-debt, non-liquid or term-liability) with a statement: balance (decimal string, as booked) as of the end of date; a money account is compared with its inclusive balance. Returns {ledger_balance, statement_balance, difference (ledger - statement), status: matched|mismatch}; on a mismatch, suggestions (sets of up to three uncleared transactions that sum to the difference) and later_transactions (dated after date, that would explain it if dated earlier). mode check (default) writes nothing; assert writes a zero-amount balance assertion tagged reconciled (=* on a money account), refused with reconcile_mismatch unless matched within tolerance; adjust first posts the difference to equity:adjustments (needs confirm_adjust: true). mark_cleared marks the account's postings up to date cleared when matched. Writing needs head; defaults to dry_run=true.",
+        description = kabacus_service::tools::description("reconcile"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn reconcile(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<kabacus_service::reports::ReconcileParams>,
+        Parameters(args): Parameters<Args<kabacus_service::reports::ReconcileParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let mut result = kabacus_service::reports::reconcile(&self.state, principal(&parts)?, &p)
-            .await
-            .map_err(to_mcp_error)?;
-        if let Some(written) = result.get_mut("written").and_then(Value::as_object_mut) {
-            written.remove("preview");
-            if let Some(b) = written.remove("balances") {
-                written.insert("balance_changes".to_string(), b);
-            }
-        }
-        structured(&result)
+        self.run(&parts, "reconcile", args.0).await
     }
 
     #[tool(
-        description = "Run many write operations as one: ops (at most 100) are {tool, args, client_ref?}, args being the tool's own arguments without head and dry_run. Tools: add_transaction, edit_transaction, record_card_purchase, pay_card, allocate, set_cleared, void_transaction, correct_transaction, and (with ledger-rewrite) declare_account, set_account_type, rename_account, remove_account, set_balance_assertion, rewrite_transaction, delete_transaction, convert_money_assertions. Operations apply in order, each seeing the ones before it (declare a fund, then allocate into it); {\"$ref\": \"<client_ref>.id\"} in args is an earlier operation's id. head is checked once, the books are checked once in their final state, and commit \"single\" (default) makes one revision (\"per_op\": one per operation). mode \"atomic\" (default): any failure writes nothing and names its index and client_ref; \"continue_on_error\" (dry runs only) lists every failure. dry_run defaults to true. A batch with any rewrite tool needs the rewrite gates. batch_id is recorded with the write: committing it again returns the first result and writes nothing. Returns {head, dry_run, ops: [{index, client_ref, status, id, warnings}], balance_changes (touched accounts, at most 200), counts}; no diffs. Limits: 100 operations, 10 MB, 120 seconds (batch_too_large).",
+        description = kabacus_service::tools::description("batch"),
         annotations(read_only_hint = false, destructive_hint = true)
     )]
     async fn batch(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<kabacus_service::batch::BatchBody>,
+        Parameters(args): Parameters<Args<kabacus_service::batch::BatchBody>>,
     ) -> Result<CallToolResult, McpError> {
-        let result = tokio::time::timeout(
+        tokio::time::timeout(
             kabacus_service::batch::TIME_LIMIT,
-            kabacus_service::batch::batch(&self.state, principal(&parts)?, p),
+            self.run(&parts, "batch", args.0),
         )
         .await
         .map_err(|_| {
@@ -1039,313 +789,201 @@ impl KabacusMcp {
                 kabacus_service::batch::TIME_LIMIT.as_secs()
             )))
         })?
-        .map_err(to_mcp_error)?;
-        structured(&result)
     }
 
     #[tool(
-        description = "Import an OFX, QFX, or mapped CSV statement into one bank or card account. Supply a current head and preview (dry_run defaults to true). Review counts, per-row outcomes and match candidates, warnings, and the reported balance difference. For a CSV without a mapping, preview detected columns and example rows. Save with dry_run false and the same head after the person explicitly confirms. All adds and matches commit in one revision.",
+        description = kabacus_service::tools::description("import_statement"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn import_statement(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<kabacus_service::bank_import::ImportParams>,
+        Parameters(args): Parameters<Args<kabacus_service::bank_import::ImportParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let result = kabacus_service::bank_import::import_statement(
-            &self.state,
-            principal(&parts)?,
-            &p.account,
-            &p.head,
-            p.body,
-        )
-        .await
-        .map_err(to_mcp_error)?;
-        structured(&result)
+        self.run(&parts, "import_statement", args.0).await
     }
 
     #[tool(
-        description = "Show the caller's own SimpleFIN connection and remaining request budget.",
+        description = kabacus_service::tools::description("get_simplefin_connection"),
         annotations(read_only_hint = true)
     )]
     async fn get_simplefin_connection(
         &self,
         Extension(parts): Extension<Parts>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &simplefin::connection(&self.state, principal(&parts)?)
-                .await
-                .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "get_simplefin_connection", Value::Null)
+            .await
     }
 
     #[tool(
-        description = "Connect SimpleFIN with the person's one-time setup token. Preview with dry_run true to confirm the host. Use replace only after confirmation.",
+        description = kabacus_service::tools::description("connect_simplefin"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn connect_simplefin(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(body): Parameters<simplefin::ConnectBody>,
+        Parameters(args): Parameters<Args<simplefin::ConnectBody>>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &simplefin::connect(
-                &self.state,
-                principal(&parts)?,
-                self.simplefin_transport.as_ref(),
-                body,
-            )
-            .await
-            .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "connect_simplefin", args.0).await
     }
 
     #[tool(
-        description = "Forget the caller's SimpleFIN credential. The person can revoke that credential at their SimpleFIN server.",
+        description = kabacus_service::tools::description("disconnect_simplefin"),
         annotations(read_only_hint = false, destructive_hint = true)
     )]
     async fn disconnect_simplefin(
         &self,
         Extension(parts): Extension<Parts>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &simplefin::disconnect(&self.state, principal(&parts)?)
-                .await
-                .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "disconnect_simplefin", Value::Null).await
     }
 
     #[tool(
-        description = "List the caller's remote SimpleFIN accounts and links. Set refresh to true to fetch the latest list. An uncached list uses a request from the daily budget.",
+        description = kabacus_service::tools::description("list_simplefin_accounts"),
         annotations(read_only_hint = true)
     )]
     async fn list_simplefin_accounts(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(options): Parameters<simplefin::ListAccounts>,
+        Parameters(args): Parameters<Args<simplefin::ListAccounts>>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &simplefin::list_accounts(
-                &self.state,
-                principal(&parts)?,
-                self.simplefin_transport.as_ref(),
-                options.refresh,
-            )
-            .await
-            .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "list_simplefin_accounts", args.0).await
     }
 
     #[tool(
-        description = "Link a SimpleFIN account to a bank or credit card account at the current head. Set create to money or revolving-debt to declare a new account and link it in one revision. Set remote to null to unlink.",
+        description = kabacus_service::tools::description("link_simplefin_account"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn link_simplefin_account(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(params): Parameters<simplefin::LinkParams>,
+        Parameters(args): Parameters<Args<simplefin::LinkParams>>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &simplefin::link(
-                &self.state,
-                principal(&parts)?,
-                self.simplefin_transport.as_ref(),
-                &params.account,
-                &params.head,
-                params.body,
-            )
-            .await
-            .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "link_simplefin_account", args.0).await
     }
 
     #[tool(
-        description = "Review transactions from all of the caller's linked SimpleFIN accounts. Show counts, matches, balance differences and all warnings. Commit the same snapshot on the previewed head after the person explicitly confirms. Set automatic to true to fetch and save new activity for reviewed mappings when due. Set pending to true to review or import the saved queue without contacting SimpleFIN.",
+        description = kabacus_service::tools::description("sync_simplefin"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn sync_simplefin(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(params): Parameters<simplefin::SyncParams>,
+        Parameters(args): Parameters<Args<simplefin::SyncParams>>,
     ) -> Result<CallToolResult, McpError> {
-        structured(
-            &simplefin::sync(
-                &self.state,
-                principal(&parts)?,
-                self.simplefin_transport.as_ref(),
-                &params.head,
-                params.body,
-            )
-            .await
-            .map_err(to_mcp_error)?,
-        )
+        self.run(&parts, "sync_simplefin", args.0).await
     }
 
     // --- rewrite tools (gated; listed only when usable) ---------------------
 
     #[tool(
-        description = "Rewrite a transaction outright, including its tags, without the checks an edit has. Needs your ledger-rewrite role, and is refused if the server was started with --no-rewrite. Defaults to dry_run=true, returning a diff of the changed text; call again with dry_run=false and the same head to commit. Prefer edit_transaction.",
+        description = kabacus_service::tools::description("rewrite_transaction"),
         annotations(read_only_hint = false, destructive_hint = true)
     )]
     async fn rewrite_transaction(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<RewriteTransactionParams>,
+        Parameters(args): Parameters<Args<RewriteTransactionParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let (head, dry_run) = (p.head.clone(), p.dry_run);
-        let commodity = self.commodity().await?;
-        self.rewrite(&parts, p.op(&commodity), &head, dry_run).await
+        self.run(&parts, "rewrite_transaction", args.0).await
     }
 
     #[tool(
-        description = "Delete a transaction from the books. Needs your ledger-rewrite role, and is refused if the server was started with --no-rewrite. Defaults to dry_run=true, returning a diff; call again with dry_run=false and the same head to commit. Prefer void_transaction.",
+        description = kabacus_service::tools::description("delete_transaction"),
         annotations(read_only_hint = false, destructive_hint = true)
     )]
     async fn delete_transaction(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<DeleteTransactionParams>,
+        Parameters(args): Parameters<Args<DeleteTransactionParams>>,
     ) -> Result<CallToolResult, McpError> {
-        self.rewrite(&parts, Ok(WriteOp::Delete { id: p.id }), &p.head, p.dry_run)
-            .await
+        self.run(&parts, "delete_transaction", args.0).await
     }
 
     #[tool(
-        description = "Declare a new account, optionally with tags such as a friendly name and synthetic=true or false. Default is real (false), except funds and card reserves are synthetic (true). Its accounting kind comes from its path (see account_kinds). Use set_account_type to convert an existing account, only at the user's request. Needs your ledger-rewrite role, and is refused if the server was started with --no-rewrite. Defaults to dry_run=true, returning a diff; call again with dry_run=false and the same head to commit.",
+        description = kabacus_service::tools::description("declare_account"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn declare_account(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<DeclareAccountParams>,
+        Parameters(args): Parameters<Args<DeclareAccountParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let (head, dry_run) = (p.head.clone(), p.dry_run);
-        self.rewrite(&parts, p.op(), &head, dry_run).await
+        self.run(&parts, "declare_account", args.0).await
     }
 
     #[tool(
-        description = "Convert an account between real (synthetic=false) and synthetic (synthetic=true). Defaults are real, except funds and card reserves are synthetic. Preserves its accounting kind, postings, balances, other tags and history. Requires ledger-rewrite and server rewrites enabled. Defaults to dry_run=true. Only convert when the user asks to change the account's meaning; never convert to bypass a physical transfer confirmation. Read list_accounts' synthetic and physical_home before transfers.",
+        description = kabacus_service::tools::description("set_account_type"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn set_account_type(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<SetAccountTypeParams>,
+        Parameters(args): Parameters<Args<SetAccountTypeParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let op = WriteOp::SetAccountType {
-            account: p.account,
-            synthetic: p.synthetic,
-        };
-        self.rewrite(&parts, Ok(op), &p.head, p.dry_run).await
+        self.run(&parts, "set_account_type", args.0).await
     }
 
     #[tool(
-        description = "Rename an account, and every account under it, in its declaration and every posting, balance assertion and tag value. to must not exist; merge: true merges into an existing to of the same kind. A new path that changes an account's kind is refused unless allow_kind_change: true (the preview warns kind_change). Needs ledger-rewrite. The result gives the occurrences replaced, the transactions changed and three sample transactions (no diff). Defaults to dry_run=true; call again with dry_run=false and the same head to commit.",
+        description = kabacus_service::tools::description("rename_account"),
         annotations(read_only_hint = false, destructive_hint = true)
     )]
     async fn rename_account(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<RenameAccountParams>,
+        Parameters(args): Parameters<Args<RenameAccountParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let op = WriteOp::RenameAccount {
-            from: p.from,
-            to: p.to,
-            merge: p.merge.unwrap_or(false),
-            allow_kind_change: p.allow_kind_change.unwrap_or(false),
-        };
-        self.rewrite(&parts, Ok(op), &p.head, p.dry_run).await
+        self.run(&parts, "rename_account", args.0).await
     }
 
     #[tool(
-        description = "Remove an account's declaration, for an account declared by mistake. Refused with account_in_use, and a count of each kind of reference (postings, assertions, sub_accounts), if anything still refers to it. Needs ledger-rewrite. Defaults to dry_run=true, returning a preview; call again with dry_run=false and the same head to commit.",
+        description = kabacus_service::tools::description("remove_account"),
         annotations(read_only_hint = false, destructive_hint = true)
     )]
     async fn remove_account(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<RemoveAccountParams>,
+        Parameters(args): Parameters<Args<RemoveAccountParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let op = WriteOp::RemoveAccount { account: p.account };
-        self.rewrite(&parts, Ok(op), &p.head, p.dry_run).await
+        self.run(&parts, "remove_account", args.0).await
     }
 
     #[tool(
-        description = "Remove or update one balance assertion, addressed by the transaction and account a failed assertion's error names (details.transaction). Use it when a write fails because an assertion is out of date: remove the assertion (no balance), retry the write, then set it to its new balance (a decimal string) if it should stay. A balance the books don't reach is refused. Needs your ledger-rewrite role, and is refused if the server was started with --no-rewrite. Defaults to dry_run=true, returning a diff; call again with dry_run=false and the same head to commit.",
+        description = kabacus_service::tools::description("set_balance_assertion"),
         annotations(read_only_hint = false, destructive_hint = true)
     )]
     async fn set_balance_assertion(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<SetBalanceAssertionParams>,
+        Parameters(args): Parameters<Args<SetBalanceAssertionParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let (head, dry_run) = (p.head.clone(), p.dry_run);
-        let commodity = self.commodity().await?;
-        self.rewrite(&parts, p.op(&commodity), &head, dry_run).await
+        self.run(&parts, "set_balance_assertion", args.0).await
     }
 
     #[tool(
-        description = "Make every exclusive balance assertion (= or ==) on a money account inclusive (=* or ==*), so funds and card reserves in sub-accounts never break bank reconciliation. Do this before adding reserve lines to past card transactions. Needs your ledger-rewrite role, and is refused if the server was started with --no-rewrite. Defaults to dry_run=true, returning a diff; call again with dry_run=false and the same head to commit.",
+        description = kabacus_service::tools::description("convert_money_assertions"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]
     async fn convert_money_assertions(
         &self,
         Extension(parts): Extension<Parts>,
-        Parameters(p): Parameters<ConvertMoneyAssertionsParams>,
+        Parameters(args): Parameters<Args<ConvertMoneyAssertionsParams>>,
     ) -> Result<CallToolResult, McpError> {
-        self.rewrite(
-            &parts,
-            Ok(WriteOp::ConvertMoneyAssertions),
-            &p.head,
-            p.dry_run,
-        )
-        .await
+        self.run(&parts, "convert_money_assertions", args.0).await
     }
 
     // --- skill guides -------------------------------------------------------
 
     #[tool(
-        description = "Get a bundled skill guide. CALL THIS FIRST, before changing the books, if your client can't read MCP resources (skill:// URIs); otherwise read those instead. With no arguments: SKILL.md of kabacus-bookkeeping, with the workflow, common mistakes and a table of which reference file to read for each task. Then pass file='<path>' exactly as SKILL.md links it, only for the task at hand.",
+        description = kabacus_service::tools::description("get_skill_guide"),
         annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
     )]
     async fn get_skill_guide(
         &self,
-        Parameters(p): Parameters<GetSkillGuideParams>,
+        Parameters(args): Parameters<Args<GetSkillGuideParams>>,
     ) -> Result<CallToolResult, McpError> {
-        let names = || {
-            skills::SKILLS
-                .iter()
-                .map(|s| s.name)
-                .collect::<Vec<_>>()
-                .join(", ")
-        };
-        let skill = match p.skill.as_deref() {
-            None => &skills::SKILLS[0],
-            Some(name) => skills::skill(name).ok_or_else(|| {
-                McpError::invalid_params(
-                    format!("no skill {name:?}; the skills are: {}", names()),
-                    None,
-                )
-            })?,
-        };
-        let file = p.file.unwrap_or_else(|| "SKILL.md".to_string());
-        let content = skill.file(&file).ok_or_else(|| {
-            McpError::invalid_params(
-                format!(
-                    "{} has no file {file:?}; its files are: {}",
-                    skill.name,
-                    skill.paths().join(", ")
-                ),
-                None,
-            )
-        })?;
-        structured(&json!({
-            "skill": skill.name,
-            "file": file,
-            "uri": skill.uri(&file),
-            "content": content,
-            "files": skill.paths(),
-        }))
+        let guide = kabacus_service::tools::skill_guide(args.0).map_err(to_mcp_error)?;
+        Ok(CallToolResult::structured(guide))
     }
 }
 
@@ -1531,6 +1169,51 @@ impl ServerHandler for KabacusMcp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// MCP lists exactly the shared tools, each with its read-only flag and
+    /// the arguments the AI assistant's chat is told about, and no AI tool.
+    #[test]
+    fn mcp_lists_the_shared_tools() {
+        let listed = KabacusMcp::tool_router().list_all();
+        let mut names: Vec<&str> = listed.iter().map(|t| t.name.as_ref()).collect();
+        let mut shared: Vec<&str> = kabacus_service::tools::TOOLS
+            .iter()
+            .map(|t| t.name)
+            .collect();
+        names.sort();
+        shared.sort();
+        assert_eq!(names, shared);
+        let keys = |schema: &serde_json::Map<String, Value>| {
+            let mut keys: Vec<String> = schema
+                .get("properties")
+                .and_then(Value::as_object)
+                .map(|p| p.keys().cloned().collect())
+                .unwrap_or_default();
+            keys.sort();
+            keys
+        };
+        for tool in &listed {
+            let shared = kabacus_service::tools::TOOLS
+                .iter()
+                .find(|t| t.name == tool.name)
+                .unwrap();
+            let read_only = tool.annotations.as_ref().and_then(|a| a.read_only_hint);
+            assert_eq!(
+                read_only.unwrap_or(false),
+                shared.read_only,
+                "{}",
+                tool.name
+            );
+            let schema = kabacus_service::tools::schema(&tool.name);
+            assert_eq!(
+                keys(&tool.input_schema),
+                keys(schema.as_object().unwrap()),
+                "{}",
+                tool.name
+            );
+        }
+        assert!(!names.iter().any(|name| name.contains("ai_")));
+    }
 
     /// The hash is the same for the same tools in any order, and changes
     /// when any tool's schema does.

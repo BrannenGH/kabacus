@@ -266,6 +266,66 @@ msgstr "प्रविष्टियाँ"
 msgid "Any two accounts"
 msgstr "कोई भी दो खाते"
 
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Assistant"
+msgstr "सहायक"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Attach file"
+msgstr "फ़ाइल संलग्न करें"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml
+#, kde-format
+msgid "Text files and images (%1)"
+msgstr "टेक्स्ट फ़ाइलें और छवियाँ (%1)"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/StatementImportPage.qml
+#, kde-format
+msgid "All files (%1)"
+msgstr "सभी फ़ाइलें (%1)"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Attached files"
+msgstr "संलग्न फ़ाइलें"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Remove %1"
+msgstr "%1 हटाएँ"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Ask about your books"
+msgstr "अपनी बहियों के बारे में पूछें"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Send"
+msgstr "भेजें"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "New conversation"
+msgstr "नई बातचीत"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set up the AI assistant in Settings to use this"
+msgstr "इसका उपयोग करने के लिए सेटिंग्स में एआई सहायक सेट करें"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Settings"
+msgstr "सेटिंग्स"
+
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Kabacus sends data from your books to this service."
+msgstr "Kabacus आपकी बहियों का डेटा इस सेवा को भेजता है।"
+
 #: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account."
@@ -464,7 +524,7 @@ msgstr "राशि"
 msgid "Cash on Hand"
 msgstr "ख़र्च योग्य धन"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/ReviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Save"
 msgstr "सहेजें"
@@ -623,6 +683,11 @@ msgstr "आरक्षित राशियाँ लोड नहीं ह�
 msgid "No bank accounts with reserves yet"
 msgstr "अभी तक आरक्षित राशियों वाला कोई बैंक खाता नहीं"
 
+#: crates/kabacus-kde/qml/Insights.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Open"
+msgstr "खोलें"
+
 #: crates/kabacus-kde/qml/LoansPage.qml
 #, kde-format
 msgid "No loans"
@@ -691,11 +756,6 @@ msgstr "आयात के लिए लेन-देन (%1)"
 #, kde-format
 msgid "Search payee, memo, account"
 msgstr "प्राप्तकर्ता, टिप्पणी, खाता खोजें"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Settings"
-msgstr "सेटिंग्स"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/MorePage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1629,6 +1689,56 @@ msgstr "SimpleFIN उपलब्ध नहीं है।"
 
 #: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "AI assistant"
+msgstr "एआई सहायक"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses your own AI service."
+msgstr "आपकी अपनी एआई सेवा का उपयोग करता है।"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Uses the server's AI service."
+msgstr "सर्वर की एआई सेवा का उपयोग करता है।"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "The AI assistant is off."
+msgstr "एआई सहायक बंद है।"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the AI assistant"
+msgstr "एआई सहायक का उपयोग करें"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Service address"
+msgstr "सेवा का पता"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Model"
+msgstr "मॉडल"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "API key"
+msgstr "एपीआई कुंजी"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "A key is saved"
+msgstr "एक कुंजी सहेजी गई है"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Use the server's AI service"
+msgstr "सर्वर की एआई सेवा का उपयोग करें"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Sign out"
 msgstr "साइन आउट करें"
 
@@ -1651,11 +1761,6 @@ msgstr "आयात पूर्ण"
 #, kde-format
 msgid "Statements (%1)"
 msgstr "बैंक विवरण (%1)"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml
-#, kde-format
-msgid "All files (%1)"
-msgstr "सभी फ़ाइलें (%1)"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1775,6 +1880,11 @@ msgstr "अंतर"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Suggest categories"
+msgstr "श्रेणियाँ सुझाएँ"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Action"
 msgstr "कार्रवाई"
 
@@ -1783,6 +1893,12 @@ msgstr "कार्रवाई"
 msgctxt "%1 is a transaction number"
 msgid "Match transaction %1"
 msgstr "लेन-देन %1 से मिलान करें"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml
+#, kde-format
+msgctxt "%1 is a category"
+msgid "Import as %1"
+msgstr "%1 के रूप में आयात करें"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3040,6 +3156,47 @@ msgstr "आज शेष अनुरोध: %1"
 #, kde-format
 msgid "Clearing"
 msgstr "समाशोधन"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Dismiss"
+msgstr "हटाएँ"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "%1 is too large to attach."
+msgstr "%1 संलग्न करने के लिए बहुत बड़ी है।"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Kabacus cannot attach %1. Attach a text file or an image."
+msgstr "Kabacus %1 संलग्न नहीं कर सकता। कोई टेक्स्ट फ़ाइल या छवि संलग्न करें।"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Import as %1"
+msgstr "%1 के रूप में आयात करें"
+
+#, kde-format
+#~ msgid "Saved"
+#~ msgstr "सहेजा गया"
+
+#, kde-format
+#~ msgid "Changes to save"
+#~ msgstr "सहेजने के लिए बदलाव"
+
+#, kde-format
+#~ msgctxt "%1 is an account, %2 its balance before and %3 after"
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: %2 से %3"
+
+#, kde-format
+#~ msgid "Save changes"
+#~ msgstr "बदलाव सहेजें"
+
+#, kde-format
+#~ msgid "%1: %2 to %3"
+#~ msgstr "%1: %2 से %3"
 
 #, kde-format
 #~ msgid "Sorry, SimpleFIN is showing that your account with them is not paid. A paid SimpleFIN account is required"

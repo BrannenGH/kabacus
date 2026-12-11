@@ -16,6 +16,7 @@ const SAVINGS: &str = "assets:bank:savings";
 const CARD: &str = "liabilities:credit-card:visa";
 const RESERVE: &str = "assets:bank:checking:card-visa";
 const FUND: &str = "assets:bank:checking:haircut";
+const GROCERIES: &str = "expenses:food:groceries";
 
 fn date(day: u32) -> NaiveDate {
     NaiveDate::from_ymd_opt(2026, 10, day).unwrap()
@@ -25,7 +26,16 @@ fn chart() -> Chart {
     Chart::from_books(
         default_kind_rules(),
         DEFAULT_RESERVE_TEMPLATE.into(),
-        [CHECKING, SAVINGS, CARD, RESERVE, FUND, UNCATEGORIZED].map(AccountName::new),
+        [
+            CHECKING,
+            SAVINGS,
+            CARD,
+            RESERVE,
+            FUND,
+            UNCATEGORIZED,
+            GROCERIES,
+        ]
+        .map(AccountName::new),
         &[],
         &HashMap::new(),
     )
@@ -568,7 +578,7 @@ fn review_can_choose_a_different_candidate_or_skip_or_add() {
         },
         Decision {
             import_id: inputs[2].import_id.clone(),
-            action: Action::Add,
+            action: Action::Add { category: None },
         },
     ];
     let planned = plan(inputs.clone(), CHECKING, &txs, &decisions);
@@ -593,6 +603,60 @@ fn review_can_choose_a_different_candidate_or_skip_or_add() {
         inputs
     )
     .is_err());
+}
+
+#[test]
+fn an_added_row_can_post_to_a_chosen_category() {
+    let decisions = [Decision {
+        import_id: SourceKind::Ofx.import_id("G-261019"),
+        action: Action::Add {
+            category: Some(GROCERIES.into()),
+        },
+    }];
+    for target in [CHECKING, CARD] {
+        let planned = plan(vec![row("G-261019", 19, -6412)], target, &[], &decisions);
+        let Outcome::New(tx) = &planned[0].outcome else {
+            panic!("expected a new transaction")
+        };
+        assert!(tx
+            .postings
+            .iter()
+            .any(|(account, _)| account.as_str() == GROCERIES));
+        assert!(!tx
+            .postings
+            .iter()
+            .any(|(account, _)| account.as_str() == UNCATEGORIZED));
+    }
+    for category in [SAVINGS, "expenses:food:dining"] {
+        let decisions = [Decision {
+            action: Action::Add {
+                category: Some(category.into()),
+            },
+            ..decisions[0].clone()
+        }];
+        assert!(plan_rows(
+            PlanInput {
+                chart: &chart(),
+                transactions: &[],
+                target: CHECKING,
+                commodity: "USD",
+                source: SourceKind::Ofx,
+                simplefin_feed: None,
+                since: None,
+                decisions: &decisions,
+            },
+            vec![row("G-261019", 19, -6412)],
+        )
+        .is_err());
+    }
+}
+
+#[test]
+fn a_plain_add_decision_still_reads_without_a_category() {
+    let decision: Decision =
+        serde_json::from_value(serde_json::json!({"import_id": "ofx:A-1", "action": "add"}))
+            .unwrap();
+    assert_eq!(decision.action, Action::Add { category: None });
 }
 
 proptest! {

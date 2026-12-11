@@ -25,6 +25,7 @@ Kirigami.ScrollablePage {
             { name: "People", label: page.app.labels.People, icon: "system-users" },
             { name: "Reports", label: page.app.labels.Reports, icon: "office-chart-bar" },
             { name: "Activity", label: page.app.labels.Activity, icon: "view-history" },
+            { name: "Assistant", label: page.app.labels.Assistant, icon: "dialog-messages" },
             { name: "Settings", label: i18n("Settings"), icon: "configure" }
         ]
         spacing: Kirigami.Units.mediumSpacing

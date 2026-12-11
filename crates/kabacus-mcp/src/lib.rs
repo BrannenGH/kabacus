@@ -4,7 +4,7 @@
 
 //! Shared MCP tools for the server, headless local books and attached apps.
 
-pub mod skills;
+pub use kabacus_service::skills;
 pub mod tools;
 use kabacus_service::caller::Caller;
 use std::{future::Future, pin::Pin, sync::Arc};

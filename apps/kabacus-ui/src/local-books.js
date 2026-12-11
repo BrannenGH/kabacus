@@ -70,11 +70,21 @@ export class BrowserApi extends Api {
     let bytes,changed=false;
     if(this.record.handle){const file=await this.record.handle.getFile();changed=file.lastModified!==this.modified;this.modified=file.lastModified;if(changed)bytes=new Uint8Array(await file.arrayBuffer());}
     else if(latest&&latest.stamp!==this.stamp){bytes=latest.bytes;this.stamp=latest.stamp;changed=true;}
-    if(changed&&bytes?.length){const module=await wasm();const old=this.books;this.books=await module.BrowserBooks.open(bytes,this.record.username||"local");old.free();}
+    if(changed&&bytes?.length){const module=await wasm();const old=this.books;this.books=await module.BrowserBooks.open(bytes,this.record.username||"local");this.retire(old);}
+  }
+  // A chat can take minutes and writes nothing: it runs beside the lock, so
+  // its progress and the rest of the app stay readable. Books it still uses
+  // are freed when it ends.
+  retire(old){if(this.chats)(this.retired||=[]).push(old);else old.free();}
+  async chat(request){
+    const books=this.books;this.chats=(this.chats||0)+1;
+    try{return JSON.parse(await books.request(request));}
+    finally{if(!--this.chats){for(const old of this.retired||[])old.free();this.retired=[];}}
   }
   async raw(path,{method="GET",body,head,signal}={}){
     signal?.throwIfAborted();
     await this.opening;
+    if(path.startsWith("/ai/chat"))return this.chat(JSON.stringify({method,path,body:body??null,head:head??null}));
     const bankRequest=path.startsWith("/simplefin/")||path.endsWith("/simplefin-link");
     const execute=async()=>{
       if(bankRequest||method!=="GET"||path==="/version")await this.reload();
@@ -85,7 +95,7 @@ export class BrowserApi extends Api {
         ? JSON.parse(decode(response).text) : null;
       if(method!=="GET"&&response.status<400&&body?.dry_run!==true&&(!automatic||!automatic.skipped)){
         try{await this.persist(await this.books.bytes());}
-        catch(error){const module=await wasm();const old=this.books;this.books=await module.BrowserBooks.open(before,this.record.username||"local");old.free();throw new ApiError(507,{message:t("Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."),details:{reason:String(error)}});}
+        catch(error){const module=await wasm();const old=this.books;this.books=await module.BrowserBooks.open(before,this.record.username||"local");this.retire(old);throw new ApiError(507,{message:t("Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."),details:{reason:String(error)}});}
       }
       return response;
     };

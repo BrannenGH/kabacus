@@ -15,6 +15,7 @@ pub struct Service {
     pub ledger: LedgerId,
     pub settings: Settings,
     pub(crate) bank_connections: crate::simplefin::BankConnections,
+    pub(crate) ai: crate::ai::Assistant,
     pub books_cache: crate::cache::BooksCache,
     kinds: RwLock<KindTable>,
 }
@@ -24,9 +25,13 @@ pub struct Settings {
     pub allow_rewrite: bool,
     pub import_max_bytes: usize,
     pub simplefin: Option<crate::simplefin::Config>,
-    pub simplefin_per_member: bool,
+    /// Each signed-in member has their own bank connection and AI settings.
+    pub per_member: bool,
     pub statement_limits: crate::bank_import::Limits,
     pub app_client_id: Option<String>,
+    /// The server's AI endpoint; `Some` only on a server, where members'
+    /// own endpoints must be public.
+    pub ai: Option<crate::ai::ServerConfig>,
 }
 
 impl Default for Settings {
@@ -35,9 +40,10 @@ impl Default for Settings {
             allow_rewrite: true,
             import_max_bytes: 256 * 1024 * 1024,
             simplefin: None,
-            simplefin_per_member: false,
+            per_member: false,
             statement_limits: Default::default(),
             app_client_id: None,
+            ai: None,
         }
     }
 }
@@ -81,9 +87,19 @@ impl Service {
             ledger,
             settings,
             bank_connections: Default::default(),
+            ai: Default::default(),
             kinds: RwLock::new(kinds),
             books_cache: Default::default(),
         }
+    }
+
+    /// Uses `transport` for the AI service instead of HTTP.
+    pub fn with_ai_transport(
+        mut self,
+        transport: std::sync::Arc<dyn crate::ai::Transport>,
+    ) -> Self {
+        self.ai = crate::ai::Assistant::new(transport);
+        self
     }
 
     pub async fn user_of(&self, caller: &dyn Caller) -> anyhow::Result<UserId> {

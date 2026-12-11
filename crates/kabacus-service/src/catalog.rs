@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/// One route of the API and the MCP tools that do the same (the
-/// MCP endpoint has every function the API has).
+/// One route of the API and the MCP tools that do the same. The MCP
+/// endpoint has every function the API has except the AI assistant's:
+/// MCP clients bring their own AI.
 #[derive(Debug, serde::Serialize)]
 pub struct Endpoint {
     pub method: &'static str,
@@ -68,6 +69,41 @@ pub const ENDPOINTS: &[Endpoint] = &[
         method: "POST",
         path: "/accounts/{account}/import",
         mcp_tools: &["import_statement"],
+    },
+    Endpoint {
+        method: "POST",
+        path: "/accounts/{account}/import/suggestions",
+        mcp_tools: &[],
+    },
+    Endpoint {
+        method: "GET",
+        path: "/ai/settings",
+        mcp_tools: &[],
+    },
+    Endpoint {
+        method: "PUT",
+        path: "/ai/settings",
+        mcp_tools: &[],
+    },
+    Endpoint {
+        method: "DELETE",
+        path: "/ai/settings",
+        mcp_tools: &[],
+    },
+    Endpoint {
+        method: "GET",
+        path: "/ai/chat/progress",
+        mcp_tools: &[],
+    },
+    Endpoint {
+        method: "POST",
+        path: "/ai/chat",
+        mcp_tools: &[],
+    },
+    Endpoint {
+        method: "GET",
+        path: "/ai/insights",
+        mcp_tools: &[],
     },
     Endpoint {
         method: "GET",
@@ -425,6 +461,11 @@ pub fn commands_with_simplefin(enabled: bool) -> serde_json::Value {
         actions.push(serde_json::json!({"id":id,"label":label,"menu":"File","shortcut":key,"method":null,"path":null,"tool":null,"parameters":{"type":"object"}}));
     }
     serde_json::json!({"add": ADD_COMMANDS, "commands":actions,"endpoints": endpoints})
+}
+
+/// The JSON schema of a tool's parameters.
+pub fn tool_parameters(tool: &str) -> serde_json::Value {
+    parameters(tool)
 }
 
 fn parameters(tool: &str) -> serde_json::Value {

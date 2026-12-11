@@ -58,6 +58,19 @@ socket_path = "/run/kabacus/server.sock"
 # enabled = false
 # allowed_hosts = ["bridge.simplefin.org", "beta-bridge.simplefin.org"]
 
+# The AI assistant (chat, warnings and import suggestions) for members
+# who don't set their own endpoint in the app's settings. Any
+# OpenAI-compatible chat completions API works: OpenAI, DeepSeek, xAI,
+# Anthropic's OpenAI SDK endpoint, or a local server such as Ollama.
+# Members' own settings win over these. The server sends data from the
+# books to this service. A member's own endpoint must be public HTTPS.
+#
+# [ai]
+# base_url = "https://api.openai.com/v1"
+# model    = "gpt-4.1-mini"
+# api_key  = "..."
+# enabled  = false   # turns off the server's service only; members' own services keep working
+
 # Account kinds: every account's kind (money, fund, card reserve, card, ...)
 # comes from its path, by the first matching rule here; `*` is one segment
 # (or part of one, as in `card-*`) and `**` one or more. Kept outside the
