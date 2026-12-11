@@ -27,6 +27,12 @@ class BooksTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     private fun newBooks(name: String) {
+        // The app may still be opening the books an earlier test left open.
+        compose.waitUntil(timeoutMillis = 15_000) {
+            listOf("Cash on hand", "New books").any {
+                compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
         if (compose.onAllNodesWithText("Cash on hand").fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithText("More").performClick()
             compose.onNode(hasScrollAction()).performScrollToNode(hasText("Settings"))
