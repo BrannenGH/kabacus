@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -203,19 +204,24 @@ internal fun AssistantChat(model: BooksModel) {
     LaunchedEffect(Unit) { if (ai.settings == null) ai.load() }
     var question by rememberSaveable { mutableStateOf("") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { ai.attach(it) }
-    Column(Modifier.widthIn(max = 720.dp).fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val list = rememberLazyListState()
+    // The newest message stays in view, also on a small screen with the keyboard open.
+    LaunchedEffect(ai.messages.size) { list.scrollToItem(ai.messages.size) }
+    Column(Modifier.widthIn(max = 720.dp).fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (ai.settings != null && !ai.available) {
             Text("Set up the AI assistant in Settings to use this")
             Button(onClick = { model.go(Page("settings", "Settings")) }, Modifier.heightIn(min = Control)) { Text("Settings") }
             return@Column
         }
-        Row(Modifier.fillMaxWidth().heightIn(min = Control), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Kabacus sends data from your books to this service.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-            if (ai.messages.isNotEmpty()) TextButton(onClick = ai::newConversation, enabled = !ai.working,
-                modifier = Modifier.heightIn(min = Control)) { Text("New conversation") }
-        }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item {
+                Row(Modifier.fillMaxWidth().heightIn(min = Control), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Kabacus sends data from your books to this service.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    if (ai.messages.isNotEmpty()) TextButton(onClick = ai::newConversation, enabled = !ai.working,
+                        modifier = Modifier.heightIn(min = Control)) { Text("New conversation") }
+                }
+            }
             items(ai.messages) { message ->
                 val asked = message.str("role") == "user"
                 Box(Modifier.fillMaxWidth(), contentAlignment = if (asked) Alignment.CenterEnd else Alignment.CenterStart) {
@@ -244,7 +250,7 @@ internal fun AssistantChat(model: BooksModel) {
             }
         }
         OutlinedTextField(question, { question = it }, label = { Text("Ask about your books") },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp))
+            modifier = Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { picker.launch(arrayOf("text/*", "image/png", "image/jpeg", "image/webp", "image/gif", "application/octet-stream")) },
                 enabled = !ai.working && ai.files.size < 4, modifier = Modifier.heightIn(min = Control).widthIn(min = 112.dp)) {

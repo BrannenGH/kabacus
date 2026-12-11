@@ -341,8 +341,8 @@ mod tests {
         assert_eq!(rows[0]["amount"]["exact"], "42.18");
     }
 
-    /// A stand-in OpenAI-compatible service that answers every request with one insight.
-    async fn insight_service() -> u16 {
+    /// A stand-in OpenAI-compatible service: `answer` turns each request's body into a reply.
+    async fn fake_service(answer: fn(&Value) -> (&'static str, String)) -> u16 {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let port = listener.local_addr().unwrap().port();
@@ -350,10 +350,10 @@ mod tests {
             while let Ok((mut socket, _)) = listener.accept().await {
                 let mut seen = Vec::new();
                 let mut buffer = [0; 8192];
-                loop {
+                let body = loop {
                     let read = socket.read(&mut buffer).await.unwrap();
                     seen.extend_from_slice(&buffer[..read]);
-                    let text = String::from_utf8_lossy(&seen);
+                    let text = String::from_utf8_lossy(&seen).into_owned();
                     if let Some(end) = text.find("\r\n\r\n") {
                         let length: usize = text[..end]
                             .lines()
@@ -363,19 +363,62 @@ mod tests {
                                     .map(|v| v.trim().parse().unwrap())
                             })
                             .unwrap_or(0);
-                        if seen.len() >= end + 4 + length || read == 0 {
-                            break;
+                        if seen.len() >= end + 4 + length {
+                            break serde_json::from_slice::<Value>(
+                                &seen[end + 4..end + 4 + length],
+                            )
+                            .unwrap();
                         }
                     }
-                }
-                let content = json!({"insights": [{"kind": "suggestion",
-                    "message": "Set money aside for the winter heating bill.", "link": {"page": "funds"}}]});
-                let body = json!({"choices": [{"message": {"role": "assistant", "content": content.to_string()}}]}).to_string();
-                let reply = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                    assert!(read > 0, "the request ended early");
+                };
+                let (kind, reply) = answer(&body);
+                let head = format!("HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", reply.len());
+                socket.write_all(head.as_bytes()).await.unwrap();
                 socket.write_all(reply.as_bytes()).await.unwrap();
             }
         });
         port
+    }
+
+    /// The Android test's stand-in: insights, then a chat that previews a gift and saves it after "Yes".
+    fn household_service(body: &Value) -> (&'static str, String) {
+        if body["stream"] != true {
+            let content = json!({"insights": [{"kind": "suggestion",
+                "message": "Set money aside for the winter heating bill.", "link": {"page": "funds"}}]});
+            return ("application/json", json!({"choices": [{"message": {"role": "assistant", "content": content.to_string()}}]}).to_string());
+        }
+        let messages = body["messages"].as_array().unwrap();
+        let tools: Vec<&Value> = messages.iter().filter(|m| m["role"] == "tool").collect();
+        let saving =
+            messages.iter().rev().find(|m| m["role"] == "user").unwrap()["content"] == "Yes";
+        let call = |name: &str, arguments: Value| {
+            json!({"tool_calls": [{"index": 0, "id": format!("call_{name}"),
+            "function": {"name": name, "arguments": arguments.to_string()}}]})
+        };
+        let delta = match tools.len() {
+            0 => call("get_version", json!({})),
+            1 => {
+                let head = serde_json::from_str::<Value>(tools[0]["content"].as_str().unwrap())
+                    .unwrap()["head"]
+                    .clone();
+                call(
+                    "add_transaction",
+                    json!({"head": head, "dry_run": !saving, "date": "2026-12-05",
+                    "description": "Grandma Ruth | Birthday gift",
+                    "postings": [{"account": "expenses:food:groceries", "amount": "25.00"}, {"account": "income:gifts"}],
+                    "new_accounts": ["expenses:food:groceries", "income:gifts"]}),
+                )
+            }
+            _ => json!({"content": if saving { "Saved." } else { "Save it?" }}),
+        };
+        (
+            "text/event-stream",
+            format!(
+                "data: {}\n\ndata: [DONE]\n\n",
+                json!({"choices": [{"delta": delta}]})
+            ),
+        )
     }
 
     #[tokio::test]
@@ -389,7 +432,7 @@ mod tests {
             )
             .await
             .unwrap();
-        let port = insight_service().await;
+        let port = fake_service(household_service).await;
         let saved = session
             .dispatch(json!({"op": "request", "request": {"method": "PUT", "path": "/ai/settings",
                 "body": {"base_url": format!("http://127.0.0.1:{port}/v1"), "model": "household-small", "api_key": "sk-maple-7c19"}}}))
@@ -401,5 +444,22 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(found["insights"][0]["link"]["page"], "funds", "{found}");
+
+        let mut messages =
+            vec![json!({"role": "user", "content": "Record the 25.00 gift from Grandma Ruth"})];
+        for (asked, answer) in [(None, "Save it?"), (Some("Yes"), "Saved.")] {
+            if let Some(asked) = asked {
+                messages.push(json!({"role": "user", "content": asked}));
+            }
+            let reply = session
+                .dispatch(
+                    json!({"op": "request", "request": {"method": "POST", "path": "/ai/chat",
+                    "body": {"messages": messages, "stream_id": "maple-chat-1"}}}),
+                )
+                .await
+                .unwrap();
+            assert_eq!(reply["message"]["content"], answer, "{reply}");
+            messages.push(reply["message"].clone());
+        }
     }
 }
