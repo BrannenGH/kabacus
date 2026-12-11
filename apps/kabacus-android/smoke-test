@@ -12,7 +12,7 @@ for layout in phone tablet; do
   adb shell wm size "$size"
   adb shell pm clear me.hallb.kabacus
   adb shell am instrument -w me.hallb.kabacus.test/androidx.test.runner.AndroidJUnitRunner | tee "screenshots/$layout-test.txt"
-  grep -F 'OK (1 test)' "screenshots/$layout-test.txt"
+  grep -E '^OK \([0-9]+ tests?\)' "screenshots/$layout-test.txt"
   for screen in overview accounts register; do
     adb exec-out run-as me.hallb.kabacus cat "files/$screen.png" > "screenshots/$layout-$screen.png"
     test -s "screenshots/$layout-$screen.png"
