@@ -110,6 +110,9 @@ Kirigami.ScrollablePage {
         return ready.map(f => Object.assign({}, f, { detail: detail(f), section: "" }))
             .concat(empty.map(f => Object.assign({}, f, { detail: detail(f), section: i18n("History") })))
     }
+    // Every account in `list`, with the reserves shown and ordered as in
+    // the Reserve picker.
+    function withReserves(list) { return list.filter(a => a.kind !== "pre-allocation").concat(fundChoices) }
     readonly property var people: of(["receivable"]).map(a => ({ account: a.account, name: a.account.split(":").pop(), kind: a.kind, home: "" }))
     // Only accounts with the same home are offered.
     readonly property var asideFrom: mode === "aside" ? money : funds
@@ -605,9 +608,11 @@ Kirigami.ScrollablePage {
                     showBalance: page.kind === "set_aside"
                     visible: !page.postingEdit && !["card_purchase", "pay_card", "fix_reserves", "reconcile", "account_type"].includes(page.kind)
                     label: page.kind === "split" ? i18n("Paid with") : page.kind === "settle" ? i18n("Account") : i18nc("the account money comes from", "From")
+                    // Money that came in from no category yet: browse from the top, where Income is.
+                    browseTop: page.editing && fromPicker.value === "expenses:uncategorized"
                     accounts: page.kind === "set_aside" ? page.asideFrom
-                        : page.kind === "received" ? page.incomes
-                        : page.kind === "settle" && !page.settlePaid ? page.ordered(["money"]) : page.moneyAndCards
+                        : page.withReserves(page.kind === "received" ? page.incomes
+                        : page.kind === "settle" && !page.settlePaid ? page.ordered(["money"]) : page.moneyAndCards)
                     onEdited: {
                         page.cardSwitch()
                         page.edited()
@@ -634,8 +639,8 @@ Kirigami.ScrollablePage {
                     visible: !page.postingEdit && !["pay_card", "settle", "fix_reserves", "reconcile", "account_type"].includes(page.kind)
                     label: ["spent", "card_purchase", "split"].includes(page.kind) ? i18n("Category") : i18nc("the account money goes to", "To")
                     accounts: page.kind === "set_aside" ? page.asideTo
-                        : ["spent", "card_purchase", "split"].includes(page.kind) ? page.categories
-                        : page.kind === "received" || page.kind === "transfer" ? page.ordered(["money"]) : page.accounts
+                        : page.withReserves(["spent", "card_purchase", "split"].includes(page.kind) ? page.categories
+                        : page.kind === "received" || page.kind === "transfer" ? page.ordered(["money"]) : page.accounts)
                     onEdited: page.edited()
                 }
                 // Setting money aside under a name that isn't a fund yet

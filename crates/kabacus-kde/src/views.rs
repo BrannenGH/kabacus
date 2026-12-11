@@ -28,8 +28,8 @@ pub struct Shown {
     pub tone: &'static str,
 }
 
-/// `s` with its sign flipped and no sign colour (income and equity).
-fn earned(s: Shown) -> Shown {
+/// `s` with its sign, and its sign colour, flipped.
+fn negated(s: Shown) -> Shown {
     let flip = |t: &str, minus: &str| match t.contains(minus) {
         true => t.replacen(minus, "", 1),
         false if t.is_empty() || s.tone == "zero" => t.to_string(),
@@ -38,7 +38,19 @@ fn earned(s: Shown) -> Shown {
     Shown {
         text: flip(&s.text, "−"),
         exact: flip(&s.exact, "-"),
+        tone: match s.tone {
+            "neg" => "pos",
+            "pos" => "neg",
+            _ => "zero",
+        },
+    }
+}
+
+/// `s` with its sign flipped and no sign colour (income and equity).
+fn earned(s: Shown) -> Shown {
+    Shown {
         tone: "zero",
+        ..negated(s)
     }
 }
 
@@ -729,6 +741,12 @@ pub async fn register(
         client.list_accounts(None)
     );
     let (lines, accounts) = (lines?, accounts?);
+    // A category's register reads from the money's side, so money in is
+    // positive there too.
+    let category = accounts
+        .iter()
+        .any(|a| a.account == account && matches!(a.kind.as_str(), "expense" | "income"));
+    let side = |s: Shown| if category { negated(s) } else { s };
     let needle = filter.text.trim().to_lowercase();
     let mut rows: Vec<RegisterRow> = lines
         .into_iter()
@@ -750,8 +768,8 @@ pub async fn register(
                 payee: l.payee,
                 memo: l.memo,
                 status: l.status,
-                amount: Shown::of(&l.amount),
-                balance: Shown::of(&l.balance),
+                amount: side(Shown::of(&l.amount)),
+                balance: side(Shown::of(&l.balance)),
                 kind: kind.to_string(),
                 unreserved: l.unreserved,
             }

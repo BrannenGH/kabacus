@@ -995,6 +995,21 @@ def main():
         wait_for("the uncategorized refund", lambda: row("Harbor Street Cafe Refund", "2026-09-13"))
         if row("Coffee Roasters"):
             fail("a categorized purchase is shown in the category register")
+        # Money that came in starts its From picker at the top, where
+        # Income is; reserves show their balance, empty ones under History.
+        click(row("Harbor Street Cafe Refund", "2026-09-13"))
+        wait_for("the edit form", lambda: label_starting("Edit transaction"))
+        click(wait_for("the From field", lambda: find(app(), "From", pyatspi.ROLE_COMBO_BOX)))
+        wait_for("the account picker", lambda: find(app(), "Search", pyatspi.ROLE_TEXT))
+        wait_for("the Income group at the top", lambda: find(app(), "Income ›", pyatspi.ROLE_LIST_ITEM))
+        for group in ["Assets ›", "Bank ›", "Checking ›"]:
+            click(wait_for(f"the {group} group", lambda: find(app(), group, pyatspi.ROLE_LIST_ITEM)))
+        gifts = wait_for("Gifts with its balance", lambda: find(app(), "Gifts, $150.00", pyatspi.ROLE_LIST_ITEM))
+        history = wait_for("the History heading", lambda: find(app(), "History", pyatspi.ROLE_LIST_ITEM))
+        insurance = wait_for("Insurance under History", lambda: find(app(), "Insurance, $0.00", pyatspi.ROLE_LIST_ITEM))
+        top = lambda node: node.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)[1]
+        if not top(gifts) < top(history) < top(insurance):
+            fail("the reserves are not in the order Gifts, History, Insurance")
     elif command == "cleared-mark":
         # A cleared transaction says so to a screen reader; the filled dot
         # alone only shows it to the eye.

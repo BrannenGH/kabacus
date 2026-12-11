@@ -17,6 +17,7 @@ import "./style.css";
 import { Reports } from "./reports";
 import { AmountField } from "./amount-field";
 import { Amount } from "./amount";
+import { moneySide, registerLines } from "./amount-format";
 import { accountCurrency, currencies } from "./operations";
 import { OperationDialog } from "./operation-dialog";
 import { Loans, People } from "./accounts";
@@ -859,7 +860,8 @@ function Register({ phone, query, onQuery, searchRef, onSearchKey, data, api, on
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const current = result?.account === account ? result : null;
-  const lines = current?.lines;
+  const kind = data.accounts.find(a => a.account === account)?.kind;
+  const lines = useMemo(() => current?.lines && registerLines(current.lines, kind), [current, kind]);
   const error = current?.error;
   useEffect(() => {
     setResult(null);
@@ -993,7 +995,7 @@ function Register({ phone, query, onQuery, searchRef, onSearchKey, data, api, on
           {settledQuery ? <button className="secondary" onClick={() => { onQuery(""); searchRef.current?.focus(); }}>{t("Clear search")}</button>
             : unreserved && <button className="secondary" onClick={() => { setUnreserved(false); unreservedSwitch.current?.focus(); }}>{t("All transactions")}</button>}
         </div>
-      ) : phone && !account ? <RegisterDays rows={transactions} row={tx => <button key={tx.id} className="register-row quiet" data-register-row onClick={() => onOperation?.({kind:"edit",tx})}><ClearedMark status={tx.status} /><span className="grow"><strong>{tx.payee}</strong><small>{tx.memo}</small></span><Amount value={tx.postings[0]?.amount} /></button>} /> : !account ? (
+      ) : phone && !account ? <RegisterDays rows={transactions} row={tx => <button key={tx.id} className="register-row quiet" data-register-row onClick={() => onOperation?.({kind:"edit",tx})}><ClearedMark status={tx.status} /><span className="grow"><strong>{tx.payee}</strong><small>{tx.memo}</small></span><Amount value={moneySide(tx, data.accounts)} flow /></button>} /> : !account ? (
         <Transactions
           transactions={[...transactions].reverse()}
           onOperation={onOperation}
@@ -1002,7 +1004,7 @@ function Register({ phone, query, onQuery, searchRef, onSearchKey, data, api, on
       ) : (
         phone ? <RegisterDays rows={visibleLines} row={(line, i) => <button className="register-row quiet" data-register-row key={`${line.id}-${i}`} onClick={() => {onSelect?.(String(line.id)); const tx = byId.get(line.id); if (tx && onOperation) onOperation({kind: "edit", tx});}}>
             <ClearedMark status={byId.get(line.id)?.status} />
-            <span className="grow"><strong>{line.payee}</strong><small>{line.memo || line.other_account}</small></span><span><Amount value={line.amount} /><small><Amount value={line.balance} /></small></span>
+            <span className="grow"><strong>{line.payee}</strong><small>{line.memo || line.other_account}</small></span><span><Amount value={line.amount} flow /><small><Amount value={line.balance} /></small></span>
           </button>} /> :
         <div className="table-wrap" ref={lineWindow.anchor}>
           <BlockSpacer height={lineWindow.before} />
@@ -1047,7 +1049,7 @@ function Register({ phone, query, onQuery, searchRef, onSearchKey, data, api, on
                     </td>
                     <td>{line.other_account}</td>
                     <td>
-                      <Amount value={line.amount} />
+                      <Amount value={line.amount} flow />
                     </td>
                     <td>
                       <Amount value={line.balance} />

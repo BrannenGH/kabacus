@@ -41,7 +41,9 @@ export function PhonePicker({ form }) {
       if (!input) return;
       event.preventDefault();
       const current = [...(input.options || input.list?.options || [])].find(option => option.value === input.value);
-      setQuery(""); setPath(isAccountField(input) && current ? pathOf(current).split(":").slice(0, -1) : []); setField(input);
+      // It opens on the chosen account's group, unless the field asks for the top.
+      const inGroup = isAccountField(input) && current && !input.hasAttribute("data-browse-top");
+      setQuery(""); setPath(inGroup ? pathOf(current).split(":").slice(0, -1) : []); setField(input);
     };
     const node = form.current;
     // Open after the tap finishes so its release cannot choose an option.

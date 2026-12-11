@@ -216,7 +216,8 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                         if (row.str("kind") == "move") add("Within account")
                     }
                     Entry(row.str("payee"), (listOf(row.str("date"), row.str("account"), row.str("memo"), row.money("balance"))
-                        .filter(String::isNotBlank) + status).joinToString("\n"), row.money("amount")) {
+                        .filter(String::isNotBlank) + status).joinToString("\n"), row.money("amount"),
+                        row.optJSONObject("amount")?.str("tone").orEmpty()) {
                         if (row.str("id").isNotEmpty()) model.edit(row.str("id"))
                     }
                 }

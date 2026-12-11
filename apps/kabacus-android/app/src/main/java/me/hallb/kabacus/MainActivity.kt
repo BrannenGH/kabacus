@@ -33,6 +33,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -308,12 +309,12 @@ internal fun Kabacus(model: BooksModel) {
 internal fun Heading(text: String) = Text(text, style = MaterialTheme.typography.titleLarge)
 
 @Composable
-internal fun Entry(title: String, detail: String = "", amount: String = "", onClick: (() -> Unit)? = null) {
+internal fun Entry(title: String, detail: String = "", amount: String = "", tone: String = "", onClick: (() -> Unit)? = null) {
     val content: @Composable () -> Unit = {
         ListItem(
             headlineContent = { Text(title) },
             supportingContent = if (detail.isEmpty()) null else ({ Text(detail) }),
-            trailingContent = if (amount.isEmpty()) null else ({ Text(amount) })
+            trailingContent = if (amount.isEmpty()) null else ({ Text(amount, color = toneColor(tone)) })
         )
     }
     if (onClick == null) content()
@@ -328,4 +329,15 @@ internal fun Field(label: String, value: String, update: (String) -> Unit, input
         update(if (commaDecimal && '.' !in it && it.count { digit -> digit == ',' } == 1) it.replace(',', '.') else it)
     }, label = { Text(label) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = input), modifier = Modifier.fillMaxWidth())
+}
+
+/** Money in green and money out red: design/tokens.json balance_positive and balance_negative. */
+@Composable
+internal fun toneColor(tone: String): Color {
+    val dark = isSystemInDarkTheme()
+    return when (tone) {
+        "pos" -> if (dark) Color(0xFF5FD38D) else Color(0xFF1A7340)
+        "neg" -> if (dark) Color(0xFFFF7A6E) else Color(0xFFB03328)
+        else -> Color.Unspecified
+    }
 }

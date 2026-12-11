@@ -825,6 +825,38 @@ async fn income_and_equity_show_positive_and_neutral() {
     assert_eq!(checking.balance.tone, "pos", "others keep their colour");
 }
 
+/// A category's register reads from the money's side: pay that came in
+/// is positive (green) and spending negative (red).
+#[tokio::test]
+async fn category_registers_show_money_in_as_positive() {
+    let journal = format!(
+        "{BOOKS}\n2026-09-15 Western Payroll\n    assets:bank:checking  2400.00 USD\n    income:salary\n"
+    );
+    let server = spawn_server_with_journal(&journal, |_| {}).await;
+    let client = KabacusClient::connect_unix(&server.socket_path);
+    let shown = |rows: Vec<views::RegisterRow>| {
+        let row = &rows[0];
+        (row.amount.exact.clone(), row.amount.tone, row.balance.tone)
+    };
+    let salary = views::register(&client, "income:salary", &RegisterFilter::default())
+        .await
+        .unwrap();
+    assert_eq!(shown(salary), ("2400.00".into(), "pos", "pos"));
+    let dining = views::register(&client, "expenses:dining", &RegisterFilter::default())
+        .await
+        .unwrap();
+    assert_eq!(shown(dining.clone()), ("-20.00".into(), "neg", "neg"));
+    assert!(
+        dining[0].amount.text.starts_with('−'),
+        "{:?}",
+        dining[0].amount
+    );
+    let checking = views::register(&client, CHECKING, &RegisterFilter::default())
+        .await
+        .unwrap();
+    assert_eq!(shown(checking), ("2400.00".into(), "pos", "pos"));
+}
+
 #[tokio::test]
 async fn split_posting_edits_preview_and_save_in_place() {
     let (_server, client) = books().await;
