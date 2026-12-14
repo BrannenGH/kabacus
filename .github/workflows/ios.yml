@@ -13,7 +13,9 @@ jobs:
   ios:
     name: iOS simulator
     runs-on: macos-15
-    timeout-minutes: 35
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     defaults:
       run:
         working-directory: apps/kabacus-ios
@@ -31,23 +33,26 @@ jobs:
         env:
           DEVICE_FAMILY: ${{ matrix.device }}
         run: |
-          id=$(xcrun simctl list devices available -j | python3 -c '
+          runtime="com.apple.CoreSimulator.SimRuntime.iOS-$(xcrun --sdk iphonesimulator --show-sdk-version | tr . -)"
+          id=$(xcrun simctl list devices available -j | RUNTIME="$runtime" python3 -c '
           import json, os, sys
           runtimes = json.load(sys.stdin)["devices"]
           family = os.environ["DEVICE_FAMILY"]
-          for _, devices in sorted(runtimes.items(), reverse=True):
-              match = next((device for device in devices if device["name"].startswith(family)), None)
-              if match:
-                  print(match["udid"])
-                  break
-          else:
-              sys.exit(f"No available {family} simulator")
+          runtime = os.environ["RUNTIME"]
+          device = next((d for d in runtimes.get(runtime, []) if d["name"].startswith(family)), None)
+          if device is None:
+              sys.exit(f"No available {family} simulator for {runtime}")
+          print(device["udid"])
           ')
           echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
+      - name: Boot simulator
+        timeout-minutes: 5
+        run: xcrun simctl bootstatus "$SIMULATOR_ID" -b
       - run: >-
           xcodebuild test -project Kabacus.xcodeproj -scheme Kabacus
           -destination "platform=iOS Simulator,id=$SIMULATOR_ID"
-          -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
+          -parallel-testing-enabled NO -test-timeouts-enabled YES
+          -default-test-execution-time-allowance 180 CODE_SIGNING_ALLOWED=NO
           -resultBundlePath "$RUNNER_TEMP/kabacus-ios.xcresult"
       - uses: actions/upload-artifact@v4
         if: always()
