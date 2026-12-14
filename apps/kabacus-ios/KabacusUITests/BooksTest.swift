@@ -26,10 +26,12 @@ final class BooksTest: XCTestCase {
         XCTAssertTrue(payee.waitForExistence(timeout: 10))
         payee.tap()
         payee.typeText("Northwind Payroll")
-        let income = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Income")).firstMatch
+        let income = app.buttons["Income, Choose"]
+        XCTAssertTrue(income.waitForExistence(timeout: 5))
         income.tap()
         app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "earnings")).firstMatch.tap()
-        let destination = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "To")).firstMatch
+        let destination = app.buttons["To, Choose"]
+        XCTAssertTrue(destination.waitForExistence(timeout: 5))
         destination.tap()
         app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "checking")).firstMatch.tap()
         let amount = app.textFields["Amount"]
