@@ -163,16 +163,19 @@ jobs:
     if: github.event_name == 'pull_request'
     uses: ./.github/workflows/android.yml
 
+  ios:
+    uses: ./.github/workflows/ios.yml
+
   # Keep the existing required check name while the jobs run in parallel.
   required:
     name: fmt, clippy, tests, design check
     if: always()
-    needs: [reuse, licenses, rust, qmllint, gui-e2e, web, web-e2e, tauri, android]
+    needs: [reuse, licenses, rust, qmllint, gui-e2e, web, web-e2e, tauri, android, ios]
     runs-on: ubuntu-latest
     steps:
       - name: Verify required jobs passed
         env:
-          RESULTS: ${{ needs.reuse.result }} ${{ needs.licenses.result }} ${{ needs.rust.result }} ${{ needs.qmllint.result }} ${{ needs.gui-e2e.result }} ${{ needs.web.result }} ${{ needs.web-e2e.result }} ${{ needs.tauri.result }}
+          RESULTS: ${{ needs.reuse.result }} ${{ needs.licenses.result }} ${{ needs.rust.result }} ${{ needs.qmllint.result }} ${{ needs.gui-e2e.result }} ${{ needs.web.result }} ${{ needs.web-e2e.result }} ${{ needs.tauri.result }} ${{ needs.ios.result }}
           ANDROID_RESULT: ${{ needs.android.result }}
         run: |
           printf 'CI job results: %s\n' "$RESULTS"
@@ -187,7 +190,7 @@ jobs:
   failure-details:
     name: Failure details
     if: always() && contains(needs.*.result, 'failure')
-    needs: [reuse, licenses, rust, qmllint, gui-e2e, web, web-e2e, tauri, android]
+    needs: [reuse, licenses, rust, qmllint, gui-e2e, web, web-e2e, tauri, android, ios]
     runs-on: ubuntu-latest
     permissions:
       contents: read

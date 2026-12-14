@@ -19,6 +19,7 @@ a SQLite `.kabacus` file or PostgreSQL.
 - `kabacus-wasm` builds the shared SQLite store and service for the PWA.
 - `kabacus-kde` is the Kirigami app ([README](crates/kabacus-kde/README.md)).
 - `apps/kabacus-android` is the native Android app ([README](apps/kabacus-android/README.md)).
+- `apps/kabacus-ios` is the native iPhone and iPad app ([README](apps/kabacus-ios/README.md)).
 
 ## Build and test
 
