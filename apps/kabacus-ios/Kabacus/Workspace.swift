@@ -499,42 +499,70 @@ struct DiffLines: View {
 struct ActivityChart: View {
     let data: Object
     let cash: Bool
+
     private var labels: [String] { cash ? ["Received", "Spent", "Net"] : ["Income", "Spending", "Net"] }
 
     var body: some View {
         let points = data.rows("points")
-        let zero = data["zero"] as? Int ?? 500
         if !points.isEmpty {
             Section(cash ? "Cash flow" : "Income statement") {
-                Chart {
-                    RuleMark(y: .value("Zero", 0))
-                        .foregroundStyle(.secondary)
-                    ForEach(Array(points.enumerated()), id: \.offset) { _, point in
-                        let positions = point["positions"] as? [Int] ?? []
-                        if positions.count == 3 {
-                            ForEach(0..<2) { series in
-                                BarMark(x: .value("Month", point.text("month")), y: .value("Position", zero - positions[series]))
-                                    .position(by: .value("Series", labels[series]))
-                                    .foregroundStyle(by: .value("Series", labels[series]))
-                            }
-                            PointMark(x: .value("Month", point.text("month")), y: .value("Position", zero - positions[2]))
-                                .foregroundStyle(by: .value("Series", labels[2]))
-                        }
-                    }
-                }
-                .chartYAxis(.hidden)
-                .chartXAxis(.hidden)
-                .frame(height: 144)
-                .accessibilityHidden(true)
+                plot
                 DisclosureGroup(cash ? "Cash flow details" : "Income statement details") {
-                    EachRow(points) { point in
-                        Text(point.text("month")).font(.headline)
-                        ForEach(Array(point.rows("amounts").prefix(3).enumerated()), id: \.offset) { index, amount in
-                            LedgerRow(labels[index], amount: amount.text("text"))
-                        }
-                    }
+                    EachRow(points) { point in activityDetails(point) }
                 }
             }
         }
+    }
+
+    private var samples: [Sample] {
+        let zero = data["zero"] as? Int ?? 500
+        return data.rows("points").flatMap { point -> [Sample] in
+            let month = point.text("month")
+            let positions = point["positions"] as? [Int] ?? []
+            return zip(positions, labels).enumerated().map { index, entry in
+                Sample(month: month, position: zero - entry.0, label: entry.1, net: index == 2)
+            }
+        }
+    }
+
+    private var plot: some View {
+        Chart {
+            RuleMark(y: .value("Zero", 0)).foregroundStyle(Color.secondary)
+            ForEach(samples) { sample in mark(sample) }
+        }
+        .chartYAxis(.hidden)
+        .chartXAxis(.hidden)
+        .frame(height: 144)
+        .accessibilityHidden(true)
+    }
+
+    @ChartContentBuilder
+    private func mark(_ sample: Sample) -> some ChartContent {
+        let x = PlottableValue.value("Month", sample.month)
+        let y = PlottableValue.value("Position", sample.position)
+        let series = PlottableValue.value("Series", sample.label)
+        if sample.net {
+            PointMark(x: x, y: y).foregroundStyle(by: series)
+        } else {
+            BarMark(x: x, y: y).position(by: series).foregroundStyle(by: series)
+        }
+    }
+
+    private func activityDetails(_ point: Object) -> some View {
+        let amounts = Array(zip(labels, point.rows("amounts")).enumerated())
+        return Group {
+            Text(point.text("month")).font(.headline)
+            ForEach(amounts, id: \.offset) { _, entry in
+                LedgerRow(entry.0, amount: entry.1.text("text"))
+            }
+        }
+    }
+
+    private struct Sample: Identifiable {
+        let month: String
+        let position: Int
+        let label: String
+        let net: Bool
+        var id: String { "\(month)/\(label)" }
     }
 }
