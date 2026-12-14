@@ -1533,14 +1533,10 @@ name = "kabacus-android"
 version = "0.2.0"
 dependencies = [
  "anyhow",
- "base64 0.22.1",
  "jni",
- "kabacus-client",
  "kabacus-kde",
- "kabacus-service",
+ "kabacus-mobile",
  "serde_json",
- "tempfile",
- "tokio",
 ]
 
 [[package]]
@@ -1608,6 +1604,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "kabacus-ios"
+version = "0.2.0"
+dependencies = [
+ "kabacus-kde",
+ "kabacus-mobile",
+ "security-framework",
+ "serde_json",
+]
+
+[[package]]
 name = "kabacus-kde"
 version = "0.2.0"
 dependencies = [
@@ -1660,6 +1666,20 @@ dependencies = [
  "rmcp",
  "serde",
  "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "kabacus-mobile"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "kabacus-client",
+ "kabacus-kde",
+ "kabacus-service",
+ "serde_json",
+ "tempfile",
  "tokio",
 ]
 

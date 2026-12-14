@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: iOS
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: iOS simulator
+    runs-on: macos-15
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: apps/kabacus-ios
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone, iPad]
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - run: brew install xcodegen
+      - run: rustup target add aarch64-apple-ios-sim x86_64-apple-ios
+      - run: xcodegen generate
+      - name: Select simulator
+        env:
+          DEVICE_FAMILY: ${{ matrix.device }}
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c '
+          import json, os, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          family = os.environ["DEVICE_FAMILY"]
+          for _, devices in sorted(runtimes.items(), reverse=True):
+              match = next((device for device in devices if device["name"].startswith(family)), None)
+              if match:
+                  print(match["udid"])
+                  break
+          else:
+              sys.exit(f"No available {family} simulator")
+          ')
+          echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
+      - run: >-
+          xcodebuild test -project Kabacus.xcodeproj -scheme Kabacus
+          -destination "platform=iOS Simulator,id=$SIMULATOR_ID"
+          -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
+          -resultBundlePath "$RUNNER_TEMP/kabacus-ios.xcresult"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kabacus-ios-${{ matrix.device }}-test-results
+          path: ${{ runner.temp }}/kabacus-ios.xcresult
+          if-no-files-found: ignore

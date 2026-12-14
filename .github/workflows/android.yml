@@ -37,7 +37,7 @@ jobs:
         with:
           packages: platform-tools
       - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
-      - run: cargo test --locked -p kabacus-android
+      - run: cargo test --locked -p kabacus-android -p kabacus-mobile
       - run: gradle :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Enable KVM for the emulator
         run: |
