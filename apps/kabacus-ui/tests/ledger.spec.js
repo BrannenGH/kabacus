@@ -495,7 +495,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         warnings: [], balances: [],
       } })
       : route.fallback());
-    await page.reload();
+    await page.goto("/app/?connect=1", { waitUntil: "domcontentloaded" });
     const navigation = page.getByRole("navigation", { name: "Go" });
     const current = navigation.locator('[aria-current="page"]');
     await expect(current).toHaveAccessibleName("Overview");
