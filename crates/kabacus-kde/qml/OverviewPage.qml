@@ -48,8 +48,6 @@ Kirigami.ScrollablePage {
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
-        Insights { app: page.app; Layout.fillWidth: true }
-
         Controls.Button {
             id: pendingImport
             visible: page.app.canWrite && page.pendingCount > 0
@@ -99,7 +97,7 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
 
             // Cash on Hand, and the sum it comes from behind Money on Hand.
-            Kirigami.AbstractCard {
+            Controls.Pane {
                 Layout.row: page.app.narrow ? 0 : page.warningCount
                 Layout.column: 0
                 Layout.fillWidth: true
@@ -120,7 +118,7 @@ Kirigami.ScrollablePage {
                         amount: page.overview ? page.overview.cash_on_hand : null
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2.6
                         font.weight: Font.Medium
-                        outlined: false
+                        colored: false
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
                         horizontalAlignment: Text.AlignLeft
@@ -167,6 +165,7 @@ Kirigami.ScrollablePage {
                         Controls.Label { text: i18n("− Receivables (owed to you)"); Layout.fillWidth: true; wrapMode: Text.Wrap }
                         Money { amount: page.overview ? page.overview.receivables : null; colored: false }
                     }
+                    Insights { app: page.app; Layout.fillWidth: true }
                     Item { Layout.fillHeight: true }
                 }
             }

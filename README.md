@@ -32,6 +32,7 @@ Tests use synthetic books. Never point a development build at real ones.
 ## More
 
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Design system: [design/README.md](design/README.md)
 - Translations: [crates/kabacus-kde/README.md](crates/kabacus-kde/README.md)
 
 ## Licence

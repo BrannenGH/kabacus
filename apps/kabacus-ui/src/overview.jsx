@@ -7,7 +7,7 @@ import { Amount } from "./amount";
 import { Icon } from "./navigation";
 const reservePreviewLimit = 5;
 const nonzero = (a) => a && !/^[-+]?0(?:\.0+)?$/.test(a.exact);
-export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit, onFix, pending, onReviewImports, reconnect, onReconnect }) {
+export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit, onFix, pending, onReviewImports, reconnect, onReconnect, insights }) {
   const cash = data.cash;
   const funds = cash.funds.filter(fund => nonzero(fund.balance));
   const change = cash.change;
@@ -15,7 +15,8 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
   const signedChange = changeAmount && `${nonzero(changeAmount) && !changeAmount.exact.startsWith("-") ? "+" : ""}${changeAmount.formatted}`;
 
   return <div className="overview-layout">
-    <section className="panel cash-summary" aria-labelledby="spendable-heading">
+    <div className="overview-cash">
+    <section className="cash-summary" aria-labelledby="spendable-heading">
       <div className="cash-label">
         <h2 id="spendable-heading">{t("Available to spend")}</h2>
         <details className="info-button">
@@ -41,6 +42,8 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
         </div>)}</dl>
       </details>
     </section>
+    {insights}
+    </div>
     <div className="overview-warnings">
       {cash.warnings.map((warning, i) => <div className="banner warning" key={i}>
         {warning.message}<button className="quiet" onClick={() => onFix(warning)}>{t("Fix")}</button>

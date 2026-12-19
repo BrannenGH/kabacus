@@ -64,9 +64,10 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
                         MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = model::save, enabled = !model.busy && !preview.optBoolean("unchanged")) { Text("Save") }
+            HorizontalDivider()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                 OutlinedButton(onClick = { model.back() }, enabled = !model.busy) { Text("Back to form") }
+                Button(onClick = model::save, enabled = !model.busy && !preview.optBoolean("unchanged")) { Text("Save") }
             }
             return@Column
         }

@@ -39,12 +39,13 @@ struct Workspace: View {
                 NavigationSplitView {
                     List(selection: $selection) {
                         Section("Books") {
+                            Label("Assistant", systemImage: "sparkles").tag(Page("assistant", "Assistant"))
                             ForEach(tabs.dropLast(), id: \.0) { page, icon in
                                 Label(page.title, systemImage: icon).tag(page)
                             }
                         }
                         Section("More") {
-                            ForEach(morePages) { page in Text(page.title).tag(page) }
+                            ForEach(morePages.filter { $0.view != "assistant" }) { page in Text(page.title).tag(page) }
                         }
                     }
                     .navigationTitle(books.name)
@@ -215,7 +216,6 @@ struct BookPage: View {
 
     private var overview: some View {
         Group {
-            Insights()
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Cash on hand").font(.headline)
@@ -230,6 +230,7 @@ struct BookPage: View {
                     LedgerRow("Receivables", amount: object.money("receivables"))
                 }
             }
+            Insights()
             if !object.rows("warnings").isEmpty {
                 Section("Needs attention") {
                     EachRow(object.rows("warnings")) { row in
@@ -462,6 +463,21 @@ struct LedgerRow: View {
     var amount = ""
     var tone = ""
 
+    private var amountColor: Color {
+        switch tone {
+        case "pos":
+            scheme == .dark
+                ? Color(red: 95.0 / 255, green: 211.0 / 255, blue: 141.0 / 255)
+                : Color(red: 26.0 / 255, green: 115.0 / 255, blue: 64.0 / 255)
+        case "neg":
+            scheme == .dark
+                ? Color(red: 1, green: 122.0 / 255, blue: 110.0 / 255)
+                : Color(red: 176.0 / 255, green: 51.0 / 255, blue: 40.0 / 255)
+        default:
+            .primary
+        }
+    }
+
     init(_ title: String, detail: String = "", amount: String = "", tone: String = "") {
         self.title = title
         self.detail = detail
@@ -481,7 +497,7 @@ struct LedgerRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if !amount.isEmpty {
                 Text(amount).monospacedDigit()
-                    .foregroundStyle(tone == "pos" ? (scheme == .dark ? Color.green : Color(red: 0, green: 0.39, blue: 0.23)) : .primary)
+                    .foregroundStyle(amountColor)
             }
         }
         .frame(minHeight: 44)

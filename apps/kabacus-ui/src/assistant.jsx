@@ -43,10 +43,12 @@ export function Insights({ api, revision, onOpen }) {
         failure => { if (current) setError(failure.message); });
     return () => { current = false; };
   }, [settings?.available, revision]);
-  if (!settings?.available) return null;
+  const visible = insights.filter(item => !dismissed.includes(item.message));
+  if (!settings?.available || (!error && !visible.length)) return null;
   return <section className="insights" aria-label={t("Assistant")}>
+    <h2>{t("Assistant")}</h2>
     {error && <p className="banner">{error}</p>}
-    {insights.filter(item => !dismissed.includes(item.message)).map(item =>
+    {visible.map(item =>
       <div key={item.message} className={`banner ${item.kind === "warning" ? "warning" : "suggestion"}`} data-insight={item.link.page}>
         <span>{item.message}</span>
         <button className="quiet" onClick={() => onOpen(item.link)}>{t("Open")}</button>

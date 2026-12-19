@@ -137,6 +137,13 @@ jobs:
           --workdir /work/apps/kabacus-ui
           mcr.microsoft.com/playwright:v1.56.1-noble
           sh -c 'npm ci && npm run test:e2e'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-design-screenshots
+          path: |
+            apps/kabacus-ui/test-results/ledger-plum-workspace-at-*/overview-*.png
+            apps/kabacus-ui/test-results/ledger-plum-workspace-at-*/review-*.png
 
   tauri:
     name: Tauri build, URL validation and window smoke test

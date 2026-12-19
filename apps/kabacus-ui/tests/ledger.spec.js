@@ -96,7 +96,7 @@ const cash = {
   unreserved_count: 0,
   warnings: [],
 };
-async function setup(page, conflict = false, shownTransaction = transaction, suppliedAccounts = accounts, suppliedCommodity = { symbol: "USD", places: 2 }, simplefin = false, signedIn = false) {
+async function setup(page, conflict = false, shownTransaction = transaction, suppliedAccounts = accounts, suppliedCommodity = { symbol: "USD", places: 2 }, simplefin = false, signedIn = false, beforeOpen) {
   const writes = [];
   const currentAccounts = structuredClone(suppliedAccounts);
   const currentVersion = { ...version };
@@ -265,6 +265,7 @@ async function setup(page, conflict = false, shownTransaction = transaction, sup
     if (fixtures[path]) return route.fulfill({ json: fixtures[path] });
     return route.continue();
   });
+  await beforeOpen?.();
   await page.goto("/app/?connect=1");
   await expect(page.locator(".overview-layout")).toBeVisible();
   return writes;
@@ -476,6 +477,62 @@ for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) 
       /^Settle up with someone\s*Money you paid them or they paid you/,
       /^Postings\s*Any two accounts/,
     ]);
+  });
+}
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`plum workspace at ${viewport.width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize(viewport);
+    await setup(page, false, transaction, accounts, undefined, false, false, async () => {
+      await page.route("**/ai/settings", route => route.fulfill({ json: { available: true } }));
+      await page.route("**/ai/insights?*", route => route.fulfill({ json: { insights: [{
+        kind: "suggestion", message: "Set aside $85.00 for the electric bill.", link: { page: "funds" },
+      }] } }));
+      await page.route("**/transactions", route => route.request().method() === "POST"
+        ? route.fulfill({ json: {
+          head: "42",
+          preview: "Cedar Cafe payroll\n    assets:bank:checking  $42.18\n    income:salary  -$42.18",
+          cash_on_hand: { before: amount("4520.75"), after: amount("4562.93") },
+          warnings: [], balances: [],
+        } })
+        : route.fallback());
+    });
+    const navigation = page.getByRole("navigation", { name: "Go" });
+    const current = navigation.locator('[aria-current="page"]');
+    await expect(current).toHaveAccessibleName("Overview");
+    await expect(page.locator("kbd")).toHaveCount(0);
+    if (viewport.width === 1280) {
+      await expect(navigation.getByRole("button").nth(0)).toHaveAccessibleName("Assistant");
+      await expect(navigation.getByRole("button").nth(1)).toHaveAccessibleName("Overview");
+      await page.keyboard.press("g");
+      await page.keyboard.press("2");
+      await expect(current).toHaveAccessibleName("Accounts");
+      await page.keyboard.press("g");
+      await page.keyboard.press("1");
+      await expect(current).toHaveAccessibleName("Overview");
+    }
+    await expect(page.locator(".cash-total")).toHaveCSS("color", "rgb(24, 24, 27)");
+    await expect(page.getByRole("button", { name: "Add", exact: true })).toHaveCSS("background-color", "rgb(99, 54, 83)");
+    await expect(page.locator(".cash-summary + .insights")).toContainText("Set aside $85.00 for the electric bill.");
+    await page.getByText("How it's worked out", { exact: true }).click();
+    const overview = testInfo.outputPath(`overview-${viewport.width}.png`);
+    await page.screenshot({ path: overview });
+    await testInfo.attach(`overview-${viewport.width}`, { path: overview, contentType: "image/png" });
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: /^Received/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Payee", { exact: true }).fill("Cedar Cafe payroll");
+    await dialog.locator('select[name="from"]').selectOption({ label: "Salary" });
+    await dialog.locator('select[name="to"]').selectOption({ label: "Checking" });
+    await dialog.getByLabel("Amount (USD)").fill("42.18");
+    await dialog.getByRole("button", { name: viewport.width === 390 ? "Review" : "Preview", exact: true }).click();
+    await expect(dialog.getByRole("button", { name: "Save", exact: true })).toBeVisible();
+    const review = testInfo.outputPath(`review-${viewport.width}.png`);
+    await page.screenshot({ path: review });
+    await testInfo.attach(`review-${viewport.width}`, { path: review, contentType: "image/png" });
+    await page.keyboard.press("Control+Enter");
+    await expect(dialog).toBeHidden();
   });
 }
 
