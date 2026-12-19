@@ -121,9 +121,10 @@ internal class Assistant(
         files = (files + uris.map { read(it) }).take(4)
     }
 
-    fun ask(question: String, changed: () -> Unit) = launch {
+    fun ask(question: String, changed: () -> Unit, sent: () -> Unit) = launch {
+        val attachments = files
         val message = obj("role" to "user", "content" to question)
-        if (files.isNotEmpty()) message.put("attachments", JSONArray(files))
+        if (attachments.isNotEmpty()) message.put("attachments", JSONArray(attachments))
         messages = messages + message
         files = emptyList()
         val id = java.util.UUID.randomUUID().toString()
@@ -134,14 +135,20 @@ internal class Assistant(
                     ?.str("text")?.takeIf { it.isNotEmpty() }?.let { partial = it }
             }
         }
-        try {
+        val reply = try {
             val reply = request("POST", "/ai/chat", obj("messages" to JSONArray(messages), "stream_id" to id))
             messages = messages + checkNotNull(reply.optJSONObject("message"))
-            if (reply.optBoolean("changed")) changed()
+            reply
+        } catch (e: Exception) {
+            messages = messages.dropLast(1)
+            files = attachments
+            throw e
         } finally {
             poll.cancel()
             partial = ""
         }
+        sent()
+        if (reply.optBoolean("changed")) changed()
     }
 
     fun newConversation() {
@@ -208,7 +215,16 @@ internal fun AssistantChat(model: BooksModel) {
     // The newest message stays in view, also on a small screen with the keyboard open.
     LaunchedEffect(ai.messages.size) { list.scrollToItem(ai.messages.size) }
     Column(Modifier.widthIn(max = 720.dp).fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (ai.settings != null && !ai.available) {
+        if (ai.settings == null) {
+            if (ai.working) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else {
+                if (ai.problem.isNotEmpty()) Text(ai.problem, color = MaterialTheme.colorScheme.error)
+                Button(onClick = ai::load) { Text("Retry") }
+            }
+            return@Column
+        }
+        if (!ai.available) {
             Text("Set up the AI assistant in Settings to use this")
             Button(onClick = { model.go(Page("settings", "Settings")) }, Modifier.heightIn(min = Control)) { Text("Settings") }
             return@Column
@@ -249,14 +265,14 @@ internal fun AssistantChat(model: BooksModel) {
                     trailingIcon = { Text("✕", Modifier.semantics { contentDescription = "Remove ${file.str("filename")}" }) })
             }
         }
-        OutlinedTextField(question, { question = it }, label = { Text("Ask about your books") },
+        OutlinedTextField(question, { question = it }, label = { Text("Ask about your books") }, readOnly = ai.working,
             modifier = Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { picker.launch(arrayOf("text/*", "image/png", "image/jpeg", "image/webp", "image/gif", "application/octet-stream")) },
                 enabled = !ai.working && ai.files.size < 4, modifier = Modifier.heightIn(min = Control).widthIn(min = 112.dp)) {
                 Text("Attach file")
             }
-            Button(onClick = { ai.ask(question.trim(), model::reload); question = "" },
+            Button(onClick = { ai.ask(question.trim(), model::reload) { question = "" } },
                 enabled = (question.isNotBlank() || ai.files.isNotEmpty()) && !ai.working && ai.available,
                 modifier = Modifier.heightIn(min = Control).widthIn(min = 112.dp)) { Text("Send") }
         }

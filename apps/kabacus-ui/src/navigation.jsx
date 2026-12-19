@@ -73,9 +73,15 @@ export function isReserveAccount(account) {
   return account.kind === "pre-allocation" || account.kind === "debt-reserve";
 }
 
+export function bookLocation(book, identity) {
+  const place = book?.local ? t("On this computer") : location.host;
+  const detail = book?.location || identity;
+  return detail ? t("%1 · %2", place, detail) : place;
+}
+
 export function BooksSheet({ book, onClose, onAction }) {
   return <Sheet id="books-title" className="books-sheet" title={t("Books")} close={t("Close")} onClose={onClose}>
-    <div className="location"><strong>{book?.name || "Kabacus"}</strong><small>{book?.local ? t("On this computer") : location.host} · {book?.location || ""}</small></div>
+    <div className="location"><strong>{book?.name || "Kabacus"}</strong><small>{bookLocation(book)}</small></div>
     <h3>{t("Open Recent")}</h3>
     {(book?.recent || []).map((source, i) => <button key={i} className="quiet" onClick={() => {onClose(); book.openRecent(source);}}>{source.name || source.filename || source.url || source.path}</button>)}
     {[["new", "New Books…"], ["open", "Open Books…"], ["save-copy", "Save a Copy As…"], ["connect", "Connect to a Server…"]].map(([id, label]) => <button key={id} className="quiet" onClick={() => onAction(id)}>{t(label)}</button>)}

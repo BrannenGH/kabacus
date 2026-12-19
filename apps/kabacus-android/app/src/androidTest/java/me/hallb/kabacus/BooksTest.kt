@@ -12,12 +12,14 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
@@ -107,7 +109,14 @@ class BooksTest {
         compose.onNodeWithText("More").performClick()
         compose.onNodeWithText("Assistant").performClick()
         compose.onNodeWithText("Attach file").assertIsEnabled()
-        compose.onNodeWithText("Ask about your books").performTextInput("Record the 25.00 gift from Grandma Ruth")
+        val draft = "Check the balance at Cedar Bank"
+        compose.onNodeWithText("Ask about your books").performTextInput(draft)
+        compose.onNodeWithText("Send").performClick()
+        compose.waitUntil(timeoutMillis = 60_000) {
+            compose.onAllNodes(hasText("Send") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(draft).assertIsDisplayed()
+        compose.onNodeWithText("Ask about your books").performTextReplacement("Record the 25.00 gift from Grandma Ruth")
         compose.onNodeWithText("Send").performClick()
         waitFor(ASKED, 60_000)
         screenshot("assistant")
@@ -140,6 +149,11 @@ class BooksTest {
                     }
                     val body = ByteArray(length).also { bytes -> var read = 0; while (read < length) read += input.read(bytes, read, length - read).also { n -> check(n >= 0) } }
                     val asked = org.json.JSONObject(String(body, Charsets.UTF_8))
+                    val messages = asked.getJSONArray("messages")
+                    if (asked.optBoolean("stream") && messages.getJSONObject(messages.length() - 1).optString("content") == "Check the balance at Cedar Bank") {
+                        it.getOutputStream().write("HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                        return@use
+                    }
                     val (type, reply) = if (asked.optBoolean("stream")) "text/event-stream" to events(asked)
                     else {
                         val content = org.json.JSONObject().put("insights", org.json.JSONArray().put(org.json.JSONObject()

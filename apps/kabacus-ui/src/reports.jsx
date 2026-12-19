@@ -18,6 +18,7 @@ export function Reports({ api, data }) {
   const [principal, setPrincipal] = useState(true);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     setResult(null);
@@ -35,12 +36,12 @@ export function Reports({ api, data }) {
     });
     api
       .request(`/reports/${kind}?${query}`, { signal: controller.signal })
-      .then(setResult)
+      .then(value => { if (!controller.signal.aborted) setResult(value); })
       .catch((e) => {
-        if (e.name !== "AbortError") setError(e.message);
+        if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [api, month, kind, principal, commodity]);
+  }, [api, month, kind, principal, commodity, attempt]);
   const value = (text) => (
     <span className="amount">
       {result?.commodity} {String(text ?? "—")}
@@ -48,7 +49,7 @@ export function Reports({ api, data }) {
   );
   const rows = (list, columns) => (
     <div className="table-wrap">
-      <table>
+      <table className="report-table">
         <thead>
           <tr>
             <th>{t("Account")}</th>
@@ -108,12 +109,13 @@ export function Reports({ api, data }) {
         )}
       </div>
       {error && (
-        <p className="banner error" role="alert">
-          {error}
-        </p>
+        <div className="banner error">
+          <span role="alert">{error}</span>
+          <button className="quiet" onClick={() => setAttempt(attempt + 1)}>{t("Retry")}</button>
+        </div>
       )}
       {!result ? (
-        !error && <p className="empty">{t("Loading…")}</p>
+        month && !error && <p className="empty" role="status">{t("Loading…")}</p>
       ) : (
         <>
           {kind === "cash-flow" && (

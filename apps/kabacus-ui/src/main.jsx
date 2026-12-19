@@ -28,7 +28,7 @@ import { Activity } from "./activity";
 import { AccountSetup } from "./account-setup";
 import { CardDetails } from "./card-details";
 import icon from "./icon.svg";
-import { destinations, pageLabels, Icon, Key, AddChooser, BooksSheet, isReserveAccount } from "./navigation";
+import { destinations, pageLabels, Icon, Key, AddChooser, BooksSheet, bookLocation, isReserveAccount } from "./navigation";
 import { AccountWorkspace, isIdleAccount, registerEntries, workspaceCurrent } from "./account-workspace";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
@@ -439,7 +439,7 @@ export function App({ auth, book, onFileAction, deployment }) {
   return (
     <div className="shell">
       {phone && <header className="phone-appbar">
-        {registerOpen || accountDetail || listDetailOpen || ["Loans", "People", "Reports", "Activity", "Recurring", "Settings"].includes(page)
+        {registerOpen || accountDetail || listDetailOpen || ["Loans", "People", "Reports", "Activity", "Recurring", "Assistant", "Settings"].includes(page)
           ? <><button className="quiet" aria-label={t("Back")} title={t("Back")} onClick={() => history.back()}><Icon name="Back" /></button><strong>{registerOpen ? registerTitle : listDetailTitle || accountTitle || t(pageLabels[page])}</strong></>
           : deployment
             ? <span className="phone-books-name deployment-brand"><img className="brand-icon" src={deployment.logo || icon} alt="" /><span>{deployment.name}</span></span>
@@ -461,12 +461,26 @@ export function App({ auth, book, onFileAction, deployment }) {
       <aside>
         {deployment ? <div className="brand deployment-brand">
           <img className="brand-icon" src={deployment.logo || icon} alt="" /><span>{deployment.name}<small>{serverHost}</small></span>
-        </div> : !window.__KABACUS_NATIVE_MENU__ && <button className="brand quiet" aria-haspopup="menu" aria-expanded={bookMenu} onClick={() => setBookMenu(!bookMenu)}>
+        </div> : !window.__KABACUS_NATIVE_MENU__ && <button className="brand quiet" aria-haspopup="menu" popoverTarget="book-menu">
           <img className="brand-icon" src={icon} alt="" /><span>{book?.name || "Kabacus"}<small>{book?.filename || location.host}</small></span><Icon name="Chevron" />
         </button>}
-        {bookMenu && <div className="book-menu" role="menu">{[
+        {!deployment && !window.__KABACUS_NATIVE_MENU__ && <div id="book-menu" className="book-menu" role="menu" aria-label={t("Books")} popover="auto"
+          onToggle={event => { if (event.newState === "open") event.currentTarget.firstElementChild?.focus(); }}
+          onBlur={event => {
+            const menu = event.currentTarget;
+            if (event.relatedTarget && !menu.contains(event.relatedTarget) && event.relatedTarget.popoverTargetElement !== menu && menu.matches(":popover-open")) menu.hidePopover();
+          }}
+          onKeyDown={event => {
+            const items = Array.from(event.currentTarget.children);
+            const index = items.indexOf(event.target);
+            const next = { ArrowDown: (index + 1) % items.length, ArrowUp: (index + items.length - 1) % items.length, Home: 0, End: items.length - 1 }[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            event.stopPropagation();
+            items[next]?.focus();
+          }}>{[
           ["new-window", "New Window", "Ctrl+Shift+N"], ["new", "New Books…", ""], ["open", "Open Books…", "Ctrl+O"], ["recent", "Open Recent", ""], ["save-copy", "Save a Copy As…", "Ctrl+Shift+S"], ["close", "Close Window", "Ctrl+Shift+W"], ["connect", "Connect to a Server…", ""]
-        ].map(([id, label, key]) => <button role="menuitem" key={id} onClick={() => { setBookMenu(false); onFileAction?.(id); }}>{t(label)}{key && <Key>{key}</Key>}</button>)}</div>}
+        ].map(([id, label, key]) => <button role="menuitem" tabIndex={-1} key={id} onClick={event => { event.currentTarget.parentElement.hidePopover(); onFileAction?.(id); }}>{t(label)}{key && <Key>{key}</Key>}</button>)}</div>}
         <form className="sidebar-search" role="search" onSubmit={event => {
           event.preventDefault();
           const text = event.currentTarget.elements["sidebar-search"].value.trim();
@@ -493,7 +507,7 @@ export function App({ auth, book, onFileAction, deployment }) {
         </nav>
         <div className="sidebar-bottom">
           <button className="quiet" data-destination="Assistant" aria-current={page === "Assistant" ? "page" : undefined} onClick={() => go("Assistant")}><Icon name="Assistant" />{t("Assistant")}</button>
-          <button className="quiet settings-action" aria-label={t("Settings")} title={t("Settings")} onClick={() => go("Settings")}><Icon name="Settings" />{t("Settings")}<Key>Ctrl+,</Key></button>
+          <button className="quiet settings-action" aria-current={page === "Settings" ? "page" : undefined} aria-label={t("Settings")} title={t("Settings")} onClick={() => go("Settings")}><Icon name="Settings" />{t("Settings")}<Key>Ctrl+,</Key></button>
           <div className="location"><span className="status-dot" /> <strong>{book?.local ? t("On this computer") : serverHost}</strong><small>{identity ? t("%1 · %2", identity, t("All changes saved")) : t("All changes saved")}</small></div>
           {book?.activity?.agent && <p role="status">{t("%1 is working in these books", book.activity.agent)}</p>}
           {signOut && <button className="quiet" onClick={signOut}>{t("Sign out")}</button>}
@@ -533,7 +547,7 @@ export function App({ auth, book, onFileAction, deployment }) {
           )}
           {phone && page === "More" && <section className="phone-more">
             {["Recurring", "Loans", "People", "Reports", "Activity", "Assistant", "Settings"].map(item => <button key={item} data-destination={item} className={item === "Settings" ? "quiet settings-action" : "quiet"} onClick={() => go(item)}><Icon name={item} />{t(pageLabels[item])}<Icon name="Forward" /></button>)}
-            {!deployment && <><h2>{t("Books")}</h2><div className="location"><strong>{book?.name || "Kabacus"}</strong><small>{book?.local ? t("On this computer") : location.host} · {book?.location || auth.username || ""}</small></div>
+            {!deployment && <><h2>{t("Books")}</h2><div className="location"><strong>{book?.name || "Kabacus"}</strong><small>{bookLocation(book, auth.username)}</small></div>
             <button className="quiet" onClick={() => setBookMenu(true)}>{t("Switch Books…")}</button>
             <button className="quiet" onClick={() => onFileAction?.("connect")}>{t("Connect to a Server…")}</button></>}
           </section>}

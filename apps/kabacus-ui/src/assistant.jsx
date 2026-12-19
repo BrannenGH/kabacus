@@ -9,8 +9,18 @@ const slow = { timeout: 120000 };
 
 export function useAiSettings(api) {
   const [settings, setSettings] = useState(null);
-  useEffect(() => { api.request("/ai/settings").then(setSettings, () => setSettings(null)); }, [api]);
-  return [settings, setSettings];
+  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    api.request("/ai/settings", { signal: controller.signal }).then(
+      value => { if (!controller.signal.aborted) setSettings(value); },
+      failure => { if (!controller.signal.aborted) setLoadError(String(failure.message || failure)); },
+    );
+    return () => controller.abort();
+  }, [api, attempt]);
+  const retry = () => { setLoadError(""); setAttempt(attempt + 1); };
+  return [settings, setSettings, loadError, retry];
 }
 
 // Where an insight's link goes, as a page of this app.
@@ -66,7 +76,7 @@ export async function readAttachment(file) {
 }
 
 export function Assistant({ api, onSettings, onChanged }) {
-  const [settings] = useAiSettings(api);
+  const [settings, , loadError, retry] = useAiSettings(api);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [files, setFiles] = useState([]);
@@ -76,7 +86,13 @@ export function Assistant({ api, onSettings, onChanged }) {
   const end = useRef(null);
   const picker = useRef(null);
   useEffect(() => { end.current?.scrollIntoView?.({ block: "nearest" }); }, [messages, busy, partial]);
-  if (settings && !settings.available) return <div className="panel assistant">
+  if (!settings) return <div className="panel assistant">
+    {loadError ? <>
+      <p className="banner error" role="alert">{loadError}</p>
+      <div className="chat-actions"><button onClick={retry}>{t("Retry")}</button></div>
+    </> : <p role="status">{t("Loading…")}</p>}
+  </div>;
+  if (!settings.available) return <div className="panel assistant">
     <p>{t("Set up the AI assistant in Settings to use this")}</p>
     <div className="chat-actions"><button onClick={onSettings}>{t("Settings")}</button></div>
   </div>;
@@ -133,9 +149,9 @@ export function Assistant({ api, onSettings, onChanged }) {
           <button type="button" className="quiet" aria-label={t("Remove %1", file.filename)} onClick={() => setFiles(files.filter((_, i) => i !== index))}><Icon name="Close" /></button>
         </li>)}
       </ul>}
-      <textarea name="question" rows={2} aria-label={t("Ask about your books")} placeholder={t("Ask about your books")} value={text}
+      <textarea name="question" rows={2} aria-label={t("Ask about your books")} placeholder={t("Ask about your books")} value={text} readOnly={busy}
         onChange={event => setText(event.target.value)}
-        onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) send(event); }} />
+        onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) send(event); }} />
       <div className="chat-actions">
         <input ref={picker} type="file" name="attachment" multiple hidden accept=".csv,.tsv,.ofx,.qfx,.qif,.txt,.json,text/*,image/png,image/jpeg,image/webp,image/gif" onChange={attach} />
         <button type="button" className="secondary" disabled={busy || files.length >= 4} onClick={() => picker.current?.click()}><Icon name="Attach" />{t("Attach file")}</button>

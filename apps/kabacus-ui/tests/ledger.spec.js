@@ -2605,3 +2605,210 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     expect(writes.filter(write => write.path.endsWith("/import")).map(write => write.body.dry_run)).toEqual([true]);
   });
 }
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test.describe(`exploratory repairs at ${viewport.width}px`, () => {
+    test.use({ viewport });
+    const phone = viewport.width === 390;
+    const aiSettings = { available: true, source: "server", user: {}, server: { available: true } };
+
+    test("keeps the date field available after clearing the report period", async ({ page }) => {
+      await setup(page);
+      await page.route("**/reports/cash-flow?*", route => route.fulfill({ json: { commodity: "USD", opening_cash: "100.00", lines: [] } }));
+      await visit(page, "Reports", phone);
+      const date = page.getByLabel("Date", { exact: true });
+      await expect(page.getByText("USD 100.00")).toBeVisible();
+      await date.fill("");
+      await expect(page.getByText("Loading…", { exact: true })).toHaveCount(0);
+      await expect(date).toBeFocused();
+      await date.fill("2026-10");
+      await expect(page.getByText("USD 100.00")).toBeVisible();
+    });
+
+    test("retries a failed report from its error message", async ({ page }) => {
+      await setup(page);
+      let failed = true;
+      await page.route("**/reports/cash-flow?*", route => failed
+        ? route.fulfill({ status: 503, json: { message: "Reports are temporarily unavailable." } })
+        : route.fulfill({ json: { commodity: "USD", opening_cash: "100.00", lines: [] } }));
+      await visit(page, "Reports", phone);
+      await expect(page.getByRole("alert")).toContainText("Reports are temporarily unavailable.");
+      failed = false;
+      await page.getByRole("button", { name: "Retry", exact: true }).click();
+      await expect(page.getByText("USD 100.00")).toBeVisible();
+    });
+
+    test("aligns report amounts with their column headers", async ({ page }) => {
+      await setup(page);
+      await page.route("**/reports/cash-flow?*", route => route.fulfill({ json: {
+        commodity: "USD", lines: [{ display_name: "Checking", cash: "100.00", non_cash: "0.00" }, { display_name: "Savings", cash: "8.50", non_cash: "0.00" }],
+      } }));
+      await visit(page, "Reports", phone);
+      const table = page.getByRole("table");
+      await expect(table.getByRole("columnheader", { name: "Cash", exact: true })).toHaveCSS("text-align", "end");
+      await expect(table.getByRole("cell", { name: "USD 8.50" })).toHaveCSS("text-align", "end");
+    });
+
+    test("shows the revision details with the selected Activity row", async ({ page }) => {
+      await setup(page);
+      await page.route("**/history", route => route.fulfill({ json: [
+        { hash: "42", revision: 42, summary: "Recorded Maple Market", actor: "app", date: "2026-10-23" },
+        ...Array.from({ length: 18 }, (_, i) => ({ hash: String(41 - i), revision: 41 - i, summary: "Recorded Cedar Bakery", actor: "app", date: "2026-10-22" })),
+      ] }));
+      await page.route("**/history/42", route => route.fulfill({ contentType: "text/plain", body: "+ Maple Market" }));
+      await page.keyboard.press("r");
+      await visit(page, "Activity", phone);
+      const revision = page.getByRole("button", { name: "Recorded Maple Market" });
+      await revision.click();
+      await expect(revision).toHaveAttribute("aria-expanded", "true");
+      await expect(page.getByText("+ Maple Market", { exact: true })).toBeInViewport();
+      await revision.click();
+      await expect(page.getByText("+ Maple Market", { exact: true })).toHaveCount(0);
+    });
+
+    test("omits dead transaction actions from older revisions", async ({ page }) => {
+      await setup(page);
+      await page.route("**/history", route => route.fulfill({ json: [
+        { hash: "42", revision: 42, summary: "Recorded Maple Market [#12]", actor: "app", date: "2026-10-23" },
+        { hash: "41", revision: 41, summary: "Removed Cedar Bakery [#9]", actor: "app", date: "2026-10-22" },
+      ] }));
+      await page.keyboard.press("r");
+      await visit(page, "Activity", phone);
+      await expect(page.getByRole("button", { name: /Removed Cedar Bakery/ })).toBeVisible();
+      const open = page.getByRole("button", { name: "Open transaction", exact: true });
+      await expect(open).toHaveCount(1);
+      await open.click();
+      await expect(page.getByRole("dialog").getByLabel("Payee", { exact: true })).toHaveValue(/^Maple Market/);
+    });
+
+    test("keeps the Assistant composer unavailable until settings load", async ({ page }) => {
+      await setup(page);
+      let release;
+      const held = new Promise(resolve => { release = resolve; });
+      await page.route("**/ai/settings", async route => { await held; return route.fulfill({ json: aiSettings }); });
+      await visit(page, "Assistant", phone);
+      const question = page.getByLabel("Ask about your books");
+      try {
+        await expect(question).toHaveCount(0);
+        await expect(page.getByRole("status").filter({ hasText: "Loading…" })).toBeVisible();
+      } finally { release(); }
+      await expect(question).toBeEditable();
+    });
+
+    test("lets users retry the Assistant settings check", async ({ page }) => {
+      await setup(page);
+      let failed = true;
+      await page.route("**/ai/settings", route => failed
+        ? route.fulfill({ status: 503, json: { message: "Assistant settings are temporarily unavailable." } })
+        : route.fulfill({ json: aiSettings }));
+      await visit(page, "Assistant", phone);
+      await expect(page.getByRole("alert")).toContainText("Assistant settings are temporarily unavailable.");
+      failed = false;
+      await page.getByRole("button", { name: "Retry", exact: true }).click();
+      await expect(page.getByLabel("Ask about your books")).toBeEditable();
+    });
+
+    test("keeps Enter available to confirm composed text in Assistant", async ({ page }) => {
+      await setup(page);
+      await page.route("**/ai/settings", route => route.fulfill({ json: aiSettings }));
+      await page.route("**/ai/chat", route => route.fulfill({ json: { message: { role: "assistant", content: "Here is your balance." } } }));
+      await visit(page, "Assistant", phone);
+      const question = page.getByLabel("Ask about your books");
+      await question.fill("今月の残高");
+      await question.dispatchEvent("keydown", { key: "Enter", isComposing: true, cancelable: true });
+      await expect(question).toHaveValue("今月の残高");
+      await page.getByRole("button", { name: "Send", exact: true }).click();
+      await expect(page.getByText("Here is your balance.")).toBeVisible();
+    });
+
+    test("keeps the submitted Assistant draft recoverable while a reply is pending", async ({ page }) => {
+      await setup(page);
+      await page.route("**/ai/settings", route => route.fulfill({ json: aiSettings }));
+      let release;
+      const held = new Promise(resolve => { release = resolve; });
+      await page.route("**/ai/chat", async route => { await held; return route.fulfill({ status: 503, json: { message: "The reply could not be loaded." } }); });
+      await visit(page, "Assistant", phone);
+      const question = page.getByLabel("Ask about your books");
+      await question.fill("How much did I spend at Maple Market?");
+      await page.getByRole("button", { name: "Send", exact: true }).click();
+      try { await expect(question).not.toBeEditable(); } finally { release(); }
+      await expect(page.getByRole("alert")).toContainText("The reply could not be loaded.");
+      await expect(question).toHaveValue("How much did I spend at Maple Market?");
+      await expect(question).toBeEditable();
+    });
+
+    test("keeps a connection result tied to the address that was tested", async ({ page }) => {
+      await page.route("**/version", route => new URL(route.request().url()).hostname === "ledger.cedar.example"
+        ? route.fulfill({ json: version, headers: { "access-control-allow-origin": "*" } })
+        : route.fulfill({ status: 404 }));
+      await page.goto("/app/?welcome=1");
+      await page.getByRole("button", { name: "Connect to a Server…", exact: true }).click();
+      const address = page.getByLabel("Server address");
+      await address.fill("https://ledger.cedar.example");
+      await page.getByRole("button", { name: "Test connection", exact: true }).click();
+      const connected = page.getByRole("status").filter({ hasText: "Connected" });
+      await expect(connected).toBeVisible();
+      await address.fill("https://ledger.maple.example");
+      await expect(connected).toHaveCount(0);
+    });
+
+    if (phone) {
+      test("returns from Assistant to More with a visible Back action", async ({ page }) => {
+        await setup(page);
+        await page.route("**/ai/settings", route => route.fulfill({ json: aiSettings }));
+        await visit(page, "Assistant", phone);
+        const bar = page.locator(".phone-appbar");
+        await expect(bar).toContainText("Assistant");
+        await bar.getByRole("button", { name: "Back", exact: true }).click();
+        await expect(page.locator(".phone-more").getByRole("button", { name: "Assistant", exact: true })).toBeVisible();
+      });
+
+      test("gives the Assistant attachment remove action a phone-sized target", async ({ page }) => {
+        await setup(page);
+        await page.route("**/ai/settings", route => route.fulfill({ json: aiSettings }));
+        await visit(page, "Assistant", phone);
+        await page.locator('input[name="attachment"]').setInputFiles({
+          name: "cedar-checking.csv", mimeType: "text/csv", buffer: Buffer.from("2026-10-25,Maple Market,-12.50"),
+        });
+        const remove = page.getByRole("button", { name: "Remove cedar-checking.csv" });
+        const bounds = await remove.boundingBox();
+        expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
+        await remove.click();
+        await expect(remove).toHaveCount(0);
+      });
+
+      test("shows mobile book locations without an empty second field", async ({ page }) => {
+        // A no-auth server has a host and no identity.
+        await setup(page);
+        await page.locator('nav.phone-tabs [data-destination="More"]').click();
+      const host = new URL(page.url()).host;
+      await expect(page.locator(".phone-more .location small")).toHaveText(host);
+        await page.getByRole("button", { name: "Switch Books…", exact: true }).click();
+      await expect(page.getByRole("dialog").locator(".location small")).toHaveText(host);
+      });
+    } else {
+      test("marks Settings as the current desktop destination", async ({ page }) => {
+        await setup(page);
+        await visit(page, "Settings", phone);
+        await expect(page.locator(".settings-action")).toHaveAttribute("aria-current", "page");
+      });
+
+      test("supports keyboard entry and escape in the desktop book menu", async ({ page }) => {
+        await setup(page);
+        const trigger = page.locator("aside button.brand");
+        await trigger.focus();
+        await trigger.press("Enter");
+        const first = page.getByRole("menuitem", { name: /New Window/ });
+        await expect(first).toBeFocused();
+        await page.keyboard.press("ArrowDown");
+        await expect(page.getByRole("menuitem", { name: "New Books…", exact: true })).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(trigger).toBeFocused();
+        await expect(page.getByRole("menu")).toHaveCount(0);
+        await trigger.click();
+        await page.getByRole("heading", { name: "Overview", exact: true, level: 1 }).click();
+        await expect(page.getByRole("menu")).toHaveCount(0);
+      });
+    }
+  });
+}
