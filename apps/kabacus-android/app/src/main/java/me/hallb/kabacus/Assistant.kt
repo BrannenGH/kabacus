@@ -121,7 +121,7 @@ internal class Assistant(
         files = (files + uris.map { read(it) }).take(4)
     }
 
-    fun ask(question: String, changed: () -> Unit, sent: () -> Unit) = launch {
+    fun ask(question: String, changed: () -> Unit, restoreDraft: () -> Unit) = launch {
         val attachments = files
         val message = obj("role" to "user", "content" to question)
         if (attachments.isNotEmpty()) message.put("attachments", JSONArray(attachments))
@@ -142,12 +142,12 @@ internal class Assistant(
         } catch (e: Exception) {
             messages = messages.dropLast(1)
             files = attachments
+            restoreDraft()
             throw e
         } finally {
             poll.cancel()
             partial = ""
         }
-        sent()
         if (reply.optBoolean("changed")) changed()
     }
 
@@ -272,7 +272,11 @@ internal fun AssistantChat(model: BooksModel) {
                 enabled = !ai.working && ai.files.size < 4, modifier = Modifier.heightIn(min = Control).widthIn(min = 112.dp)) {
                 Text("Attach file")
             }
-            Button(onClick = { ai.ask(question.trim(), model::reload) { question = "" } },
+            Button(onClick = {
+                val draft = question
+                question = ""
+                ai.ask(draft.trim(), model::reload) { question = draft }
+            },
                 enabled = (question.isNotBlank() || ai.files.isNotEmpty()) && !ai.working && ai.available,
                 modifier = Modifier.heightIn(min = Control).widthIn(min = 112.dp)) { Text("Send") }
         }
