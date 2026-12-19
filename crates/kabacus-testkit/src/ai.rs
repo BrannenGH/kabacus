@@ -4,8 +4,8 @@
 
 //! A stand-in OpenAI-compatible service on a loopback port.
 
-use axum::response::{IntoResponse, Response};
 use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
 use axum::{routing::post, Json, Router};
 use serde_json::{json, Value};
 

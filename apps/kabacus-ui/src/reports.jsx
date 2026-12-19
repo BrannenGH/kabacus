@@ -52,9 +52,9 @@ export function Reports({ api, data }) {
       <table className="report-table">
         <thead>
           <tr>
-            <th>{t("Account")}</th>
+            <th scope="col">{t("Account")}</th>
             {columns.map(([key, label]) => (
-              <th key={key}>
+              <th key={key} scope="col">
                 {t(label, result?.previous_period?.label || "—")}
               </th>
             ))}
