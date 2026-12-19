@@ -450,6 +450,8 @@ table {
   font-size: 12px;
 }
 .report-table :is(th, td):not(:first-child) { text-align: end; }
+.report-table :is(th, td):first-child { padding-inline-start: 24px; text-align: start; }
+.report-table :is(th, td):last-child { padding-inline-end: 24px; }
 th {
   text-transform: uppercase;
   letter-spacing: 1px;

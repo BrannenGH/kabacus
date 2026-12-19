@@ -2645,6 +2645,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       } }));
       await visit(page, "Reports", phone);
       const table = page.getByRole("table");
+      await expect(table.getByRole("columnheader", { name: "Account", exact: true })).toHaveCSS("text-align", "start");
       await expect(table.getByRole("columnheader", { name: "Cash", exact: true })).toHaveCSS("text-align", "end");
       await expect(table.getByRole("cell", { name: "USD 8.50" })).toHaveCSS("text-align", "end");
     });
