@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -210,6 +211,7 @@ internal fun AssistantChat(model: BooksModel) {
     val ai = model.ai
     LaunchedEffect(Unit) { if (ai.settings == null) ai.load() }
     var question by rememberSaveable { mutableStateOf("") }
+    val focus = LocalFocusManager.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { ai.attach(it) }
     val list = rememberLazyListState()
     // The newest message stays in view, also on a small screen with the keyboard open.
@@ -274,6 +276,7 @@ internal fun AssistantChat(model: BooksModel) {
             }
             Button(onClick = {
                 val draft = question
+                focus.clearFocus()
                 question = ""
                 ai.ask(draft.trim(), model::reload) { question = draft }
             },
