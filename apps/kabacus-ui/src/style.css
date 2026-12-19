@@ -1099,7 +1099,7 @@ th { background: var(--ground); color: var(--muted); font-size: 12px; }
 .overview-layout { display:grid; grid-template-columns: 1.3fr 1fr; grid-template-areas: "cash free" "reserves credit" "trend trend"; gap:16px; align-items:start; }
 .overview-cash { grid-area:cash; min-inline-size:0; }
 .workspace > main:has(.overview-layout) { background:var(--surface); }
-.cash-summary { padding:8px 0 16px; position:relative; overflow:visible; }
+.cash-summary { padding:8px 0 16px; position:relative; overflow:visible; background:var(--surface); }
 .free-accounts { grid-area:free; padding:20px; }
 .overview-credit { grid-area:credit; padding:20px; }
 .overview-reserves { grid-area:reserves; padding:20px; }
