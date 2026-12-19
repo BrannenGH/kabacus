@@ -33,7 +33,6 @@ const paths = {
 // Back and Forward point the other way in a right-to-left language.
 const directional = new Set(["Back", "Forward"]);
 export function Icon({ name }) { return <svg className={directional.has(name) ? "line-icon directional" : "line-icon"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] || paths.Register} /></svg>; }
-export function Key({ children }) { return <kbd>{children}</kbd>; }
 // A modal sheet: its title, a close button, and Back or Esc to close it.
 export function Sheet({ id, className, title, close, onClose, onKeyDown, children }) {
   useDialogHistory({ onClose });
@@ -56,13 +55,13 @@ const choices = {
   "transaction.postings": ["Register", "Any two accounts"],
 };
 export function AddChooser({ commands, onChoose, onSetup, onClose }) {
-  return <Sheet id="add-title" className="add-chooser" title={t("Add — what happened?")} close={<>{t("Cancel")} <Key>Esc</Key></>} onClose={onClose} onKeyDown={(e) => {
+  return <Sheet id="add-title" className="add-chooser" title={t("Add — what happened?")} close={t("Cancel")} onClose={onClose} onKeyDown={(e) => {
     const command = commands[Number(e.key) - 1];
     if (/^[1-8]$/.test(e.key) && command) { e.preventDefault(); onChoose(command); }
   }}>
     <p>{t("Choose what happened. The form fills in the lines. You see the changes before you save.")}</p>
     <div className="choice-grid">{commands.map((command, i) => <button data-choice data-autofocus={i === 0 || undefined} key={command.id} onClick={() => onChoose(command)}>
-      <Icon name={choices[command.id]?.[0] || "Register"} /><span><strong>{t(command.label)}</strong>{choices[command.id] && <small>{t(choices[command.id][1])}</small>}</span><Key>{i + 1}</Key>
+      <Icon name={choices[command.id]?.[0] || "Register"} /><span><strong>{t(command.label)}</strong>{choices[command.id] && <small>{t(choices[command.id][1])}</small>}</span>
     </button>)}
       <button onClick={onSetup}><Icon name="Register" /><strong>{t("Set up accounts")}</strong></button>
     </div>

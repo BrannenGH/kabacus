@@ -60,6 +60,8 @@ Use Inter with a system sans-serif fallback on web. Use the system font on
 KDE, Android, and iOS. Use Playfair Display for editorial material outside the app.
 Use the Kabacus mark for identity and platform symbolic icons for commands.
 Keep icon-only actions named and give rail icons a tooltip on focus or hover.
+Use action names on buttons and sidebar items. Keep key combinations out of
+these labels. Let native application menus show shortcuts in the usual way.
 
 ### Native apps
 

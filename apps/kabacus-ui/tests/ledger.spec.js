@@ -499,9 +499,16 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     const navigation = page.getByRole("navigation", { name: "Go" });
     const current = navigation.locator('[aria-current="page"]');
     await expect(current).toHaveAccessibleName("Overview");
+    await expect(page.locator("kbd")).toHaveCount(0);
     if (viewport.width === 1280) {
       await expect(navigation.getByRole("button").nth(0)).toHaveAccessibleName("Assistant");
       await expect(navigation.getByRole("button").nth(1)).toHaveAccessibleName("Overview");
+      await page.keyboard.press("g");
+      await page.keyboard.press("2");
+      await expect(current).toHaveAccessibleName("Accounts");
+      await page.keyboard.press("g");
+      await page.keyboard.press("1");
+      await expect(current).toHaveAccessibleName("Overview");
     }
     await expect(page.locator(".cash-total")).toHaveCSS("color", "rgb(24, 24, 27)");
     await expect(page.getByRole("button", { name: "Add", exact: true })).toHaveCSS("background-color", "rgb(99, 54, 83)");
@@ -511,6 +518,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await page.screenshot({ path: overview });
     await testInfo.attach(`overview-${viewport.width}`, { path: overview, contentType: "image/png" });
     await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true })).toBeVisible();
     await page.getByRole("button", { name: /^Received/ }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Payee", { exact: true }).fill("Cedar Cafe payroll");
@@ -518,10 +526,12 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await dialog.locator('select[name="to"]').selectOption({ label: "Checking" });
     await dialog.getByLabel("Amount (USD)").fill("42.18");
     await dialog.getByRole("button", { name: viewport.width === 390 ? "Review" : "Preview", exact: true }).click();
-    await expect(dialog.getByRole("button", { name: /^Save\b/ })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Save", exact: true })).toBeVisible();
     const review = testInfo.outputPath(`review-${viewport.width}.png`);
     await page.screenshot({ path: review });
     await testInfo.attach(`review-${viewport.width}`, { path: review, contentType: "image/png" });
+    await page.keyboard.press("Control+Enter");
+    await expect(dialog).toBeHidden();
   });
 }
 

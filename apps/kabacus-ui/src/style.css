@@ -1023,8 +1023,6 @@ button { border-radius: 8px; }
 button .line-icon { margin-inline-end: 5px; vertical-align: middle; }
 .line-icon { width: 16px; height: 16px; flex-shrink: 0; }
 [dir="rtl"] .line-icon.directional { transform: scaleX(-1); }
-kbd { font: 12px Inter,sans-serif; opacity: .9; white-space: nowrap; margin-inline-start: auto; }
-button>kbd { padding-inline-start: 6px; }
 aside { width: 240px; background: var(--ground); padding: 24px 12px 12px; }
 .brand { width: 100%; font-size: 18px; text-align: start; flex-wrap: nowrap; padding: 6px; }
 .brand small { display: block; font: 12px Inter,sans-serif; color: var(--muted); margin-top: 3px; }
@@ -1180,7 +1178,7 @@ tr.agent-changed { outline:2px solid var(--gold);outline-offset:-2px; }
 @media (--tablet) {
   aside { width:80px; padding-inline:8px; }
   .workspace,[dir="rtl"] .workspace { margin-inline-start:80px; margin-inline-end:0; width:calc(100% - 80px); }
-  aside .brand span, aside .sidebar-bottom > :not(.settings-action), aside kbd { display:none; }
+  aside .brand span, aside .sidebar-bottom > :not(.settings-action) { display:none; }
   aside .brand { justify-content:center; }
   aside nav button, aside .settings-action { font-size:0; justify-content:center; min-height:48px; min-width:48px; }
   aside nav button .line-icon, aside .settings-action .line-icon { width:24px; height:24px; margin:0; }
@@ -1253,7 +1251,6 @@ tr.agent-changed { outline:2px solid var(--gold);outline-offset:-2px; }
   .workspace-dialog[open] { align-items:end; }
   .workspace-dialog-body { width:100%; max-height:90dvh; overflow:auto; border-radius:20px 20px 0 0; padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
 }
-@media (pointer:coarse) { html:not(.hardware-keyboard) kbd { display:none; } }
 
 .phone-picker[open] { position:fixed; inset:0; width:100%; max-width:none; height:100dvh; max-height:none; margin:0; border:0; border-radius:0; padding:16px; background:var(--surface); }
 .phone-picker .dialog-heading { padding:0 0 16px; gap:16px; justify-content:start; }

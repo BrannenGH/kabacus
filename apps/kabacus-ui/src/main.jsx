@@ -28,7 +28,7 @@ import { Activity } from "./activity";
 import { AccountSetup } from "./account-setup";
 import { CardDetails } from "./card-details";
 import icon from "./icon.svg";
-import { destinations, pageLabels, Icon, Key, AddChooser, BooksSheet, bookLocation, isReserveAccount } from "./navigation";
+import { destinations, pageLabels, Icon, AddChooser, BooksSheet, bookLocation, isReserveAccount } from "./navigation";
 import { AccountWorkspace, isIdleAccount, registerEntries, workspaceCurrent } from "./account-workspace";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
@@ -303,7 +303,6 @@ export function App({ auth, book, onFileAction, deployment }) {
     let goUntil = 0;
     const keys = (event) => {
       const { data, error, go, beginAdd } = latest.current;
-      if (event.key.length === 1 || event.key === "Tab") document.documentElement.classList.add("hardware-keyboard");
       const editing = event.target.closest("input, textarea, select, [contenteditable=true]");
       if (document.querySelector(".workspace-dialog[open], .account-setup[open]")) return;
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
@@ -479,8 +478,8 @@ export function App({ auth, book, onFileAction, deployment }) {
             event.stopPropagation();
             items[next]?.focus();
           }}>{[
-          ["new-window", "New Window", "Ctrl+Shift+N"], ["new", "New Books…", ""], ["open", "Open Books…", "Ctrl+O"], ["recent", "Open Recent", ""], ["save-copy", "Save a Copy As…", "Ctrl+Shift+S"], ["close", "Close Window", "Ctrl+Shift+W"], ["connect", "Connect to a Server…", ""]
-        ].map(([id, label, key]) => <button role="menuitem" tabIndex={-1} key={id} onClick={event => { event.currentTarget.parentElement.hidePopover(); onFileAction?.(id); }}>{t(label)}{key && <Key>{key}</Key>}</button>)}</div>}
+          ["new-window", "New Window"], ["new", "New Books…"], ["open", "Open Books…"], ["recent", "Open Recent"], ["save-copy", "Save a Copy As…"], ["close", "Close Window"], ["connect", "Connect to a Server…"]
+        ].map(([id, label]) => <button role="menuitem" tabIndex={-1} key={id} onClick={event => { event.currentTarget.parentElement.hidePopover(); onFileAction?.(id); }}>{t(label)}</button>)}</div>}
         <form className="sidebar-search" role="search" onSubmit={event => {
           event.preventDefault();
           const text = event.currentTarget.elements["sidebar-search"].value.trim();
@@ -492,7 +491,7 @@ export function App({ auth, book, onFileAction, deployment }) {
         <div className="nav-spacer" />
         <nav aria-label={t("Go")}>
           <button data-destination="Assistant" aria-label={t("Assistant")} className={page === "Assistant" ? "active" : ""} aria-current={page === "Assistant" ? "page" : undefined} onClick={() => go("Assistant")}><Icon name="Assistant" />{t("Assistant")}</button>
-          {destinations.map((item, i) => (
+          {destinations.map(item => (
             <button
               key={item}
               data-destination={item}
@@ -502,12 +501,12 @@ export function App({ auth, book, onFileAction, deployment }) {
               onClick={() => go(item)}
             >
               <Icon name={item} />
-              {t(pageLabels[item])}<Key>{window.__TAURI_INTERNALS__?`Ctrl+${i+1}`:`G ${i+1}`}</Key>
+              {t(pageLabels[item])}
             </button>
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <button className="quiet settings-action" aria-current={page === "Settings" ? "page" : undefined} aria-label={t("Settings")} title={t("Settings")} onClick={() => go("Settings")}><Icon name="Settings" />{t("Settings")}<Key>Ctrl+,</Key></button>
+          <button className="quiet settings-action" aria-current={page === "Settings" ? "page" : undefined} aria-label={t("Settings")} title={t("Settings")} onClick={() => go("Settings")}><Icon name="Settings" />{t("Settings")}</button>
           <div className="location"><span className="status-dot" /> <strong>{book?.local ? t("On this computer") : serverHost}</strong><small>{identity ? t("%1 · %2", identity, t("All changes saved")) : t("All changes saved")}</small></div>
           {book?.activity?.agent && <p role="status">{t("%1 is working in these books", book.activity.agent)}</p>}
           {signOut && <button className="quiet" onClick={signOut}>{t("Sign out")}</button>}
@@ -523,8 +522,8 @@ export function App({ auth, book, onFileAction, deployment }) {
             </div>
             <div className="header-actions">
               {accountWorkspace && !phone && <div ref={setToolbar} />}
-              {!accountWorkspace && <button disabled={!data || loading || !!error} data-action="add" aria-label={t("Add")} onClick={beginAdd}><Icon name="Add" />{t("Add")} <Key>{window.__TAURI_INTERNALS__?"Ctrl+N":"N"}</Key></button>}
-              <button className="secondary" data-action="refresh" aria-label={t("Refresh")} onClick={refresh} disabled={loading}><Icon name="Refresh" />{loading ? t("Loading…") : t("Refresh")} <Key>{window.__TAURI_INTERNALS__?"F5":"R"}</Key></button>
+              {!accountWorkspace && <button disabled={!data || loading || !!error} data-action="add" aria-label={t("Add")} onClick={beginAdd}><Icon name="Add" />{t("Add")}</button>}
+              <button className="secondary" data-action="refresh" aria-label={t("Refresh")} onClick={refresh} disabled={loading}><Icon name="Refresh" />{loading ? t("Loading…") : t("Refresh")}</button>
             </div>
           </div>
           {error && (
@@ -1524,7 +1523,7 @@ function WriteDialog({
               ? t("Checking with the server…")
               : preview
                 ? t("Save")
-                : t(phone ? "Review" : "Preview")} {preview && <Key>Ctrl+Enter</Key>}
+                : t(phone ? "Review" : "Preview")}
           </button>
         </div>
       </form>

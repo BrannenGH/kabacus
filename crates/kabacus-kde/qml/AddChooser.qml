@@ -91,7 +91,6 @@ Item {
                         Controls.Label { text: choiceDelegate.modelData.title; font.bold: true; wrapMode: Text.Wrap; Layout.fillWidth: true }
                         Controls.Label { text: choiceDelegate.modelData.detail; opacity: 0.7; wrapMode: Text.Wrap; font: Kirigami.Theme.smallFont; Layout.fillWidth: true }
                     }
-                    Controls.Label { text: String(choiceDelegate.index + 1); opacity: 0.6; visible: !chooser.app.narrow || !Kirigami.Settings.tabletMode }
                 }
             }
         }
