@@ -96,7 +96,7 @@ const cash = {
   unreserved_count: 0,
   warnings: [],
 };
-async function setup(page, conflict = false, shownTransaction = transaction, suppliedAccounts = accounts, suppliedCommodity = { symbol: "USD", places: 2 }, simplefin = false, signedIn = false) {
+async function setup(page, conflict = false, shownTransaction = transaction, suppliedAccounts = accounts, suppliedCommodity = { symbol: "USD", places: 2 }, simplefin = false, signedIn = false, beforeOpen) {
   const writes = [];
   const currentAccounts = structuredClone(suppliedAccounts);
   const currentVersion = { ...version };
@@ -265,6 +265,7 @@ async function setup(page, conflict = false, shownTransaction = transaction, sup
     if (fixtures[path]) return route.fulfill({ json: fixtures[path] });
     return route.continue();
   });
+  await beforeOpen?.();
   await page.goto("/app/?connect=1");
   await expect(page.locator(".overview-layout")).toBeVisible();
   return writes;
@@ -482,20 +483,20 @@ for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
   test(`plum workspace at ${viewport.width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize(viewport);
-    await setup(page);
-    await page.route("**/ai/settings", route => route.fulfill({ json: { available: true } }));
-    await page.route("**/ai/insights?*", route => route.fulfill({ json: { insights: [{
-      kind: "suggestion", message: "Set aside $85.00 for the electric bill.", link: { page: "funds" },
-    }] } }));
-    await page.route("**/transactions", route => route.request().method() === "POST"
-      ? route.fulfill({ json: {
-        head: "42",
-        preview: "Cedar Cafe payroll\n    assets:bank:checking  $42.18\n    income:salary  -$42.18",
-        cash_on_hand: { before: amount("4520.75"), after: amount("4562.93") },
-        warnings: [], balances: [],
-      } })
-      : route.fallback());
-    await page.goto("/app/?connect=1", { waitUntil: "domcontentloaded" });
+    await setup(page, false, transaction, accounts, undefined, false, false, async () => {
+      await page.route("**/ai/settings", route => route.fulfill({ json: { available: true } }));
+      await page.route("**/ai/insights?*", route => route.fulfill({ json: { insights: [{
+        kind: "suggestion", message: "Set aside $85.00 for the electric bill.", link: { page: "funds" },
+      }] } }));
+      await page.route("**/transactions", route => route.request().method() === "POST"
+        ? route.fulfill({ json: {
+          head: "42",
+          preview: "Cedar Cafe payroll\n    assets:bank:checking  $42.18\n    income:salary  -$42.18",
+          cash_on_hand: { before: amount("4520.75"), after: amount("4562.93") },
+          warnings: [], balances: [],
+        } })
+        : route.fallback());
+    });
     const navigation = page.getByRole("navigation", { name: "Go" });
     const current = navigation.locator('[aria-current="page"]');
     await expect(current).toHaveAccessibleName("Overview");
