@@ -368,9 +368,19 @@ Kirigami.ScrollablePage {
         }
     }
 
+    function cancel() {
+        app.runFileAction(() => app.closePage(page))
+    }
+
     actions: [
         // Not while saving: the save closes the form when it's done.
-        Kirigami.Action { text: i18n("Cancel"); icon.name: "dialog-cancel"; enabled: !page.saving; onTriggered: page.app.runFileAction(function() { page.app.closePage(page) }) },
+        Kirigami.Action {
+            text: i18n("Cancel")
+            icon.name: "dialog-cancel"
+            visible: !page.app.narrow
+            enabled: !page.saving
+            onTriggered: page.cancel()
+        },
         Kirigami.Action {
             text: i18n("View as raw postings")
             icon.name: "view-list-details"
@@ -404,13 +414,23 @@ Kirigami.ScrollablePage {
         visible: page.app.narrow
         height: visible ? implicitHeight : 0
         padding: 8
-        Controls.Button {
-            width: parent.width
-            text: i18nc("@action:button", "Review")
-            highlighted: true
-            implicitHeight: 48
-            enabled: page.app.canWrite && !page.previewing
-            onClicked: page.review()
+        contentItem: RowLayout {
+            spacing: Kirigami.Units.smallSpacing
+            Controls.Button {
+                Layout.fillWidth: true
+                Layout.minimumHeight: 48
+                text: i18n("Cancel")
+                enabled: !page.saving
+                onClicked: page.cancel()
+            }
+            Controls.Button {
+                Layout.fillWidth: true
+                Layout.minimumHeight: 48
+                text: i18nc("@action:button", "Review")
+                highlighted: true
+                enabled: page.app.canWrite && !page.previewing
+                onClicked: page.review()
+            }
         }
     }
 

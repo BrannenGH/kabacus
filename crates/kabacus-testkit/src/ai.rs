@@ -4,6 +4,7 @@
 
 //! A stand-in OpenAI-compatible service on a loopback port.
 
+use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::{routing::post, Json, Router};
 use serde_json::{json, Value};
@@ -31,11 +32,11 @@ pub async fn spawn_fake_service() -> String {
         // previews the lunch and asks; after "Yes" it saves the lunch.
         let messages = request["messages"].as_array().cloned().unwrap_or_default();
         let tools: Vec<&Value> = messages.iter().filter(|m| m["role"] == "tool").collect();
-        let saving = messages
-            .iter()
-            .rev()
-            .find(|m| m["role"] == "user")
-            .is_some_and(|m| m["content"] == "Yes");
+        let question = messages.iter().rev().find(|m| m["role"] == "user");
+        if question.is_some_and(|m| m["content"] == "Check the balance at Cedar Bank") {
+            return StatusCode::SERVICE_UNAVAILABLE.into_response();
+        }
+        let saving = question.is_some_and(|m| m["content"] == "Yes");
         let call = |id: &str, name: &str, arguments: Value| {
             json!({"tool_calls": [{"index": 0, "id": id, "function":
                 {"name": name, "arguments": arguments.to_string()}}]})

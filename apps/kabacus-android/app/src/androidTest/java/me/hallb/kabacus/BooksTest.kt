@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -117,6 +118,14 @@ class BooksTest {
         check(saved.size == 2 && saved[0].optBoolean("dry_run") && !saved[1].optBoolean("dry_run") && !saved[1].has("error")) {
             "the chat did not preview and then save the gift: $saved"
         }
+        compose.onNodeWithText("Ask about your books").performTextInput(BALANCE_QUESTION)
+        compose.onNodeWithText("Send").performClick()
+        compose.waitUntil(timeoutMillis = 15_000) {
+            compose.onAllNodesWithText("The AI service returned an error", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(BALANCE_QUESTION).assertIsDisplayed()
+        compose.onNode(hasText("Send") and isEnabled()).performClick()
+        waitFor(BALANCE_REPLY)
         service.close()
     }
 
@@ -125,6 +134,7 @@ class BooksTest {
         // Android's getLoopbackAddress() is ::1, and the app is given 127.0.0.1.
         val server = ServerSocket(0, 8, java.net.InetAddress.getByName("127.0.0.1"))
         thread(isDaemon = true) {
+            var rejectBalanceQuestion = true
             while (!server.isClosed) {
                 val socket = try { server.accept() } catch (_: Exception) { break }
                 socket.use {
@@ -140,7 +150,20 @@ class BooksTest {
                     }
                     val body = ByteArray(length).also { bytes -> var read = 0; while (read < length) read += input.read(bytes, read, length - read).also { n -> check(n >= 0) } }
                     val asked = org.json.JSONObject(String(body, Charsets.UTF_8))
-                    val (type, reply) = if (asked.optBoolean("stream")) "text/event-stream" to events(asked)
+                    val messages = asked.getJSONArray("messages")
+                    val balanceQuestion = asked.optBoolean("stream") &&
+                        messages.getJSONObject(messages.length() - 1).optString("content") == BALANCE_QUESTION
+                    if (balanceQuestion && rejectBalanceQuestion) {
+                        rejectBalanceQuestion = false
+                        it.getOutputStream().apply {
+                            write("HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                            flush()
+                        }
+                        return@use
+                    }
+                    val (type, reply) = if (balanceQuestion) {
+                        "text/event-stream" to streamEvent(org.json.JSONObject().put("content", BALANCE_REPLY))
+                    } else if (asked.optBoolean("stream")) "text/event-stream" to events(asked)
                     else {
                         val content = org.json.JSONObject().put("insights", org.json.JSONArray().put(org.json.JSONObject()
                             .put("kind", "suggestion").put("message", INSIGHT)
@@ -189,9 +212,11 @@ class BooksTest {
                 org.json.JSONObject().put("content", if (saving) ANSWER else ASKED)
             }
         }
-        return "data: ${org.json.JSONObject().put("choices", org.json.JSONArray().put(org.json.JSONObject().put("delta", delta)))}\n\n" +
-            "data: [DONE]\n\n"
+        return streamEvent(delta)
     }
+
+    private fun streamEvent(delta: org.json.JSONObject): String =
+        "data: ${org.json.JSONObject().put("choices", org.json.JSONArray().put(org.json.JSONObject().put("delta", delta)))}\n\ndata: [DONE]\n\n"
 
     private fun screenshot(screen: String) {
         compose.waitForIdle()
@@ -212,5 +237,7 @@ class BooksTest {
         const val INSIGHT = "Set money aside for the winter heating bill."
         const val ASKED = "This records the 25.00 USD gift from Grandma Ruth. Save it?"
         const val ANSWER = "I saved the 25.00 USD gift."
+        const val BALANCE_QUESTION = "What is the balance at Cedar Bank?"
+        const val BALANCE_REPLY = "Cedar Bank has a balance of 25.00 USD."
     }
 }

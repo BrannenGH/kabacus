@@ -1044,6 +1044,13 @@ def main():
             press(wait_for("Send", lambda: find(app(), "Send", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
 
         wait_for("Attach file", lambda: find(app(), "Attach file", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
+        failed_question = "Check the balance at Cedar Bank"
+        say(failed_question)
+        def draft_restored():
+            field = find(app(), "Ask about your books", pyatspi.ROLE_TEXT)
+            send = find(app(), "Send", pyatspi.ROLE_PUSH_BUTTON, enabled=True)
+            return field and send and field.queryText().getText(0, -1) == failed_question
+        wait_for("the draft after an unavailable reply", draft_restored, 60)
         say(question)
         wait_for("the question back", lambda: label_starting(asked), 60)
         say("Yes")

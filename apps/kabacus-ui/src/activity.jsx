@@ -41,18 +41,22 @@ export function Activity({ api, data, onOpen }) {
           </select>
         </label>
       </div>
-      {changes.map((change) => (
-          <div className="list-row" key={change.hash}>
+      {changes.map((change) => {
+        const transactionId = change.summary.match(/\[#(\d+)\]/)?.[1];
+        const transaction = transactionId && data.transactions.find(tx => String(tx.id) === transactionId);
+        const expanded = selected === change.hash;
+        return <React.Fragment key={change.hash}>
+          <div className="list-row">
             <span className="history-number">{change.revision}</span>
             <div className="grow">
               <h2 className="subheading">
                 <button
                   className="quiet"
+                  aria-expanded={expanded}
+                  aria-controls={expanded ? "activity-revision" : undefined}
                   onClick={() => {
-                    if (selected !== change.hash) {
-                      setResult(null);
-                      setSelected(change.hash);
-                    }
+                    setResult(null);
+                    setSelected(expanded ? "" : change.hash);
                   }}
                 >
                   {change.summary}
@@ -63,33 +67,30 @@ export function Activity({ api, data, onOpen }) {
                 {t("%1 · %2", change.user || change.actor || "", localTime(change.date))}
               </small>
             </div>
-            {/\[#(\d+)\]/.test(change.summary) && (
+            {transaction && (
               <button
                 className="secondary"
-                onClick={() => {
-                  const id = Number(change.summary.match(/\[#(\d+)\]/)[1]);
-                  const tx = data.transactions.find((tx) => tx.id === id);
-                  if (tx) onOpen({ kind: "edit", tx });
-                }}
+                onClick={() => onOpen({ kind: "edit", tx: transaction })}
               >
                 {t("Open transaction")}
               </button>
             )}
           </div>
-        ))}
+          {expanded && (
+            <div className="preview" id="activity-revision">
+              <h2 className="subheading">{t("What changes")}</h2>
+              {current?.error ? <>
+                <p className="banner error" role="alert">{current.error}</p>
+                <button className="secondary" onClick={() => setAttempt(attempt + 1)}>{t("Retry")}</button>
+              </> : current ? <pre>{current.diff}</pre> : <p role="status">{t("Loading…")}</p>}
+            </div>
+          )}
+        </React.Fragment>;
+      })}
       {!changes.length && <div className="empty">
         <p role="status">{t("No changes")}</p>
         {actor && <button className="secondary" onClick={() => { setActor(""); actorSelect.current?.focus(); }}>{t("All")}</button>}
       </div>}
-      {selected && (
-        <div className="preview">
-          <h2 className="subheading">{t("What changes")}</h2>
-          {current?.error ? <>
-            <p className="banner error" role="alert">{current.error}</p>
-            <button className="secondary" onClick={() => setAttempt(attempt + 1)}>{t("Retry")}</button>
-          </> : current ? <pre>{current.diff}</pre> : <p role="status">{t("Loading…")}</p>}
-        </div>
-      )}
     </section>
   );
 }

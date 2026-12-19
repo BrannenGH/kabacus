@@ -33,6 +33,10 @@ Kirigami.ScrollablePage {
         phase = next
         ticket = ledger.startRequest(JSON.stringify({method, path, body}))
     }
+    function loadSettings() {
+        problem = ""
+        request("GET", "/ai/settings", null, "settings")
+    }
     function send() {
         const asked = question.text.trim()
         if ((asked === "" && files.length === 0) || busy) return
@@ -57,7 +61,7 @@ Kirigami.ScrollablePage {
         onTriggered: if (page.pollTicket === 0)
             page.pollTicket = page.ledger.startRequest(JSON.stringify({method: "GET", path: "/ai/chat/progress?id=" + page.streamId}))
     }
-    Component.onCompleted: request("GET", "/ai/settings", null, "settings")
+    Component.onCompleted: loadSettings()
 
     Connections {
         target: page.ledger
@@ -77,6 +81,7 @@ Kirigami.ScrollablePage {
             const response = JSON.parse(reply)
             if (asked === "settings") {
                 page.settings = response.status === 200 ? response.body : null
+                if (!page.settings) page.problem = response.body?.message || ""
             } else if (response.status >= 400) {
                 page.problem = response.body.message || ""
                 const last = page.messages[page.messages.length - 1]
@@ -154,8 +159,9 @@ Kirigami.ScrollablePage {
                     wrapMode: TextEdit.Wrap
                     placeholderText: i18n("Ask about your books")
                     Accessible.name: placeholderText
+                    readOnly: page.busy
                     Keys.onReturnPressed: event => {
-                        if (event.modifiers & Qt.ShiftModifier) event.accepted = false
+                        if (question.inputMethodComposing || (event.modifiers & Qt.ShiftModifier)) event.accepted = false
                         else page.send()
                     }
                 }
@@ -184,6 +190,17 @@ Kirigami.ScrollablePage {
 
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
+        Kirigami.PlaceholderMessage {
+            visible: page.settings === null
+            Layout.fillWidth: true
+            text: page.phase === "settings" ? i18n("Loading…") : i18n("AI assistant")
+            explanation: page.problem
+            helpfulAction: Kirigami.Action {
+                enabled: !page.busy
+                text: i18n("Retry")
+                onTriggered: page.loadSettings()
+            }
+        }
         Kirigami.PlaceholderMessage {
             visible: page.settings !== null && page.settings.available !== true
             Layout.fillWidth: true
@@ -245,7 +262,7 @@ Kirigami.ScrollablePage {
         }
         Controls.BusyIndicator { visible: page.phase === "chat"; running: visible }
         Kirigami.InlineMessage {
-            visible: page.problem !== ""
+            visible: page.settings !== null && page.problem !== ""
             text: page.problem
             type: Kirigami.MessageType.Error
             Layout.fillWidth: true

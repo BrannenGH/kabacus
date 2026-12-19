@@ -449,6 +449,9 @@ table {
   text-align: left;
   font-size: 12px;
 }
+.report-table :is(th, td):not(:first-child) { text-align: end; }
+.report-table :is(th, td):first-child { padding-inline-start: 24px; text-align: start; }
+.report-table :is(th, td):last-child { padding-inline-end: 24px; }
 th {
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -1072,7 +1075,8 @@ th { background: #efead8; color: var(--muted); font-size: 12px; }
 .choice-grid button span { flex: 1; }
 .choice-grid strong { display: block; font-size: 13px; }
 .choice-grid small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
-.book-menu { position: absolute; z-index: 100; top: 72px; inset-inline-start: 10px; width: 270px; padding: 7px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px #263e3520; }
+.book-menu { position: fixed; inset: auto; inset-block-start: 72px; inset-inline-start: 10px; margin: 0; width: 270px; padding: 7px; background: var(--surface); color: inherit; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px #263e3520; }
+.sidebar-bottom .settings-action[aria-current="page"] { background: var(--badge-bg); }
 .book-menu button { display: flex; width: 100%; background: transparent; color: inherit; font-size: 12px; font-weight: 400; text-align: start; padding: 8px; }
 .book-menu button:hover { background: #e1e6d5; }
 .save-toast { position: fixed; z-index: 200; bottom: 24px; left: 50%; transform: translateX(-50%); background: #263e35; color: #fbf8f0; padding: 8px 16px; border-radius: 7px; font-size: 12px; box-shadow: 0 5px 18px #263e3520; }
@@ -1595,5 +1599,6 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
   .assistant-heading { flex-direction: column; align-items: stretch; gap: 8px; }
   .assistant-heading button { align-self: flex-end; }
   .chat > li { max-width: 88%; }
+  .assistant .attachments button { min-height: var(--control); min-width: var(--control); }
   .ai-settings .form-fields { grid-template-columns: minmax(0, 1fr); }
 }
