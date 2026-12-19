@@ -19,9 +19,8 @@ describe("app icon", () => {
     expect(icons.kde).toBe(icons.web);
   });
 
-  it("uses the red tile and gold rails of the Kabacus website", () => {
-    expect(icons.web).toContain('fill="#a53236"');
-    expect(icons.web).toContain('fill="#dbb486"');
-    expect(icons.web).not.toMatch(/#304e41/i);
+  it("uses the plum tile and two beads", () => {
+    expect(icons.web).toContain('fill="#633653"');
+    expect(icons.web.match(/<circle\b/g)).toHaveLength(2);
   });
 });

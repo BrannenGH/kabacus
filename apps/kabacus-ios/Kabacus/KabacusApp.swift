@@ -8,6 +8,7 @@ import SafariServices
 @main @MainActor
 struct KabacusApp: App {
     @State private var books = Books()
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some Scene {
         WindowGroup {
@@ -18,6 +19,9 @@ struct KabacusApp: App {
                     Welcome()
                 }
             }
+            .tint(colorScheme == .dark
+                  ? Color(red: 214.0 / 255, green: 172.0 / 255, blue: 207.0 / 255)
+                  : Color(red: 99.0 / 255, green: 54.0 / 255, blue: 83.0 / 255))
             .environment(books)
             .task { books.restore() }
             .alert("Kabacus", isPresented: Binding(

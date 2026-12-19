@@ -67,30 +67,38 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
         if (model.data == null && page.view !in setOf("more", "settings")) return@LazyColumn
         when (page.view) {
             "overview" -> {
-                item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Insights(model) } }
                 item {
                     var showBreakdown by rememberSaveable { mutableStateOf(false) }
-                    ElevatedCard(Modifier.fillMaxWidth()) {
+                    Surface(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(model.book, style = MaterialTheme.typography.labelLarge)
                             Text("Cash on hand", style = MaterialTheme.typography.titleMedium)
-                            Text(data.money("cash_on_hand"), style = MaterialTheme.typography.displaySmall)
+                            Text(data.money("cash_on_hand"), style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"))
                             val change = data.money("change")
                             if (change.isNotEmpty()) {
                                 val sign = if (data.optJSONObject("change")?.str("tone") == "pos") "+" else ""
                                 Text("$sign$change since ${data.str("compare_to")}")
                             }
+                            HorizontalDivider()
                             TextButton(onClick = { showBreakdown = !showBreakdown }) {
                                 Text(if (showBreakdown) "Hide calculation" else "How it's worked out")
                             }
                             if (showBreakdown) {
-                                Text("Money on hand  ${data.money("money_on_hand")}")
-                                Text("− Future allocations  ${data.money("future_allocations")}")
-                                Text("− Receivables  ${data.money("receivables")}")
+                                for ((label, amount) in listOf(
+                                    "Money on hand" to data.money("money_on_hand"),
+                                    "− Future allocations" to data.money("future_allocations"),
+                                    "− Receivables" to data.money("receivables"),
+                                )) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Text(label, Modifier.weight(1f))
+                                        Text(amount, style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"))
+                                    }
+                                }
                             }
                         }
                     }
                 }
+                item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Insights(model) } }
                 items(data.rows("warnings")) { warning ->
                     Text(warning.str("message"), color = MaterialTheme.colorScheme.error)
                     val target = warning.str("target")

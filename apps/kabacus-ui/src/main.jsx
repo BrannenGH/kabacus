@@ -491,6 +491,7 @@ export function App({ auth, book, onFileAction, deployment }) {
         }}><input type="search" name="sidebar-search" autoComplete="off" spellCheck={false} aria-label={t("Search payee, memo, account")} placeholder={t("Search payee, memo, account")} /></form>
         <div className="nav-spacer" />
         <nav aria-label={t("Go")}>
+          <button data-destination="Assistant" aria-label={t("Assistant")} className={page === "Assistant" ? "active" : ""} aria-current={page === "Assistant" ? "page" : undefined} onClick={() => go("Assistant")}><Icon name="Assistant" />{t("Assistant")}</button>
           {destinations.map((item, i) => (
             <button
               key={item}
@@ -506,7 +507,6 @@ export function App({ auth, book, onFileAction, deployment }) {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <button className="quiet" data-destination="Assistant" aria-current={page === "Assistant" ? "page" : undefined} onClick={() => go("Assistant")}><Icon name="Assistant" />{t("Assistant")}</button>
           <button className="quiet settings-action" aria-current={page === "Settings" ? "page" : undefined} aria-label={t("Settings")} title={t("Settings")} onClick={() => go("Settings")}><Icon name="Settings" />{t("Settings")}<Key>Ctrl+,</Key></button>
           <div className="location"><span className="status-dot" /> <strong>{book?.local ? t("On this computer") : serverHost}</strong><small>{identity ? t("%1 · %2", identity, t("All changes saved")) : t("All changes saved")}</small></div>
           {book?.activity?.agent && <p role="status">{t("%1 is working in these books", book.activity.agent)}</p>}
@@ -577,8 +577,8 @@ export function App({ auth, book, onFileAction, deployment }) {
                     </button>
                   </div>
                 ))}
-              {page === "Overview" && <Insights api={api} revision={data.version?.head} onOpen={openInsight} />}
               {page === "Overview" && <Overview data={data} api={api} onFix={fixWarning}
+                insights={<Insights api={api} revision={data.version?.head} onOpen={openInsight} />}
                 onAccount={openRegister} onReserve={(fund)=>setForm({kind:"allocation",from:fund?.home,to:fund?.account})}
                 onReserves={() => go("Funds")} onCredit={() => go("Cards")}
                 pending={bankStatus?.pending_count} onReviewImports={openPendingImport}

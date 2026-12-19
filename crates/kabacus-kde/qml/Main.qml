@@ -646,6 +646,7 @@ Kirigami.ApplicationWindow {
             }
         }
         actions: [
+            Kirigami.Action { text: root.labels.Assistant; icon.name: "dialog-messages"; checked: !root.settingsOpen && root.current === "Assistant"; onTriggered: root.go("Assistant") },
             Kirigami.Action { text: root.labels.Overview; icon.name: "go-home"; checked: !root.settingsOpen && root.current === "Overview"; onTriggered: root.go("Overview") },
             Kirigami.Action { text: root.labels.Accounts; icon.name: "wallet-open"; checked: !root.settingsOpen && root.current === "Accounts"; onTriggered: root.go("Accounts") },
             Kirigami.Action { text: root.labels.Funds; icon.name: "folder-text"; checked: !root.settingsOpen && root.current === "Funds"; onTriggered: root.go("Funds") },
@@ -654,8 +655,7 @@ Kirigami.ApplicationWindow {
             Kirigami.Action { text: root.labels.People; icon.name: "system-users"; checked: !root.settingsOpen && root.current === "People"; onTriggered: root.go("People") },
             Kirigami.Action { text: root.labels.Reports; icon.name: "office-chart-bar"; checked: !root.settingsOpen && root.current === "Reports"; onTriggered: root.go("Reports") },
             Kirigami.Action { text: root.labels.Activity; icon.name: "view-history"; checked: !root.settingsOpen && root.current === "Activity"; onTriggered: root.go("Activity") },
-            Kirigami.Action { text: root.labels.Recurring; icon.name: "view-refresh"; checked: !root.settingsOpen && root.current === "Recurring"; onTriggered: root.go("Recurring") },
-            Kirigami.Action { text: root.labels.Assistant; icon.name: "dialog-messages"; checked: !root.settingsOpen && root.current === "Assistant"; onTriggered: root.go("Assistant") }
+            Kirigami.Action { text: root.labels.Recurring; icon.name: "view-refresh"; checked: !root.settingsOpen && root.current === "Recurring"; onTriggered: root.go("Recurring") }
         ]
     }
     component DeploymentBrand: RowLayout {

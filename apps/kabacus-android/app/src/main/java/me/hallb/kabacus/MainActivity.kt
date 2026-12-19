@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -50,8 +51,16 @@ class MainActivity : ComponentActivity() {
             val colors = when {
                 Build.VERSION.SDK_INT >= 31 && dark -> dynamicDarkColorScheme(this)
                 Build.VERSION.SDK_INT >= 31 -> dynamicLightColorScheme(this)
-                dark -> darkColorScheme()
-                else -> lightColorScheme()
+                dark -> darkColorScheme(
+                    primary = Color(0xFFD6ACCF), onPrimary = Color(0xFF18181B),
+                    primaryContainer = Color(0xFF382839), onPrimaryContainer = Color(0xFFD6ACCF),
+                    secondaryContainer = Color(0xFF382839), onSecondaryContainer = Color(0xFFD6ACCF),
+                )
+                else -> lightColorScheme(
+                    primary = Color(0xFF633653), onPrimary = Color.White,
+                    primaryContainer = Color(0xFFF2EAF1), onPrimaryContainer = Color(0xFF633653),
+                    secondaryContainer = Color(0xFFF2EAF1), onSecondaryContainer = Color(0xFF633653),
+                )
             }
             MaterialTheme(colorScheme = colors) { Kabacus(viewModel()) }
         }
@@ -149,6 +158,11 @@ internal fun Kabacus(model: BooksModel) {
             Row(Modifier.fillMaxSize().padding(insets).imePadding()) {
                 if (wide && showNavigation) {
                     NavigationRail {
+                        NavigationRailItem(
+                            selected = model.page.view == "assistant", enabled = !model.busy,
+                            onClick = { model.go(Page("assistant", "Assistant"), root = true) },
+                            icon = { Icon(Icons.Default.Info, null) }, label = { Text("Assistant") }
+                        )
                         Destination.entries.forEach { dest ->
                             NavigationRailItem(
                                 selected = main == dest, enabled = !model.busy,
