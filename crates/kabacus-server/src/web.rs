@@ -25,7 +25,12 @@ async fn index(State(state): State<Arc<AppState>>) -> Response {
 }
 
 async fn asset(State(state): State<Arc<AppState>>, Path(path): Path<String>) -> Response {
-    serve(&state, &path).await
+    let path = match path.as_str() {
+        "overview" | "accounts" | "reserves" | "credit" | "loans" | "people" | "reports"
+        | "activity" | "recurring" | "assistant" | "settings" | "more" => "index.html",
+        path => path,
+    };
+    serve(&state, path).await
 }
 
 async fn serve(state: &AppState, path: &str) -> Response {
@@ -48,7 +53,14 @@ async fn serve(state: &AppState, path: &str) -> Response {
     // Serve the build's entry point and assets, never arbitrary files in web_dir.
     if !matches!(
         path,
-        "index.html" | "manifest.webmanifest" | "icon.svg" | "apple-touch-icon.png"
+        "index.html"
+            | "manifest.webmanifest"
+            | "icon.svg"
+            | "apple-touch-icon.png"
+            | "sw.js"
+            | "inter-LICENSE.txt"
+            | "wasm/kabacus_wasm.js"
+            | "wasm/kabacus_wasm_bg.wasm"
     ) && !path.starts_with("assets/")
     {
         return StatusCode::NOT_FOUND.into_response();
@@ -67,6 +79,9 @@ async fn serve(state: &AppState, path: &str) -> Response {
         Some("css") => "text/css; charset=utf-8",
         Some("svg") => "image/svg+xml",
         Some("png") => "image/png",
+        Some("txt") if path == "inter-LICENSE.txt" => "text/plain; charset=utf-8",
+        Some("wasm") => "application/wasm",
+        Some("woff") => "font/woff",
         Some("woff2") => "font/woff2",
         _ => return StatusCode::NOT_FOUND.into_response(),
     };

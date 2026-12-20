@@ -47,9 +47,24 @@ async fn hosts_assets_without_changing_api_routes() {
     )
     .unwrap();
     std::fs::write(dir.path().join("private.kabacus"), "not an asset").unwrap();
+    std::fs::write(dir.path().join("sw.js"), "/* worker */").unwrap();
+    std::fs::create_dir(dir.path().join("wasm")).unwrap();
+    std::fs::write(dir.path().join("wasm/kabacus_wasm_bg.wasm"), b"\0asm").unwrap();
     let app = app(Some(dir.path().to_path_buf())).await;
     for (path, status, mime) in [
         ("/app/", 200, Some("text/html; charset=utf-8")),
+        (
+            "/app/accounts?account=assets%3Abank%3Achecking",
+            200,
+            Some("text/html; charset=utf-8"),
+        ),
+        ("/app/sw.js", 200, Some("text/javascript; charset=utf-8")),
+        (
+            "/app/wasm/kabacus_wasm_bg.wasm",
+            200,
+            Some("application/wasm"),
+        ),
+        ("/app/accounts/unknown", 404, None),
         (
             "/app/manifest.webmanifest",
             200,

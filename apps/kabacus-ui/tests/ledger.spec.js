@@ -96,7 +96,7 @@ const cash = {
   unreserved_count: 0,
   warnings: [],
 };
-async function setup(page, conflict = false, shownTransaction = transaction, suppliedAccounts = accounts, suppliedCommodity = { symbol: "USD", places: 2 }, simplefin = false, signedIn = false, beforeOpen) {
+async function setup(page, conflict = false, shownTransaction = transaction, suppliedAccounts = accounts, suppliedCommodity = { symbol: "USD", places: 2 }, simplefin = false, signedIn = false, beforeOpen, url = "/app/?connect=1") {
   const writes = [];
   const currentAccounts = structuredClone(suppliedAccounts);
   const currentVersion = { ...version };
@@ -266,11 +266,30 @@ async function setup(page, conflict = false, shownTransaction = transaction, sup
     return route.continue();
   });
   await beforeOpen?.();
-  await page.goto("/app/?connect=1");
-  await expect(page.locator(".overview-layout")).toBeVisible();
+  await page.goto(url);
+  if (url === "/app/?connect=1") await expect(page.locator(".overview-layout")).toBeVisible();
   return writes;
 }
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`account links survive reload and history at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const href = "/app/accounts?account=assets%3Abank%3Achecking";
+    await setup(page, false, transaction, accounts, undefined, false, false, undefined, href);
+    const selected = page.locator(viewport.width === 390 ? ".phone-appbar strong" : ".account-list button.selected");
+    await expect(selected).toContainText("Checking");
+    await page.reload();
+    await expect(selected).toContainText("Checking");
+    const overview = page.locator("nav").getByRole("link", { name: "Overview", exact: true });
+    await expect(overview).toHaveAttribute("href", "/app/overview");
+    await overview.click();
+    await expect(page).toHaveURL(/\/app\/overview$/);
+    await page.goBack();
+    await expect(page).toHaveURL(href);
+    await expect(page.getByText("Maple Market").first()).toBeVisible();
+    await page.goForward();
+    await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
+  });
+
   test(`Fix opens only transactions needing a category at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const category = "expenses:uncategorized";
@@ -304,7 +323,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await overviewFix.click();
     await expectFiltered();
     if (viewport.width === 390) await page.getByRole("button", { name: "Back", exact: true }).click();
-    await page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "Accounts", exact: true }).click();
+    await page.getByRole("navigation", { name: "Go" }).getByRole("link", { name: "Accounts", exact: true }).click();
 
     const all = main.getByRole("button", { name: "All transactions", exact: true });
     await all.click();
@@ -372,7 +391,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     } }));
     await page.reload();
     await expect(page.locator(".banner.warning").filter({ hasText: warning })).toBeVisible();
-    await page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "Accounts", exact: true }).click();
+    await page.getByRole("navigation", { name: "Go" }).getByRole("link", { name: "Accounts", exact: true }).click();
     const list = page.locator(".account-list");
     await expect(list.getByRole("button", { name: "Checking $6200.75" })).toBeVisible();
     await expect(list.getByRole("button", { name: "Everyday card -$500.00", exact: true })).toBeVisible();
@@ -392,7 +411,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       { account: "assets:clearing:honda", display_name: "Honda", kind: "clearing",
         balances: [amount("0.00")], balance_inclusive: [amount("0.00")] },
     ]);
-    const openAccounts = () => page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "Accounts", exact: true }).click();
+    const openAccounts = () => page.getByRole("navigation", { name: "Go" }).getByRole("link", { name: "Accounts", exact: true }).click();
     await openAccounts();
     const list = page.locator(".account-list");
     await expect(list.getByRole("heading", { name: "Clearing", exact: true })).toBeVisible();
@@ -425,7 +444,7 @@ async function fillTransaction(page) {
 for (const target of [accounts[0], accounts[1]]) {
   test(`account register converts ${target.display_name} after preview`, async ({ page }) => {
     const writes = await setup(page);
-    await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "Accounts", exact: true }).click();
     await page.getByRole("combobox", { name: "Account", exact: true }).selectOption(target.account);
     for (const synthetic of [!target.synthetic, target.synthetic]) {
       const value = String(synthetic);
@@ -448,7 +467,7 @@ for (const target of [accounts[0], accounts[1]]) {
 
 test("account type conflicts keep the edit open without changing the displayed type", async ({ page }) => {
   const writes = await setup(page, true);
-  await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Accounts", exact: true }).click();
   await page.getByRole("combobox", { name: "Account", exact: true }).selectOption(accounts[0].account);
   await page.getByRole("button", { name: "Account type", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -548,7 +567,7 @@ test("desktop navigation and account register", async ({ page }) => {
   await expect(page.locator(".transactions-workspace").getByText("Maple Market", { exact: true })).toBeVisible();
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Accounts", exact: true })
+    .getByRole("link", { name: "Accounts", exact: true })
     .click();
   await page.getByLabel("Search", { exact: true }).fill("Maple");
   await expect(page.getByText("Maple Market", { exact: true })).toBeVisible();
@@ -560,19 +579,19 @@ test("desktop navigation and account register", async ({ page }) => {
   ).toBeVisible();
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Reserves", exact: true })
+    .getByRole("link", { name: "Reserves", exact: true })
     .click();
   await expect(page.getByRole("heading", { name: "Travel" })).toBeVisible();
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Credit", exact: true })
+    .getByRole("link", { name: "Credit", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Everyday card" }),
   ).toBeVisible();
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Activity", exact: true })
+    .getByRole("link", { name: "Activity", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Recorded Maple Market" }),
@@ -626,8 +645,8 @@ for (const width of [1280, 390]) {
   test(`activity filter and revision retry at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
     await setup(page);
-    if (width === 390) await page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "More", exact: true }).click();
-    await page.getByRole("button", { name: "Activity", exact: true }).click();
+    if (width === 390) await page.getByRole("navigation", { name: "Go" }).getByRole("link", { name: "More", exact: true }).click();
+    await page.getByRole("link", { name: "Activity", exact: true }).click();
     const actor = page.getByRole("combobox", { name: "Activity", exact: true });
     await actor.selectOption("mcp");
     await expect(page.getByText("No changes", { exact: true })).toBeVisible();
@@ -774,7 +793,7 @@ test("reports preserve exact strings and switch periods and loan-principal optio
   });
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Reports", exact: true })
+    .getByRole("link", { name: "Reports", exact: true })
     .click();
   await expect(
     page.getByText("USD 9007199254740993.27", { exact: true }),
@@ -803,7 +822,7 @@ test("reconciliation is opened from a register and freezes the reviewed head", a
   const writes = await setup(page);
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Accounts", exact: true })
+    .getByRole("link", { name: "Accounts", exact: true })
     .click();
   await page
     .getByRole("combobox", { name: "Account", exact: true })
@@ -839,7 +858,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   test(`statement import reviews and saves on ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const writes = await setup(page);
-    await page.locator("nav").getByRole("button", { name: "Accounts", exact: true }).click();
+    await page.locator("nav").getByRole("link", { name: "Accounts", exact: true }).click();
     await expect(page).toHaveTitle("Accounts — Kabacus");
     if (viewport.width === 390) {
       await page.getByRole("button", { name: new RegExp(accounts[0].display_name) }).first().click();
@@ -937,7 +956,7 @@ test("people statements use dates and open-item filters and export authenticated
   await setup(page);
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "People", exact: true })
+    .getByRole("link", { name: "People", exact: true })
     .click();
   await expect(page.getByRole("button", { name: /^Casey Ng/ })).toBeVisible();
   await page.getByRole("button", { name: /^Jordan de Rivera/ }).click();
@@ -992,7 +1011,7 @@ test("returning from preview keeps a changed transaction draft", async ({
   await setup(page);
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Accounts", exact: true })
+    .getByRole("link", { name: "Accounts", exact: true })
     .click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -1011,7 +1030,7 @@ test("returning from preview keeps a changed transaction draft", async ({
 
 test("an edit can be viewed as raw postings", async ({ page }) => {
   await setup(page);
-  await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Accounts", exact: true }).click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "View as raw postings", exact: true }).click();
@@ -1219,7 +1238,7 @@ test("desktop balances and connection details remain contained", async ({
   await expectContained(page.locator("html"));
   for (const metric of await page.locator(".metric").all())
     await expectContained(metric);
-  await page.getByRole("button",{name:/^Settings/}).click();
+  await page.getByRole("link",{name:/^Settings/}).click();
   await expectContained(page.locator("main"));
   await expect(page.getByRole("link",{name:"Open the source code"})).toBeVisible();
 });
@@ -1264,8 +1283,8 @@ for (const width of [390, 1440]) {
 test("phone controls have readable input text and comfortable tap targets", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await setup(page);
-  for (const button of await page.locator("nav button").all())
-    expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(48);
+  for (const link of await page.locator("nav a").all())
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(48);
   await page.getByRole("button",{name:"Add",exact:true}).click();
   await page.getByRole("button",{name:/^Set aside/}).click();
   for (const field of await page.locator('dialog input:not([type="checkbox"]), dialog select').all()) {
@@ -1278,7 +1297,7 @@ for (const width of [320, 1440]) {
   test(`card actions remain inside their panel at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await setup(page);
-    await page.getByRole("navigation").getByRole("button", { name: "Credit", exact: true }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "Credit", exact: true }).click();
     if (width < 600) await page.locator(".account-list button").first().click();
     const heading = page.locator(".panel-heading").first();
     await expectContained(heading);
@@ -1296,16 +1315,16 @@ test.describe("phone layout", () => {
   test("shared tabs, More, Books and register Back", async ({ page }) => {
     await setup(page);
     const tabs = page.getByRole("navigation", { name: "Go" });
-    await expect(tabs.getByRole("button")).toHaveText(["Overview", "Accounts", "Reserves", "Credit", "More"]);
-    for (const tab of await tabs.getByRole("button").all()) {
+    await expect(tabs.getByRole("link")).toHaveText(["Overview", "Accounts", "Reserves", "Credit", "More"]);
+    for (const tab of await tabs.getByRole("link").all()) {
       const box = await tab.boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(48);
       expect(box.width).toBeGreaterThanOrEqual(48);
       expect(box.y).toBeGreaterThan(740);
     }
-    await tabs.getByRole("button", { name: "More", exact: true }).click();
+    await tabs.getByRole("link", { name: "More", exact: true }).click();
     for (const label of ["Loans", "People", "Reports", "Activity", "Settings", "Books"])
-      await expect(page.getByRole("main").getByRole(label === "Books" ? "heading" : "button", { name: label, exact: true })).toBeVisible();
+      await expect(page.getByRole("main").getByRole(label === "Books" ? "heading" : "link", { name: label, exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Switch Books…", exact: true }).click();
     const books = page.getByRole("dialog", { name: "Books", exact: true });
     for (const label of ["New Books…", "Open Books…", "Save a Copy As…", "Connect to a Server…"])
@@ -1313,7 +1332,7 @@ test.describe("phone layout", () => {
     for (const label of ["New Window", "Close Window", "Quit"])
       await expect(books.getByRole("button", { name: label, exact: true })).toHaveCount(0);
     await books.getByRole("button", { name: "Close", exact: true }).click();
-    await tabs.getByRole("button", { name: "Accounts", exact: true }).click();
+    await tabs.getByRole("link", { name: "Accounts", exact: true }).click();
     await page.getByRole("button", { name: /Checking/ }).first().click();
     await expect(page.locator(".phone-register")).toBeVisible();
     await page.goBack();
@@ -1343,7 +1362,7 @@ test.describe("phone layout", () => {
   });
   test("Void stays in the edit overflow and previews before writing", async ({ page }) => {
     const writes = await setup(page);
-    await page.getByRole("navigation").getByRole("button", {name:"Accounts",exact:true}).click();
+    await page.getByRole("navigation").getByRole("link", {name:"Accounts",exact:true}).click();
     await page.locator(".account-list button").filter({hasText:"Checking"}).first().click();
     await page.locator(".register-row").first().click();
     const form = page.getByRole("dialog");
@@ -1366,7 +1385,7 @@ test.describe("phone layout", () => {
       {account:"liabilities:card:everyday",display_name:"Everyday card",kind:"revolving-debt"},
     ]);
     await page.route("**/register/**", route => route.fulfill({json:[]}));
-    await page.getByRole("navigation").getByRole("button", {name:"Accounts",exact:true}).click();
+    await page.getByRole("navigation").getByRole("link", {name:"Accounts",exact:true}).click();
     await page.locator(".account-list").getByRole("button", {name:label,exact:true}).click();
     await page.getByRole("button", {name:"Add",exact:true}).click();
     await page.locator(".add-chooser button[data-choice]").filter({hasText:kind}).click();
@@ -1406,7 +1425,7 @@ test.describe("phone layout", () => {
   });
   test("the overflow menu views an edit as raw postings", async ({ page }) => {
     await setup(page);
-    await page.getByRole("navigation", { name: "Go" }).getByRole("button", { name: "Accounts", exact: true }).tap();
+    await page.getByRole("navigation", { name: "Go" }).getByRole("link", { name: "Accounts", exact: true }).tap();
     await page.getByRole("button", { name: "All transactions", exact: true }).tap();
     await page.locator(".register-row").filter({ hasText: "Maple Market" }).tap();
     const dialog = page.getByRole("dialog");
@@ -1457,7 +1476,7 @@ test("desktop split editing previews every posting and preserves the reviewed dr
     { account: "assets:bank:checking", status: "*", amount: amount("-84.25") },
   ] };
   const writes = await setup(page, false, split);
-  await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Accounts", exact: true }).click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
   const amounts = dialog.getByLabel("Amount", { exact: true });
@@ -1841,7 +1860,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
 test("a transaction row leads with its payee and the book status has no stray separator", async ({ page }) => {
   await setup(page);
   await expect(page.locator(".sidebar-bottom .location small")).toHaveText("All changes saved");
-  await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Accounts", exact: true }).click();
   const cell = page.locator("tbody tr").first().locator("td").nth(1);
   await expect(cell).toHaveText(/^Maple Market/);
 });
@@ -1886,7 +1905,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
 }
 test("a transaction row is selected from the keyboard as well as by pointer", async ({ page }) => {
   await setup(page);
-  await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Accounts", exact: true }).click();
   const row = page.locator("tbody tr").first();
   await expect(row).toHaveAttribute("aria-selected", "false");
   await row.getByRole("button", { name: "Edit", exact: true }).focus();
@@ -1966,7 +1985,7 @@ test.describe("typographic restraint", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
   test("account groups are labelled in sentence case and dialogs carry no label above their title", async ({ page }) => {
     await setup(page);
-    await page.getByRole("navigation").getByRole("button", { name: "Accounts", exact: true }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "Accounts", exact: true }).click();
     const heading = page.locator(".account-list h2").first();
     await expect(heading).toHaveCSS("text-transform", "none");
     await expect(heading).toHaveCSS("letter-spacing", "normal");
@@ -2094,8 +2113,8 @@ for (const width of [1280, 900, 390]) {
     const status = page.locator(".sidebar-bottom .location");
     if (width === 1280) await expect(status).toBeVisible();
     else await expect(status).toBeHidden();
-    if (width === 390) await page.locator("nav").getByRole("button", { name: "More", exact: true }).click();
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    if (width === 390) await page.locator("nav").getByRole("link", { name: "More", exact: true }).click();
+    await page.getByRole("link", { name: "Settings", exact: true }).click();
     if (width === 390) await expect(page.locator(".phone-appbar").getByText("Settings", { exact: true })).toBeVisible();
     else await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
   });
@@ -2239,8 +2258,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   test(`SimpleFIN connects and reviews one snapshot on ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const writes = await setup(page, false, transaction, accounts, { symbol: "USD", places: 2 }, true);
-    if (viewport.width === 390) await page.locator("nav").getByRole("button", { name: "More", exact: true }).click();
-    await page.getByRole("button", { name: /^Settings/ }).click();
+    if (viewport.width === 390) await page.locator("nav").getByRole("link", { name: "More", exact: true }).click();
+    await page.getByRole("link", { name: /^Settings/ }).click();
     const section = page.getByRole("region", { name: "Bank connections" });
     const openSetup = section.getByRole("button", { name: "Connect SimpleFIN", exact: true });
     await expect(section.getByLabel("Setup token")).toBeHidden();
@@ -2553,7 +2572,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         if (!body.dry_run) schedules.splice(0, schedules.length, item);
         return route.fulfill({ json: { head: "42", details: { schedule: item, due_dates: ["2093-06-05", "2093-06-19"] } } });
       });
-      if (viewport.width < 600) await page.getByRole("button", { name: "More", exact: true }).last().click();
+      if (viewport.width < 600) await page.getByRole("navigation").getByRole("link", { name: "More", exact: true }).click();
       await page.locator('[data-destination="Recurring"]:visible').click();
       if (viewport.width < 600) await page.getByRole("button", { name: /^Checking/ }).click();
       await page.getByRole("button", { name: "New schedule" }).click();
@@ -2818,7 +2837,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         const bar = page.locator(".phone-appbar");
         await expect(bar).toContainText("Assistant");
         await bar.getByRole("button", { name: "Back", exact: true }).click();
-        await expect(page.locator(".phone-more").getByRole("button", { name: "Assistant", exact: true })).toBeVisible();
+        await expect(page.locator(".phone-more").getByRole("link", { name: "Assistant", exact: true })).toBeVisible();
       });
 
       test("gives the Assistant attachment remove action a phone-sized target", async ({ page }) => {

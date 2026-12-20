@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React, { useEffect, useState } from "react";
+import { useNativeLink } from "./native-links";
 import { Api } from "./api";
 import { NativeApi } from "./local-books";
 import { t } from "./i18n";
@@ -10,6 +11,7 @@ import icon from "./icon.svg";
 const invoke = (command, args) => window.__TAURI_INTERNALS__.invoke(command, args);
 
 export function DeploymentWorkspace({ Application, deployment, native }) {
+  const [nativeLink] = useNativeLink();
   const [auth, setAuth] = useState(null);
   const [book, setBook] = useState(null);
   const [settings, setSettings] = useState(null);
@@ -98,7 +100,7 @@ export function DeploymentWorkspace({ Application, deployment, native }) {
       signIn, signOut,
     } : auth;
     return <>
-      <Application deployment={deployment} auth={session} book={{ ...book, activity, settings,
+      <Application nativeLink={nativeLink} deployment={deployment} auth={session} book={{ ...book, activity, settings,
         onSettings: async change => {
           const next = { ...settings, ...change };
           await invoke("save_workspace_settings", { settings: next });

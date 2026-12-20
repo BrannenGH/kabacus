@@ -101,7 +101,7 @@ test('desktop: set up the assistant, open an insight and record a change through
   const keys = await fakeService(page);
   const click = locator => locator.click();
   await newBooks(page, click);
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await setUp(page, click);
   await page.locator('[data-destination="Overview"]').click();
   const ask = await useAssistant(page, click, keys);

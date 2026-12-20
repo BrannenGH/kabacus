@@ -16,6 +16,7 @@ ListDetail {
     title: app.labels.Accounts
 
     property string open: ""
+    property bool openAll: false
     property bool searchOnOpen: false
     property string searchText: ""
     openFirst: !searchOnOpen && open === "" && !app.narrow
@@ -51,9 +52,9 @@ ListDetail {
                 page.selected = ""
                 page.app.showRegister("", page.allTransactionsLabel).openSearch(page.searchText)
             })
-        } else if (open !== "") {
+        } else if (open !== "" || openAll) {
             selected = open
-            app.showRegister(open, open)
+            app.showRegister(open, openAll ? allTransactionsLabel : open)
         }
     }
 

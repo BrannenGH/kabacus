@@ -446,7 +446,7 @@ def main():
         press(button)
         wait_for("first sign-in setup", lambda: find(app(), "Set up accounts", pyatspi.ROLE_HEADING))
         click(wait_for("Close setup", lambda: find(app(), "Close", pyatspi.ROLE_PUSH_BUTTON)))
-        wait_for("the Overview", lambda: find(app(), "Available to spend", pyatspi.ROLE_HEADING))
+        wait_for("the linked Reports page", lambda: find(app(), "Previous month", pyatspi.ROLE_PUSH_BUTTON))
         if size == "390x844":
             goto("More")
             if find(app(), "Switch Books…") or find(app(), "Connect to a Server…"):

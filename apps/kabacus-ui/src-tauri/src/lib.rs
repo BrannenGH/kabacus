@@ -146,12 +146,14 @@ fn trusted_local_url(url: &url::Url) -> bool {
 use kabacus_client::{
     books::computer_user,
     control::ControlChannel,
+    deep_link::{books_argument, DeepLink},
     workspace::{Source, WindowState, Workspace},
     BooksRequest, BooksResponse, LocalBooks,
 };
 use kabacus_service::local::LocalCaller;
 use serde_json::{json, Value};
 use std::{collections::HashMap, path::PathBuf};
+use tauri_plugin_deep_link::DeepLinkExt;
 use tokio::sync::Mutex;
 
 struct WindowBooks {
@@ -162,6 +164,7 @@ struct WindowBooks {
 }
 struct NativeState {
     windows: Mutex<HashMap<String, WindowBooks>>,
+    links: Mutex<HashMap<String, DeepLink>>,
     quitting: Mutex<Option<std::collections::HashSet<String>>>,
     workspace: Mutex<Workspace>,
     path: PathBuf,
@@ -629,6 +632,59 @@ async fn save_copy(
     }
 }
 #[tauri::command]
+async fn take_deep_link(
+    window: tauri::WebviewWindow,
+    state: tauri::State<'_, NativeState>,
+) -> Result<Option<DeepLink>, String> {
+    trust(&window)?;
+    Ok(state.links.lock().await.remove(window.label()))
+}
+
+fn open_link(app: &tauri::AppHandle, urls: Vec<url::Url>) {
+    let Some(link) = urls.iter().find_map(DeepLink::parse) else {
+        return;
+    };
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let state = app.state::<NativeState>();
+        if state
+            .deployment
+            .as_ref()
+            .is_some_and(|profile| profile.server != link.server)
+        {
+            return;
+        }
+        let matched = state
+            .workspace
+            .lock()
+            .await
+            .windows
+            .iter()
+            .find(|window| {
+                matches!(&window.source,
+                Some(Source::Remote { url, .. }) if url.trim_end_matches('/') == link.server)
+            })
+            .and_then(|window| app.get_webview_window(&window.id));
+        let mut windows = app.webview_windows();
+        let window = matched
+            .or_else(|| {
+                windows
+                    .values()
+                    .find(|window| window.is_focused().unwrap_or(false))
+                    .cloned()
+            })
+            .or_else(|| windows.remove("window-main"))
+            .or_else(|| windows.into_values().next());
+        if let Some(window) = window {
+            state.links.lock().await.insert(window.label().into(), link);
+            let _ = window.eval("window.dispatchEvent(new Event('kabacus-deep-link'))");
+            let _ = window.unminimize();
+            let _ = window.set_focus();
+        }
+    });
+}
+
+#[tauri::command]
 async fn workspace_state(
     window: tauri::WebviewWindow,
     state: tauri::State<'_, NativeState>,
@@ -778,6 +834,14 @@ async fn new_window(
 ) -> Result<(), String> {
     trust(&window)?;
     allow_book_selection(&state)?;
+    create_window(&app, &state, source).await
+}
+
+async fn create_window(
+    app: &tauri::AppHandle,
+    state: &NativeState,
+    source: Option<Source>,
+) -> Result<(), String> {
     let id = format!(
         "window-{}",
         std::time::SystemTime::now()
@@ -792,7 +856,7 @@ async fn new_window(
         workspace.remember(record.clone());
         workspace.save(&state.path).map_err(|e| e.to_string())?;
     }
-    make_window(&app, &record)
+    make_window(app, &record)
 }
 #[tauri::command]
 async fn close_window(
@@ -877,6 +941,18 @@ fn init_logging(app: &tauri::AppHandle) {
     }
 }
 
+fn local_source(path: PathBuf) -> std::io::Result<Source> {
+    let path = path.canonicalize()?;
+    Ok(Source::Local {
+        name: path
+            .file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned(),
+        path,
+    })
+}
+
 fn setup_desktop(app: &mut tauri::App) -> Result<(), &'static str> {
     let deployment = deployment::for_app().map_err(|error| {
         log::error!("deployment profile: {error}");
@@ -894,7 +970,7 @@ fn setup_desktop(app: &mut tauri::App) -> Result<(), &'static str> {
     let mut workspace = Workspace::load(&path);
     let chosen = std::env::args()
         .skip(1)
-        .find(|arg| arg.ends_with(".kabacus"));
+        .find_map(|arg| books_argument(&arg));
     let restored = if deployment.is_some() {
         let mut record = workspace
             .windows
@@ -906,15 +982,7 @@ fn setup_desktop(app: &mut tauri::App) -> Result<(), &'static str> {
         vec![record]
     } else if let Some(path) = chosen {
         let mut record = WindowState::welcome("window-main");
-        let path = std::fs::canonicalize(path).map_err(|_| "open startup books")?;
-        record.source = Some(Source::Local {
-            name: path
-                .file_stem()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .into_owned(),
-            path,
-        });
+        record.source = Some(local_source(path).map_err(|_| "open startup books")?);
         vec![record]
     } else if workspace.reopen && !workspace.windows.is_empty() {
         workspace.windows.clone()
@@ -927,6 +995,7 @@ fn setup_desktop(app: &mut tauri::App) -> Result<(), &'static str> {
     workspace.save(&path).map_err(|_| "save workspace")?;
     app.manage(NativeState {
         windows: Mutex::new(HashMap::new()),
+        links: Mutex::new(HashMap::new()),
         quitting: Mutex::new(None),
         workspace: Mutex::new(workspace),
         path,
@@ -935,12 +1004,47 @@ fn setup_desktop(app: &mut tauri::App) -> Result<(), &'static str> {
     for window in restored {
         make_window(app.handle(), &window).map_err(|_| "create window")?;
     }
+    let handle = app.handle().clone();
+    app.deep_link()
+        .on_open_url(move |event| open_link(&handle, event.urls()));
+    if let Ok(Some(urls)) = app.deep_link().get_current() {
+        open_link(app.handle(), urls);
+    }
     Ok(())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let result = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    let builder = if std::env::args()
+        .any(|arg| arg == "--deployment" || arg.starts_with("--deployment="))
+        || std::env::var_os("KABACUS_DEPLOYMENT_FILE").is_some()
+    {
+        builder
+    } else {
+        builder.plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            if args.iter().skip(1).any(|arg| arg.starts_with("kabacus:")) {
+                return;
+            }
+            let path = args.iter().skip(1).find_map(|arg| books_argument(arg));
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move {
+                let state = app.state::<NativeState>();
+                if let Some(source) =
+                    path.and_then(|path| local_source(PathBuf::from(cwd).join(path)).ok())
+                {
+                    if state.deployment.is_none() {
+                        let _ = create_window(&app, &state, Some(source)).await;
+                    }
+                } else if let Some(window) = app.webview_windows().into_values().next() {
+                    let _ = window.set_focus();
+                }
+            });
+        }))
+    };
+    let result = builder
+        .plugin(tauri_plugin_deep_link::init())
         .invoke_handler(tauri::generate_handler![
             approve_quit,
             configure_menu,
@@ -954,6 +1058,7 @@ pub fn run() {
             books_request,
             save_copy,
             workspace_state,
+            take_deep_link,
             remember_window,
             restore_windows,
             save_workspace_settings,

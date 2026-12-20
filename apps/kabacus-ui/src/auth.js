@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Brannen Hall <brannen@hallb.me>
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { readRoute } from "./routes";
 import { t } from "./i18n";
 import { ErrorResponse, UserManager, WebStorageStateStore } from "oidc-client-ts";
 import { lastKnown } from "./last-known";
@@ -84,10 +85,15 @@ export async function initializeAuth({ requireOAuth = false } = {}) {
     loadUserInfo: false,
   });
   if (new URLSearchParams(location.search).has("state")) {
+    let destination = "/app/";
     try {
-      await manager.signinRedirectCallback();
+      const user = await manager.signinRedirectCallback();
+      const target = new URL(user?.state?.destination || destination, location.origin);
+      if (target.origin === location.origin && target.pathname.startsWith("/app/") && readRoute(target)) {
+        destination = target.pathname + target.search;
+      }
     } finally {
-      history.replaceState({}, "", "/app/");
+      history.replaceState({}, "", destination);
     }
   }
   // One renewal at a time: a rotating refresh token is spent by the first
@@ -121,7 +127,7 @@ export async function initializeAuth({ requireOAuth = false } = {}) {
       if (!current || current.expired) throw sessionEnded();
       return current.access_token;
     },
-    signIn: () => manager.signinRedirect(),
+    signIn: () => manager.signinRedirect({ state: { destination: location.pathname + location.search } }),
     signOut: async () => {
       try {
         await manager.revokeTokens();

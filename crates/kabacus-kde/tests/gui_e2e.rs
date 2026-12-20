@@ -342,6 +342,7 @@ async fn branded_windows_sign_in_to_the_pinned_backend_at_both_sizes() {
         }
         let _app = App(command
             .arg(config.join("Unrelated Household.kabacus"))
+            .arg(format!("kabacus://open/reports?server={}", remote.url))
             .env("SSL_CERT_FILE", &ca)
             .env("PATH", &path)
             .env("BROWSER", &browser)

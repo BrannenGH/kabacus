@@ -100,6 +100,24 @@ function fixture(issuer, search = "") {
   vi.stubGlobal("location", { origin: "https://books.example.org", search });
   vi.stubGlobal("history", { replaceState: vi.fn() });
 }
+test("an OAuth callback restores the destination and removes callback parameters", async () => {
+  fixture("https://identity.example.org", "?code=callback-code&state=oauth-state");
+  state.callback.mockResolvedValue({
+    state: { destination: "/app/accounts?account=assets%3Abank%3Achecking" },
+  });
+  await initializeAuth();
+  expect(history.replaceState).toHaveBeenCalledWith({}, "", "/app/accounts?account=assets%3Abank%3Achecking");
+});
+
+test("an OAuth callback rejects a return destination on another origin", async () => {
+  fixture("https://identity.example.org", "?code=callback-code&state=oauth-state");
+  state.callback.mockResolvedValue({
+    state: { destination: "//another.example.org/app/reports" },
+  });
+  await initializeAuth();
+  expect(history.replaceState).toHaveBeenCalledWith({}, "", "/app/");
+});
+
 test("local no-auth mode does not create an OAuth session", async () => {
   fixture(null);
   const auth = await initializeAuth();
