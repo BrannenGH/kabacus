@@ -64,9 +64,11 @@ pub mod qobject {
         #[cxx_name = "deploymentJson"]
         fn deployment_json(self: &Ledger) -> QString;
 
+        #[qinvokable]
         #[cxx_name = "startupLinkJson"]
         fn startup_link_json(self: &Ledger) -> QString;
 
+        #[qinvokable]
         #[cxx_name = "startupBooksPath"]
         fn startup_books_path(self: &Ledger) -> QString;
         #[qinvokable]
