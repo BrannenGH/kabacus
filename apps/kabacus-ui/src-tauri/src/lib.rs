@@ -641,7 +641,7 @@ async fn take_deep_link(
 }
 
 fn open_link(app: &tauri::AppHandle, urls: Vec<url::Url>) {
-    let Some(link) = urls.iter().find_map(DeepLink::parse) else {
+    let Some(link) = urls.iter().find_map(|url| DeepLink::parse(url.as_str())) else {
         return;
     };
     let app = app.clone();

@@ -776,8 +776,7 @@ impl qobject::Ledger {
         use kabacus_client::deep_link::DeepLink;
         let link = std::env::args()
             .skip(1)
-            .filter_map(|arg| reqwest::Url::parse(&arg).ok())
-            .find_map(|url| DeepLink::parse(&url));
+            .find_map(|arg| DeepLink::parse(&arg));
         json(&link)
     }
 

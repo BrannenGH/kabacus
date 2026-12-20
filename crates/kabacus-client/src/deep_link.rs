@@ -14,7 +14,8 @@ pub struct DeepLink {
 }
 
 impl DeepLink {
-    pub fn parse(url: &Url) -> Option<Self> {
+    pub fn parse(value: &str) -> Option<Self> {
+        let url = Url::parse(value).ok()?;
         if url.scheme() != "kabacus"
             || url.host_str() != Some("open")
             || url.port().is_some()
@@ -80,7 +81,7 @@ mod tests {
 
     #[test]
     fn opens_only_known_views_on_an_https_origin() {
-        let parse = |value| DeepLink::parse(&Url::parse(value).unwrap());
+        let parse = DeepLink::parse;
         assert_eq!(
             parse("kabacus://open/accounts?account=assets%3Abank%3Achecking&server=https%3A%2F%2Fbooks.example.org"),
             Some(DeepLink {

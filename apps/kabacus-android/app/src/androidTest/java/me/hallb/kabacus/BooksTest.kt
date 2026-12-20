@@ -30,19 +30,21 @@ class BooksTest {
 
     private fun newBooks(name: String) {
         // The app may still be opening the books an earlier test left open.
+        val newBooks = hasText("New books") and isEnabled()
+        val openWorkspace = hasText("More") and isEnabled()
         compose.waitUntil(timeoutMillis = 15_000) {
-            listOf("Cash on hand", "New books").any {
-                compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()
-            }
+            compose.onAllNodes(newBooks or openWorkspace).fetchSemanticsNodes().isNotEmpty()
         }
-        if (compose.onAllNodesWithText("Cash on hand").fetchSemanticsNodes().isNotEmpty()) {
+        if (compose.onAllNodes(openWorkspace).fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithText("More").performClick()
             compose.onNode(hasScrollAction()).performScrollToNode(hasText("Settings"))
             compose.onNodeWithText("Settings").performClick()
             compose.onNodeWithText("Close books").performClick()
-            waitFor("New books")
+            compose.waitUntil(timeoutMillis = 15_000) {
+                compose.onAllNodes(newBooks).fetchSemanticsNodes().isNotEmpty()
+            }
         }
-        compose.onNodeWithText("New books").performClick()
+        compose.onNode(newBooks).performClick()
         compose.onNodeWithText("Book name").performTextInput(name)
         compose.onNodeWithText("First bank account").performTextInput("Community checking")
         compose.onNodeWithText("Create").performClick()

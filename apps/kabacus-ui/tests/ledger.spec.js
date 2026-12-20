@@ -521,8 +521,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await expect(current).toHaveAccessibleName("Overview");
     await expect(page.locator("kbd")).toHaveCount(0);
     if (viewport.width === 1280) {
-      await expect(navigation.getByRole("button").nth(0)).toHaveAccessibleName("Assistant");
-      await expect(navigation.getByRole("button").nth(1)).toHaveAccessibleName("Overview");
+      await expect(navigation.getByRole("link").nth(0)).toHaveAccessibleName("Assistant");
+      await expect(navigation.getByRole("link").nth(1)).toHaveAccessibleName("Overview");
       await page.keyboard.press("g");
       await page.keyboard.press("2");
       await expect(current).toHaveAccessibleName("Accounts");

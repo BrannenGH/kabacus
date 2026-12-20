@@ -118,7 +118,9 @@ a[data-destination], .native-link {
   border: 1px solid transparent;
   border-radius: 8px;
   text-decoration: none;
+  transition: filter 0.15s;
 }
+a[data-destination]:active, .native-link:active { filter: brightness(0.86); transition: none; }
 .native-link { display: flex; align-items: center; min-height: 48px; }
 a[data-destination]:hover, .native-link:hover { text-decoration: underline; }
 .shell {

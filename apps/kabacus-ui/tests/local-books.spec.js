@@ -23,7 +23,7 @@ test('local books use the real engine, save a revision, reopen and download a po
  await page.keyboard.press('Control+Enter');
  await expect(page.getByRole('dialog')).toBeHidden();
  await expect(page.getByRole('status').filter({hasText:'Saved as revision'})).toHaveCount(0);
- await page.getByRole('navigation').getByRole('button',{name:'Accounts',exact:true}).click();
+ await page.getByRole('navigation').getByRole('link',{name:'Accounts',exact:true}).click();
  await expect(page.getByText('Cedar Design payroll',{exact:true})).toBeVisible();
  const id=await page.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.open('kabacus-local-books',1);r.onsuccess=()=>{const tx=r.result.transaction('books');const q=tx.objectStore('books').getAll();q.onsuccess=()=>resolve(q.result[0].id);q.onerror=()=>reject(q.error);};}));
  await page.goto(`/app/?books=${id}`);
@@ -69,7 +69,7 @@ test.describe('phone local books', () => {
   await expect(page.locator('.cash-total')).toHaveText('$2,184.33');
   await page.reload();
   await expect(page.locator('.cash-total')).toHaveText('$2,184.33');
-  await page.getByRole('navigation').getByRole('button',{name:'Accounts',exact:true}).tap();
+  await page.getByRole('navigation').getByRole('link',{name:'Accounts',exact:true}).tap();
   await page.locator('.account-list button').filter({hasText:'Checking'}).first().tap();
   await expect(page.locator('.register-row')).toContainText('Northwind Logistics');
   await expect(page.locator('.register-row')).toContainText('$2,184.33');
