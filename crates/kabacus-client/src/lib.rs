@@ -6,6 +6,7 @@
 
 pub mod books;
 pub mod control;
+pub mod deep_link;
 pub mod deployment;
 pub mod workspace;
 pub use books::{Books, LocalBooks};

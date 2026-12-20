@@ -6,6 +6,7 @@ import { t, initializeLocale } from "./i18n";
 import { Workspace } from "./workspace";
 import { DeploymentWorkspace } from "./deployment";
 import { useDialogHistory, keepsUnsavedChange } from "./phone-history";
+import { readRoute, routeHref, nativeHref, workspacePages } from "./routes";
 import { PhonePicker } from "./phone-picker";
 import { useMedia, phoneQuery, desktopQuery } from "./form-factor";
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
@@ -81,15 +82,38 @@ function CreditPage({ data, api, phone, selected, onSelect, disabled, onOperatio
     </section>}
   </AccountWorkspace>;
 }
-export function App({ auth, book, onFileAction, deployment }) {
+export function App({ auth, book, onFileAction, deployment, nativeLink }) {
   const phone = useMedia(phoneQuery);
   const [api] = useState(() => book?.api || new Api(auth.token));
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [sessionEnded, setSessionEnded] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [page, setPage] = useState(book?.state?.page || "Overview");
-  useEffect(() => { if (!phone && page === "More") setPage("Overview"); }, [phone, page]);
+  const native = !!window.__KABACUS_NATIVE__;
+  const localBookId = !native && book?.local ? book.id : undefined;
+  const scope = (deployment?.server || book?.source?.url)?.replace(/\/$/, "");
+  const link = nativeLink && nativeLink.server === scope ? nativeLink : null;
+  const linkedRoute = link && {
+    page: link.page, registerOpen: link.register,
+    account: link.page === "Register" ? link.account : "",
+    workspaceAccount: workspacePages.includes(link.page) ? link.account : "",
+  };
+  const initial = useRef();
+  if (!initial.current) {
+    const savedPage = book?.state?.page || "Overview";
+    const savedAccount = book?.state?.account || "";
+    const books = new URLSearchParams(location.search).get("books");
+    const route = localBookId && books !== String(localBookId) ? null : readRoute(location, native);
+    initial.current = linkedRoute || route || {
+      page: savedPage,
+      account: savedPage === "Register" ? savedAccount : "",
+      registerOpen: savedPage === "Register" && !!savedAccount,
+      workspaceAccount: workspacePages.includes(savedPage) ? savedAccount : "",
+    };
+  }
+  const [route, setRoute] = useState(initial.current);
+  const { page: destination, account: openedAccount, registerOpen, workspaceAccount } = route;
+  const page = !phone && destination === "More" ? "Overview" : destination;
   const [form, setForm] = useState(null);
   const [operationForm, setOperationForm] = useState(null);
   const [bankStatus, setBankStatus] = useState(null);
@@ -98,10 +122,6 @@ export function App({ auth, book, onFileAction, deployment }) {
   });
   const [bankSyncProblem, setBankSyncProblem] = useState(null);
   const [replacingBankConnection, setReplacingBankConnection] = useState(false);
-  const [openedAccount, setOpenedAccount] = useState(() =>
-    accountWorkspaces.includes(book?.state?.page) ? "" : book?.state?.account || "");
-  const [workspaceAccount, setWorkspaceAccount] = useState(() =>
-    accountWorkspaces.includes(book?.state?.page) ? book?.state?.account || "" : "");
   const [selectedRow,setSelectedRow]=useState(book?.state?.selected||"");
   const [chooser, setChooser] = useState(false);
   const [accountSetup, setAccountSetup] = useState(!!book?.setup);
@@ -121,10 +141,7 @@ export function App({ auth, book, onFileAction, deployment }) {
     || data?.cash.cards.find(item => item.card === workspaceAccount)?.display_name || workspaceAccount
   );
   const accountHeading = useRef(null);
-  const selectWorkspaceAccount = account => {
-    if (phone) navigate(page, "", false, account);
-    else setWorkspaceAccount(account);
-  };
+  const selectWorkspaceAccount = account => navigate(page, "", false, account);
   useEffect(() => {
     if (!phone || !accountWorkspace) return;
     accountHeading.current?.focus({ preventScroll: true });
@@ -134,35 +151,78 @@ export function App({ auth, book, onFileAction, deployment }) {
   const [registerQuery, setRegisterQuery] = useState("");
   const registerSearch = useRef(null);
   const phoneSearchButton = useRef(null);
-  const [registerOpen, setRegisterOpen] = useState(book?.state?.page === "Register" && !!book.state.account);
   const categorizing = openedAccount === uncategorizedAccount;
   const registerTitle = categorizing ? t("Categorize") : openedAccount
     ? name(data?.accounts.find(a => a.account === openedAccount) || { account: openedAccount })
     : t("All transactions");
+  const locationBeforeBack = useRef();
+  locationBeforeBack.current = location.pathname + location.search + location.hash;
+  const applyRoute = next => {
+    setRoute(next);
+    setPhoneSearch(false);
+    setRegisterQuery("");
+  };
+  const closeRouteForms = () => {
+    setForm(null); setOperationForm(null); setChooser(false); setBookMenu(false);
+    setReplacingBankConnection(false);
+  };
   useEffect(() => {
-    if (!phone) return;
-    const state = { kabacus: true, page, account: openedAccount, registerOpen, workspaceAccount };
-    history.replaceState(state, "");
-    const back = (event) => {
-      if (!event.state?.kabacus) return;
+    const fallback = initial.current;
+    const back = () => {
       if (keepsUnsavedChange()) {
-        history.pushState(state, ""); return;
+        history.pushState({ kabacusBack: true }, "", locationBeforeBack.current);
+        return;
       }
-      setForm(null); setOperationForm(null); setChooser(false); setBookMenu(false);
-      setReplacingBankConnection(false);
-      setPage(event.state.page); setOpenedAccount(event.state.account); setRegisterOpen(event.state.registerOpen);
-      setWorkspaceAccount(event.state.workspaceAccount || "");
-      setPhoneSearch(false); setRegisterQuery("");
+      closeRouteForms();
+      applyRoute(readRoute(location, native) || fallback);
     };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
-  }, [phone, book?.id]);
-  const navigate = (destination, account = "", register = false, workspace = "") => {
-    if (phone) history.pushState({ kabacus: true, page: destination, account, registerOpen: register, workspaceAccount: workspace }, "");
-    setPage(destination); setOpenedAccount(account); setRegisterOpen(register);
-    setWorkspaceAccount(workspace); setPhoneSearch(false); setRegisterQuery("");
+  }, []);
+  const navigate = (page, account = "", registerOpen = false, workspaceAccount = "") => {
+    const next = { page, account, registerOpen, workspaceAccount };
+    const href = routeHref(next, localBookId, native);
+    if (locationBeforeBack.current !== href) {
+      history.pushState({ kabacusBack: true }, "", href);
+      locationBeforeBack.current = href;
+    }
+    applyRoute(next);
   };
-  const openRegister = (account) => navigate("Register", account, true);
+  const initialLocation = useRef(false);
+  useEffect(() => {
+    if (!auth.signedIn || initialLocation.current) return;
+    initialLocation.current = true;
+    if (!readRoute(location, native) && route.page !== "Overview") {
+      const href = routeHref(route, localBookId, native);
+      history.replaceState(history.state, "", href);
+      locationBeforeBack.current = href;
+    }
+  }, [auth.signedIn]);
+  const appliedLink = useRef(link);
+  useEffect(() => {
+    if (!link || link === appliedLink.current) return;
+    appliedLink.current = link;
+    if (keepsUnsavedChange()) return;
+    closeRouteForms();
+    const { page, account, registerOpen, workspaceAccount } = linkedRoute;
+    navigate(page, account, registerOpen, workspaceAccount);
+  }, [link]);
+  const openRegister = account => navigate("Register", account, true);
+  const backFromPage = () => {
+    if (history.state?.kabacusBack) history.back();
+    else go(registerOpen || accountDetail || listDetailOpen ? page : "More");
+  };
+  const destinationLink = item => ({
+    href: routeHref({ page: item }, localBookId, native),
+    onClick: event => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      go(item);
+    },
+  });
+  const openInKabacus = !native && !book?.local &&
+    location.protocol === "https:" && destination !== "More"
+    ? nativeHref(route, location.origin) : null;
   function focusRegisterSearch() {
     if (!data) return;
     if (page !== "Register" || (phone && !registerOpen)) {
@@ -263,7 +323,7 @@ export function App({ auth, book, onFileAction, deployment }) {
     if (keepsUnsavedChange()) return;
     setReplacingBankConnection(replaceBankConnection);
     setForm(null); setOperationForm(null);
-    navigate(destination, phone ? "" : openedAccount);
+    navigate(destination);
   };
   const fixWarning = (warning) => {
     if (warning.code === "uncategorized" || warning.code === "clearing-not-cleared") {
@@ -292,7 +352,7 @@ export function App({ auth, book, onFileAction, deployment }) {
     if (kind) setForm(kind === "received" ? {kind, to: account} : { kind, from: account });
     else setOperationForm({ kind: { "settle.record": "settle", "card.pay": "payment", "split.record": "split", "transaction.split": "split", "transaction.transfer": "transfer", "transaction.postings": "postings" }[command.id], account });
   };
-  const rememberedAccount = accountWorkspace ? workspaceAccount : openedAccount;
+  const rememberedAccount = workspacePages.includes(page) ? workspaceAccount : openedAccount;
   const windowTitle = deployment?.name || `${t(pageLabels[page] || "More")} — Kabacus`;
   useEffect(() => { document.title = windowTitle; }, [windowTitle]);
   useEffect(() => { book?.remember?.({ page, account: rememberedAccount, selected: selectedRow }, windowTitle); },
@@ -439,19 +499,20 @@ export function App({ auth, book, onFileAction, deployment }) {
     <div className="shell">
       {phone && <header className="phone-appbar">
         {registerOpen || accountDetail || listDetailOpen || ["Loans", "People", "Reports", "Activity", "Recurring", "Assistant", "Settings"].includes(page)
-          ? <><button className="quiet" aria-label={t("Back")} title={t("Back")} onClick={() => history.back()}><Icon name="Back" /></button><strong>{registerOpen ? registerTitle : listDetailTitle || accountTitle || t(pageLabels[page])}</strong></>
+          ? <><button className="quiet" aria-label={t("Back")} title={t("Back")} onClick={backFromPage}><Icon name="Back" /></button><strong>{registerOpen ? registerTitle : listDetailTitle || accountTitle || t(pageLabels[page])}</strong></>
           : deployment
             ? <span className="phone-books-name deployment-brand"><img className="brand-icon" src={deployment.logo || icon} alt="" /><span>{deployment.name}</span></span>
             : <button className="quiet phone-books-name" aria-haspopup="dialog" onClick={() => setBookMenu(true)}><span>{book?.name || "Kabacus"}</span><Icon name="Chevron" /></button>}
         {!accountWorkspace && <button ref={phoneSearchButton} className="quiet" aria-label={t("Search")} title={t("Search")} aria-expanded={phoneSearch && page === "Register"} onClick={phoneSearch ? closePhoneSearch : focusRegisterSearch}><Icon name="Search" /></button>}
         {/* A native popover closes on Esc, a tap outside or a choice. */}
         <button className="quiet overflow-button" aria-label={t("More")} title={t("More")} popoverTarget="phone-overflow"><Icon name="Overflow" /></button>
-        <div id="phone-overflow" className="phone-overflow" popover="auto" onClick={(event) => { if (event.target.closest("button")) event.currentTarget.hidePopover(); }}>
+        <div id="phone-overflow" className="phone-overflow" popover="auto" onClick={(event) => { if (event.target.closest("button, a")) event.currentTarget.hidePopover(); }}>
           <button className="quiet" data-action="refresh" onClick={refresh}>{t("Refresh")}</button>
           {registerOpen && data?.accounts.some(item => item.account === openedAccount && !item.synthetic && ["money", "revolving-debt"].includes(item.kind)) && <button className="quiet" disabled={!!error || loading} onClick={() => setOperationForm({kind: "statement-import", account: openedAccount})}>{t("Import statement…")}</button>}
           {bankStatus && registerOpen && data?.accounts.some(item => item.account === openedAccount && item.simplefin_linked) && <button className="quiet" onClick={openBankSync}>{bankStatus.connected ? t("Sync") : t("Connect")}</button>}
           {registerOpen && <button className="quiet" onClick={() => setOperationForm({kind: "reconcile", account: openedAccount})}>{t("Reconcile…")}</button>}
           {!deployment && <button className="quiet" onClick={() => setBookMenu(true)}>{t("Books")}</button>}
+          {openInKabacus && <a className="quiet native-link" href={openInKabacus}>{t("Open a book in Kabacus.")}</a>}
         </div>
       </header>}
       {phone && phoneSearch && page === "Register" && <div className="phone-search"><input ref={registerSearch} type="search" name="search" autoComplete="off" spellCheck={false} aria-label={t("Search")} placeholder={t("Search payee, memo, account")} value={registerQuery} onChange={e => setRegisterQuery(e.target.value)} onKeyDown={onSearchKey} autoFocus /></div>}
@@ -490,23 +551,24 @@ export function App({ auth, book, onFileAction, deployment }) {
         }}><input type="search" name="sidebar-search" autoComplete="off" spellCheck={false} aria-label={t("Search payee, memo, account")} placeholder={t("Search payee, memo, account")} /></form>
         <div className="nav-spacer" />
         <nav aria-label={t("Go")}>
-          <button data-destination="Assistant" aria-label={t("Assistant")} className={page === "Assistant" ? "active" : ""} aria-current={page === "Assistant" ? "page" : undefined} onClick={() => go("Assistant")}><Icon name="Assistant" />{t("Assistant")}</button>
+          <a {...destinationLink("Assistant")} data-destination="Assistant" aria-label={t("Assistant")} className={page === "Assistant" ? "active" : ""} aria-current={page === "Assistant" ? "page" : undefined}><Icon name="Assistant" />{t("Assistant")}</a>
           {destinations.map(item => (
-            <button
+            <a
               key={item}
+              {...destinationLink(item)}
               data-destination={item}
               aria-label={t(pageLabels[item])}
               className={page === item ? "active" : ""}
               aria-current={page === item ? "page" : undefined}
-              onClick={() => go(item)}
             >
               <Icon name={item} />
               {t(pageLabels[item])}
-            </button>
+            </a>
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <button className="quiet settings-action" aria-current={page === "Settings" ? "page" : undefined} aria-label={t("Settings")} title={t("Settings")} onClick={() => go("Settings")}><Icon name="Settings" />{t("Settings")}</button>
+          <a className="quiet settings-action" data-destination="Settings" aria-current={page === "Settings" ? "page" : undefined} aria-label={t("Settings")} title={t("Settings")} {...destinationLink("Settings")}><Icon name="Settings" />{t("Settings")}</a>
+          {openInKabacus && <a className="quiet native-link" href={openInKabacus}>{t("Open a book in Kabacus.")}</a>}
           <div className="location"><span className="status-dot" /> <strong>{book?.local ? t("On this computer") : serverHost}</strong><small>{identity ? t("%1 · %2", identity, t("All changes saved")) : t("All changes saved")}</small></div>
           {book?.activity?.agent && <p role="status">{t("%1 is working in these books", book.activity.agent)}</p>}
           {signOut && <button className="quiet" onClick={signOut}>{t("Sign out")}</button>}
@@ -545,7 +607,7 @@ export function App({ auth, book, onFileAction, deployment }) {
             </div>
           )}
           {phone && page === "More" && <section className="phone-more">
-            {["Recurring", "Loans", "People", "Reports", "Activity", "Assistant", "Settings"].map(item => <button key={item} data-destination={item} className={item === "Settings" ? "quiet settings-action" : "quiet"} onClick={() => go(item)}><Icon name={item} />{t(pageLabels[item])}<Icon name="Forward" /></button>)}
+            {["Recurring", "Loans", "People", "Reports", "Activity", "Assistant", "Settings"].map(item => <a key={item} data-destination={item} className={item === "Settings" ? "quiet settings-action" : "quiet"} {...destinationLink(item)}><Icon name={item} />{t(pageLabels[item])}<Icon name="Forward" /></a>)}
             {!deployment && <><h2>{t("Books")}</h2><div className="location"><strong>{book?.name || "Kabacus"}</strong><small>{bookLocation(book, auth.username)}</small></div>
             <button className="quiet" onClick={() => setBookMenu(true)}>{t("Switch Books…")}</button>
             <button className="quiet" onClick={() => onFileAction?.("connect")}>{t("Connect to a Server…")}</button></>}
@@ -601,9 +663,9 @@ export function App({ auth, book, onFileAction, deployment }) {
               {page === "Register" && (
                 <AccountWorkspace className="transactions-workspace" phone={phone} selected={openedAccount}
                   entries={registerEntries(data, showAllAccounts)} fallback={false} open={!phone || registerOpen}
-                  onSelect={account => phone ? openRegister(account) : setOpenedAccount(account)}
+                  onSelect={openRegister}
                   leading={<>
-                    <button className={`panel all-transactions${openedAccount === "" ? " selected" : ""}`} aria-current={openedAccount === "" || undefined} onClick={() => phone ? openRegister("") : setOpenedAccount("")}>{t("All transactions")}<Icon name="Forward" /></button>
+                    <button className={`panel all-transactions${openedAccount === "" ? " selected" : ""}`} aria-current={openedAccount === "" || undefined} onClick={() => openRegister("")}>{t("All transactions")}<Icon name="Forward" /></button>
                     {(showAllAccounts || data.accounts.some(isIdleAccount)) && <label className="show-all-accounts">
                       <input type="checkbox" role="switch" checked={showAllAccounts} onChange={event => {
                         setShowAllAccounts(event.target.checked);
@@ -618,7 +680,7 @@ export function App({ auth, book, onFileAction, deployment }) {
                     data={data}
                     api={api}
                     account={openedAccount}
-                    onAccountChange={setOpenedAccount}
+                    onAccountChange={openRegister}
                     selected={selectedRow} onSelect={setSelectedRow} activity={book?.activity}
                     bankStatus={bankStatus} onBankSync={openBankSync}
                     onOperation={!error && !loading ? setOperationForm : undefined}
@@ -646,7 +708,7 @@ export function App({ auth, book, onFileAction, deployment }) {
         </main>
       </div>
       {phone && <>
-        <nav className="phone-tabs" aria-label={t("Go")}>{["Overview", "Register", "Funds", "Cards", "More"].map(item => <button key={item} data-destination={item} aria-label={t(item === "More" ? "More" : pageLabels[item])} aria-current={(item === page || (item === "More" && ["Loans", "People", "Reports", "Activity", "Recurring", "Assistant", "Settings"].includes(page))) ? "page" : undefined} onClick={() => go(item)}><Icon name={item} /><span>{t(item === "More" ? "More" : pageLabels[item])}</span></button>)}</nav>
+        <nav className="phone-tabs" aria-label={t("Go")}>{["Overview", "Register", "Funds", "Cards", "More"].map(item => <a key={item} data-destination={item} aria-label={t(item === "More" ? "More" : pageLabels[item])} aria-current={(item === page || (item === "More" && ["Loans", "People", "Reports", "Activity", "Recurring", "Assistant", "Settings"].includes(page))) ? "page" : undefined} {...destinationLink(item)}><Icon name={item} /><span>{t(item === "More" ? "More" : pageLabels[item])}</span></a>)}</nav>
         {!["More", "Reports", "Activity", "Recurring", "Assistant", "Settings"].includes(page) && <button className="phone-fab" aria-label={t("Add")} title={t("Add")} disabled={!data || loading || !!error} onClick={beginAdd}><Icon name="Add" /></button>}
       </>}
       {chooser && data?.commands?.add && <AddChooser commands={data.commands.add} onChoose={choose}
@@ -1541,6 +1603,9 @@ initializeLocale().then(async () => {
   const deployment = nativeLauncher ? window.__KABACUS_DEPLOYMENT__
     : await lastKnown("kabacus.deployment", () => fetch(new URL("deployment.json", document.baseURI)).then(r => r.ok ? r.json() : null)).catch(() => null);
   const root = createRoot(document.getElementById("root"));
+  if ("serviceWorker" in navigator && !nativeLauncher) {
+    navigator.serviceWorker.register(new URL("./sw.js", document.baseURI)).catch(() => {});
+  }
   if (deployment) {
     root.render(<DeploymentWorkspace Application={App} deployment={deployment} native={nativeLauncher} />);
     return;
@@ -1554,5 +1619,4 @@ initializeLocale().then(async () => {
     try { auth=await (await import("./auth")).initializeAuth(); } catch { /* Local books remain available offline. */ }
   }
   root.render(<Workspace Application={App} hosted={auth}/>);
-  if("serviceWorker" in navigator && !nativeLauncher)navigator.serviceWorker.register(new URL("./sw.js",document.baseURI)).catch(()=>{});
 });

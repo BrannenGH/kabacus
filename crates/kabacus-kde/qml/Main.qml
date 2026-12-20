@@ -21,6 +21,7 @@ Kirigami.ApplicationWindow {
     id: root
     title: deployment ? deployment.name : hasBooks && destinationTitle ? destinationTitle + " — Kabacus" : "Kabacus"
     property var initialState: null
+    property var startupLink: null
     property string windowId: initialState ? initialState.id : "window-" + Date.now() + "-" + Math.floor(Math.random() * 100000)
     property var bookSource: null
     property string selectedAccount: initialState ? initialState.account || "" : ""
@@ -42,6 +43,7 @@ Kirigami.ApplicationWindow {
         if (hasBooks) {
             const workspace = JSON.parse(ledger.workspaceJson())
             startControl(workspace, workspace.windows.find(w => w.id === windowId))
+            applyStartupLink()
         }
     }
     function remember() {
@@ -70,6 +72,7 @@ Kirigami.ApplicationWindow {
         current = "Overview"
         pageStack.clear(); pageStack.push(overviewPage)
         remember()
+        if (ready) applyStartupLink()
     }
     function newBooks() { if (!deployment) { saveDialog.mode = "new"; saveDialog.open() } }
     function openBooks() { if (!deployment) openDialog.open() }
@@ -153,11 +156,13 @@ Kirigami.ApplicationWindow {
     Component.onCompleted: Qt.callLater(initialize)
     function initialize() {
         WindowManager.add(root)
+        if (!initialState) startupLink = JSON.parse(ledger.startupLinkJson())
         if (deployment) {
             windowId = "deployment"
             bookSource = { kind: "remote", url: deployment.server, name: deployment.name }
             ready = true
             remember()
+            if (hasBooks) applyStartupLink()
             ledger.refresh()
             return
         }
@@ -166,12 +171,13 @@ Kirigami.ApplicationWindow {
         let state = initialState
         if (!WindowManager.restored && !initialState) {
             WindowManager.restored = true
-            const args = Qt.application.arguments
-            const chosen = args.find(a => a.endsWith(".kabacus"))
+            const chosen = ledger.startupBooksPath()
             if (chosen) state = { id: windowId, source: { kind: "local", path: chosen, name: chosen.split("/").pop().replace(/\.kabacus$/, "") }, page: "Overview" }
             else if (workspace.reopen && workspace.windows.length) {
-                state = workspace.windows[0]
-                for (let i = 1; i < workspace.windows.length; i++) WindowManager.create(workspace.windows[i])
+                state = workspace.windows.find(item => matchesStartupLink(item.source)) || workspace.windows[0]
+                for (const item of workspace.windows) {
+                    if (item !== state) WindowManager.create(item)
+                }
             }
         }
         if (state && state.source) {
@@ -182,9 +188,33 @@ Kirigami.ApplicationWindow {
             if (state.page && state.page !== "Overview" && pages[state.page]) { leaveFor(state.page, state.page === "Accounts" ? { open: selectedAccount } : {}) }
         } else if (hasBooks) { pageStack.clear(); pageStack.push(overviewPage) }
         ready = true; remember()
+        if (startupLink && !applyStartupLink()) {
+            const source = recentBooks.find(item => matchesStartupLink(item))
+            if (source) openSource(source)
+            else {
+                serverAddress.text = startupLink.server
+                connectDialog.open()
+            }
+        }
         startControl(workspace, state)
         if (hasBooks) ledger.refresh()
     }
+    function matchesStartupLink(source) {
+        return startupLink && source?.kind === "remote" && source.url.replace(/\/$/, "") === startupLink.server
+    }
+
+    function applyStartupLink() {
+        if (!matchesStartupLink(bookSource) || !hasBooks) return false
+        const link = startupLink
+        startupLink = null
+        if (link.page === "Settings") openSettings()
+        else if (link.page === "Register") leaveFor("Accounts", { open: link.account, openAll: link.register && !link.account })
+        else if (link.page === "Recurring") leaveFor(link.page, { account: link.account })
+        else if (["Funds", "Cards", "Loans", "People"].includes(link.page)) leaveFor(link.page, { pendingKey: link.account })
+        else leaveFor(link.page)
+        return true
+    }
+
     function startControl(workspace, state) {
         const control = Qt.application.arguments.findIndex(a => a === "--control")
         if (hasBooks && ((state && state.automation) || control >= 0)) {

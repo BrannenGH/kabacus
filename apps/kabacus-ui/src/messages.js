@@ -262,7 +262,7 @@ export const messages = [
   "New Window",
   "Nothing is set aside yet",
   "On this computer",
-  "Open Books…",
+  "Open a book in Kabacus.", "Open Books…",
   "Open Recent",
   "Pick up where you left off",
   "Preview again",

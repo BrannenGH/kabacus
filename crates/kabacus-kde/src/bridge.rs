@@ -63,6 +63,14 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "deploymentJson"]
         fn deployment_json(self: &Ledger) -> QString;
+
+        #[qinvokable]
+        #[cxx_name = "startupLinkJson"]
+        fn startup_link_json(self: &Ledger) -> QString;
+
+        #[qinvokable]
+        #[cxx_name = "startupBooksPath"]
+        fn startup_books_path(self: &Ledger) -> QString;
         #[qinvokable]
         #[cxx_name = "canonicalBooksPath"]
         fn canonical_books_path(self: &Ledger, path: &QString) -> QString;
@@ -764,6 +772,25 @@ impl qobject::Ledger {
 
     fn deployment_json(&self) -> QString {
         json(&self.rust().deployment)
+    }
+
+    fn startup_link_json(&self) -> QString {
+        use kabacus_client::deep_link::DeepLink;
+        let link = std::env::args()
+            .skip(1)
+            .find_map(|arg| DeepLink::parse(&arg));
+        json(&link)
+    }
+
+    fn startup_books_path(&self) -> QString {
+        let path = std::env::args()
+            .skip(1)
+            .find_map(|arg| kabacus_client::deep_link::books_argument(&arg));
+        QString::from(
+            path.as_deref()
+                .and_then(std::path::Path::to_str)
+                .unwrap_or_default(),
+        )
     }
 
     fn about_json(&self) -> QString {

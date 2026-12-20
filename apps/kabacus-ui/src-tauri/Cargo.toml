@@ -34,6 +34,7 @@ serde_json = "1"
 kabacus-service = { path = "../../../crates/kabacus-service" }
 kabacus-store = { path = "../../../crates/kabacus-store" }
 tokio = { version = "1", features = ["time"] }
+tauri-plugin-deep-link = "2"
 
 # The Secret Service keyring, which only Linux has.
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -41,3 +42,6 @@ kabacus-kde = { path = "../../../crates/kabacus-kde", default-features = false }
 
 [target.'cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))'.dependencies]
 rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "windows"))'.dependencies]
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }

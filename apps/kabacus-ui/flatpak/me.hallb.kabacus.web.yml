@@ -33,5 +33,5 @@ modules:
       - install -Dm755 kabacus-cli /app/bin/kabacus-cli
       - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/me.hallb.kabacus.web.png
       - >-
-        printf '[Desktop Entry]\nType=Application\nName=Kabacus\nExec=kabacus %F\nIcon=me.hallb.kabacus.web\nMimeType=application/x-kabacus;\nCategories=Office;Finance;\n'
+        printf '[Desktop Entry]\nType=Application\nName=Kabacus\nExec=kabacus %U\nIcon=me.hallb.kabacus.web\nMimeType=application/x-kabacus;x-scheme-handler/kabacus;\nCategories=Office;Finance;\n'
         | install -Dm644 /dev/stdin /app/share/applications/me.hallb.kabacus.web.desktop

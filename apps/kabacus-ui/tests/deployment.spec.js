@@ -68,7 +68,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     }, { issuer, clientId });
     await page.goto(`${deployment.server}/app/`);
     await expect(page.locator(".deployment-brand")).toContainText("Cedar Books");
-    if (viewport.width < 600) await page.getByRole("button", { name: "More", exact: true }).last().click();
+    if (viewport.width < 600) await page.getByRole("navigation").getByRole("link", { name: "More", exact: true }).click();
     for (const action of ["Books", "Switch Books…", "Connect to a Server…"]) {
       await expect(page.getByRole("button", { name: action, exact: true })).toHaveCount(0);
     }
@@ -84,7 +84,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       };
     }), { saved, put });
     await savedCopy(true);
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("link", { name: "Settings", exact: true }).click();
     await page.getByRole("button", { name: "Sign out" }).last().click();
     await expect(page.getByRole("heading", { name: "Sign in to Cedar Books" })).toBeVisible();
     expect(await savedCopy(false)).toBeUndefined();

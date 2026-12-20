@@ -13,6 +13,12 @@
       "capabilities": []
     }
   },
+  "plugins": {
+    "deep-link": {
+      "desktop": { "schemes": ["kabacus"] },
+      "mobile": [{ "scheme": ["kabacus"], "host": "open" }]
+    }
+  },
   "bundle": {
     "active": true,
     "targets": "all",

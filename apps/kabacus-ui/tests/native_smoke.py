@@ -88,6 +88,13 @@ with tempfile.TemporaryDirectory(prefix="kabacus-native-smoke-") as folder:
     finally:
         stop(process)
 
+    link = "kabacus://open/reports?server=https%3A%2F%2Fbooks.example.org"
+    process = subprocess.Popen([binary, link], env=env)
+    try:
+        require_window(process, {"Server address", "https://books.example.org", "Test connection"})
+    finally:
+        stop(process)
+
     # Fail startup with a synthetic book path while the file log is unavailable.
     desktop_log.unlink()
     desktop_log.parent.rmdir()

@@ -114,6 +114,15 @@ html:has(dialog:modal) {
   color: var(--accent);
   padding: 6px 10px;
 }
+a[data-destination], .native-link {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: filter 0.15s;
+}
+a[data-destination]:active, .native-link:active { filter: brightness(0.86); transition: none; }
+.native-link { display: flex; align-items: center; min-height: 48px; }
+a[data-destination]:hover, .native-link:hover { text-decoration: underline; }
 .shell {
   display: flex;
   min-height: 100vh;
@@ -168,7 +177,7 @@ nav {
   display: grid;
   gap: 6px;
 }
-nav button {
+nav :is(button, a[data-destination]) {
   display: flex;
   gap: 15px;
   align-items: center;
@@ -179,12 +188,12 @@ nav button {
   padding: 11px 15px;
   font-weight: 500;
 }
-nav button span {
+nav :is(button, a[data-destination]) span {
   font-size: 21px;
   width: 22px;
   line-height: 1;
 }
-nav button.active {
+nav :is(button, a[data-destination]).active {
   background: var(--selection);
   color: var(--accent);
   font-weight: 650;
@@ -750,11 +759,11 @@ dialog .banner {
     margin-top: 15px;
     gap: 0;
   }
-  nav button {
+  nav :is(button, a[data-destination]) {
     font-size: 12px;
     padding: 8px 10px;
   }
-  nav button span {
+  nav :is(button, a[data-destination]) span {
     display: none;
   }
   .workspace {
@@ -814,12 +823,12 @@ dialog .banner {
   .filters label:has(input[type="search"]) { flex-basis: auto; }
   .filters label.checkbox { white-space: normal; }
   button,
-  nav button,
+  nav :is(button, a[data-destination]),
   .page-heading button {
     min-height: 44px;
     font-size: 14px;
   }
-  nav button {
+  nav :is(button, a[data-destination]) {
     flex-shrink: 0;
     white-space: nowrap;
   }
@@ -864,10 +873,10 @@ dialog .banner {
   aside {
     background: var(--ground);
   }
-  nav button {
+  nav :is(button, a[data-destination]) {
     color: var(--ink);
   }
-  nav button.active {
+  nav :is(button, a[data-destination]).active {
     background: var(--selection);
     color: var(--accent);
   }
@@ -1028,8 +1037,8 @@ aside { width: 240px; background: var(--ground); padding: 24px 12px 12px; }
 .brand small { display: block; font: 12px Inter,sans-serif; color: var(--muted); margin-top: 3px; }
 .nav-spacer { height: 24px; }
 nav { gap: 4px; }
-nav button { min-height: 40px; padding: 8px 12px; gap: 8px; color: var(--ink); }
-nav button.active { background: var(--selection); box-shadow: inset 3px 0 var(--accent); color: var(--accent); }
+nav :is(button, a[data-destination]) { min-height: 40px; padding: 8px 12px; gap: 8px; color: var(--ink); }
+nav :is(button, a[data-destination]).active { background: var(--selection); box-shadow: inset 3px 0 var(--accent); color: var(--accent); }
 .sidebar-bottom { padding: 0; }
 .settings-action { width: 100%; display: flex; align-items: center; margin-bottom: 8px; gap: 8px; }
 .location { padding: 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; overflow-wrap: anywhere; }
@@ -1163,7 +1172,7 @@ tr.agent-changed { outline:2px solid var(--gold);outline-offset:-2px; }
  .sidebar-bottom { display:block;position:static; }
  .sidebar-bottom .location { display:none; }
  .settings-action { width:auto;margin:4px 0; }
- nav button { min-height:44px; }
+ nav :is(button, a[data-destination]) { min-height:44px; }
  .header-actions { gap:4px; }
  .header-actions button { padding-inline:10px; }
  .cash-total { font-size:clamp(22px,8vw,48px);overflow-wrap:anywhere; }
@@ -1180,8 +1189,8 @@ tr.agent-changed { outline:2px solid var(--gold);outline-offset:-2px; }
   .workspace,[dir="rtl"] .workspace { margin-inline-start:80px; margin-inline-end:0; width:calc(100% - 80px); }
   aside .brand span, aside .sidebar-bottom > :not(.settings-action) { display:none; }
   aside .brand { justify-content:center; }
-  aside nav button, aside .settings-action { font-size:0; justify-content:center; min-height:48px; min-width:48px; }
-  aside nav button .line-icon, aside .settings-action .line-icon { width:24px; height:24px; margin:0; }
+  aside nav :is(button, a[data-destination]), aside .settings-action { font-size:0; justify-content:center; min-height:48px; min-width:48px; }
+  aside nav :is(button, a[data-destination]) .line-icon, aside .settings-action .line-icon { width:24px; height:24px; margin:0; }
   .bookkeeping-dialog[open] { inset-inline-start:80px; width:calc(100% - 80px); }
 }
 @media (--phone) {
@@ -1207,10 +1216,10 @@ tr.agent-changed { outline:2px solid var(--gold);outline-offset:-2px; }
   .phone-overflow { width:max-content; height:fit-content; max-width:calc(100vw - 16px); max-height:calc(100dvh - 80px - env(safe-area-inset-top)); overflow:auto; align-content:start; inset:auto; top:calc(64px + env(safe-area-inset-top)); inset-inline-end:8px; margin:0; color:inherit; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:8px; gap:8px; box-shadow:0 5px 20px #18181b20; }
   .phone-overflow:popover-open { display:grid; }
   nav.phone-tabs { position:fixed; inset:auto 0 0; z-index:40; height:calc(var(--phone-tabs-height) + env(safe-area-inset-bottom)); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); margin:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; overflow:visible; background:var(--surface); border-top:1px solid var(--border); }
-  nav.phone-tabs button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:4px 0; min-width:0; min-height:48px; background:transparent; color:var(--muted); font-size:12px; white-space:normal; }
-  nav.phone-tabs button span { display:block; font:inherit; width:auto; height:auto; overflow-wrap:normal; text-align:center; }
-  nav.phone-tabs button .line-icon { width:24px; height:24px; margin:0; }
-  nav.phone-tabs button[aria-current="page"] { color:var(--accent); font-weight:600; background:color-mix(in srgb,var(--accent) 12%,var(--surface)); border-radius:12px; }
+  nav.phone-tabs a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:4px 0; min-width:0; min-height:48px; background:transparent; color:var(--muted); font-size:12px; white-space:normal; }
+  nav.phone-tabs a span { display:block; font:inherit; width:auto; height:auto; overflow-wrap:normal; text-align:center; }
+  nav.phone-tabs a .line-icon { width:24px; height:24px; margin:0; }
+  nav.phone-tabs a[aria-current="page"] { color:var(--accent); font-weight:600; background:color-mix(in srgb,var(--accent) 12%,var(--surface)); border-radius:12px; }
   .phone-fab { display:grid; place-items:center; position:fixed; z-index:45; inset-inline-end:16px; bottom:calc(var(--phone-tabs-height) + 16px + env(safe-area-inset-bottom)); width:56px; height:56px; padding:0; border-radius:20px; background:var(--accent); color:var(--on-accent); border:1px solid var(--accent); box-shadow:0 4px 12px #18181b30; }
   .phone-fab .line-icon { width:28px; height:28px; margin:0; }
   .save-toast { bottom:calc(var(--phone-tabs-height) + 8px + env(safe-area-inset-bottom)); max-width:calc(100% - 32px); width:max-content; }
@@ -1221,8 +1230,8 @@ tr.agent-changed { outline:2px solid var(--gold);outline-offset:-2px; }
   .checkbox input { width:24px; height:24px; min-height:0; }
   .panel-heading,.header-actions,.dialog-actions { gap:8px; }
   .phone-more { display:grid; gap:8px; }
-  .phone-more>button { display:flex; align-items:center; gap:16px; width:100%; text-align:start; border-bottom:1px solid var(--border); border-radius:0; }
-  .phone-more>button span { margin-inline-start:auto; }
+  .phone-more > :is(button, a) { display:flex; align-items:center; gap:16px; width:100%; min-height:48px; text-align:start; border-bottom:1px solid var(--border); border-radius:0; }
+  .phone-more > :is(button, a) span { margin-inline-start:auto; }
   .phone-more h2 { margin-top:24px; }
   .transactions-workspace { display:block; }
   .account-list { padding:8px; }
