@@ -101,6 +101,9 @@ class BooksTest {
         waitFor(INSIGHT, 60_000)
         screenshot("insight")
         compose.onNodeWithText("Open").performClick()
+        waitFor("Funds")
+        waitFor(INSIGHT)
+        compose.onNodeWithText("Dismiss").performClick()
         compose.waitUntil(timeoutMillis = 15_000) {
             compose.onAllNodesWithText(INSIGHT).fetchSemanticsNodes().isEmpty()
         }

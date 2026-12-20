@@ -117,6 +117,7 @@ struct BookPage: View {
                     } else if data == nil && page.view != "more" {
                         ProgressView("Loading")
                     } else {
+                        Insights(page: page)
                         content
                         if data is [Object] && rows.isEmpty && page.view != "register" {
                             Text("Nothing to show").foregroundStyle(.secondary)
@@ -124,7 +125,11 @@ struct BookPage: View {
                     }
                 }
                 .task(id: loadKey) { await reload() }
-                .refreshable { await reload() }
+                .task(id: books.revision) { await books.loadInsights() }
+                .refreshable {
+                    Task { await books.loadInsights() }
+                    await reload()
+                }
             }
         }
         .navigationTitle(page.title)
@@ -215,7 +220,6 @@ struct BookPage: View {
 
     private var overview: some View {
         Group {
-            Insights()
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Cash on hand").font(.headline)

@@ -29,28 +29,47 @@ export function linkDestination(link) {
   return pages[link?.page] || null;
 }
 
-export function Insights({ api, revision, onOpen }) {
-  const [settings] = useAiSettings(api);
+export function Insights({ api, page, account, data, refresh, onOpen, onAssistant }) {
   const [insights, setInsights] = useState([]);
   const [dismissed, setDismissed] = useState([]);
-  const [error, setError] = useState("");
+  const pending = useRef();
+  const settingsOpen = page === "Settings";
   useEffect(() => {
-    if (!settings?.available) return;
+    if (!refresh) return;
     let current = true;
     const language = document.documentElement.lang.replace("-", "_");
-    api.request(`/ai/insights?language=${encodeURIComponent(language)}`, slow)
-      .then(reply => { if (current) { setInsights(reply.insights); setError(""); } },
-        failure => { if (current) setError(failure.message); });
+    if (!pending.current) {
+      pending.current = api.request(`/ai/insights?language=${encodeURIComponent(language)}`, slow)
+        .finally(() => { pending.current = null; });
+    }
+    pending.current.then(
+      reply => { if (current) setInsights(reply.insights); },
+      failure => { if (current && failure.code === "ai_off") setInsights([]); },
+    );
     return () => { current = false; };
-  }, [settings?.available, revision]);
-  if (!settings?.available) return null;
+  }, [api, refresh, settingsOpen]);
+
+  const items = insights.filter(item => {
+    if (dismissed.includes(item.message)) return false;
+    const { page: destination, target } = item.link;
+    if (["account", "import"].includes(destination) && !data.accounts.some(row => row.account === target)) return false;
+    if (destination === "transaction" && !data.transactions.some(row => String(row.id) === target)) return false;
+    if (page === "Overview") return true;
+    if (destination === "transaction") return page === "Register" && !account;
+    if (destination === "account" || destination === "import") {
+      return page === "Register" && (!account || account === target);
+    }
+    return linkDestination(item.link) === page;
+  });
+  if (!items.length) return null;
   return <section className="insights" aria-label={t("Assistant")}>
-    {error && <p className="banner">{error}</p>}
-    {insights.filter(item => !dismissed.includes(item.message)).map(item =>
+    {items.slice(0, 1).map(item =>
       <div key={item.message} className={`banner ${item.kind === "warning" ? "warning" : "suggestion"}`} data-insight={item.link.page}>
         <span>{item.message}</span>
-        <button className="quiet" onClick={() => onOpen(item.link)}>{t("Open")}</button>
-        <button className="quiet" aria-label={t("Dismiss")} title={t("Dismiss")} onClick={() => setDismissed(old => [...old, item.message])}>×</button>
+        {linkDestination(item.link) === page
+          ? <button className="quiet" onClick={onAssistant}>{t("Assistant")}</button>
+          : <button className="quiet" onClick={() => onOpen(item.link)}>{t("Open")}</button>}
+        <button className="quiet" onClick={() => setDismissed(old => [...old, item.message])}>{t("Dismiss")}</button>
       </div>)}
   </section>;
 }

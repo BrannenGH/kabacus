@@ -41,6 +41,7 @@ pub const MAX_CHAT_BYTES: usize = 24 * 1024 * 1024;
 const IMAGE_TYPES: &[&str] = &["image/png", "image/jpeg", "image/webp", "image/gif"];
 const MAX_IMPORT_ROWS: usize = 100;
 const MAX_INSIGHTS: usize = 5;
+const INSIGHTS_INTERVAL_MS: i64 = 5 * 60 * 1000;
 const MAX_EXAMPLES: usize = 150;
 
 /// The screens an insight can open. Each app maps them to its own pages.
@@ -256,7 +257,7 @@ pub struct ProgressQuery {
 
 #[derive(Clone, Default, Deserialize, Serialize, JsonSchema)]
 pub struct InsightsQuery {
-    /// true checks the books again even if they did not change.
+    /// Kept for older clients. All requests use the same refresh interval.
     #[serde(default)]
     pub refresh: bool,
     /// The language of the messages, such as "de" or "pt_BR".
@@ -285,10 +286,9 @@ pub struct SuggestParams {
     pub body: SuggestBody,
 }
 
-/// The transport and the insights each owner saw last, by head.
+/// The assistant transport and chat progress.
 pub struct Assistant {
     transport: Arc<dyn Transport>,
-    insights: Mutex<HashMap<Owner, (String, Value)>>,
     /// Each owner's answer while it arrives: (stream id, text so far).
     streams: Mutex<HashMap<Owner, (String, String)>>,
 }
@@ -303,7 +303,6 @@ impl Assistant {
     pub fn new(transport: Arc<dyn Transport>) -> Self {
         Self {
             transport,
-            insights: Default::default(),
             streams: Default::default(),
         }
     }
@@ -312,12 +311,6 @@ impl Assistant {
         if let Some((_, shown)) = streams.get_mut(&owner).filter(|(open, _)| open == id) {
             text.clone_into(shown);
         }
-    }
-    fn forget(&self, owner: Owner) {
-        self.insights
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .remove(&owner);
     }
 }
 
@@ -463,7 +456,6 @@ pub async fn set_settings(
         .set_ai_settings(state.ledger, owner, text.as_deref())
         .await
         .map_err(store_error)?;
-    state.ai.forget(owner);
     Ok(view(state, &stored))
 }
 
@@ -474,7 +466,6 @@ pub async fn clear_settings(state: &Service, caller: &dyn Caller) -> Result<Valu
         .set_ai_settings(state.ledger, owner, None)
         .await
         .map_err(store_error)?;
-    state.ai.forget(owner);
     Ok(view(state, &Stored::default()))
 }
 
@@ -875,15 +866,16 @@ pub async fn insights(
     caller: &dyn Caller,
     query: InsightsQuery,
 ) -> Result<Value, Error> {
+    insights_at(state, caller, query, chrono::Utc::now().timestamp_millis()).await
+}
+
+async fn insights_at(
+    state: &Service,
+    caller: &dyn Caller,
+    query: InsightsQuery,
+    now: i64,
+) -> Result<Value, Error> {
     let (owner, provider) = ready(state, caller).await?;
-    let snapshot = state.books_snapshot().await.map_err(Error::Internal)?;
-    let head = snapshot.key.clone();
-    if !query.refresh {
-        let cache = state.ai.insights.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some((_, insights)) = cache.get(&owner).filter(|(seen, _)| *seen == head) {
-            return Ok(insights.clone());
-        }
-    }
     let language = query
         .language
         .filter(|l| {
@@ -892,9 +884,43 @@ pub async fn insights(
                     .all(|c| c.is_ascii_alphanumeric() || "_-@".contains(c))
         })
         .unwrap_or_else(|| "en".into());
+    let snapshot = state.books_snapshot().await.map_err(Error::Internal)?;
+    // The browser reserves checks in IndexedDB, which survives WASM reloads.
+    let (started, cached) = if cfg!(target_arch = "wasm32") {
+        (true, None)
+    } else {
+        state
+            .store
+            .start_ai_insights(state.ledger, owner, now, now - INSIGHTS_INTERVAL_MS)
+            .await
+            .map_err(store_error)?
+    };
+    let ids: HashSet<u64> = snapshot.transactions.iter().map(|tx| tx.id).collect();
+    let chart = state.kind_rules_chart();
+    let validated = |found: &Value| {
+        found["insights"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|item| insight(item, &snapshot.declared, &ids, &chart))
+            .take(MAX_INSIGHTS)
+            .collect::<Vec<_>>()
+    };
+    if !started {
+        let cached = cached
+            .and_then(|text| json_object(&text))
+            .filter(|found| found["language"] == language);
+        let items = cached.as_ref().map(validated).unwrap_or_default();
+        let head = cached
+            .as_ref()
+            .and_then(|found| found["head"].as_str())
+            .unwrap_or(&snapshot.key);
+        return Ok(json!({"head": head, "insights": items}));
+    }
     let system = format!(
         "You check a household's double-entry books in Kabacus for problems and useful next steps. \
-         Use the tools to read the books. Look for things such as money that is overspent, funds or card \
+         Use the tools to read the books. Suggest a specific action only if the books support it. \
+         Look for money that is overspent, funds or card \
          reserves that are short, uncategorized transactions, bills that are due, and people who owe money. \
          Reply with only a JSON object: {{\"insights\": [{{\"kind\": \"warning\" or \"suggestion\", \
          \"message\": \"one short sentence\", \"link\": {{\"page\": one of {pages:?}, \"target\": \"...\"}}}}]}}. \
@@ -910,23 +936,22 @@ pub async fn insights(
     ];
     let text = converse(state, caller, &provider, messages, None, false).await?;
     let found = json_object(&text).ok_or_else(transport::unreadable)?;
-    let ids: HashSet<u64> = snapshot.transactions.iter().map(|tx| tx.id).collect();
-    let chart = state.kind_rules_chart();
-    let insights: Vec<Value> = found["insights"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|item| insight(item, &snapshot.declared, &ids, &chart))
-        .take(MAX_INSIGHTS)
-        .collect();
-    let result = json!({"head": head, "insights": insights});
-    state
-        .ai
-        .insights
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .insert(owner, (head, result.clone()));
-    Ok(result)
+    if !found["insights"].is_array() {
+        return Err(transport::unreadable());
+    }
+    let items = validated(&found);
+    if !cfg!(target_arch = "wasm32") {
+        let cached = json!({"head": snapshot.key, "language": language, "insights": items});
+        let saved = state
+            .store
+            .save_ai_insights(state.ledger, owner, now, &cached.to_string())
+            .await
+            .map_err(store_error)?;
+        if !saved {
+            return Ok(json!({"head": snapshot.key, "insights": []}));
+        }
+    }
+    Ok(json!({"head": snapshot.key, "insights": items}))
 }
 
 /// One insight, if its link opens something that exists.

@@ -48,7 +48,6 @@ Kirigami.ScrollablePage {
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
-        Insights { app: page.app; Layout.fillWidth: true }
 
         Controls.Button {
             id: pendingImport

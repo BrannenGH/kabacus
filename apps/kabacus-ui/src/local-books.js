@@ -19,8 +19,20 @@ export async function stored(store,operation,key,value) {
   const db=await database();
   try { return await new Promise((resolve,reject)=>{
     const tx=db.transaction(store,operation==="get"||operation==="getAll"?"readonly":"readwrite");
-    const object=tx.objectStore(store);const request=operation==="put"?(key===undefined?object.put(value):object.put(value,key)):key===undefined?object[operation]():object[operation](key);
-    let result;request.onsuccess=()=>{result=request.result;};tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+    const object=tx.objectStore(store);
+    let result;
+    if (operation === "change") {
+      const request = object.get(key);
+      request.onsuccess = () => {
+        const next = value(request.result);
+        if (next !== undefined) object.put(next, key);
+        result = next;
+      };
+    } else {
+      const request=operation==="put"?(key===undefined?object.put(value):object.put(value,key)):key===undefined?object[operation]():object[operation](key);
+      request.onsuccess=()=>{result=request.result;};
+    }
+    tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
   }); } finally {db.close();}
 }
 export async function permission(handle) {
@@ -81,9 +93,33 @@ export class BrowserApi extends Api {
     try{return JSON.parse(await books.request(request));}
     finally{if(!--this.chats){for(const old of this.retired||[])old.free();this.retired=[];}}
   }
+  get insightsKey() { return JSON.stringify(["insights", this.record.id]); }
+  async insights(path) {
+    const key = this.insightsKey;
+    const language = new URLSearchParams(path.split("?")[1]).get("language");
+    const settings = await this.chat(JSON.stringify({method: "GET", path: "/ai/settings"}));
+    const empty = {status: 200, body: Array.from(new TextEncoder().encode('{"insights":[]}'))};
+    if (!JSON.parse(decode(settings).text).available) return empty;
+    const now = Date.now();
+    let previous;
+    const check = await stored("state", "change", key, cached => {
+      previous = cached?.language === language ? cached.reply : null;
+      if (cached && now - cached.started < 300_000) return;
+      return {started: now, language, reply: previous};
+    });
+    if (!check) return previous || empty;
+    const response = await this.chat(JSON.stringify({method: "GET", path}));
+    const saved = await stored("state", "change", key, cached => {
+      if (cached?.started === now && cached.language === language) {
+        return response.status === 200 ? {...cached, reply: response} : cached;
+      }
+    });
+    return saved ? response : empty;
+  }
   async raw(path,{method="GET",body,head,signal}={}){
     signal?.throwIfAborted();
     await this.opening;
+    if(path === "/ai/insights" || path.startsWith("/ai/insights?")) return this.insights(path);
     if(path.startsWith("/ai/chat"))return this.chat(JSON.stringify({method,path,body:body??null,head:head??null}));
     const bankRequest=path.startsWith("/simplefin/")||path.endsWith("/simplefin-link");
     const execute=async()=>{
@@ -96,6 +132,9 @@ export class BrowserApi extends Api {
       if(method!=="GET"&&response.status<400&&body?.dry_run!==true&&(!automatic||!automatic.skipped)){
         try{await this.persist(await this.books.bytes());}
         catch(error){const module=await wasm();const old=this.books;this.books=await module.BrowserBooks.open(before,this.record.username||"local");this.retire(old);throw new ApiError(507,{message:t("Kabacus cannot save these books. Make sure that you can write to the folder and that the disk has free space."),details:{reason:String(error)}});}
+      }
+      if (path === "/ai/settings" && method !== "GET" && response.status < 400) {
+        await stored("state", "change", this.insightsKey, cached => cached && {started: cached.started});
       }
       return response;
     };

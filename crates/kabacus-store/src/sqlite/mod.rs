@@ -965,11 +965,11 @@ impl BookStore for SqliteStore {
         self.call(move |conn| {
             Ok(conn
                 .query_row(
-                    "SELECT settings FROM ai_settings WHERE ledger_id = ?1 AND slot = ?2",
+                    "SELECT NULLIF(settings, '{}') FROM ai_settings WHERE ledger_id = ?1 AND slot = ?2",
                     params![ledger, slot],
                     |row| row.get(0),
                 )
-                .optional()?)
+                .optional()?.flatten())
         })
         .await
     }
@@ -982,22 +982,59 @@ impl BookStore for SqliteStore {
     ) -> Result<()> {
         let user = owner.user()?;
         let slot = user.unwrap_or_default();
-        let settings = settings.map(str::to_owned);
+        let settings = settings.unwrap_or("{}").to_owned();
         self.call(move |conn| {
-            match settings {
-                Some(text) => conn.execute(
-                    "INSERT INTO ai_settings (ledger_id, slot, user_id, settings) VALUES (?1, ?2, ?3, ?4)
-                     ON CONFLICT (ledger_id, slot) DO UPDATE SET settings = excluded.settings",
-                    params![ledger, slot, user, text],
-                )?,
-                None => conn.execute(
-                    "DELETE FROM ai_settings WHERE ledger_id = ?1 AND slot = ?2",
-                    params![ledger, slot],
-                )?,
-            };
+            conn.execute(
+                "INSERT INTO ai_settings (ledger_id, slot, user_id, settings) VALUES (?1, ?2, ?3, ?4)
+                     ON CONFLICT (ledger_id, slot) DO UPDATE SET settings = excluded.settings, insights = NULL, insights_pending = 0",
+                params![ledger, slot, user, settings],
+            )?;
             Ok(())
         })
         .await
+    }
+
+    async fn start_ai_insights(
+        &self,
+        ledger: LedgerId,
+        owner: Owner,
+        now: i64,
+        due: i64,
+    ) -> Result<(bool, Option<String>)> {
+        let user = owner.user()?;
+        let slot = user.unwrap_or_default();
+        self.call(move |conn| {
+            let started = conn.execute(
+                "INSERT INTO ai_settings (ledger_id, slot, user_id, settings, insights_started, insights_pending)
+                    VALUES (?1, ?2, ?3, '{}', ?4, 1)
+                    ON CONFLICT (ledger_id, slot) DO UPDATE SET insights_started = excluded.insights_started, insights_pending = 1
+                    WHERE ai_settings.insights_started IS NULL OR ai_settings.insights_started <= ?5",
+                params![ledger, slot, user, now, due],
+            )? == 1;
+            let cached = conn.query_row(
+                "SELECT insights FROM ai_settings WHERE ledger_id = ?1 AND slot = ?2",
+                params![ledger, slot], |row| row.get(0),
+            )?;
+            Ok((started, cached))
+        }).await
+    }
+
+    async fn save_ai_insights(
+        &self,
+        ledger: LedgerId,
+        owner: Owner,
+        started: i64,
+        result: &str,
+    ) -> Result<bool> {
+        let slot = owner.user()?.unwrap_or_default();
+        let result = result.to_owned();
+        self.call(move |conn| {
+            Ok(conn.execute(
+                "UPDATE ai_settings SET insights = ?4, insights_pending = 0
+                 WHERE ledger_id = ?1 AND slot = ?2 AND insights_started = ?3 AND insights_pending = 1",
+                params![ledger, slot, started, result],
+            )? == 1)
+        }).await
     }
 
     async fn save_simplefin_pending(

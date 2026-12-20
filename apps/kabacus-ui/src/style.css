@@ -1536,11 +1536,12 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
 
 .insights .banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
 }
-.insights .banner span { flex: 1; }
+.insights .banner span { flex: 1 1 16rem; overflow-wrap: anywhere; }
 .insights { margin-bottom: 20px; }
 /* One control height and one side inset for the whole assistant: 44px, 24px. */
 .assistant {

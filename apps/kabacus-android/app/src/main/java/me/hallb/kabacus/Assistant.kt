@@ -23,6 +23,7 @@ import java.time.YearMonth
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
@@ -54,7 +55,10 @@ internal class Assistant(
         private set
     val available get() = settings?.optBoolean("available") == true
 
+    private var insightJob: Job? = null
+
     fun reset() {
+        insightJob?.cancel()
         settings = null
         insights = emptyList()
         dismissed = emptySet()
@@ -88,31 +92,30 @@ internal class Assistant(
         val body = obj("enabled" to if (enabled) null else false,
             "base_url" to baseUrl.trim().ifEmpty { null }, "model" to model.trim().ifEmpty { null })
         if (key.isNotEmpty()) body.put("api_key", key)
+        insightJob?.cancel()
         settings = request("PUT", "/ai/settings", body)
         insights = emptyList()
     }
 
     fun clear() = launch {
+        insightJob?.cancel()
         settings = request("DELETE", "/ai/settings", null)
         insights = emptyList()
     }
 
     fun loadInsights() {
-        if (working) return
-        working = true
-        scope.launch {
+        if (insightJob?.isActive == true) return
+        insightJob = scope.launch {
             try {
-                val current = settings ?: request("GET", "/ai/settings", null).also { settings = it }
+                val current = request("GET", "/ai/settings", null)
                 if (current.optBoolean("available")) {
                     val language = Locale.getDefault().toLanguageTag().replace('-', '_')
                     insights = request("GET", "/ai/insights?language=$language", null).rows("insights")
-                }
+                } else insights = emptyList()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // The banners are optional: the overview shows without them.
-            } finally {
-                working = false
+                // A failed check leaves the last suggestions available.
             }
         }
     }
@@ -183,21 +186,40 @@ internal fun BooksModel.openInsight(link: JSONObject) {
     }
 }
 
+internal fun BooksModel.pageInsight(): JSONObject? = ai.insights.firstOrNull { item ->
+    val link = item.optJSONObject("link") ?: return@firstOrNull false
+    val destination = link.str("page")
+    val account = page.args.str("account")
+    item.str("message") !in ai.dismissed && when (page.view) {
+        "overview" -> true
+        "register" -> when (destination) {
+            "account", "import" -> account.isEmpty() || account == link.str("target")
+            "transaction" -> account.isEmpty()
+            else -> false
+        }
+        "report" -> destination == "reports"
+        else -> page.view == destination
+    }
+}
+
 @Composable
-internal fun Insights(model: BooksModel) {
+internal fun Insights(model: BooksModel, insight: JSONObject) {
+    val link = insight.optJSONObject("link") ?: return
+    val onTargetPage = model.page.view == link.str("page") ||
+        (model.page.view == "report" && link.str("page") == "reports")
     val ai = model.ai
-    ai.insights.filterNot { it.str("message") in ai.dismissed }.forEach { insight ->
-        val warning = insight.str("kind") == "warning"
-        val colors = MaterialTheme.colorScheme
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
-            containerColor = if (warning) colors.errorContainer else colors.secondaryContainer)) {
-            Column(Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp)) {
-                Text(insight.str("message"))
-                Row(Modifier.align(Alignment.End)) {
-                    TextButton(onClick = { ai.dismissed = ai.dismissed + insight.str("message") }) { Text("Dismiss") }
-                    TextButton(onClick = { model.openInsight(insight.optJSONObject("link") ?: JSONObject()) },
-                        enabled = !model.busy) { Text("Open") }
-                }
+    val warning = insight.str("kind") == "warning"
+    val colors = MaterialTheme.colorScheme
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
+        containerColor = if (warning) colors.errorContainer else colors.secondaryContainer)) {
+        Column(Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp)) {
+            Text(insight.str("message"))
+            Row(Modifier.align(Alignment.End)) {
+                TextButton(onClick = { ai.dismissed = ai.dismissed + insight.str("message") }) { Text("Dismiss") }
+                TextButton(onClick = {
+                    if (onTargetPage) model.go(Page("assistant", "Assistant"))
+                    else model.openInsight(link)
+                }, enabled = !model.busy) { Text(if (onTargetPage) "Assistant" else "Open") }
             }
         }
     }

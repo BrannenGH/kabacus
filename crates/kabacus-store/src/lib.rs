@@ -341,6 +341,23 @@ pub trait BookStore: Send + Sync {
         settings: Option<&str>,
     ) -> impl Future<Output = Result<()>> + Send;
 
+    /// Reserves an AI check if the previous check is old enough and reads the last result.
+    fn start_ai_insights(
+        &self,
+        ledger: LedgerId,
+        owner: simplefin::Owner,
+        now: i64,
+        due: i64,
+    ) -> impl Future<Output = Result<(bool, Option<String>)>> + Send;
+
+    fn save_ai_insights(
+        &self,
+        ledger: LedgerId,
+        owner: simplefin::Owner,
+        started: i64,
+        result: &str,
+    ) -> impl Future<Output = Result<bool>> + Send;
+
     fn save_simplefin_pending(
         &self,
         ledger: LedgerId,
@@ -561,6 +578,24 @@ impl BookStore for AnyStore {
         settings: Option<&str>,
     ) -> Result<()> {
         delegate!(self, s => s.set_ai_settings(ledger, owner, settings))
+    }
+    async fn start_ai_insights(
+        &self,
+        ledger: LedgerId,
+        owner: simplefin::Owner,
+        now: i64,
+        due: i64,
+    ) -> Result<(bool, Option<String>)> {
+        delegate!(self, s => s.start_ai_insights(ledger, owner, now, due))
+    }
+    async fn save_ai_insights(
+        &self,
+        ledger: LedgerId,
+        owner: simplefin::Owner,
+        started: i64,
+        result: &str,
+    ) -> Result<bool> {
+        delegate!(self, s => s.save_ai_insights(ledger, owner, started, result))
     }
     async fn save_simplefin_pending(
         &self,

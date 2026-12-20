@@ -1069,10 +1069,39 @@ async fn ai_settings_contract(fixture: Fixture) {
         .await
         .unwrap()
         .is_none());
+    let dana_owner = Owner::Member(dana);
+    let riley_owner = Owner::Member(riley);
+    let result = r#"{"insights":[{"message":"Review the winter heating reserve."}]}"#;
+    assert_eq!(
+        store
+            .start_ai_insights(ledger, dana_owner, 900_000, 600_000)
+            .await
+            .unwrap(),
+        (true, None)
+    );
+    assert!(store
+        .save_ai_insights(ledger, dana_owner, 900_000, result)
+        .await
+        .unwrap());
+    assert_eq!(
+        store
+            .start_ai_insights(ledger, dana_owner, 900_001, 600_001)
+            .await
+            .unwrap(),
+        (false, Some(result.into()))
+    );
+    assert_eq!(
+        store
+            .start_ai_insights(ledger, riley_owner, 900_001, 600_001)
+            .await
+            .unwrap(),
+        (true, None)
+    );
     assert_eq!(store.revision(ledger).await.unwrap(), before);
     let bytes = store.export_bytes(&[ledger]).await.unwrap();
-    let key = b"sk-cedar-7f3a9c";
-    assert!(!bytes.windows(key.len()).any(|window| window == key));
+    for private in [b"sk-cedar-7f3a9c".as_slice(), result.as_bytes()] {
+        assert!(!bytes.windows(private.len()).any(|window| window == private));
+    }
     store
         .set_ai_settings(ledger, Owner::Member(dana), None)
         .await
@@ -1082,6 +1111,17 @@ async fn ai_settings_contract(fixture: Fixture) {
         .await
         .unwrap()
         .is_none());
+    assert!(!store
+        .save_ai_insights(ledger, dana_owner, 900_000, result)
+        .await
+        .unwrap());
+    assert_eq!(
+        store
+            .start_ai_insights(ledger, dana_owner, 900_002, 600_002)
+            .await
+            .unwrap(),
+        (false, None)
+    );
 }
 
 #[tokio::test]

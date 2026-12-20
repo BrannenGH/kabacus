@@ -53,6 +53,7 @@ struct SettingsPage: View {
                             ]
                             if !key.isEmpty { body["api_key"] = key }
                             apply(try await books.request("/ai/settings", method: "PUT", body: body))
+                            books.clearInsights()
                             key = ""
                             books.revision += 1
                         }
@@ -65,7 +66,11 @@ struct SettingsPage: View {
         .task { try? await reload() }
         .confirmationDialog("Reset assistant settings?", isPresented: $reset) {
             Button("Reset", role: .destructive) {
-                books.perform { apply(try await books.request("/ai/settings", method: "DELETE")); books.revision += 1 }
+                books.perform {
+                    apply(try await books.request("/ai/settings", method: "DELETE"))
+                    books.clearInsights()
+                    books.revision += 1
+                }
             }
         }
     }
@@ -167,27 +172,44 @@ struct AssistantPage: View {
 
 struct Insights: View {
     @Environment(Books.self) private var books
-    @State private var insights: [Object] = []
-    @State private var dismissed: Set<String> = []
+    let page: Page
+
+    private var destination: String { page.view == "report" ? "reports" : page.view }
+    private var items: [Object] {
+        books.insights.filter { item in
+            guard !books.dismissedInsights.contains(item.text("message")) else { return false }
+            let link = item.object("link")
+            switch destination {
+            case "overview": return true
+            case "register":
+                switch link.text("page") {
+                case "account", "import": return page.key.isEmpty || page.key == link.text("target")
+                case "transaction": return page.key.isEmpty
+                default: return false
+                }
+            default: return destination == link.text("page")
+            }
+        }
+    }
 
     var body: some View {
-        EachRow(insights.filter { !dismissed.contains($0.text("message")) }) { item in
+        EachRow(Array(items.prefix(1))) { item in
             Section {
                 Text(item.text("message"))
                 let link = item.object("link")
                 if link.text("page") == "transaction" {
                     Button("Open transaction") { books.edit(link.text("target")) }
-                } else if let target = page(link) { NavigationLink("Open", value: target) }
-                Button("Dismiss") { dismissed.insert(item.text("message")) }
+                } else if destination == link.text("page") {
+                    NavigationLink("Assistant", value: Page("assistant", "Assistant"))
+                } else if let target = targetPage(link) {
+                    NavigationLink("Open", value: target)
+                }
+                Button("Dismiss") { books.dismissedInsights.insert(item.text("message")) }
             }
-        }
-        .task(id: books.revision) {
-            guard (try? await books.request("/ai/settings").flag("available")) == true else { insights = []; return }
-            insights = (try? await books.request("/ai/insights?language=\(escaped(Locale.current.identifier))").rows("insights")) ?? []
         }
     }
 
-    private func page(_ link: Object) -> Page? {
+    private func targetPage(_ link: Object) -> Page? {
         switch link.text("page") {
         case "account", "import": return Page("register", "Transactions", link.text("target"))
         case "funds": return Page("funds", "Funds")

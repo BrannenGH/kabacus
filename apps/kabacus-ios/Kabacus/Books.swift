@@ -38,6 +38,10 @@ final class Books {
     var error = ""
     var warning = ""
     var revision = 0
+    private(set) var insights: [Object] = []
+    var dismissedInsights: Set<String> = []
+    private var insightSession = UUID()
+    private var checkingInsights = false
     var editor: EditorRoute?
     var importedStatement: StatementFile?
     private var restored = false
@@ -91,6 +95,28 @@ final class Books {
         return try await call("request", ["request": request]) as? Object ?? [:]
     }
 
+    func loadInsights() async {
+        guard !checkingInsights else { return }
+        let session = insightSession
+        checkingInsights = true
+        defer { if session == insightSession { checkingInsights = false } }
+        do {
+            let settings = try await request("/ai/settings")
+            guard session == insightSession else { return }
+            guard settings.flag("available") else { insights = []; return }
+            let result = try await request("/ai/insights?language=\(escaped(Locale.current.identifier))")
+            if session == insightSession { insights = result.rows("insights") }
+        } catch {
+            // Keep the last suggestions if a check fails.
+        }
+    }
+
+    func clearInsights() {
+        insightSession = UUID()
+        checkingInsights = false
+        insights = []
+    }
+
     func perform(_ operation: @escaping @MainActor () async throws -> Void) {
         guard !busy else { return }
         busy = true
@@ -119,6 +145,8 @@ final class Books {
         defaults.set(file.lastPathComponent, forKey: lastBookKey)
         defaults.removeObject(forKey: lastServerKey)
         defaults.removeObject(forKey: certificateKey)
+        clearInsights()
+        dismissedInsights = []
         name = (result as? Object ?? [:]).text("name")
         local = true
         auth = "local"
@@ -192,6 +220,8 @@ final class Books {
 
     func useAuth(_ result: Any) {
         let data = result as? Object ?? [:]
+        clearInsights()
+        dismissedInsights = []
         auth = data.text("status")
         warning = data.text("warning")
         revision += 1
@@ -203,6 +233,8 @@ final class Books {
             self.defaults.removeObject(forKey: self.lastBookKey)
             self.defaults.removeObject(forKey: self.lastServerKey)
             self.defaults.removeObject(forKey: self.certificateKey)
+            self.clearInsights()
+            self.dismissedInsights = []
             self.name = ""
             self.auth = ""
             self.warning = ""

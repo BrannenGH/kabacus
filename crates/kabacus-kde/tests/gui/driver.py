@@ -1038,6 +1038,9 @@ def main():
         wait_for("the insight", lambda: label_starting(insight), 60)
         press(wait_for("Open", lambda: find(app(), "Open", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("Reserves", lambda: find_any("Reserves", {pyatspi.ROLE_HEADING}))
+        wait_for("the insight on Reserves", lambda: label_starting(insight))
+        press(wait_for("Dismiss", lambda: find(app(), "Dismiss", pyatspi.ROLE_PUSH_BUTTON)))
+        wait_for("the dismissed insight to disappear", lambda: not label_starting(insight))
         goto("Assistant")
         def say(text):
             set_text(wait_for("the question", lambda: find(app(), "Ask about your books", pyatspi.ROLE_TEXT)), text)

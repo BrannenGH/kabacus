@@ -195,6 +195,7 @@ export function App({ auth, book, onFileAction, deployment }) {
   const identity = deployment ? auth.identity : book?.location || auth.username;
   const delay = useRef(3000);
   const latestRefresh = useRef();
+  const [insightRefresh, setInsightRefresh] = useState(0);
   // The last books shown, so a reopened app shows them at once while it loads the current ones.
   const savedKey = JSON.stringify(["snapshot", book?.id || location.origin, auth.identity || ""]);
   useEffect(() => {
@@ -216,6 +217,7 @@ export function App({ auth, book, onFileAction, deployment }) {
     try {
       const snapshot = await api.snapshot(current.signal);
       setData(snapshot);
+      setInsightRefresh(count => count + 1);
       stored("state", "put", savedKey, { app: __APP_VERSION__, data: snapshot }).catch(() => {});
       clearTimeout(retry.current);
       delay.current = 3000;
@@ -551,6 +553,7 @@ export function App({ auth, book, onFileAction, deployment }) {
             <button className="quiet" onClick={() => setBookMenu(true)}>{t("Switch Books…")}</button>
             <button className="quiet" onClick={() => onFileAction?.("connect")}>{t("Connect to a Server…")}</button></>}
           </section>}
+          {data && auth.signedIn && <Insights key={savedKey} api={api} page={page} account={openedAccount} data={data} refresh={insightRefresh} onOpen={openInsight} onAssistant={() => go("Assistant")} />}
           {page === "Assistant" && <Assistant api={api} onSettings={() => go("Settings")} onChanged={saved} />}
           {page === "Settings" && (
             <Settings
@@ -577,7 +580,6 @@ export function App({ auth, book, onFileAction, deployment }) {
                     </button>
                   </div>
                 ))}
-              {page === "Overview" && <Insights api={api} revision={data.version?.head} onOpen={openInsight} />}
               {page === "Overview" && <Overview data={data} api={api} onFix={fixWarning}
                 onAccount={openRegister} onReserve={(fund)=>setForm({kind:"allocation",from:fund?.home,to:fund?.account})}
                 onReserves={() => go("Funds")} onCredit={() => go("Cards")}

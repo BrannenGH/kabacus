@@ -25,6 +25,7 @@ internal fun BankConnections(model: BooksModel, status: JSONObject) {
 
     LazyColumn(Modifier.widthIn(max = 720.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        model.pageInsight()?.let { insight -> item { Insights(model, insight) } }
         item { Heading("SimpleFIN") }
         if (!connected || replacing) {
             item {

@@ -356,7 +356,7 @@ async fn chat_has_the_mcp_tools_and_reads_the_books_with_them() {
 }
 
 #[tokio::test]
-async fn insights_keep_only_links_to_things_that_exist_and_are_reused_until_the_books_change() {
+async fn insights_validate_links_and_refresh_at_most_every_five_minutes() {
     let reply = json!({"insights": [
         {"kind": "warning", "message": "Groceries are higher than usual.", "link": {"page": "account", "target": GROCERIES}},
         {"kind": "warning", "message": "Check this account.", "link": {"page": "account", "target": "assets:bank:nowhere"}},
@@ -374,7 +374,9 @@ async fn insights_keep_only_links_to_things_that_exist_and_are_reused_until_the_
         language: Some("de".into()),
         ..Default::default()
     };
-    let found = insights(&state, &dana, query.clone()).await.unwrap();
+    let found = insights_at(&state, &dana, query.clone(), 1_000)
+        .await
+        .unwrap();
     let kept: Vec<_> = found["insights"]
         .as_array()
         .unwrap()
@@ -393,12 +395,40 @@ async fn insights_keep_only_links_to_things_that_exist_and_are_reused_until_the_
         found["insights"][1]["link"],
         json!({"page": "transaction", "target": "2"})
     );
-    assert_eq!(insights(&state, &dana, query).await.unwrap(), found);
+    let refresh = InsightsQuery {
+        refresh: true,
+        ..query
+    };
     assert_eq!(
-        script.sent().len(),
-        1,
-        "unchanged books reuse the last insights"
+        insights_at(&state, &dana, refresh.clone(), 300_999)
+            .await
+            .unwrap(),
+        found
     );
+    assert_eq!(script.sent().len(), 1);
+
+    script.then(answer(r#"{"insights":[]}"#));
+    let (first, second) = tokio::join!(
+        insights_at(&state, &dana, refresh.clone(), 301_000),
+        insights_at(&state, &dana, refresh, 301_000),
+    );
+    let replies = [first.unwrap(), second.unwrap()];
+    assert!(replies.iter().any(|reply| reply["insights"] == json!([])));
+    assert_eq!(
+        insights_at(
+            &state,
+            &dana,
+            InsightsQuery {
+                language: Some("de".into()),
+                ..Default::default()
+            },
+            301_001
+        )
+        .await
+        .unwrap()["insights"],
+        json!([])
+    );
+    assert_eq!(script.sent().len(), 2);
     assert!(script.sent()[0].2["messages"][0]["content"]
         .as_str()
         .unwrap()

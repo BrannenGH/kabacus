@@ -264,8 +264,8 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
     }
 
     private suspend fun refresh() {
+        ai.loadInsights()
         if (page.view in setOf("more", "settings", "assistant")) return
-        if (page.view == "overview") ai.loadInsights()
         if (page.view == "bank") {
             data = request("GET", "/simplefin/connection")
             loadPickers()

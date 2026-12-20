@@ -388,6 +388,11 @@ Kirigami.ApplicationWindow {
             root.bankSyncTicket = root.ledger.startRequest(JSON.stringify({method:"GET", path:"/version"}))
         }
     }
+    function refreshInsights() {
+        pageInsights.ticket = 0
+        pageInsights.items = []
+        pageInsights.load()
+    }
     function openBankConnections(setup) { openPage(bankConnectionsPage, { setup: setup === true }) }
     function openBankSync() {
         if (bankStatus?.connected) openPage(statementImportPage, {account:"", accountName:"", syncMode:true})
@@ -881,6 +886,7 @@ Kirigami.ApplicationWindow {
                 Kirigami.Action { text: i18n("Connection settings"); icon.name: "configure"; visible: !root.deployment; onTriggered: root.openSettings() }
             ]
         }
+        Insights { id: pageInsights; app: root; Layout.fillWidth: true }
     }
 
     Kirigami.PromptDialog {

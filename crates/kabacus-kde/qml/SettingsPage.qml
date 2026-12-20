@@ -21,8 +21,10 @@ Kirigami.ScrollablePage {
     property var ai: null
     property string aiProblem: ""
     property int aiTicket: 0
+    property bool aiChanging: false
     function aiRequest(method, body) {
         aiProblem = ""
+        aiChanging = method !== "GET"
         aiTicket = app.ledger.startRequest(JSON.stringify({method, path: "/ai/settings", body}))
     }
     function saveAi() {
@@ -38,6 +40,7 @@ Kirigami.ScrollablePage {
             page.aiTicket = 0
             const response = JSON.parse(reply)
             if (response.status >= 400) { page.aiProblem = response.body.message || ""; return }
+            if (page.aiChanging) page.app.refreshInsights()
             page.ai = response.body
             aiEnabled.checked = response.body.user.enabled !== false
             aiUrl.text = response.body.user.base_url || ""

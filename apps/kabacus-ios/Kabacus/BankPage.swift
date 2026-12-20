@@ -24,6 +24,7 @@ struct BankPage: View {
 
     var body: some View {
         Form {
+            Insights(page: Page("bank", "Bank connections"))
             Section("SimpleFIN") {
                 if connection.flag("connected") {
                     LedgerRow(connection.text("host"), detail: "Requests remaining today \(connection.text("remaining"))")
@@ -94,6 +95,7 @@ struct BankPage: View {
         }
         .disabled(books.busy)
         .task { books.perform { try await reload() } }
+        .task(id: books.revision) { await books.loadInsights() }
         .confirmationDialog("Confirm SimpleFIN connection", isPresented: $confirmConnect) {
             Button(confirmation.flag("connected") ? "Replace connection" : "Connect") {
                 books.perform {

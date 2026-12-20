@@ -25,6 +25,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0002_simplefin.sql"),
     include_str!("migrations/0003_simplefin_pending.sql"),
     include_str!("migrations/0004_ai_settings.sql"),
+    include_str!("migrations/0005_ai_insights.sql"),
 ];
 
 /// Serializes migrations between replicas starting together.
@@ -1015,11 +1016,11 @@ impl BookStore for PostgresStore {
                 Box::pin(async move {
                     let row = tx
                         .query_opt(
-                            "SELECT settings FROM ai_settings WHERE ledger_id = $1 AND slot = $2",
+                            "SELECT NULLIF(settings, '{}') FROM ai_settings WHERE ledger_id = $1 AND slot = $2",
                             &[&ledger, &slot],
                         )
                         .await?;
-                    Ok(row.map(|row| row.get(0)))
+                    Ok(row.and_then(|row| row.get(0)))
                 })
             },
         )
@@ -1034,15 +1035,57 @@ impl BookStore for PostgresStore {
     ) -> Result<()> {
         let user = owner.user()?;
         let slot = user.unwrap_or_default();
-        let settings = settings.map(str::to_owned);
+        let settings = settings.unwrap_or("{}").to_owned();
         self.with(Scope::Access(ledger, slot), IsolationLevel::ReadCommitted, move |tx| Box::pin(async move {
-            match settings {
-                Some(text) => tx.execute("INSERT INTO ai_settings (ledger_id, slot, user_id, settings) VALUES ($1, $2, $3, $4)
-                    ON CONFLICT (ledger_id, slot) DO UPDATE SET settings = excluded.settings",
-                    &[&ledger, &slot, &user, &text]).await?,
-                None => tx.execute("DELETE FROM ai_settings WHERE ledger_id = $1 AND slot = $2", &[&ledger, &slot]).await?,
-            };
+            tx.execute(
+                "INSERT INTO ai_settings (ledger_id, slot, user_id, settings) VALUES ($1, $2, $3, $4)
+                     ON CONFLICT (ledger_id, slot) DO UPDATE SET settings = excluded.settings, insights = NULL, insights_pending = 0",
+                &[&ledger, &slot, &user, &settings],
+            ).await?;
             Ok(())
+        })).await
+    }
+
+    async fn start_ai_insights(
+        &self,
+        ledger: LedgerId,
+        owner: Owner,
+        now: i64,
+        due: i64,
+    ) -> Result<(bool, Option<String>)> {
+        let user = owner.user()?;
+        let slot = user.unwrap_or_default();
+        self.with(Scope::Access(ledger, slot), IsolationLevel::ReadCommitted, move |tx| Box::pin(async move {
+            let started = tx.execute(
+                "INSERT INTO ai_settings (ledger_id, slot, user_id, settings, insights_started, insights_pending)
+                    VALUES ($1, $2, $3, '{}', $4, 1)
+                    ON CONFLICT (ledger_id, slot) DO UPDATE SET insights_started = excluded.insights_started, insights_pending = 1
+                    WHERE ai_settings.insights_started IS NULL OR ai_settings.insights_started <= $5",
+                &[&ledger, &slot, &user, &now, &due],
+            ).await? == 1;
+            let cached = tx.query_one(
+                "SELECT insights FROM ai_settings WHERE ledger_id = $1 AND slot = $2",
+                &[&ledger, &slot],
+            ).await?.get(0);
+            Ok((started, cached))
+        })).await
+    }
+
+    async fn save_ai_insights(
+        &self,
+        ledger: LedgerId,
+        owner: Owner,
+        started: i64,
+        result: &str,
+    ) -> Result<bool> {
+        let slot = owner.user()?.unwrap_or_default();
+        let result = result.to_owned();
+        self.with(Scope::Access(ledger, slot), IsolationLevel::ReadCommitted, move |tx| Box::pin(async move {
+            Ok(tx.execute(
+                "UPDATE ai_settings SET insights = $4, insights_pending = 0
+                 WHERE ledger_id = $1 AND slot = $2 AND insights_started = $3 AND insights_pending = 1",
+                &[&ledger, &slot, &started, &result],
+            ).await? == 1)
         })).await
     }
 

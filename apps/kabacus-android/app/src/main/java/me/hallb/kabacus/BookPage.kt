@@ -65,9 +65,9 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (model.data == null && page.view !in setOf("more", "settings")) return@LazyColumn
+        model.pageInsight()?.let { insight -> item { Insights(model, insight) } }
         when (page.view) {
             "overview" -> {
-                item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Insights(model) } }
                 item {
                     var showBreakdown by rememberSaveable { mutableStateOf(false) }
                     ElevatedCard(Modifier.fillMaxWidth()) {

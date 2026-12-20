@@ -6,12 +6,14 @@ import { expect, test } from '@playwright/test';
 async function fakeService(page) {
   const keys = [];
   const results = [];
+  keys.checks = 0;
   keys.results = results;
   await page.route('https://llm.cedar-household.example/v1/chat/completions', async route => {
     keys.push(route.request().headers().authorization);
     const body = route.request().postDataJSON();
     const headers = { 'access-control-allow-origin': '*' };
     if (body.messages[0].content.includes('problems and useful next steps')) {
+      keys.checks += 1;
       const content = JSON.stringify({ insights: [{ kind: 'suggestion', message: 'Set money aside for the winter heating bill.', link: { page: 'funds' } }] });
       await route.fulfill({ status: 200, contentType: 'application/json', headers,
         body: JSON.stringify({ choices: [{ message: { role: 'assistant', content } }] }) });
@@ -67,6 +69,14 @@ async function useAssistant(page, press, keys) {
   await expect(page.getByText('Set money aside for the winter heating bill.')).toBeVisible();
   await press(page.locator('[data-insight="funds"]').getByRole('button', { name: 'Open', exact: true }));
   await expect(page.getByRole('heading', { name: 'Reserves', exact: true, level: 1 })).toBeVisible();
+  const banner = page.locator('[data-insight="funds"]');
+  await expect(banner).toContainText('Set money aside for the winter heating bill.');
+  await press(page.getByRole('button', { name: 'Refresh', exact: true }));
+  await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toBeEnabled();
+  await expect(banner).toBeVisible();
+  expect(keys.checks).toBe(1);
+  await press(banner.getByRole('button', { name: 'Dismiss', exact: true }));
+  await expect(banner).toHaveCount(0);
   return async () => {
     const send = async text => {
       await page.getByLabel('Ask about your books').fill(text);
