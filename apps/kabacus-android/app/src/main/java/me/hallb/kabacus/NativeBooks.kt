@@ -272,7 +272,7 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
             return
         }
         if (page.view == "register") loadPickers()
-        data = call("load", "view" to page.view, "args" to page.args)
+        data = call("load", "view" to if (page.view == "funds") "funds_summary" else page.view, "args" to page.args)
     }
 
     fun filter(target: Page) = job {

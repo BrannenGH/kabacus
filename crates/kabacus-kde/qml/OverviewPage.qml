@@ -124,13 +124,6 @@ Kirigami.ScrollablePage {
                         horizontalAlignment: Text.AlignLeft
                         Accessible.name: i18nc("%1 is an amount", "Available to spend %1", text)
                     }
-                    Controls.Label {
-                        visible: page.overview !== null && page.overview.change !== null
-                        Layout.fillWidth: true
-                        wrapMode: Text.Wrap
-                        text: page.overview && page.overview.change
-                            ? i18nc("%1 is the change in Cash on Hand, %2 a date", "%1 since %2", (page.overview.change.tone === "pos" ? "+" : "") + page.overview.change.text, page.overview.compare_to) : ""
-                    }
                     Kirigami.Separator { Layout.fillWidth: true }
                     // Closed at first, on every form factor: Cash on Hand is
                     // the figure, the sum is there when asked for.
@@ -316,7 +309,6 @@ Kirigami.ScrollablePage {
                                     Controls.Label { text: i18n("Set Aside for Credit Card Payments"); Layout.fillWidth: true; wrapMode: Text.Wrap }
                                     Money { amount: cardDelegate.modelData.reserve; colored: false }
                                 }
-                            }
                         }
                     }
                     Controls.Label {
@@ -343,8 +335,8 @@ Kirigami.ScrollablePage {
                 required property var modelData
                 readonly property string heading: index === 0 ? i18n("Cash flow") : i18n("Income statement")
                 readonly property var labels: index === 0
-                    ? [i18n("Received"), i18n("Spent"), i18n("Net:")]
-                    : [i18n("Income"), i18n("Spending"), i18n("Net:")]
+                    ? [i18n("Cash in"), i18n("Cash out"), i18n("Net:")]
+                    : [i18n("Income"), i18n("Expenses"), i18n("Net income")]
                 Layout.fillWidth: true
                 contentItem: ColumnLayout {
                     Controls.Label {
@@ -425,7 +417,6 @@ Kirigami.ScrollablePage {
                                     ctx.textAlign = "center"
                                     ctx.fillText(points[i].month, Math.max(25, Math.min(width - 25, x)), height - 4)
                                 }
-                            }
                         }
                     }
                     Controls.Button {
@@ -439,9 +430,13 @@ Kirigami.ScrollablePage {
                             id: monthRow
                             required property var modelData
                             Layout.fillWidth: true
-                            Controls.Label { text: monthRow.modelData.month; font.bold: true }
+                            Controls.Button {
+                                id: monthDetails
+                                text: monthRow.modelData.month
+                                checkable: true
+                            }
                             Repeater {
-                                model: activityCard.labels
+                                model: monthDetails.checked ? activityCard.labels : []
                                 delegate: RowLayout {
                                     id: amountRow
                                     required property int index
@@ -449,6 +444,16 @@ Kirigami.ScrollablePage {
                                     Layout.fillWidth: true
                                     Controls.Label { text: amountRow.modelData; wrapMode: Text.Wrap; Layout.fillWidth: true }
                                     Money { amount: monthRow.modelData.amounts[amountRow.index]; colored: false }
+                                }
+                            }
+                            Repeater {
+                                model: monthDetails.checked ? monthRow.modelData.cash_details : []
+                                delegate: RowLayout {
+                                    id: cashDetail
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    Controls.Label { text: cashDetail.modelData.name; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                                    Money { amount: cashDetail.modelData.amount; colored: false }
                                 }
                             }
                         }

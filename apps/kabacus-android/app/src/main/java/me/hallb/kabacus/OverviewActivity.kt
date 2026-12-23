@@ -67,11 +67,17 @@ internal fun OverviewActivity(title: String, labels: List<String>, chart: JSONOb
                 Text(if (showDetails) "Hide details" else "$title details")
             }
             if (showDetails) points.forEach { point ->
-                Text(point.str("month"), style = MaterialTheme.typography.titleSmall)
-                val amounts = point.optJSONArray("amounts")
-                labels.forEachIndexed { index, label ->
-                    val amount = amounts?.optJSONObject(index)?.str("text").orEmpty()
-                    Text("$label  $amount")
+                var monthDetails by rememberSaveable(point.str("month")) { mutableStateOf(false) }
+                TextButton(onClick = { monthDetails = !monthDetails }) { Text(point.str("month")) }
+                if (monthDetails) {
+                    val amounts = point.optJSONArray("amounts")
+                    labels.forEachIndexed { index, label ->
+                        val amount = amounts?.optJSONObject(index)?.str("text").orEmpty()
+                        Entry(label, amount = amount)
+                    }
+                    point.rows("cash_details").forEach { row ->
+                        Entry(row.str("name"), amount = row.money("amount"))
+                    }
                 }
             }
         }

@@ -13,7 +13,9 @@ const overviewActivity = {
   commodity: "USD",
   periods: [
     { label: "2026-09", cash: ["4100.00", "-2300.00", "1800.00"], income: ["3500.00", "-2800.00", "700.00"] },
-    { label: "2026-10", cash: ["3200.00", "-4200.00", "-1000.00"], income: ["3200.00", "-4550.75", "-1350.75"] },
+    { label: "2026-10", cash: ["3200.00", "-4200.00", "-1000.00"], income: ["3200.00", "-4550.75", "-1350.75"],
+      cash_details: [{ key: "operating", amount: "-680.00" }, { key: "investing", amount: "0.00" },
+        { key: "financing", amount: "-320.00" }, { key: "closing_cash", amount: "2900.00" }] },
   ],
 };
 const version = {
@@ -741,7 +743,7 @@ for (const [locale, catalog, tag, width, height] of [
   });
 }
 
-test("reports preserve exact strings and switch periods and loan-principal options", async ({
+test("reports preserve exact strings and switch periods", async ({
   page,
 }) => {
   await setup(page);
@@ -752,15 +754,10 @@ test("reports preserve exact strings and switch periods and loan-principal optio
     const fixture = url.pathname.endsWith("cash-flow")
       ? {
           commodity: "USD",
-          opening_cash: "9007199254740993.27",
-          closing_cash: "9007199254741003.27",
-          lines: [
-            {
-              group: "income",
-              display_name: "Salary",
-              cash: "10.00",
-              non_cash: "0.00",
-            },
+          statement: [
+            { key: "opening_cash", amount: "9007199254740993.27" },
+            { key: "operating", amount: "10.00" },
+            { key: "closing_cash", amount: "9007199254741003.27" },
           ],
         }
       : url.pathname.endsWith("categories")
@@ -807,12 +804,11 @@ test("reports preserve exact strings and switch periods and loan-principal optio
   await page
     .getByRole("combobox", { name: "Reports", exact: true })
     .selectOption("income-statement");
-  await page.getByLabel("Count loan principal as money spent").uncheck();
   await page.getByLabel("Date", { exact: true }).fill("2026-02");
   await expect
     .poll(() => requests.at(-1)?.searchParams.get("to"))
     .toBe("2026-02-28");
-  expect(requests.at(-1).searchParams.get("equity_conversion")).toBe("false");
+  await expect(page.getByText("Net income", { exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Salary" })).toBeVisible();
 });
 
@@ -1669,6 +1665,11 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await income.getByText("Details", { exact: true }).click();
       await expect(income.getByRole("cell", { name: "USD -4550.75" })).toBeVisible();
       await expect(income.getByRole("cell", { name: "USD -1350.75" })).toBeVisible();
+      const flow = trend.locator("section").filter({ has: page.getByRole("heading", { name: "Cash flow" }) });
+      await flow.getByText("Details", { exact: true }).click();
+      await flow.locator("summary").getByText("2026-10", { exact: true }).click();
+      await expect(flow.getByText("Financing", { exact: true })).toBeVisible();
+      await expect(flow.getByText("USD 2900.00", { exact: true })).toBeVisible();
       await expect(trend.locator(".error")).toHaveCount(0);
     });
   });
@@ -1689,7 +1690,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   for (const colorScheme of ["light", "dark"]) {
     test.describe(`spendable overview ${viewport.width}px ${colorScheme}`, () => {
       test.use({ viewport, colorScheme });
-      test("distinguishes available money from its dated change", async ({ page }) => {
+      test("shows available money on Overview and its dated change on Reserves", async ({ page }) => {
         await setup(page);
         await page.route("**/cash-on-hand?**", route => route.fulfill({ json: {
           ...cash, change: { compare_to: "2026-09-25", cash_on_hand: amount("393.95") },
@@ -1698,7 +1699,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         const summary = page.locator(".cash-summary");
         await expect(summary.getByRole("heading", { name: "Available to spend", exact: true })).toBeVisible();
         await expect(summary.locator(".cash-total")).toHaveText("$4520.75");
-        await expect(summary.locator(".cash-change")).toHaveText("+$393.95 since 2026-09-25");
+        await expect(page.getByText("Change in unassigned money", { exact: true })).toHaveCount(0);
         await expect(page.locator(".page-heading")).not.toContainText(/at a glance/i);
         await expect(page.getByRole("heading", { name: "Available by account" })).toBeVisible();
         const typography = await summary.locator(".cash-total").evaluate(node => {
@@ -1717,7 +1718,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
             return channels.reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
           };
           const background = luminance(getComputedStyle(panel).backgroundColor);
-          return [panel.querySelector("h2"), panel.querySelector(".cash-total"), panel.querySelector(".cash-change")].map(node => {
+          return [panel.querySelector("h2"), panel.querySelector(".cash-total")].map(node => {
             const foreground = luminance(getComputedStyle(node).color);
             return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
           });
@@ -1735,6 +1736,9 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         await summary.getByLabel("About Cash on Hand", { exact: true }).click();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await page.screenshot({ path: `test-results/spendable-${viewport.width}-${colorScheme}.png`, fullPage: true });
+        await visit(page, "Funds", viewport.width === 390);
+        await expect(page.getByText("Change in unassigned money", { exact: true })).toBeVisible();
+        await expect(page.getByText("+$393.95 since 2026-09-25", { exact: true })).toBeVisible();
       });
     });
   }
@@ -1747,7 +1751,8 @@ test("spendable changes retain negative and zero meanings", async ({ page }) => 
       ...cash, change: { compare_to: "2026-09-25", cash_on_hand: amount(exact) },
     } }));
     await page.reload();
-    await expect(page.locator(".cash-change")).toHaveText(`${expected} since 2026-09-25`);
+    await visit(page, "Funds", false);
+    await expect(page.getByText(`${expected} since 2026-09-25`, { exact: true })).toBeVisible();
   }
 });
 
@@ -2690,7 +2695,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
 
     test("keeps the date field available after clearing the report period", async ({ page }) => {
       await setup(page);
-      await page.route("**/reports/cash-flow?*", route => route.fulfill({ json: { commodity: "USD", opening_cash: "100.00", lines: [] } }));
+      await page.route("**/reports/cash-flow?*", route => route.fulfill({ json: { commodity: "USD", statement: [{ key: "opening_cash", amount: "100.00" }] } }));
       await visit(page, "Reports", phone);
       const date = page.getByLabel("Date", { exact: true });
       await expect(page.getByText("USD 100.00")).toBeVisible();
@@ -2706,7 +2711,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       let failed = true;
       await page.route("**/reports/cash-flow?*", route => failed
         ? route.fulfill({ status: 503, json: { message: "Reports are temporarily unavailable." } })
-        : route.fulfill({ json: { commodity: "USD", opening_cash: "100.00", lines: [] } }));
+        : route.fulfill({ json: { commodity: "USD", statement: [{ key: "opening_cash", amount: "100.00" }] } }));
       await visit(page, "Reports", phone);
       await expect(page.getByRole("alert")).toContainText("Reports are temporarily unavailable.");
       failed = false;
@@ -2714,16 +2719,15 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await expect(page.getByText("USD 100.00")).toBeVisible();
     });
 
-    test("aligns report amounts with their column headers", async ({ page }) => {
+    test("aligns cash flow statement amounts", async ({ page }) => {
       await setup(page);
       await page.route("**/reports/cash-flow?*", route => route.fulfill({ json: {
-        commodity: "USD", lines: [{ display_name: "Checking", cash: "100.00", non_cash: "0.00" }, { display_name: "Savings", cash: "8.50", non_cash: "0.00" }],
+        commodity: "USD", statement: [{ key: "opening_cash", amount: "100.00" }, { key: "closing_cash", amount: "8.50" }],
       } }));
       await visit(page, "Reports", phone);
-      const table = page.getByRole("table");
-      await expect(table.getByRole("columnheader", { name: "Account", exact: true })).toHaveCSS("text-align", "start");
-      await expect(table.getByRole("columnheader", { name: "Cash", exact: true })).toHaveCSS("text-align", "end");
-      await expect(table.getByRole("cell", { name: "USD 8.50" })).toHaveCSS("text-align", "end");
+      const closing = page.getByText("Closing", { exact: true });
+      await expect(closing).toBeVisible();
+      await expect(page.getByText("USD 8.50", { exact: true })).toHaveCSS("text-align", "end");
     });
 
     test("shows the revision details with the selected Activity row", async ({ page }) => {

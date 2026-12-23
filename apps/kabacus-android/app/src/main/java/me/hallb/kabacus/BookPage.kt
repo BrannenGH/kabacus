@@ -49,7 +49,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
         model.go(Page("cards", name, obj("card" to id)))
     }
     fun report(kind: String, month: YearMonth = YearMonth.now()) {
-        model.go(Page("report", "Reports", reportArgs(kind, month, principal = true)))
+        model.go(Page("report", "Reports", reportArgs(kind, month)))
     }
     if (page.view == "bank") {
         BankConnections(model, data)
@@ -74,11 +74,6 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                             Text(model.book, style = MaterialTheme.typography.labelLarge)
                             Text("Cash on hand", style = MaterialTheme.typography.titleMedium)
                             Text(data.money("cash_on_hand"), style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"))
-                            val change = data.money("change")
-                            if (change.isNotEmpty()) {
-                                val sign = if (data.optJSONObject("change")?.str("tone") == "pos") "+" else ""
-                                Text("$sign$change since ${data.str("compare_to")}")
-                            }
                             HorizontalDivider()
                             TextButton(onClick = { showBreakdown = !showBreakdown }) {
                                 Text(if (showBreakdown) "Hide calculation" else "How it's worked out")
@@ -145,7 +140,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     item {
                         OverviewActivity(
                             if (isCash) "Cash flow" else "Income statement",
-                            if (isCash) listOf("Received", "Spent", "Net") else listOf("Income", "Spending", "Net"),
+                            if (isCash) listOf("Cash in", "Cash out", "Net") else listOf("Income", "Expenses", "Net income"),
                             chart,
                         )
                     }
@@ -230,21 +225,26 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     }
                 }
             }
-            "funds" -> rows.forEach { group ->
-                val home = group.optJSONObject("home") ?: JSONObject()
-                item {
-                    Heading(home.str("name"))
-                    Entry("In the bank", amount = home.money("inclusive"))
-                    HomeBreakdown(home)
+            "funds" -> {
+                if (data.money("change").isNotEmpty()) item {
+                    Entry("Change in unassigned money", detail = data.str("compare_to"), amount = data.money("change"))
                 }
-                items(group.rows("funds")) { fund ->
-                    Entry(fund.str("name"), amount = fund.money("amount")) {
-                        register(fund.str("account"), fund.str("name"))
+                data.rows("homes").forEach { group ->
+                    val home = group.optJSONObject("home") ?: JSONObject()
+                    item {
+                        Heading(home.str("name"))
+                        Entry("In the bank", amount = home.money("inclusive"))
+                        HomeBreakdown(home)
                     }
-                }
-                items(group.rows("reserves")) { reserve ->
-                    Entry(reserve.str("name"), if (reserve.optBoolean("covered")) "Covered" else "Needs ${reserve.money("short")}",
-                        reserve.money("balance")) { cardDetails(reserve.str("card"), reserve.str("name")) }
+                    items(group.rows("funds")) { fund ->
+                        Entry(fund.str("name"), amount = fund.money("amount")) {
+                            register(fund.str("account"), fund.str("name"))
+                        }
+                    }
+                    items(group.rows("reserves")) { reserve ->
+                        Entry(reserve.str("name"), if (reserve.optBoolean("covered")) "Covered" else "Needs ${reserve.money("short")}",
+                            reserve.money("balance")) { cardDetails(reserve.str("card"), reserve.str("name")) }
+                    }
                 }
             }
             "cards" -> rows.filter { detail ->
@@ -353,9 +353,8 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
             "report" -> {
                 val month = YearMonth.of(page.args.optInt("year"), page.args.optInt("month"))
                 val kind = page.args.str("kind")
-                val principal = page.args.optBoolean("principal", true)
-                fun selectReport(nextKind: String = kind, nextMonth: YearMonth = month, includePrincipal: Boolean = principal) {
-                    model.filter(page.copy(args = reportArgs(nextKind, nextMonth, includePrincipal)))
+                fun selectReport(nextKind: String = kind, nextMonth: YearMonth = month) {
+                    model.filter(page.copy(args = reportArgs(nextKind, nextMonth)))
                 }
                 item {
                     Choice("Report", kind, reportTitles) { selectReport(nextKind = it) }
@@ -384,10 +383,6 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     }
                 } else {
                     if (kind == "cash_flow") item { CashFlowBridge(data.rows("bars")) }
-                    if (kind == "income") item {
-                        FilterChip(principal, { selectReport(includePrincipal = !principal) },
-                            { Text("Count loan principal as money spent") }, enabled = !model.busy)
-                    }
                     item { ReportDetails(data) }
                 }
             }
@@ -534,8 +529,8 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
     }
 }
 
-internal fun reportArgs(kind: String, month: YearMonth, principal: Boolean) =
-    obj("kind" to kind, "year" to month.year, "month" to month.monthValue, "principal" to principal)
+internal fun reportArgs(kind: String, month: YearMonth) =
+    obj("kind" to kind, "year" to month.year, "month" to month.monthValue)
 
 @Composable
 private fun HomeBreakdown(home: JSONObject) {
@@ -564,7 +559,6 @@ private fun HomeBreakdown(home: JSONObject) {
 @Composable
 private fun CashFlowBridge(bars: List<JSONObject>) {
     if (bars.isEmpty()) return
-    Heading("Why cash on hand changed")
     val colors = MaterialTheme.colorScheme
     Canvas(Modifier.fillMaxWidth().height(124.dp)) {
         val stride = size.width / bars.size
@@ -581,13 +575,11 @@ private fun CashFlowBridge(bars: List<JSONObject>) {
                 Size(stride * 0.6f, height))
         }
     }
-    bars.forEach { bar -> Entry(bar.str("name"), amount = bar.money("amount")) }
 }
 
 @Composable
 private fun ReportDetails(data: JSONObject) {
-    val totals = listOf("income" to "Income", "expenses" to "Expenses", "net" to "Net",
-        "conversion" to "Loan principal", "opening" to "Opening", "closing" to "Closing", "change" to "Change")
+    val totals = listOf("income" to "Income", "expenses" to "Expenses", "net" to "Net income")
     totals.forEach { (key, label) ->
         val amount = data.money(key)
         if (amount.isNotEmpty()) Entry(label, amount = amount)

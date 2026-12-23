@@ -657,7 +657,7 @@ msgctxt "free money"
 msgid "Free"
 msgstr "Voľné"
 
-#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "Odložené na splátky kreditných kariet"
@@ -688,6 +688,17 @@ msgstr "Rezervy nemožno načítať"
 #, kde-format
 msgid "No bank accounts with reserves yet"
 msgstr "Zatiaľ nie sú žiadne bankové účty s rezervami"
+
+#: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Change in unassigned money"
+msgstr "Zmena nepridelených peňazí"
+
+#: crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is the change in Cash on Hand, %2 a date"
+msgid "%1 since %2"
+msgstr "%1 od %2"
 
 #: crates/kabacus-kde/qml/Insights.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1018,12 +1029,6 @@ msgctxt "%1 is an amount"
 msgid "Available to spend %1"
 msgstr "K dispozícii na míňanie %1"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
-#, kde-format
-msgctxt "%1 is the change in Cash on Hand, %2 a date"
-msgid "%1 since %2"
-msgstr "%1 od %2"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "How it's worked out"
@@ -1103,13 +1108,13 @@ msgstr "Výkaz ziskov a strát"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Received"
-msgstr "Prijaté"
+msgid "Cash in"
+msgstr "Príjem peňazí"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spent"
-msgstr "Minuté"
+msgid "Cash out"
+msgstr "Výdaj peňazí"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1123,8 +1128,13 @@ msgstr "Príjmy"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spending"
+msgid "Expenses"
 msgstr "Výdavky"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net income"
+msgstr "Čistý príjem"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
@@ -1563,24 +1573,6 @@ msgstr "Kategórie"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
-msgctxt "%1 is a month and year"
-msgid "Why Cash on Hand changed in %1"
-msgstr "Prečo sa dostupné peniaze zmenili: %1"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "column: money moved in cash"
-msgid "Cash"
-msgstr "Hotovosť"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "column: changes that aren't cash"
-msgid "Not cash"
-msgstr "Nehotovosť"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
 msgctxt "@label"
 msgid "Income:"
 msgstr "Príjmy:"
@@ -1590,23 +1582,6 @@ msgstr "Príjmy:"
 msgctxt "@label"
 msgid "Expenses:"
 msgstr "Výdavky:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "@label"
-msgid "Loan principal:"
-msgstr "Istina úverov:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "@label income less expenses"
-msgid "Net:"
-msgstr "Čistý výsledok:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Count loan principal as money spent"
-msgstr "Počítať splátky istiny ako minuté peniaze"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -2562,37 +2537,65 @@ msgctxt "nobody owes anything"
 msgid "Settled"
 msgstr "Vyrovnané"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "Cash on Hand at the start"
 msgid "Opening"
 msgstr "Začiatok"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "Cash on Hand at the end"
-msgid "Closing"
-msgstr "Koniec"
+msgid "Receivables collected"
+msgstr "Inkaso pohľadávok"
 
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "Odložené do rezerv"
+msgid "Payables paid"
+msgstr "Úhrady záväzkov"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Increase in card balances"
+msgstr "Nárast zostatkov na kartách"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Other operating adjustments"
+msgstr "Ostatné prevádzkové úpravy"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Operating"
+msgstr "Prevádzková činnosť"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Investing"
+msgstr "Investičná činnosť"
 
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Loan principal"
 msgstr "Istina úverov"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Fronted for others"
-msgstr "Zaplatené za iných"
+msgid "Co-owner contribution"
+msgstr "Vklad spoluvlastníka"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Owed to others"
-msgstr "Dlh voči iným"
+msgid "Financing"
+msgstr "Finančná činnosť"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net change in cash"
+msgstr "Čistá zmena peňažných prostriedkov"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Closing"
+msgstr "Koniec"
 
 #: crates/kabacus-kde/src/views.rs crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2924,6 +2927,16 @@ msgstr "Nastavenia pripojenia uložené"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Spent"
+msgstr "Minuté"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Received"
+msgstr "Prijaté"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Who"
 msgstr "Kto"
 
@@ -2969,13 +2982,8 @@ msgstr "Odsúhlasiť…"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Opening"
-msgstr "Začiatok"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Closing"
-msgstr "Koniec"
+msgid "Count loan principal as money spent"
+msgstr "Počítať splátky istiny ako minuté peniaze"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2994,6 +3002,11 @@ msgstr "oproti %1"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Spending"
+msgstr "Výdavky"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Money"
 msgstr "Peniaze"
 
@@ -3006,6 +3019,11 @@ msgstr "Prejsť"
 #, kde-format
 msgid "This app"
 msgstr "Táto aplikácia"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set aside in reserves"
+msgstr "Odložené do rezerv"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3181,6 +3199,49 @@ msgstr "Kabacus nemôže priložiť %1. Priložte textový súbor alebo obrázok
 #, kde-format
 msgid "Import as %1"
 msgstr "Importovať ako %1"
+
+#, kde-format
+#~ msgctxt "%1 is a month and year"
+#~ msgid "Why Cash on Hand changed in %1"
+#~ msgstr "Prečo sa dostupné peniaze zmenili: %1"
+
+#, kde-format
+#~ msgctxt "column: money moved in cash"
+#~ msgid "Cash"
+#~ msgstr "Hotovosť"
+
+#, kde-format
+#~ msgctxt "column: changes that aren't cash"
+#~ msgid "Not cash"
+#~ msgstr "Nehotovosť"
+
+#, kde-format
+#~ msgctxt "@label"
+#~ msgid "Loan principal:"
+#~ msgstr "Istina úverov:"
+
+#, kde-format
+#~ msgctxt "@label income less expenses"
+#~ msgid "Net:"
+#~ msgstr "Čistý výsledok:"
+
+#, kde-format
+#~ msgctxt "Cash on Hand at the start"
+#~ msgid "Opening"
+#~ msgstr "Začiatok"
+
+#, kde-format
+#~ msgctxt "Cash on Hand at the end"
+#~ msgid "Closing"
+#~ msgstr "Koniec"
+
+#, kde-format
+#~ msgid "Fronted for others"
+#~ msgstr "Zaplatené za iných"
+
+#, kde-format
+#~ msgid "Owed to others"
+#~ msgstr "Dlh voči iným"
 
 #, kde-format
 #~ msgid "Saved"

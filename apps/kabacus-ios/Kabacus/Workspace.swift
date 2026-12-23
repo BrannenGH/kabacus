@@ -93,13 +93,12 @@ struct BookPage: View {
     @AppStorage("kabacus.showAllAccounts") private var showAll = false
     @State private var actor = ""
     @State private var month = Date.now
-    @State private var principal = true
     @State private var account: Object = [:]
     @State private var importing = false
 
     private var object: Object { data as? Object ?? [:] }
     private var rows: [Object] { data as? [Object] ?? [] }
-    private var loadKey: String { "\(books.revision)/\(query)/\(transfers)/\(unreserved)/\(openItems)/\(actor)/\(month)/\(principal)" }
+    private var loadKey: String { "\(books.revision)/\(query)/\(transfers)/\(unreserved)/\(openItems)/\(actor)/\(month)" }
 
     var body: some View {
         Group {
@@ -220,9 +219,6 @@ struct BookPage: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Cash on hand").font(.headline)
                     Text(object.money("cash_on_hand")).font(.largeTitle.weight(.semibold)).monospacedDigit()
-                    if !object.money("change").isEmpty {
-                        Text("\(object.money("change")) since \(object.text("compare_to"))").foregroundStyle(.secondary)
-                    }
                 }
                 DisclosureGroup("How it’s worked out") {
                     LedgerRow("Money on hand", amount: object.money("money_on_hand"))
@@ -314,7 +310,10 @@ struct BookPage: View {
     }
 
     private var funds: some View {
-        EachRow(rows) { group in
+        if !object.money("change").isEmpty {
+            LedgerRow("Change in unassigned money", detail: object.text("compare_to"), amount: object.money("change"))
+        }
+        EachRow(object.rows("homes")) { group in
             let home = group.object("home")
             Section(home.text("name")) {
                 LedgerRow("In the bank", amount: home.money("inclusive"))
@@ -365,14 +364,12 @@ struct BookPage: View {
     private var reports: some View {
         Group {
             DatePicker("Report month", selection: $month, displayedComponents: .date)
-            if page.key == "income" { Toggle("Count loan principal as money spent", isOn: $principal) }
             EachRow(rows) { row in
                 NavigationLink(value: Page("register", row.text("name"), row.text("account"))) {
                     LedgerRow(row.text("name"), detail: row.money("change"), amount: row.money("amount"))
                 }
             }
-            ForEach([("income", "Income"), ("expenses", "Expenses"), ("net", "Net"),
-                ("conversion", "Loan principal"), ("opening", "Opening"), ("closing", "Closing"), ("change", "Change")], id: \.0) { key, label in
+            ForEach([("income", "Income"), ("expenses", "Expenses"), ("net", "Net income")], id: \.0) { key, label in
                 if !object.money(key).isEmpty { LedgerRow(label, amount: object.money(key)) }
             }
             if !object.rows("bars").isEmpty {
@@ -419,11 +416,11 @@ struct BookPage: View {
         case "diff": args = ["hash": page.key]
         case "report":
             let date = Calendar(identifier: .gregorian).dateComponents([.month, .year], from: month)
-            args = ["kind": page.key, "year": date.year ?? 2026, "month": date.month ?? 1, "principal": principal]
+            args = ["kind": page.key, "year": date.year ?? 2026, "month": date.month ?? 1]
         default: break
         }
         do {
-            let result = try await books.call("load", ["view": page.view, "args": args])
+            let result = try await books.call("load", ["view": page.view == "funds" ? "funds_summary" : page.view, "args": args])
             try Task.checkCancellation()
             if page.view == "register", !page.key.isEmpty, account.isEmpty {
                 let picker = try await books.call("load", ["view": "picker"]) as? Object ?? [:]
@@ -516,7 +513,7 @@ struct ActivityChart: View {
     let data: Object
     let cash: Bool
 
-    private var labels: [String] { cash ? ["Received", "Spent", "Net"] : ["Income", "Spending", "Net"] }
+    private var labels: [String] { cash ? ["Cash in", "Cash out", "Net"] : ["Income", "Expenses", "Net income"] }
 
     var body: some View {
         let points = data.rows("points")
@@ -566,10 +563,12 @@ struct ActivityChart: View {
 
     private func activityDetails(_ point: Object) -> some View {
         let amounts = Array(zip(labels, point.rows("amounts")).enumerated())
-        return Group {
-            Text(point.text("month")).font(.headline)
+        return DisclosureGroup(point.text("month")) {
             ForEach(amounts, id: \.offset) { _, entry in
                 LedgerRow(entry.0, amount: entry.1.text("text"))
+            }
+            EachRow(point.rows("cash_details")) { row in
+                LedgerRow(row.text("name"), amount: row.money("amount"))
             }
         }
     }

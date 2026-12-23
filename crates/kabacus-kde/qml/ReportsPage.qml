@@ -2,9 +2,6 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Reports that answer questions. Why Cash on Hand changed this
-// month, income and expenses with loan principal, and
-// where the money went.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -23,7 +20,6 @@ Kirigami.ScrollablePage {
     property int year: new Date().getFullYear()
     property int month: new Date().getMonth() + 1
     property int tab: 0
-    property bool principal: true
 
     // The year as text: KI18n formats a number argument with the
     // locale's digit grouping (2,026).
@@ -31,7 +27,6 @@ Kirigami.ScrollablePage {
     // The last columns are as wide as their headings in the user's
     // language (translations run longer than English), at least 5 grid
     // units, and the rows below line up with them.
-    readonly property real nonCashWidth: Math.max(Kirigami.Units.gridUnit * 5, nonCashHeader.implicitWidth)
     readonly property real changeWidth: Math.max(Kirigami.Units.gridUnit * 5, changeHeader.implicitWidth)
     // The comparison column's heading.
     readonly property string previousMonth: Qt.locale().standaloneMonthName((month + 10) % 12, Locale.ShortFormat)
@@ -46,7 +41,7 @@ Kirigami.ScrollablePage {
     property Fetch incomeFetch: Fetch {
         ledger: page.ledger
         view: page.tab === 1 ? "report" : ""
-        args: ({ kind: "income", year: page.year, month: page.month, principal: page.principal })
+        args: ({ kind: "income", year: page.year, month: page.month })
         owner: page.tab === 1 ? page : null
     }
     property Fetch categoriesFetch: Fetch {
@@ -141,11 +136,10 @@ Kirigami.ScrollablePage {
             text: page.problem
         }
 
-        // The bridge from opening to closing Cash on Hand.
         ColumnLayout {
             visible: page.tab === 0 && page.flow !== null
             Layout.fillWidth: true
-            Controls.Label { text: i18nc("%1 is a month and year", "Why Cash on Hand changed in %1", page.monthName); font.bold: true }
+            Controls.Label { text: i18n("Cash flow"); font.bold: true }
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 12
@@ -176,45 +170,25 @@ Kirigami.ScrollablePage {
                     }
                 }
             }
-            // Each column says what it is.
-            RowLayout {
-                Layout.fillWidth: true
-                visible: page.flow !== null && page.flow.lines.length > 0
-                Item { Layout.fillWidth: true }
-                Controls.Label { text: i18nc("column: money moved in cash", "Cash"); font: Kirigami.Theme.smallFont; opacity: 0.7; horizontalAlignment: Text.AlignRight }
-                Controls.Label { id: nonCashHeader; text: i18nc("column: changes that aren't cash", "Not cash"); font: Kirigami.Theme.smallFont; opacity: 0.7; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: page.nonCashWidth }
-            }
             Repeater {
                 model: page.flow ? page.flow.lines : []
                 delegate: RowLayout {
                     id: flowLineDelegate
                     required property var modelData
                     Layout.fillWidth: true
-                    Controls.Label { text: flowLineDelegate.modelData.name; Layout.fillWidth: true; elide: Text.ElideRight }
-                    Money { amount: flowLineDelegate.modelData.cash }
-                    Money { amount: flowLineDelegate.modelData.non_cash; colored: false; opacity: 0.7; Layout.preferredWidth: page.nonCashWidth }
+                    Controls.Label { text: flowLineDelegate.modelData.name; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                    Money { amount: flowLineDelegate.modelData.amount }
                 }
             }
         }
 
-        // Income, expenses and loan principal.
+        // Income, expenses and net income.
         Kirigami.FormLayout {
             visible: page.tab === 1 && page.income !== null
             Layout.fillWidth: true
             Money { Kirigami.FormData.label: i18nc("@label", "Income:"); amount: page.income ? page.income.income : null; colored: false }
             Money { Kirigami.FormData.label: i18nc("@label", "Expenses:"); amount: page.income ? page.income.expenses : null; colored: false }
-            Money {
-                Kirigami.FormData.label: i18nc("@label", "Loan principal:")
-                visible: page.income !== null && page.income.conversion !== null
-                amount: page.income ? page.income.conversion : null
-                colored: false
-            }
-            Money { Kirigami.FormData.label: i18nc("@label income less expenses", "Net:"); amount: page.income ? page.income.net : null; font.bold: true }
-            Controls.Switch {
-                text: i18n("Count loan principal as money spent")
-                checked: page.principal
-                onToggled: page.principal = checked
-            }
+            Money { Kirigami.FormData.label: i18n("Net income"); amount: page.income ? page.income.net : null; font.bold: true }
         }
 
         // Where the money went, with the change from the month before.

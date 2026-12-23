@@ -127,7 +127,7 @@ pub const TOOLS: &[Tool] = &[
     Tool {
         name: "income_statement",
         read_only: true,
-        description: "Income statement for from..to by interval (none, month, quarter, year): income (as positive amounts) and expense rows rolled up to depth (default 2), totals per period, and an equity_conversion section: the decrease in what is owed on term-liability accounts (loan principal paid), split into cash and non_cash; conversion_kinds adds e.g. non-liquid (money moved into investments). net = income - expenses - equity conversion; net_before_conversion = income - expenses. equity_conversion: false leaves the section out; exclude leaves kinds or account prefixes out. Amounts are decimal strings in the books' commodity.",
+        description: "Income statement for from..to by interval (none, month, quarter, year). Net income equals income minus expenses, including loan interest. Principal does not affect net income. equity_conversion: true adds a separate loan principal analysis with net_after_conversion. exclude leaves kinds or account prefixes out. overview: true returns up to 12 months of income and cash flow chart totals with cash flow statement details. Amounts are decimal strings in the selected commodity.",
     },
     Tool {
         name: "balance_sheet",
@@ -147,7 +147,7 @@ pub const TOOLS: &[Tool] = &[
     Tool {
         name: "cash_flow",
         read_only: true,
-        description: "Cash flow from..to: why Cash on Hand changed. opening_cash (end of the day before from), closing_cash, change, and lines grouped by kind (default; loan principal shows as equity_conversion) or account. Each line has cash (from transactions that move free money), non_cash (from those that don't, e.g. interest accruals and true-ups) and total. Card and card-reserve postings that cancel are left out. The cash column sums to change and the non_cash column to zero. exclude (kinds or prefixes) gives change_excluding without their cash. include_transactions lists each line's transactions (limit per line, next_cursor to page one line).",
+        description: "Cash flow from..to. Cash is money, pre-allocation and debt-reserve balances. Transfers between those accounts cancel. The statement shows opening cash, net income and operating adjustments, investing, financing, net change and closing cash. For transaction drill-down, lines group counter-postings by kind or account and show cash and non_cash amounts. exclude gives change_excluding without their cash. include_transactions lists each line's transactions (limit per line, next_cursor to page one line).",
     },
     Tool {
         name: "receivables_activity",

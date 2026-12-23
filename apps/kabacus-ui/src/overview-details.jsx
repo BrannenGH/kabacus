@@ -35,8 +35,8 @@ export function OverviewDetails({ api, data }) {
   if (!report) return <p className="empty" role="status">{t("Loading…")}</p>;
   return (
     <>
-      <MonthlyChart title="Cash flow" series="cash" labels={["Received", "Spent", "Net:"]} report={report} />
-      <MonthlyChart title="Income statement" series="income" labels={["Income", "Spending", "Net:"]} report={report} />
+      <MonthlyChart title="Cash flow" series="cash" labels={["Cash in", "Cash out", "Net:"]} report={report} />
+      <MonthlyChart title="Income statement" series="income" labels={["Income", "Expenses", "Net income"]} report={report} />
     </>
   );
 }
@@ -101,7 +101,43 @@ function MonthlyChart({ title, series, labels, report }) {
             ))}
           </tbody>
         </table>
+        {series === "cash" && [...periods].reverse().filter(period => period.cash_details?.length).map(period => (
+          <details key={period.label}>
+            <summary>{period.label}</summary>
+            <CashStatementRows rows={period.cash_details} commodity={report.commodity} />
+          </details>
+        ))}
       </details>
     </section>
+  );
+}
+
+const statementLabels = {
+  opening_cash: "Opening",
+  net_income: "Net income",
+  receivables_collected: "Receivables collected",
+  payables_paid: "Payables paid",
+  increase_in_card_balances: "Increase in card balances",
+  other_operating_adjustments: "Other operating adjustments",
+  operating: "Operating",
+  investing: "Investing",
+  loan_principal: "Loan principal",
+  co_owner_contribution: "Co-owner contribution",
+  financing: "Financing",
+  net_change_in_cash: "Net change in cash",
+  closing_cash: "Closing",
+};
+const subtotalKeys = new Set(["opening_cash", "operating", "investing", "financing", "net_change_in_cash", "closing_cash"]);
+
+export function CashStatementRows({ rows, commodity }) {
+  return (
+    <dl>
+      {rows.map(({ key, amount }) => (
+        <div className={`list-row${subtotalKeys.has(key) ? " report-subtotal" : ""}`} key={key}>
+          <dt>{t(statementLabels[key] || key)}</dt>
+          <dd className="amount">{commodity} {amount}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

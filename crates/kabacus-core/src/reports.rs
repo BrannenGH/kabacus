@@ -205,6 +205,10 @@ impl Scale {
     }
 }
 
+fn is_liquid(kind: AccountKind) -> bool {
+    kind == AccountKind::Money || kind.is_envelope()
+}
+
 /// A transaction's cash effect: the sum of its postings to accounts
 /// of kind `money` (free money). Zero for a non-cash transaction.
 pub fn cash_effect(chart: &Chart, tx: &Transaction, commodity: &str) -> Money {
@@ -214,6 +218,12 @@ pub fn cash_effect(chart: &Chart, tx: &Transaction, commodity: &str) -> Money {
         .filter(|p| chart.kind_of(&p.account) == AccountKind::Money)
         .map(|p| p.amount.money.clone())
         .sum()
+}
+
+fn settles_through_clearing(chart: &Chart, tx: &Transaction, commodity: &str) -> bool {
+    tx.postings.iter().any(|p| {
+        p.amount.commodity == commodity && chart.kind_of(&p.account) == AccountKind::Clearing
+    })
 }
 
 // --- Cash on Hand totals ---------------------------------------------------
@@ -455,11 +465,9 @@ pub fn income_statement(
             continue;
         };
         // Money leaving a clearing account left the bank when it went in.
-        let is_cash = !cash_effect(chart, tx, commodity).is_zero()
-            || tx
-                .postings
-                .iter()
-                .any(|p| chart.kind_of(&p.account) == AccountKind::Clearing);
+        let is_cash = converting
+            && (!liquid_effect(chart, tx, commodity).is_zero()
+                || settles_through_clearing(chart, tx, commodity));
         for p in tx
             .postings
             .iter()
@@ -693,15 +701,11 @@ pub fn balance_sheet(
     let total_assets = scale.money(assets.iter().map(|r| r.balance.clone()).sum());
     let total_liabilities = scale.money(liabilities.iter().map(|r| r.balance.clone()).sum());
     let liquid = scale.money(
-        [
-            AccountKind::Money,
-            AccountKind::PreAllocation,
-            AccountKind::DebtReserve,
-        ]
-        .iter()
-        .filter_map(|k| by_kind.get(k))
-        .cloned()
-        .sum(),
+        by_kind
+            .iter()
+            .filter(|(kind, _)| is_liquid(**kind))
+            .map(|(_, amount)| amount.clone())
+            .sum(),
     );
     BalanceSheet {
         as_of,
@@ -837,9 +841,11 @@ pub fn category_breakdown(
 }
 
 /// Signed inflows, outflows and net for each Overview chart.
+#[derive(Debug, PartialEq, Eq)]
 pub struct OverviewActivity {
     pub cash: [Money; 3],
     pub income: [Money; 3],
+    pub statement: CashFlowStatement,
 }
 
 pub fn overview_activity(
@@ -848,7 +854,6 @@ pub fn overview_activity(
     commodity: &str,
     periods: &[Period],
 ) -> Vec<OverviewActivity> {
-    let scale = Scale::of(transactions, commodity);
     let statement = income_statement(
         chart,
         transactions,
@@ -859,75 +864,151 @@ pub fn overview_activity(
             ..Default::default()
         },
     );
-    let options = CashFlowOptions {
-        group_by: GroupBy::Kind,
-        depth: 2,
-        exclude: Exclude::default(),
-    };
+    let scale = Scale::of(transactions, commodity);
     periods
         .iter()
         .enumerate()
         .map(|(i, period)| {
-            let flow = cash_flow(
-                chart,
-                transactions,
-                commodity,
-                period.start,
-                period.end,
-                &options,
-            );
-            // Count each transaction once, including any overdraft adjustments.
-            let mut by_transaction = BTreeMap::<usize, Money>::new();
-            for line in flow.lines {
-                for part in line.transactions {
-                    let net = by_transaction.entry(part.tx).or_insert_with(Money::zero);
-                    *net = &*net + part.cash;
-                }
-            }
-            let mut received = scale.zero();
-            let mut spent = scale.zero();
-            let mut principal = scale.zero();
-            for (index, change) in by_transaction {
-                if change.is_negative() {
-                    spent = spent + change;
-                } else {
-                    received = received + change;
-                }
-                let mut cash = Money::zero();
-                let mut reduction = Money::zero();
-                for posting in transactions[index]
-                    .postings
-                    .iter()
-                    .filter(|posting| posting.amount.commodity == commodity)
-                {
-                    match chart.kind_of(&posting.account) {
-                        AccountKind::Money
-                        | AccountKind::PreAllocation
-                        | AccountKind::DebtReserve => {
-                            cash = cash + posting.amount.money.clone();
-                        }
-                        AccountKind::TermLiability => {
-                            reduction = reduction + posting.amount.money.clone();
-                        }
-                        _ => {}
-                    }
-                }
-                if cash.is_negative() {
-                    principal = principal + reduction.max(Money::zero());
-                }
-            }
-            let income = statement.income_totals[i].clone();
-            let spending = -(&statement.expense_totals[i] + principal);
-            let net = &income + &spending;
+            let net = statement.net[i].clone();
+            let flow =
+                cash_flow_statement(chart, transactions, commodity, period, scale, net.clone());
             OverviewActivity {
-                cash: [received, spent, flow.change],
-                income: [income, spending, net],
+                cash: [flow.cash_in.clone(), flow.cash_out.clone(), flow.change()],
+                income: [
+                    statement.income_totals[i].clone(),
+                    -statement.expense_totals[i].clone(),
+                    net,
+                ],
+                statement: flow,
             }
         })
         .collect()
 }
 
 // --- cash flow ------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CashFlowStatement {
+    pub opening: Money,
+    pub closing: Money,
+    pub cash_in: Money,
+    pub cash_out: Money,
+    pub net_income: Money,
+    pub receivables: Money,
+    pub payables: Money,
+    pub cards: Money,
+    pub other_operating: Money,
+    pub investing: Money,
+    pub principal: Money,
+    pub contributions: Money,
+}
+
+impl CashFlowStatement {
+    pub fn change(&self) -> Money {
+        &self.closing - &self.opening
+    }
+
+    pub fn rows(&self) -> Vec<(&'static str, Money)> {
+        let mut operating = &self.net_income + &self.receivables + &self.payables + &self.cards;
+        let mut rows = vec![
+            ("opening_cash", self.opening.clone()),
+            ("net_income", self.net_income.clone()),
+            ("receivables_collected", self.receivables.clone()),
+            ("payables_paid", self.payables.clone()),
+            ("increase_in_card_balances", self.cards.clone()),
+        ];
+        if !self.other_operating.is_zero() {
+            rows.push(("other_operating_adjustments", self.other_operating.clone()));
+            operating = operating + self.other_operating.clone();
+        }
+        rows.extend([
+            ("operating", operating),
+            ("investing", self.investing.clone()),
+            ("loan_principal", self.principal.clone()),
+            ("co_owner_contribution", self.contributions.clone()),
+            ("financing", &self.principal + &self.contributions),
+            ("net_change_in_cash", self.change()),
+            ("closing_cash", self.closing.clone()),
+        ]);
+        rows
+    }
+}
+
+fn liquid_effect(chart: &Chart, tx: &Transaction, commodity: &str) -> Money {
+    tx.postings
+        .iter()
+        .filter(|p| p.amount.commodity == commodity && is_liquid(chart.kind_of(&p.account)))
+        .map(|p| p.amount.money.clone())
+        .sum()
+}
+
+fn cash_flow_statement(
+    chart: &Chart,
+    transactions: &[Transaction],
+    commodity: &str,
+    period: &Period,
+    scale: Scale,
+    net_income: Money,
+) -> CashFlowStatement {
+    let mut flow = CashFlowStatement {
+        opening: scale.zero(),
+        closing: scale.zero(),
+        cash_in: scale.zero(),
+        cash_out: scale.zero(),
+        net_income,
+        receivables: scale.zero(),
+        payables: scale.zero(),
+        cards: scale.zero(),
+        other_operating: scale.zero(),
+        investing: scale.zero(),
+        principal: scale.zero(),
+        contributions: scale.zero(),
+    };
+    for tx in transactions.iter().filter(|tx| tx.date <= period.end) {
+        let cash = liquid_effect(chart, tx, commodity);
+        if tx.date < period.start {
+            flow.opening = &flow.opening + &cash;
+            continue;
+        }
+        // A clearing split classifies the bank payment without counting more cash.
+        let settles_cash = !cash.is_zero() || settles_through_clearing(chart, tx, commodity);
+        if cash.is_negative() {
+            flow.cash_out = &flow.cash_out + &cash;
+        } else {
+            flow.cash_in = &flow.cash_in + &cash;
+        }
+        for p in tx
+            .postings
+            .iter()
+            .filter(|p| p.amount.commodity == commodity)
+        {
+            let line = match chart.kind_of(&p.account) {
+                AccountKind::Receivable if settles_cash => &mut flow.receivables,
+                AccountKind::Payable if settles_cash => &mut flow.payables,
+                AccountKind::RevolvingDebt => &mut flow.cards,
+                AccountKind::TermLiability if settles_cash => &mut flow.principal,
+                AccountKind::NonLiquid if settles_cash && p.account.is_under("equity") => {
+                    &mut flow.contributions
+                }
+                AccountKind::NonLiquid if settles_cash => &mut flow.investing,
+                _ => continue,
+            };
+            *line = &*line - &p.amount.money;
+        }
+    }
+    flow.closing = &flow.opening + &flow.cash_in + &flow.cash_out;
+    // Accruals, clearing accounts and currency exchanges can change the bridge
+    // without appearing in the named cash movements.
+    flow.other_operating = flow.change()
+        - flow.net_income.clone()
+        - flow.receivables.clone()
+        - flow.payables.clone()
+        - flow.cards.clone()
+        - flow.investing.clone()
+        - flow.principal.clone()
+        - flow.contributions.clone();
+    flow
+}
 
 /// The group the term-liability kind is shown as in `cash_flow`.
 pub const EQUITY_CONVERSION_GROUP: &str = "equity_conversion";
@@ -947,7 +1028,7 @@ pub struct CashFlowLine {
     /// account cut to the depth.
     pub group: String,
     pub display_name: String,
-    /// From transactions that move free money.
+    /// From transactions that move liquid cash.
     pub cash: Money,
     /// From transactions that don't.
     pub non_cash: Money,
@@ -966,22 +1047,18 @@ pub struct CashFlowOptions {
 pub struct CashFlow {
     pub from: NaiveDate,
     pub to: NaiveDate,
-    /// Cash on Hand at the end of the day before `from`.
+    /// Liquid cash at the end of the day before `from`.
     pub opening_cash: Money,
     pub closing_cash: Money,
     pub change: Money,
     /// `change` without the excluded kinds' and prefixes' cash.
     pub change_excluding: Money,
     pub lines: Vec<CashFlowLine>,
+    pub statement: CashFlowStatement,
 }
 
-/// The bridge from opening to closing Cash on Hand. Each
-/// transaction's non-money postings are attributed to lines by kind or
-/// account, with the sign of their effect on cash; card and card reserve
-/// postings that cancel within a transaction are left out. A transaction
-/// that moves free money counts in the `cash` column, any other in
-/// `non_cash`. So the cash column sums to `change` and the non-cash column
-/// to zero.
+/// The bridge from opening to closing liquid cash, with the counter-postings
+/// grouped by account or kind for transaction drill-down.
 pub fn cash_flow(
     chart: &Chart,
     transactions: &[Transaction],
@@ -991,17 +1068,28 @@ pub fn cash_flow(
     options: &CashFlowOptions,
 ) -> CashFlow {
     let scale = Scale::of(transactions, commodity);
-    let opening = cash_totals(
-        chart,
-        transactions,
-        commodity,
-        Some(from - Duration::days(1)),
-    );
-    let closing = cash_totals(chart, transactions, commodity, Some(to));
     let period = Period {
         start: from,
         end: to,
     };
+    let income = income_statement(
+        chart,
+        transactions,
+        commodity,
+        &[period],
+        &IncomeStatementOptions {
+            equity_conversion: false,
+            ..Default::default()
+        },
+    );
+    let statement = cash_flow_statement(
+        chart,
+        transactions,
+        commodity,
+        &period,
+        scale,
+        income.net[0].clone(),
+    );
 
     let group_of = |account: &AccountName, kind: AccountKind| -> (String, String) {
         match options.group_by {
@@ -1020,68 +1108,32 @@ pub fn cash_flow(
         }
     };
 
-    let overdrafts = overdraft_changes(chart, transactions, commodity, from, &period);
     let mut lines: BTreeMap<String, CashFlowLine> = BTreeMap::new();
     let mut excluded_cash = Money::zero();
     for (index, tx) in transactions.iter().enumerate() {
         if !period.contains(tx.date) {
             continue;
         }
-        let cash = cash_effect(chart, tx, commodity);
-        let is_cash = !cash.is_zero();
-        // (account, kind, contribution to cash)
-        let mut parts: Vec<(AccountName, AccountKind, Money)> = Vec::new();
-        let mut card_net = Money::zero();
-        let mut card_account: Option<AccountName> = None;
+        let in_cash = !liquid_effect(chart, tx, commodity).is_zero();
+        let mut by_line: BTreeMap<(String, String), (Money, Money)> = BTreeMap::new();
         for p in tx
             .postings
             .iter()
             .filter(|p| p.amount.commodity == commodity)
         {
-            match chart.kind_of(&p.account) {
-                AccountKind::Money => {}
-                AccountKind::RevolvingDebt | AccountKind::DebtReserve => {
-                    card_net = card_net + p.amount.money.clone();
-                    if card_account.is_none()
-                        || chart.kind_of(&p.account) == AccountKind::RevolvingDebt
-                    {
-                        card_account = Some(p.account.clone());
-                    }
-                }
-                kind => parts.push((p.account.clone(), kind, -p.amount.money.clone())),
+            let account = &p.account;
+            let kind = chart.kind_of(account);
+            if is_liquid(kind) {
+                continue;
             }
-        }
-        if !card_net.is_zero() {
-            let account = card_account.expect("a card or reserve posting");
-            parts.push((account, AccountKind::RevolvingDebt, -card_net));
-        }
-        // An overdraft a transaction opens or closes moves Cash on Hand
-        // whether or not it moves free money.
-        let overdrawn = overdrafts.get(&index).into_iter().flatten();
-        let mut by_line: BTreeMap<(String, String), (Money, Money)> = BTreeMap::new();
-        for ((account, kind, contribution), in_cash) in parts
-            .into_iter()
-            .map(|part| (part, is_cash))
-            .chain(overdrawn.map(|(account, change)| {
-                // A reserve's overdraft goes on its card's line.
-                let (account, kind) = match chart.kind_of(account) {
-                    AccountKind::DebtReserve => (
-                        chart.card_for_reserve(account).unwrap_or(account).clone(),
-                        AccountKind::RevolvingDebt,
-                    ),
-                    kind => (account.clone(), kind),
-                };
-                ((account, kind, change.clone()), true)
-            }))
-        {
+            let contribution = -p.amount.money.clone();
             if in_cash
-                && (options.exclude.excludes(chart, &account)
-                    || options.exclude.excludes_kind(kind))
+                && (options.exclude.excludes(chart, account) || options.exclude.excludes_kind(kind))
             {
                 excluded_cash = excluded_cash + contribution.clone();
             }
             let (cash, non_cash) = by_line
-                .entry(group_of(&account, kind))
+                .entry(group_of(account, kind))
                 .or_insert_with(|| (Money::zero(), Money::zero()));
             if in_cash {
                 *cash = cash.clone() + contribution;
@@ -1116,73 +1168,17 @@ pub fn cash_flow(
             l
         })
         .collect();
-    let change = scale.money(&closing.cash_on_hand - &opening.cash_on_hand);
+    let change = statement.change();
     CashFlow {
         from,
         to,
-        opening_cash: opening.cash_on_hand,
-        closing_cash: closing.cash_on_hand,
+        opening_cash: statement.opening.clone(),
+        closing_cash: statement.closing.clone(),
         change: change.clone(),
         change_excluding: scale.money(change - excluded_cash),
         lines,
+        statement,
     }
-}
-
-/// Per transaction in `period`, each fund or card reserve whose overdraft
-/// it changes and that change's effect on Cash on Hand. They are followed
-/// in date order from their balances before `from`, so the changes add up
-/// to the difference between the opening and closing overdrafts.
-fn overdraft_changes(
-    chart: &Chart,
-    transactions: &[Transaction],
-    commodity: &str,
-    from: NaiveDate,
-    period: &Period,
-) -> HashMap<usize, Vec<(AccountName, Money)>> {
-    let fund_postings = |tx: &'_ Transaction| {
-        tx.postings
-            .iter()
-            .filter(|p| p.amount.commodity == commodity)
-            .filter(|p| {
-                matches!(
-                    chart.kind_of(&p.account),
-                    AccountKind::PreAllocation | AccountKind::DebtReserve
-                )
-            })
-            .map(|p| (p.account.clone(), p.amount.money.clone()))
-            .collect::<Vec<_>>()
-    };
-    let overdraft = |m: &Money| {
-        if m.is_negative() {
-            -m.clone()
-        } else {
-            Money::zero()
-        }
-    };
-    let mut balances: HashMap<AccountName, Money> = HashMap::new();
-    for tx in transactions.iter().filter(|tx| tx.date < from) {
-        for (account, amount) in fund_postings(tx) {
-            let balance = balances.entry(account).or_insert_with(Money::zero);
-            *balance = balance.clone() + amount;
-        }
-    }
-    let mut in_period: Vec<usize> = (0..transactions.len())
-        .filter(|&i| period.contains(transactions[i].date))
-        .collect();
-    in_period.sort_by_key(|&i| transactions[i].date);
-    let mut changes: HashMap<usize, Vec<(AccountName, Money)>> = HashMap::new();
-    for index in in_period {
-        for (account, amount) in fund_postings(&transactions[index]) {
-            let balance = balances.entry(account.clone()).or_insert_with(Money::zero);
-            let before = overdraft(balance);
-            *balance = balance.clone() + amount;
-            let change = before - overdraft(balance);
-            if !change.is_zero() {
-                changes.entry(index).or_default().push((account, change));
-            }
-        }
-    }
-    changes
 }
 
 // --- receivables activity ---------------------------------------------------------
@@ -1541,7 +1537,7 @@ mod tests {
         ]
     }
     #[test]
-    fn overview_counts_principal_payments_as_spending_and_draws_as_cash_only() {
+    fn overview_counts_interest_as_expense_and_principal_as_cash_flow() {
         let txs = vec![
             tx(
                 "2026-09-01",
@@ -1576,9 +1572,129 @@ mod tests {
         let periods = periods(date("2026-09-01"), date("2026-10-19"), Interval::Month);
         let report = overview_activity(&chart(&txs), &txs, "USD", &periods);
         assert_eq!(report[0].cash, [usd(390000), usd(-38000), usd(352000)]);
-        assert_eq!(report[0].income, [usd(300000), usd(-38000), usd(262000)]);
+        assert_eq!(report[0].income, [usd(300000), usd(-1500), usd(298500)]);
         assert_eq!(report[1].cash, [usd(0), usd(0), usd(0)]);
         assert_eq!(report[1].income, [usd(0), usd(0), usd(0)]);
+    }
+
+    #[test]
+    fn cash_flow_statement_reconciles_october_and_ignores_reserve_assignments() {
+        const FUND: &str = "assets:bank:checking:insurance";
+        const CARD: &str = "liabilities:credit-card:visa";
+        const RESERVE: &str = "assets:bank:checking:card-visa";
+        const PAYABLE: &str = "liabilities:payable:utilities";
+        let mut txs = vec![
+            tx(
+                "2026-09-30",
+                "Opening balances",
+                &[
+                    (CHECKING, 994274),
+                    (JORDAN, 24498),
+                    (PAYABLE, -140817),
+                    (LOAN, -900000),
+                    ("equity:opening", 22045),
+                ],
+            ),
+            tx(
+                "2026-10-01",
+                "Salary",
+                &[(CHECKING, 400000), ("income:salary", -400000)],
+            ),
+            tx(
+                "2026-10-04",
+                "Repayment from Jordan",
+                &[(CHECKING, 24498), (JORDAN, -24498)],
+            ),
+            tx(
+                "2026-10-05",
+                "Utilities payment",
+                &[(CHECKING, -140817), (PAYABLE, 140817)],
+            ),
+            tx(
+                "2026-10-10",
+                "Home supplies",
+                &[
+                    ("expenses:home:supplies", 125605),
+                    (CARD, -125605),
+                    (RESERVE, 125605),
+                    (CHECKING, -125605),
+                ],
+            ),
+            tx(
+                "2026-10-12",
+                "Groceries",
+                &[(CHECKING, -10000), ("expenses:food:groceries", 10000)],
+            ),
+            tx(
+                "2026-10-14",
+                "Car loan payment",
+                &[
+                    (CHECKING, -95491),
+                    (LOAN, 91165),
+                    ("expenses:interest:car", 4326),
+                ],
+            ),
+            tx(
+                "2026-10-20",
+                "Co-owner contribution",
+                &[(CHECKING, 18151), ("equity:co-owner", -18151)],
+            ),
+            tx(
+                "2026-11-02",
+                "Card payment",
+                &[(CARD, 125605), (RESERVE, -125605)],
+            ),
+        ];
+        let months = periods(date("2026-10-01"), date("2026-12-31"), Interval::Month);
+        let report = |txs: &[Transaction]| overview_activity(&chart(txs), txs, "USD", &months);
+        let before = report(&txs);
+        txs.push(tx(
+            "2026-10-31",
+            "Set aside for insurance",
+            &[(CHECKING, -10000), (FUND, 10000)],
+        ));
+        txs.push(tx(
+            "2026-11-03",
+            "Release card reserve",
+            &[(RESERVE, -2500), (CHECKING, 2500)],
+        ));
+        let after = report(&txs);
+        assert_eq!(before, after);
+        let october = &after[0];
+        assert_eq!(october.cash, [usd(442649), usd(-246308), usd(196341)]);
+        assert_eq!(october.income, [usd(400000), usd(-139931), usd(260069)]);
+        assert_eq!(
+            october
+                .statement
+                .rows()
+                .into_iter()
+                .map(|(_, amount)| amount)
+                .collect::<Vec<_>>(),
+            [
+                usd(994274),
+                usd(260069),
+                usd(24498),
+                usd(-140817),
+                usd(125605),
+                usd(269355),
+                usd(0),
+                usd(-91165),
+                usd(18151),
+                usd(-73014),
+                usd(196341),
+                usd(1190615),
+            ]
+        );
+        assert_eq!(after[1].income, [usd(0), usd(0), usd(0)]);
+        assert_eq!(after[1].cash, [usd(0), usd(-125605), usd(-125605)]);
+        for (month, activity) in months.iter().zip(after) {
+            let sheet = balance_sheet(&chart(&txs), &txs, "USD", Some(month.end), 2, GroupBy::Kind);
+            assert_eq!(
+                &activity.statement.opening + &activity.cash[2],
+                activity.statement.closing
+            );
+            assert_eq!(activity.statement.closing, sheet.liquid);
+        }
     }
 
     #[test]
@@ -1686,6 +1802,10 @@ mod tests {
         let conversion = report.conversion.as_ref().unwrap();
         assert_eq!(conversion[0].cash, vec![usd(81240)]);
         assert_eq!(conversion[0].non_cash, vec![usd(0)]);
+        let activity = overview_activity(&chart(&txs), &txs, "USD", &periods);
+        assert_eq!(activity[0].cash, [usd(0), usd(-214000), usd(-214000)]);
+        assert_eq!(activity[0].statement.principal, usd(-81240));
+        assert_eq!(activity[0].statement.other_operating, usd(0));
     }
 
     /// A 380.00 payment with a 190.00 share
@@ -1828,12 +1948,8 @@ mod tests {
         assert_eq!(daily.len(), MAX_HISTORY_POINTS);
     }
 
-    /// The bridge's invariants: cash sums to the change in Cash on Hand,
-    /// non-cash to zero; accruals and shares only in non-cash; card and
-    /// reserve postings cancel out; exclusions come out of
-    /// change_excluding only.
     #[test]
-    fn cash_flow_bridges_cash_on_hand() {
+    fn cash_flow_bridges_liquid_cash() {
         let txs = september();
         let chart = chart(&txs);
         let options = CashFlowOptions {
@@ -1849,10 +1965,8 @@ mod tests {
             date("2026-09-30"),
             &options,
         );
-        let opening = cash_totals(&chart, &txs, "USD", Some(date("2026-08-31")));
-        let closing = cash_totals(&chart, &txs, "USD", Some(date("2026-09-30")));
-        assert_eq!(flow.opening_cash, opening.cash_on_hand);
-        assert_eq!(flow.change, closing.cash_on_hand - opening.cash_on_hand);
+        assert_eq!(flow.opening_cash, usd(500000));
+        assert_eq!(flow.change, usd(268655));
         let cash: Money = flow.lines.iter().map(|l| l.cash.clone()).sum();
         let non_cash: Money = flow.lines.iter().map(|l| l.non_cash.clone()).sum();
         let total: Money = flow.lines.iter().map(|l| l.total.clone()).sum();
@@ -1862,15 +1976,15 @@ mod tests {
         assert!(!flow
             .lines
             .iter()
-            .any(|l| l.group == "revolving-debt" || l.group == "debt-reserve"));
+            .any(|l| l.group == "pre-allocation" || l.group == "debt-reserve"));
         let line = |g: &str| flow.lines.iter().find(|l| l.group == g).unwrap();
         assert_eq!(line("income").cash, usd(300000));
-        assert_eq!(line("expense").cash, usd(-12345 - 4000));
-        assert_eq!(line("expense").non_cash, usd(-1500));
+        assert_eq!(line("expense").cash, usd(-12345));
+        assert_eq!(line("expense").non_cash, usd(-5500));
+        assert_eq!(line("revolving-debt").non_cash, usd(4000));
         assert_eq!(line(EQUITY_CONVERSION_GROUP).cash, usd(-38000));
         assert_eq!(line(EQUITY_CONVERSION_GROUP).non_cash, usd(19000 + 1500));
         assert_eq!(line("receivable").cash, usd(19000));
-        assert_eq!(line("pre-allocation").cash, usd(-10000));
 
         let excluding = cash_flow(
             &chart,
@@ -1887,9 +2001,6 @@ mod tests {
         assert_eq!(excluding.change_excluding, flow.change - usd(19000));
     }
 
-    /// An overdrawn fund's overdraft comes off Cash on Hand, so the bridge
-    /// shows it in the cash column: spending a fund past zero, and voiding
-    /// a set-aside the fund had already spent.
     #[test]
     fn cash_flow_bridges_overdrawn_funds() {
         const EMERGENCY: &str = "assets:bank:checking:emergency";
@@ -1951,9 +2062,6 @@ mod tests {
         assert_eq!(late.change, usd(-4217));
     }
 
-    /// A card payment from a reserve that has nothing in it comes off Cash
-    /// on Hand, so the bridge shows the shortfall in the cash column on the
-    /// card's line.
     #[test]
     fn cash_flow_bridges_negative_card_reserves() {
         const AMEX: &str = "liabilities:credit-card:macys-amex";

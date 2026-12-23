@@ -405,10 +405,18 @@ async fn load_reads_the_args_each_page_sends() {
     )
     .await
     .unwrap();
-    assert_eq!(flow["closing"]["exact"], "1700.00", "{flow}");
+    assert_eq!(flow["closing"]["exact"], "2000.00", "{flow}");
+    let lines = flow["lines"].as_array().unwrap();
+    let line = |key: &str| lines.iter().find(|row| row["key"] == key).unwrap();
+    assert_eq!(line("net_income")["amount"]["exact"], "-20.00");
+    assert_eq!(
+        line("increase_in_card_balances")["amount"]["exact"],
+        "20.00"
+    );
+    assert_eq!(line("operating")["amount"]["exact"], "0.00");
     let income = load(
         "report",
-        serde_json::json!({ "kind": "income", "year": 2026, "month": 9, "principal": true }),
+        serde_json::json!({ "kind": "income", "year": 2026, "month": 9 }),
     )
     .await
     .unwrap();

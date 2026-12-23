@@ -655,7 +655,7 @@ msgctxt "free money"
 msgid "Free"
 msgstr "Бос"
 
-#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "Кредиттік карта төлемдеріне бөлінген қаражат"
@@ -686,6 +686,17 @@ msgstr "Резервтерді жүктеу мүмкін емес"
 #, kde-format
 msgid "No bank accounts with reserves yet"
 msgstr "Әзірге резерві бар банк шоттары жоқ"
+
+#: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Change in unassigned money"
+msgstr "Бөлінбеген ақшаның өзгерісі"
+
+#: crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is the change in Cash on Hand, %2 a date"
+msgid "%1 since %2"
+msgstr "%2 бастап %1"
 
 #: crates/kabacus-kde/qml/Insights.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1016,12 +1027,6 @@ msgctxt "%1 is an amount"
 msgid "Available to spend %1"
 msgstr "Жұмсауға қолжетімді %1"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
-#, kde-format
-msgctxt "%1 is the change in Cash on Hand, %2 a date"
-msgid "%1 since %2"
-msgstr "%2 бастап %1"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "How it's worked out"
@@ -1101,13 +1106,13 @@ msgstr "Кірістер мен шығыстар есебі"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Received"
-msgstr "Алынды"
+msgid "Cash in"
+msgstr "Ақша түсімі"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spent"
-msgstr "Жұмсалды"
+msgid "Cash out"
+msgstr "Ақша шығысы"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1121,8 +1126,13 @@ msgstr "Кірістер"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spending"
+msgid "Expenses"
 msgstr "Шығыстар"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net income"
+msgstr "Таза табыс"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
@@ -1561,24 +1571,6 @@ msgstr "Санаттар"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
-msgctxt "%1 is a month and year"
-msgid "Why Cash on Hand changed in %1"
-msgstr "Жұмсауға болатын ақша неге өзгерді: %1"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "column: money moved in cash"
-msgid "Cash"
-msgstr "Қолма-қол"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "column: changes that aren't cash"
-msgid "Not cash"
-msgstr "Қолма-қол емес"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
 msgctxt "@label"
 msgid "Income:"
 msgstr "Кірістер:"
@@ -1588,23 +1580,6 @@ msgstr "Кірістер:"
 msgctxt "@label"
 msgid "Expenses:"
 msgstr "Шығыстар:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "@label"
-msgid "Loan principal:"
-msgstr "Несиенің негізгі сомасы:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "@label income less expenses"
-msgid "Net:"
-msgstr "Таза:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Count loan principal as money spent"
-msgstr "Негізгі соманы өтеуді шығыс деп есептеу"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -2556,37 +2531,65 @@ msgctxt "nobody owes anything"
 msgid "Settled"
 msgstr "Есеп айырысылды"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "Cash on Hand at the start"
 msgid "Opening"
 msgstr "Басы"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "Cash on Hand at the end"
-msgid "Closing"
-msgstr "Соңы"
+msgid "Receivables collected"
+msgstr "Өндірілген дебиторлық берешек"
 
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "Резервтерге бөлініп қойылған"
+msgid "Payables paid"
+msgstr "Төленген кредиторлық берешек"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Increase in card balances"
+msgstr "Карта қалдықтарының өсуі"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Other operating adjustments"
+msgstr "Басқа операциялық түзетулер"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Operating"
+msgstr "Операциялық қызмет"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Investing"
+msgstr "Инвестициялық қызмет"
 
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Loan principal"
 msgstr "Несиенің негізгі сомасы"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Fronted for others"
-msgstr "Басқалар үшін төленді"
+msgid "Co-owner contribution"
+msgstr "Ортақ иеленушінің жарнасы"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Owed to others"
-msgstr "Басқаларға қарыз"
+msgid "Financing"
+msgstr "Қаржыландыру қызметі"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net change in cash"
+msgstr "Ақша қаражатының таза өзгерісі"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Closing"
+msgstr "Соңы"
 
 #: crates/kabacus-kde/src/views.rs crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2914,6 +2917,16 @@ msgstr "Байланыс баптаулары сақталды"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Spent"
+msgstr "Жұмсалды"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Received"
+msgstr "Алынды"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Who"
 msgstr "Кім"
 
@@ -2959,13 +2972,8 @@ msgstr "Салыстыру…"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Opening"
-msgstr "Басы"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Closing"
-msgstr "Соңы"
+msgid "Count loan principal as money spent"
+msgstr "Негізгі соманы өтеуді шығыс деп есептеу"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2984,6 +2992,11 @@ msgstr "%1 салыстырғанда"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Spending"
+msgstr "Шығыстар"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Money"
 msgstr "Ақша"
 
@@ -2996,6 +3009,11 @@ msgstr "Өту"
 #, kde-format
 msgid "This app"
 msgstr "Осы қолданба"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set aside in reserves"
+msgstr "Резервтерге бөлініп қойылған"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3171,6 +3189,49 @@ msgstr "Kabacus %1 тіркей алмайды. Мәтін файлын не с�
 #, kde-format
 msgid "Import as %1"
 msgstr "%1 ретінде импорттау"
+
+#, kde-format
+#~ msgctxt "%1 is a month and year"
+#~ msgid "Why Cash on Hand changed in %1"
+#~ msgstr "Жұмсауға болатын ақша неге өзгерді: %1"
+
+#, kde-format
+#~ msgctxt "column: money moved in cash"
+#~ msgid "Cash"
+#~ msgstr "Қолма-қол"
+
+#, kde-format
+#~ msgctxt "column: changes that aren't cash"
+#~ msgid "Not cash"
+#~ msgstr "Қолма-қол емес"
+
+#, kde-format
+#~ msgctxt "@label"
+#~ msgid "Loan principal:"
+#~ msgstr "Несиенің негізгі сомасы:"
+
+#, kde-format
+#~ msgctxt "@label income less expenses"
+#~ msgid "Net:"
+#~ msgstr "Таза:"
+
+#, kde-format
+#~ msgctxt "Cash on Hand at the start"
+#~ msgid "Opening"
+#~ msgstr "Басы"
+
+#, kde-format
+#~ msgctxt "Cash on Hand at the end"
+#~ msgid "Closing"
+#~ msgstr "Соңы"
+
+#, kde-format
+#~ msgid "Fronted for others"
+#~ msgstr "Басқалар үшін төленді"
+
+#, kde-format
+#~ msgid "Owed to others"
+#~ msgstr "Басқаларға қарыз"
 
 #, kde-format
 #~ msgid "Saved"

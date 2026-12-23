@@ -14,20 +14,17 @@ inclusive, `YYYY-MM-DD`; `interval` is `none`, `month`, `quarter` or
 | What we own and owe; net worth | `balance_sheet` |
 | Where the money went | `category_breakdown` (`compare_previous` for the change) |
 | How spendable money moved over time | `cash_on_hand_history` |
-| Why Cash on Hand changed this month | `cash_flow` |
+| Why liquid cash changed this month | `cash_flow` |
 | What was fronted for others, and what came back | `receivables_activity` |
 | One account or category's total | `get_balance` |
 
 ## Loan principal: equity conversion
 
-Paying down a loan isn't an expense, but the money is no longer there to
-spend. `income_statement` shows it in its own `equity_conversion` section:
-the drop in what is owed on each `term-liability` account, split into
-`cash` (principal payments) and `non_cash` (interest accrued onto the
-loan, which adds to the debt). `net` is income minus expenses minus that;
-`net_before_conversion` leaves it out. `conversion_kinds: ["term-liability",
-"non-liquid"]` also counts money moved into investments.
-`equity_conversion: false` leaves the section out.
+The income statement counts income and expenses on the transaction date.
+Loan interest belongs in expenses. Net income equals income minus expenses.
+Use `equity_conversion: true` for a separate breakdown of loan principal
+with `net_after_conversion`. Add `non-liquid` to `conversion_kinds` to
+include investment accounts in that breakdown.
 
 **Shared loan payments.** The loan account records only what the lender
 actually applied: principal payments reduce the debt, and interest accrued
@@ -49,16 +46,15 @@ credit to the payment's expense category; it remains owed until repaid.
 
 ## Cash flow
 
-`cash_flow(from, to)` bridges `opening_cash` (Cash on Hand the day before
-`from`) to `closing_cash`. Its `lines` are grouped by kind (`income`,
-`expense`, `receivable`, `pre-allocation`, `equity_conversion`, ...) or by
-account (`group_by: "account"`, `depth`). Each line's `cash` comes from
-transactions that move free money, `non_cash` from those that don't (an
-interest true-up, a share booked to a receivable). The cash column adds up
-to `change`, the non-cash one to zero. Card and reserve lines that cancel
-are left out. `exclude: ["receivable", "payable"]` gives
-`change_excluding`: the change without money fronted for or collected from
-others. `include_transactions` lists each line's transactions.
+`cash_flow(from, to)` bridges the liquid cash balance before `from` to
+the balance at the end of `to`. Cash includes money, funds and card
+reserves. Transfers between these accounts have zero effect. The
+`statement` rows show net income, operating adjustments, investing and
+financing. The closing balance equals `liquid` on the balance sheet.
+
+The `lines` field provides counter-postings grouped by kind or account.
+Use `include_transactions` for the transactions behind each line and
+`exclude` to calculate `change_excluding` without selected lines.
 
 `search_transactions(cash_effect: "nonzero")` finds the transactions that
 move free money; `"zero"` the rest.
