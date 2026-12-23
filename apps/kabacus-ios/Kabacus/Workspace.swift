@@ -309,6 +309,7 @@ struct BookPage: View {
         }
     }
 
+    @ViewBuilder
     private var funds: some View {
         if !object.money("change").isEmpty {
             LedgerRow("Change in unassigned money", detail: object.text("compare_to"), amount: object.money("change"))
