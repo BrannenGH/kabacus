@@ -657,7 +657,7 @@ msgctxt "free money"
 msgid "Free"
 msgstr "Wolne"
 
-#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "Odłożone na spłatę kart kredytowych"
@@ -688,6 +688,17 @@ msgstr "Nie można wczytać rezerw"
 #, kde-format
 msgid "No bank accounts with reserves yet"
 msgstr "Nie ma jeszcze kont bankowych z rezerwami"
+
+#: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Change in unassigned money"
+msgstr "Zmiana nieprzydzielonych środków"
+
+#: crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is the change in Cash on Hand, %2 a date"
+msgid "%1 since %2"
+msgstr "%1 od %2"
 
 #: crates/kabacus-kde/qml/Insights.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1018,12 +1029,6 @@ msgctxt "%1 is an amount"
 msgid "Available to spend %1"
 msgstr "Dostępne do wydania %1"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
-#, kde-format
-msgctxt "%1 is the change in Cash on Hand, %2 a date"
-msgid "%1 since %2"
-msgstr "%1 od %2"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "How it's worked out"
@@ -1103,13 +1108,13 @@ msgstr "Rachunek zysków i strat"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Received"
-msgstr "Otrzymano"
+msgid "Cash in"
+msgstr "Wpływy pieniężne"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spent"
-msgstr "Wydano"
+msgid "Cash out"
+msgstr "Wydatki pieniężne"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1123,8 +1128,13 @@ msgstr "Przychody"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spending"
-msgstr "Wydatki"
+msgid "Expenses"
+msgstr "Koszty"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net income"
+msgstr "Dochód netto"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
@@ -1563,24 +1573,6 @@ msgstr "Kategorie"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
-msgctxt "%1 is a month and year"
-msgid "Why Cash on Hand changed in %1"
-msgstr "Dlaczego dostępne pieniądze zmieniły się w okresie: %1"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "column: money moved in cash"
-msgid "Cash"
-msgstr "Gotówka"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "column: changes that aren't cash"
-msgid "Not cash"
-msgstr "Bezgotówkowo"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
 msgctxt "@label"
 msgid "Income:"
 msgstr "Przychody:"
@@ -1590,23 +1582,6 @@ msgstr "Przychody:"
 msgctxt "@label"
 msgid "Expenses:"
 msgstr "Wydatki:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "@label"
-msgid "Loan principal:"
-msgstr "Kapitał kredytów:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "@label income less expenses"
-msgid "Net:"
-msgstr "Netto:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Count loan principal as money spent"
-msgstr "Licz spłatę kapitału jako wydane pieniądze"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -2562,37 +2537,65 @@ msgctxt "nobody owes anything"
 msgid "Settled"
 msgstr "Rozliczone"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "Cash on Hand at the start"
 msgid "Opening"
 msgstr "Początek"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "Cash on Hand at the end"
-msgid "Closing"
-msgstr "Koniec"
+msgid "Receivables collected"
+msgstr "Ściągnięte należności"
 
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "Odłożone w rezerwach"
+msgid "Payables paid"
+msgstr "Spłacone zobowiązania"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Increase in card balances"
+msgstr "Wzrost sald kart"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Other operating adjustments"
+msgstr "Inne korekty operacyjne"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Operating"
+msgstr "Działalność operacyjna"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Investing"
+msgstr "Działalność inwestycyjna"
 
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Loan principal"
 msgstr "Kapitał kredytów"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Fronted for others"
-msgstr "Wyłożone za innych"
+msgid "Co-owner contribution"
+msgstr "Wkład współwłaściciela"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Owed to others"
-msgstr "Należne innym"
+msgid "Financing"
+msgstr "Działalność finansowa"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net change in cash"
+msgstr "Zmiana netto środków pieniężnych"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Closing"
+msgstr "Koniec"
 
 #: crates/kabacus-kde/src/views.rs crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2924,6 +2927,16 @@ msgstr "Zapisano ustawienia połączenia"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Spent"
+msgstr "Wydano"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Received"
+msgstr "Otrzymano"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Who"
 msgstr "Kto"
 
@@ -2969,13 +2982,8 @@ msgstr "Uzgodnij…"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Opening"
-msgstr "Początek"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Closing"
-msgstr "Koniec"
+msgid "Count loan principal as money spent"
+msgstr "Licz spłatę kapitału jako wydane pieniądze"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2994,6 +3002,11 @@ msgstr "wobec %1"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Spending"
+msgstr "Wydatki"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Money"
 msgstr "Pieniądze"
 
@@ -3006,6 +3019,11 @@ msgstr "Przejdź"
 #, kde-format
 msgid "This app"
 msgstr "Ta aplikacja"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set aside in reserves"
+msgstr "Odłożone w rezerwach"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3181,6 +3199,49 @@ msgstr "Kabacus nie może dołączyć %1. Dołącz plik tekstowy lub obraz."
 #, kde-format
 msgid "Import as %1"
 msgstr "Importuj jako %1"
+
+#, kde-format
+#~ msgctxt "%1 is a month and year"
+#~ msgid "Why Cash on Hand changed in %1"
+#~ msgstr "Dlaczego dostępne pieniądze zmieniły się w okresie: %1"
+
+#, kde-format
+#~ msgctxt "column: money moved in cash"
+#~ msgid "Cash"
+#~ msgstr "Gotówka"
+
+#, kde-format
+#~ msgctxt "column: changes that aren't cash"
+#~ msgid "Not cash"
+#~ msgstr "Bezgotówkowo"
+
+#, kde-format
+#~ msgctxt "@label"
+#~ msgid "Loan principal:"
+#~ msgstr "Kapitał kredytów:"
+
+#, kde-format
+#~ msgctxt "@label income less expenses"
+#~ msgid "Net:"
+#~ msgstr "Netto:"
+
+#, kde-format
+#~ msgctxt "Cash on Hand at the start"
+#~ msgid "Opening"
+#~ msgstr "Początek"
+
+#, kde-format
+#~ msgctxt "Cash on Hand at the end"
+#~ msgid "Closing"
+#~ msgstr "Koniec"
+
+#, kde-format
+#~ msgid "Fronted for others"
+#~ msgstr "Wyłożone za innych"
+
+#, kde-format
+#~ msgid "Owed to others"
+#~ msgstr "Należne innym"
 
 #, kde-format
 #~ msgid "Saved"

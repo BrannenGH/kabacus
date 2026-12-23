@@ -151,6 +151,8 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
     account: card.card, label: card.display_name || card.card,
     amounts: [card.difference].filter(Boolean), note: t("Still to reserve"), group: "Credit", card,
   }))];
+  const change = cash.change?.cash_on_hand;
+  const signedChange = change && `${!change.exact.startsWith("-") && /[1-9]/.test(change.exact) ? "+" : ""}${change.formatted}`;
   const home = phone ? account : entries.find(item => item.account === account)?.account || entries[0]?.account;
   const current = entries.find(item => item.account === home);
   const balance = homes.get(home);
@@ -201,6 +203,10 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
         onClick={() => open("create", current ? { home, plan: {} } : null)}>{t("New reserve")}</button>
     </WorkspaceActions>
     {error && !editor && <p role="alert">{error}</p>}
+    {change && <p className="list-row">
+      <span>{t("Change in unassigned money")}</span>
+      <span>{t("%1 since %2", signedChange, cash.change.compare_to)}</span>
+    </p>}
     <AccountWorkspace phone={phone} selected={home} entries={entries} onSelect={next => {
       setQuery("");
       setShowHistory(false);

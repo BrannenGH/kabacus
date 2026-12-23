@@ -97,6 +97,14 @@ fn period_dto(p: &Period, interval: Interval) -> Value {
     })
 }
 
+fn cash_statement_rows(statement: &core_reports::CashFlowStatement) -> Vec<Value> {
+    statement
+        .rows()
+        .into_iter()
+        .map(|(key, amount)| json!({ "key": key, "amount": s(amount) }))
+        .collect()
+}
+
 // --- income statement ------------------------------------------------------------
 
 #[derive(Debug, Clone, Deserialize, schemars::JsonSchema)]
@@ -118,7 +126,7 @@ pub struct IncomeStatementParams {
     /// Kinds or account prefixes to leave out.
     #[serde(default)]
     pub exclude: Option<OneOrMany<String>>,
-    /// The equity conversion section (default true).
+    /// Include the optional equity conversion section (default false).
     #[serde(default)]
     pub equity_conversion: Option<bool>,
     /// The kinds counted as equity conversion (default `["term-liability"]`;
@@ -155,6 +163,7 @@ pub async fn income_statement(
                 "label": period.label(months),
                 "cash": activity.cash.map(s),
                 "income": activity.income.map(s),
+                "cash_details": cash_statement_rows(&activity.statement),
             })).collect::<Vec<_>>(),
         }));
     }
@@ -167,7 +176,7 @@ pub async fn income_statement(
     let options = core_reports::IncomeStatementOptions {
         depth: p.depth.unwrap_or(2),
         exclude: Exclude::parse(&list(&p.exclude)),
-        equity_conversion: p.equity_conversion.unwrap_or(true),
+        equity_conversion: p.equity_conversion.unwrap_or(false),
         conversion_kinds,
     };
     let r = core_reports::income_statement(&b.chart, &b.txs, &b.commodity, &periods, &options);
@@ -194,7 +203,7 @@ pub async fn income_statement(
             "expenses": strings(&r.expense_totals),
         },
         "net_before_conversion": strings(&r.net_before_conversion),
-        "net": strings(&r.net),
+        "net": strings(&r.net_before_conversion),
     });
     if let (Some(conversion), Some(totals)) = (&r.conversion, &r.conversion_totals) {
         out["equity_conversion"] = json!({
@@ -207,6 +216,7 @@ pub async fn income_statement(
                 "total": s(c.total.clone()),
             })).collect::<Vec<_>>(),
             "totals": strings(totals),
+            "net_after_conversion": strings(&r.net),
         });
     }
     Ok(out)
@@ -395,7 +405,7 @@ pub struct CashFlowParams {
     pub cursor: Option<String>,
 }
 
-/// The bridge from opening to closing Cash on Hand.
+/// The bridge from opening to closing liquid cash.
 pub async fn cash_flow(
     state: &Service,
     principal: &dyn Caller,
@@ -483,6 +493,7 @@ pub async fn cash_flow(
         "change": s(flow.change),
         "change_excluding": s(flow.change_excluding),
         "lines": lines,
+        "statement": cash_statement_rows(&flow.statement),
     }))
 }
 

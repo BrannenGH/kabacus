@@ -157,9 +157,6 @@ pub struct Overview {
     pub money_on_hand: Shown,
     pub future_allocations: Shown,
     pub receivables: Shown,
-    /// The change since `compare_to`, a month ago.
-    pub change: Option<Shown>,
-    pub compare_to: String,
     pub homes: Vec<HomeRow>,
     pub funds_total: Shown,
     pub funds: Vec<NamedAmount>,
@@ -229,20 +226,17 @@ pub struct ActivityPoint {
     pub month: String,
     pub amounts: [Shown; 3],
     pub positions: [u32; 3],
+    pub cash_details: Vec<FlowLine>,
 }
 
 /// What Overview shows. Warnings come from the server and each
 /// gets the one action that fixes it.
 pub async fn overview(client: &KabacusClient) -> Result<Overview, ModelError> {
-    let compare_to = today()
-        .checked_sub_months(Months::new(1))
-        .unwrap_or(today());
-    let since = ymd(compare_to);
     let (coh, activity) = tokio::join!(
-        client.cash_on_hand(Some(&since), "summary"),
+        client.cash_on_hand(None, "summary"),
         monthly_activity(client)
     );
-    let mut overview = overview_from(coh?, since);
+    let mut overview = overview_from(coh?);
     match activity {
         Ok(charts) => overview.activity = charts,
         Err(problem) => overview.activity_problem = problem.to_string(),
@@ -275,7 +269,7 @@ async fn panel(client: &KabacusClient) -> Result<serde_json::Value, ModelError> 
     }))
 }
 
-fn overview_from(coh: CashOnHandView, compare_to: String) -> Overview {
+fn overview_from(coh: CashOnHandView) -> Overview {
     let funds_total = coh
         .by_kind
         .iter()
@@ -287,8 +281,6 @@ fn overview_from(coh: CashOnHandView, compare_to: String) -> Overview {
         money_on_hand: Shown::of(&coh.money_on_hand),
         future_allocations: Shown::of(&coh.future_allocations),
         receivables: Shown::of(&coh.receivables),
-        change: coh.change.as_ref().map(|c| Shown::of(&c.cash_on_hand)),
-        compare_to,
         // Only what holds money: a bank account with nothing free or an
         // empty fund is noise on the Overview. The Funds page lists them all.
         homes: coh
@@ -380,6 +372,8 @@ async fn monthly_activity(client: &KabacusClient) -> Result<Vec<ActivityChart>, 
         label: String,
         cash: [String; 3],
         income: [String; 3],
+        #[serde(default)]
+        cash_details: serde_json::Value,
     }
 
     let to = today();
@@ -394,7 +388,7 @@ async fn monthly_activity(client: &KabacusClient) -> Result<Vec<ActivityChart>, 
         .await?;
     let report: Report = serde_json::from_value(report)
         .map_err(|_| ModelError::Invalid(i18n!("The server had a problem.")))?;
-    let chart = |series: fn(&Month) -> &[String; 3]| {
+    let chart = |series: fn(&Month) -> &[String; 3], cash: bool| {
         let amounts: Vec<_> = report
             .periods
             .iter()
@@ -440,13 +434,18 @@ async fn monthly_activity(client: &KabacusClient) -> Result<Vec<ActivityChart>, 
                     month: month.label.clone(),
                     amounts,
                     positions: values.each_ref().map(y),
+                    cash_details: if cash {
+                        flow_lines(&month.cash_details, &report.commodity)
+                    } else {
+                        Vec::new()
+                    },
                 })
                 .collect(),
         }
     };
     Ok(vec![
-        chart(|month| &month.cash),
-        chart(|month| &month.income),
+        chart(|month| &month.cash, true),
+        chart(|month| &month.income, false),
     ])
 }
 
@@ -808,12 +807,19 @@ pub struct ReserveRow {
 
 /// Each bank account with its funds and card reserves.
 pub async fn funds(client: &KabacusClient) -> Result<Vec<FundsHome>, ModelError> {
+    Ok(funds_data(client, None).await?.0)
+}
+
+async fn funds_data(
+    client: &KabacusClient,
+    compare_to: Option<&str>,
+) -> Result<(Vec<FundsHome>, CashOnHandView), ModelError> {
     let (coh, accounts) = tokio::join!(
-        client.cash_on_hand(None, "summary"),
+        client.cash_on_hand(compare_to, "summary"),
         client.list_accounts(None)
     );
     let (coh, accounts) = (coh?, accounts?);
-    Ok(coh
+    let homes = coh
         .homes
         .iter()
         .map(|h| FundsHome {
@@ -850,7 +856,8 @@ pub async fn funds(client: &KabacusClient) -> Result<Vec<FundsHome>, ModelError>
                 })
                 .collect(),
         })
-        .collect())
+        .collect();
+    Ok((homes, coh))
 }
 
 // --- Cards ---------------------------------------------------------------------------
@@ -1039,11 +1046,11 @@ pub struct Bar {
 #[derive(Debug, Clone, Serialize)]
 pub struct FlowLine {
     pub name: String,
-    pub cash: Shown,
-    pub non_cash: Shown,
+    pub key: String,
+    pub amount: Shown,
 }
 
-/// Why Cash on Hand changed between `from` and `to`.
+/// Why liquid cash changed between `from` and `to`.
 pub async fn cash_flow(
     client: &KabacusClient,
     from: &str,
@@ -1056,43 +1063,25 @@ pub async fn cash_flow(
     let get = |v: &serde_json::Value| Shown::amount(v.as_str().unwrap_or("0"), &sym);
     let opening = get(&r["opening_cash"]);
     let closing = get(&r["closing_cash"]);
-    let lines: Vec<FlowLine> = r["lines"]
-        .as_array()
-        .map(|a| a.as_slice())
-        .unwrap_or_default()
-        .iter()
-        .map(|l| FlowLine {
-            name: flow_name(
-                l["group"].as_str().unwrap_or_default(),
-                l["display_name"].as_str().unwrap_or_default(),
-            ),
-            cash: get(&l["cash"]),
-            non_cash: get(&l["non_cash"]),
-        })
-        .collect();
+    let lines = flow_lines(&r["statement"], &sym);
     // The bridge: each line moves the running total from where the last
     // one left it.
-    let mut steps = vec![(
-        i18nc!("Cash on Hand at the start", "Opening"),
-        opening.clone(),
-        "base",
-    )];
-    for l in &lines {
-        if l.cash.money().is_zero() {
+    let mut steps = vec![(flow_name("opening_cash"), opening.clone(), "base")];
+    for l in lines
+        .iter()
+        .filter(|l| matches!(l.key.as_str(), "operating" | "investing" | "financing"))
+    {
+        if l.amount.money().is_zero() {
             continue;
         }
-        let kind = if l.cash.money().is_negative() {
+        let kind = if l.amount.money().is_negative() {
             "down"
         } else {
             "up"
         };
-        steps.push((l.name.clone(), l.cash.clone(), kind));
+        steps.push((l.name.clone(), l.amount.clone(), kind));
     }
-    steps.push((
-        i18nc!("Cash on Hand at the end", "Closing"),
-        closing.clone(),
-        "base",
-    ));
+    steps.push((flow_name("closing_cash"), closing.clone(), "base"));
     let mut run = Money::zero();
     let mut spans = vec![];
     for (_, amount, kind) in &steps {
@@ -1135,22 +1124,38 @@ pub async fn cash_flow(
     })
 }
 
-/// A cash-flow line's name: kinds in words (grouped by account, the
-/// account's own name).
-fn flow_name(group: &str, display_name: &str) -> String {
-    match group {
-        "income" => i18nc!("accounts group", "Income"),
-        "expense" => i18nc!("accounts group", "Spending"),
-        "pre-allocation" => i18n!("Set aside in reserves"),
-        "debt-reserve" => i18n!("Set Aside for Credit Card Payments"),
-        "equity_conversion" | "term-liability" => i18n!("Loan principal"),
-        "receivable" => i18n!("Fronted for others"),
-        "payable" => i18n!("Owed to others"),
-        "revolving-debt" => i18nc!("accounts group", "Cards"),
-        "non-liquid" => i18nc!("accounts group", "Investments"),
-        "money" => i18nc!("accounts group", "Money"),
-        "clearing" => i18nc!("accounts group", "Clearing"),
-        _ => display_name.to_string(),
+fn flow_lines(value: &serde_json::Value, commodity: &str) -> Vec<FlowLine> {
+    value
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|line| {
+            let key = line["key"].as_str()?;
+            Some(FlowLine {
+                key: key.to_string(),
+                name: flow_name(key),
+                amount: Shown::amount(line["amount"].as_str()?, commodity),
+            })
+        })
+        .collect()
+}
+
+fn flow_name(key: &str) -> String {
+    match key {
+        "opening_cash" => i18n!("Opening"),
+        "net_income" => i18n!("Net income"),
+        "receivables_collected" => i18n!("Receivables collected"),
+        "payables_paid" => i18n!("Payables paid"),
+        "increase_in_card_balances" => i18n!("Increase in card balances"),
+        "other_operating_adjustments" => i18n!("Other operating adjustments"),
+        "operating" => i18n!("Operating"),
+        "investing" => i18n!("Investing"),
+        "loan_principal" => i18n!("Loan principal"),
+        "co_owner_contribution" => i18n!("Co-owner contribution"),
+        "financing" => i18n!("Financing"),
+        "net_change_in_cash" => i18n!("Net change in cash"),
+        "closing_cash" => i18n!("Closing"),
+        _ => key.to_string(),
     }
 }
 
@@ -1158,25 +1163,20 @@ fn flow_name(group: &str, display_name: &str) -> String {
 pub struct IncomeStatement {
     pub income: Shown,
     pub expenses: Shown,
-    /// Loan principal paid down (equity conversion), when counted.
-    pub conversion: Option<Shown>,
     pub net: Shown,
 }
 
-/// Income, expenses and, if `equity_conversion`, loan
-/// principal.
+/// Income, expenses and net income.
 pub async fn income_statement(
     client: &KabacusClient,
     from: &str,
     to: &str,
-    equity_conversion: bool,
 ) -> Result<IncomeStatement, ModelError> {
     let sym = commodity(client).await;
-    let eqc = if equity_conversion { "true" } else { "false" };
     let r = client
         .report(
             "income-statement",
-            &[("from", from), ("to", to), ("equity_conversion", eqc)],
+            &[("from", from), ("to", to), ("equity_conversion", "false")],
         )
         .await?;
     let total = |v: &serde_json::Value| {
@@ -1191,8 +1191,7 @@ pub async fn income_statement(
     Ok(IncomeStatement {
         income: total(&r["totals"]["income"]),
         expenses: total(&r["totals"]["expenses"]),
-        conversion: r.get("equity_conversion").map(|c| total(&c["totals"])),
-        net: total(&r["net"]),
+        net: total(r.get("net_before_conversion").unwrap_or(&r["net"])),
     })
 }
 
@@ -1598,6 +1597,17 @@ pub async fn load(
             value(register(client, &s("account"), &filter).await)
         }
         "funds" => value(funds(client).await),
+        "funds_summary" => {
+            let since = ymd(today()
+                .checked_sub_months(Months::new(1))
+                .unwrap_or_else(today));
+            let (homes, cash) = funds_data(client, Some(&since)).await?;
+            Ok(serde_json::json!({
+                "homes": homes,
+                "compare_to": since,
+                "change": cash.change.as_ref().map(|change| Shown::of(&change.cash_on_hand)),
+            }))
+        }
         "recurring" => {
             let (schedules, accounts) =
                 tokio::join!(client.schedules(), client.list_accounts(None));
@@ -1623,7 +1633,7 @@ pub async fn load(
             let (from, to) = month_range(n("year") as i32, n("month").clamp(1, 12) as u32);
             match s("kind").as_str() {
                 "cash_flow" => value(cash_flow(client, &from, &to).await),
-                "income" => value(income_statement(client, &from, &to, b("principal")).await),
+                "income" => value(income_statement(client, &from, &to).await),
                 "categories" => value(categories(client, &from, &to).await),
                 other => Err(ModelError::Invalid(format!("no report {other}"))),
             }

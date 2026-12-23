@@ -10,10 +10,6 @@ const nonzero = (a) => a && !/^[-+]?0(?:\.0+)?$/.test(a.exact);
 export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit, onFix, pending, onReviewImports, reconnect, onReconnect, insights }) {
   const cash = data.cash;
   const funds = cash.funds.filter(fund => nonzero(fund.balance));
-  const change = cash.change;
-  const changeAmount = change?.cash_on_hand;
-  const signedChange = changeAmount && `${nonzero(changeAmount) && !changeAmount.exact.startsWith("-") ? "+" : ""}${changeAmount.formatted}`;
-
   return <div className="overview-layout">
     <div className="overview-cash">
     <section className="cash-summary" aria-labelledby="spendable-heading">
@@ -25,7 +21,6 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
         </details>
       </div>
       <div className="cash-total"><Amount value={cash.cash_on_hand} /></div>
-      {changeAmount && change.compare_to && <p className="cash-change">{t("%1 since %2", signedChange, change.compare_to)}</p>}
       <details className="cash-breakdown">
         <summary>{t("How it's worked out")}</summary>
         <dl>{[

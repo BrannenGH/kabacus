@@ -5,6 +5,9 @@
 // Reserves: each bank account, then that account's funds and card reserves.
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as Controls
+import org.kde.kirigami as Kirigami
 import me.hallb.kabacus
 
 ListDetail {
@@ -13,11 +16,29 @@ ListDetail {
     title: app.labels.Funds
 
     readonly property var ledger: app.ledger
-    property Fetch fetch: Fetch { ledger: page.ledger; view: "funds"; owner: page }
-    readonly property var homes: fetch.value || []
+    property Fetch fetch: Fetch { ledger: page.ledger; view: "funds_summary"; owner: page }
+    readonly property var homes: fetch.value?.homes ?? []
     readonly property string problem: fetch.problem
     emptyTitle: problem !== "" ? i18n("Can't load reserves") : i18n("No bank accounts with reserves yet")
     emptyExplanation: problem
+    heading: ColumnLayout {
+        width: parent ? parent.width : 0
+        visible: page.fetch.value?.change != null
+        Controls.Label {
+            Layout.fillWidth: true
+            Layout.margins: Kirigami.Units.smallSpacing
+            wrapMode: Text.Wrap
+            text: i18n("Change in unassigned money")
+        }
+        Controls.Label {
+            Layout.fillWidth: true
+            Layout.margins: Kirigami.Units.smallSpacing
+            wrapMode: Text.Wrap
+            text: page.fetch.value?.change
+                ? i18nc("%1 is the change in Cash on Hand, %2 a date", "%1 since %2", page.fetch.value.change.text, page.fetch.value.compare_to)
+                : ""
+        }
+    }
     rows: homes.map(home => ({
         key: home.home.account,
         title: home.home.name,

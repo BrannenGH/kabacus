@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { currencies } from "./operations";
 import { t } from "./i18n";
+import { CashStatementRows } from "./overview-details";
 const kinds = {
   "cash-flow": "Cash flow",
   "income-statement": "Income statement",
@@ -15,7 +16,6 @@ export function Reports({ api, data }) {
   );
   const [kind, setKind] = useState("cash-flow");
   const [commodity, setCommodity] = useState(data.commodity.symbol);
-  const [principal, setPrincipal] = useState(true);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -28,8 +28,7 @@ export function Reports({ api, data }) {
     const to = new Date(year, number, 0).getDate();
     const query = new URLSearchParams({
       from: `${month}-01`,
-      to: `${month}-${to}`,
-      equity_conversion: String(principal),
+      to: `${month}-${String(to).padStart(2, "0")}`,
       compare_previous: "true",
       commodity,
       depth: "99",
@@ -41,7 +40,7 @@ export function Reports({ api, data }) {
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [api, month, kind, principal, commodity, attempt]);
+  }, [api, month, kind, commodity, attempt]);
   const value = (text) => (
     <span className="amount">
       {result?.commodity} {String(text ?? "—")}
@@ -97,16 +96,6 @@ export function Reports({ api, data }) {
           />
         </label>
         {currencies(data).length > 1 && <label>{t("Currency")}<select value={commodity} onChange={e => setCommodity(e.target.value)}>{currencies(data).map(c => <option key={c.symbol} value={c.symbol}>{c.symbol}</option>)}</select></label>}
-        {kind === "income-statement" && (
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={principal}
-              onChange={(e) => setPrincipal(e.target.checked)}
-            />
-            {t("Count loan principal as money spent")}
-          </label>
-        )}
       </div>
       {error && (
         <div className="banner error">
@@ -119,20 +108,7 @@ export function Reports({ api, data }) {
       ) : (
         <>
           {kind === "cash-flow" && (
-            <>
-              <div className="list-row">
-                <span>{t("Opening")}</span>
-                {value(result.opening_cash)}
-              </div>
-              {rows(result.lines || [], [
-                ["cash", "Cash"],
-                ["non_cash", "Not cash"],
-              ])}
-              <div className="list-row">
-                <span>{t("Closing")}</span>
-                {value(result.closing_cash)}
-              </div>
-            </>
+            <CashStatementRows rows={result.statement ?? []} commodity={result.commodity} />
           )}
           {kind === "categories" &&
             rows(result.rows || [], [
@@ -143,7 +119,7 @@ export function Reports({ api, data }) {
             <>
               {[
                 ["income", "Income"],
-                ["expenses", "Spending"],
+                ["expenses", "Expenses"],
               ].map(([key, label]) => (
                 <section key={key}>
                   <div className="panel-heading">
@@ -153,19 +129,8 @@ export function Reports({ api, data }) {
                   {rows(result[key] || [], [["total", "Amount"]])}
                 </section>
               ))}
-              {result.equity_conversion && (
-                <section>
-                  <div className="panel-heading">
-                    <h2>{t("Loan principal")}</h2>
-                    {value(result.equity_conversion.totals?.[0])}
-                  </div>
-                  {rows(result.equity_conversion.rows || [], [
-                    ["total", "Amount"],
-                  ])}
-                </section>
-              )}
               <div className="list-row">
-                <span>{t("Net:")}</span>
+                <span>{t("Net income")}</span>
                 {value(result.net?.[0])}
               </div>
             </>

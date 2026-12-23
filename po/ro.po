@@ -657,7 +657,7 @@ msgctxt "free money"
 msgid "Free"
 msgstr "Liber"
 
-#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Set Aside for Credit Card Payments"
 msgstr "Pus deoparte pentru plățile cardurilor de credit"
@@ -688,6 +688,17 @@ msgstr "Rezervele nu pot fi încărcate"
 #, kde-format
 msgid "No bank accounts with reserves yet"
 msgstr "Încă nu există conturi bancare cu rezerve"
+
+#: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Change in unassigned money"
+msgstr "Variația banilor nealocați"
+
+#: crates/kabacus-kde/qml/FundsPage.qml
+#, kde-format
+msgctxt "%1 is the change in Cash on Hand, %2 a date"
+msgid "%1 since %2"
+msgstr "%1 din %2"
 
 #: crates/kabacus-kde/qml/Insights.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1018,12 +1029,6 @@ msgctxt "%1 is an amount"
 msgid "Available to spend %1"
 msgstr "Disponibil de cheltuit %1"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml
-#, kde-format
-msgctxt "%1 is the change in Cash on Hand, %2 a date"
-msgid "%1 since %2"
-msgstr "%1 din %2"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "How it's worked out"
@@ -1103,13 +1108,13 @@ msgstr "Contul de profit și pierdere"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Received"
-msgstr "Primit"
+msgid "Cash in"
+msgstr "Intrări de numerar"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spent"
-msgstr "Cheltuit"
+msgid "Cash out"
+msgstr "Ieșiri de numerar"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1123,8 +1128,13 @@ msgstr "Venituri"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Spending"
+msgid "Expenses"
 msgstr "Cheltuieli"
+
+#: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net income"
+msgstr "Venit net"
 
 #: crates/kabacus-kde/qml/PeoplePage.qml
 #, kde-format
@@ -1563,24 +1573,6 @@ msgstr "Categorii"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
-msgctxt "%1 is a month and year"
-msgid "Why Cash on Hand changed in %1"
-msgstr "De ce s-au schimbat banii disponibili în %1"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "column: money moved in cash"
-msgid "Cash"
-msgstr "Numerar"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "column: changes that aren't cash"
-msgid "Not cash"
-msgstr "Fără numerar"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
 msgctxt "@label"
 msgid "Income:"
 msgstr "Venituri:"
@@ -1590,23 +1582,6 @@ msgstr "Venituri:"
 msgctxt "@label"
 msgid "Expenses:"
 msgstr "Cheltuieli:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "@label"
-msgid "Loan principal:"
-msgstr "Principalul creditelor:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml
-#, kde-format
-msgctxt "@label income less expenses"
-msgid "Net:"
-msgstr "Net:"
-
-#: crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Count loan principal as money spent"
-msgstr "Numără rambursarea principalului ca bani cheltuiți"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -2562,37 +2537,65 @@ msgctxt "nobody owes anything"
 msgid "Settled"
 msgstr "Achitat"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "Cash on Hand at the start"
 msgid "Opening"
 msgstr "Început"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "Cash on Hand at the end"
-msgid "Closing"
-msgstr "Sfârșit"
+msgid "Receivables collected"
+msgstr "Creanțe încasate"
 
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "Pus deoparte în rezerve"
+msgid "Payables paid"
+msgstr "Datorii plătite"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Increase in card balances"
+msgstr "Creșterea soldurilor cardurilor"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Other operating adjustments"
+msgstr "Alte ajustări operaționale"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Operating"
+msgstr "Activități operaționale"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Investing"
+msgstr "Investiții"
 
 #: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Loan principal"
 msgstr "Principalul creditelor"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Fronted for others"
-msgstr "Avansat pentru alții"
+msgid "Co-owner contribution"
+msgstr "Contribuția coproprietarului"
 
-#: crates/kabacus-kde/src/views.rs
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Owed to others"
-msgstr "Datorat altora"
+msgid "Financing"
+msgstr "Finanțare"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net change in cash"
+msgstr "Variația netă a numerarului"
+
+#: crates/kabacus-kde/src/views.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Closing"
+msgstr "Sfârșit"
 
 #: crates/kabacus-kde/src/views.rs crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2924,6 +2927,16 @@ msgstr "Configurarea conexiunii a fost salvată"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Spent"
+msgstr "Cheltuit"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Received"
+msgstr "Primit"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Who"
 msgstr "Cine"
 
@@ -2969,13 +2982,8 @@ msgstr "Reconciliere…"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Opening"
-msgstr "Început"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Closing"
-msgstr "Sfârșit"
+msgid "Count loan principal as money spent"
+msgstr "Numără rambursarea principalului ca bani cheltuiți"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2994,6 +3002,11 @@ msgstr "față de %1"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Spending"
+msgstr "Cheltuieli"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Money"
 msgstr "Bani"
 
@@ -3006,6 +3019,11 @@ msgstr "Mergi"
 #, kde-format
 msgid "This app"
 msgstr "Această aplicație"
+
+#: apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Set aside in reserves"
+msgstr "Pus deoparte în rezerve"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3181,6 +3199,49 @@ msgstr "Kabacus nu poate atașa %1. Atașați un fișier text sau o imagine."
 #, kde-format
 msgid "Import as %1"
 msgstr "Importă ca %1"
+
+#, kde-format
+#~ msgctxt "%1 is a month and year"
+#~ msgid "Why Cash on Hand changed in %1"
+#~ msgstr "De ce s-au schimbat banii disponibili în %1"
+
+#, kde-format
+#~ msgctxt "column: money moved in cash"
+#~ msgid "Cash"
+#~ msgstr "Numerar"
+
+#, kde-format
+#~ msgctxt "column: changes that aren't cash"
+#~ msgid "Not cash"
+#~ msgstr "Fără numerar"
+
+#, kde-format
+#~ msgctxt "@label"
+#~ msgid "Loan principal:"
+#~ msgstr "Principalul creditelor:"
+
+#, kde-format
+#~ msgctxt "@label income less expenses"
+#~ msgid "Net:"
+#~ msgstr "Net:"
+
+#, kde-format
+#~ msgctxt "Cash on Hand at the start"
+#~ msgid "Opening"
+#~ msgstr "Început"
+
+#, kde-format
+#~ msgctxt "Cash on Hand at the end"
+#~ msgid "Closing"
+#~ msgstr "Sfârșit"
+
+#, kde-format
+#~ msgid "Fronted for others"
+#~ msgstr "Avansat pentru alții"
+
+#, kde-format
+#~ msgid "Owed to others"
+#~ msgstr "Datorat altora"
 
 #, kde-format
 #~ msgid "Saved"
