@@ -309,6 +309,7 @@ Kirigami.ScrollablePage {
                                     Controls.Label { text: i18n("Set Aside for Credit Card Payments"); Layout.fillWidth: true; wrapMode: Text.Wrap }
                                     Money { amount: cardDelegate.modelData.reserve; colored: false }
                                 }
+                            }
                         }
                     }
                     Controls.Label {
@@ -417,6 +418,7 @@ Kirigami.ScrollablePage {
                                     ctx.textAlign = "center"
                                     ctx.fillText(points[i].month, Math.max(25, Math.min(width - 25, x)), height - 4)
                                 }
+                            }
                         }
                     }
                     Controls.Button {
