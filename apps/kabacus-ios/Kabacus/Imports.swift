@@ -41,6 +41,8 @@ struct StatementReview: View {
     @Environment(Books.self) private var books
     @Environment(\.dismiss) private var dismiss
     let file: StatementFile
+    @State private var approved = ""
+    @State private var units: [String] = []
     @State private var bodyData: Object
     @State private var result: Object = [:]
     @State private var suggestions: [Object] = []
@@ -61,6 +63,13 @@ struct StatementReview: View {
                     if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
                     if books.busy { ProgressView() }
                     if !result.object("csv").isEmpty { csv }
+                    else if file.body.text("format") != "csv" {
+                        Choice(title:"Currency", options:[("",result.object("source").text("currency"))]+units.map{($0,$0)}, selection:Binding(
+                            get:{ bodyData.text("commodity") },set:{ bodyData["commodity"] = $0.isEmpty ? nil : $0; head = ""; approved = ""; result = [:] }))
+                    }
+                    if !proposed.isEmpty {
+                        Toggle("Add \(proposed)",isOn:Binding(get:{approved==proposed},set:{approved = $0 ? proposed : ""}))
+                    }
                     if !result.rows("statements").isEmpty {
                         Choice(title: "Statement", options: result.rows("statements").map {
                             ($0.text("statement"), joined($0.text("account"), $0.text("currency")))
@@ -90,15 +99,20 @@ struct StatementReview: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(books.busy) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { run(save: true) }
-                        .disabled(books.busy || head.isEmpty || importCount(result, "new") + importCount(result, "matched") == 0)
+                        .disabled(books.busy || head.isEmpty || (!proposed.isEmpty && proposed != approved) || result.rows("warnings").contains { $0.text("code") == "missing_commodity" } || importCount(result, "new") + importCount(result, "matched") == 0)
                 }
             }
             .interactiveDismissDisabled(books.busy)
             .task {
+                units = (try? await books.request("/commodity").rows("commodities"))?.map { $0.text("symbol") } ?? []
                 run(save: false)
                 aiAvailable = (try? await books.request("/ai/settings").flag("available")) == true
             }
         }
+    }
+
+    private var proposed:String {
+        result.rows("warnings").first { $0.text("code") == "new_commodity" }?.text("commodity") ?? ""
     }
 
     private var csv: some View {
@@ -106,6 +120,10 @@ struct StatementReview: View {
         let options = (inspection["columns"] as? [String] ?? []).enumerated().map { (String($0.offset), $0.element) }
         let mapping = bodyData["mapping"] as? Object ?? inspection.object("mapping")
         return Group {
+            Choice(title:"Currency",options:[("", "None")] + units.map{($0,$0)},selection:Binding(
+                get:{mapping.text("commodity")},set:{ map("commodity",$0.isEmpty ? nil : $0) }))
+            Choice(title:"Currency column",options:[("", "None")] + options,selection:Binding(
+                get:{(mapping["commodity_column"] as? Int).map(String.init) ?? ""},set:{ map("commodity_column",Int($0)) }))
             column("Date column", "date", options)
             Choice(title: "Description column", options: options, selection: Binding(
                 get: { (mapping["description"] as? [Int])?.first.map(String.init) ?? "" },
@@ -140,6 +158,8 @@ struct StatementReview: View {
         let csv = result.object("csv")
         var mapping = bodyData["mapping"] as? Object ?? csv.object("mapping")
         if mapping.isEmpty { mapping = ["header": csv.flag("header"), "delimiter": csv.text("delimiter")] }
+        if key == "commodity" { mapping.removeValue(forKey: "commodity_column") }
+        if key == "commodity_column" { mapping.removeValue(forKey: "commodity") }
         mapping[key] = value
         bodyData["mapping"] = mapping
         head = ""
@@ -153,12 +173,15 @@ struct StatementReview: View {
                 head = ""
                 var input = bodyData
                 input["dry_run"] = !save
+                if save && !approved.isEmpty { input["approve_commodity"] = approved }
                 let reply = try await books.call("statement_import", ["account": file.account, "head": current, "body": input]) as? Object ?? [:]
                 if save {
                     books.revision += 1
                     dismiss()
                 } else {
                     result = reply
+                    approved = ""
+                    units = reply["commodities"] as? [String] ?? units
                     head = current
                     let mapping = bodyData["mapping"] as? Object ?? reply.object("csv").object("mapping")
                     split = mapping["debit"] != nil && mapping["amount"] == nil
@@ -192,7 +215,7 @@ struct ImportRows: View {
             LedgerRow("Skipped", amount: String(importCount(result, "skipped")))
             EachRow(result.rows("warnings")) { warning in Text(warning.text("message")) }
             EachRow(result.rows("rows")) { row in
-                LedgerRow(row.text("description"), detail: joined(row.text("date"), row.text("outcome")), amount: row.text("amount"))
+                LedgerRow(row.text("description"), detail: joined(row.text("date"), row.text("outcome")), amount: row.text("amount") + " " + row.text("commodity"))
                 action(row)
             }
         }
@@ -252,7 +275,7 @@ struct ImportPage: View {
             do {
                 let data = try await books.call("load", ["view": "picker"]) as? Object ?? [:]
                 accounts = data.rows("accounts").filter {
-                    !$0.flag("synthetic") && ["money", "revolving-debt"].contains($0.text("kind"))
+                    !$0.flag("synthetic") && ["money", "revolving-debt", "receivable", "payable", "clearing", "term-liability", "non-liquid", "unclassified"].contains($0.text("kind")) && !$0.text("account").hasPrefix("equity:")
                 }
             } catch { books.error = error.localizedDescription }
         }

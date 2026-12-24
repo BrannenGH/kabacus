@@ -43,7 +43,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/settlements", post(settle_up))
         .route("/version", get(get_version))
         .route("/commands", get(get_commands))
-        .route("/commodity", get(get_commodity))
+        .route("/commodity", get(get_commodity).post(change_commodity))
         .route(
             "/transactions",
             get(list_transactions).post(add_transaction),
@@ -601,6 +601,16 @@ async fn get_cash_on_hand(
 ) -> Result<Response, ApiError> {
     let principal = authenticate(&state, &headers).await?;
     Ok(Json(service::cash_on_hand(&state, &principal, &q).await?).into_response())
+}
+
+async fn change_commodity(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<kabacus_service::commands::CommodityBody>,
+) -> Result<Response, ApiError> {
+    let principal = authenticate(&state, &headers).await?;
+    let head = if_match_header(&headers)?;
+    Ok(Json(service::change_commodity(&state, &principal, body, &head).await?).into_response())
 }
 
 async fn get_commodity(

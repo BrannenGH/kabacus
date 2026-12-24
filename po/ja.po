@@ -179,7 +179,7 @@ msgstr "変更はありません"
 msgid "Retry"
 msgstr "再試行"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add"
 msgstr "追加"
@@ -291,7 +291,7 @@ msgstr "すべてのファイル (%1)"
 msgid "Attached files"
 msgstr "添付ファイル"
 
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Remove %1"
 msgstr "%1 を削除"
@@ -428,7 +428,7 @@ msgstr "新しい銀行口座…"
 msgid "New credit card…"
 msgstr "新しいクレジットカード…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "名前"
@@ -514,7 +514,7 @@ msgstr "目標金額（任意）"
 msgid "Due date (optional)"
 msgstr "期限（オプション）"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Date"
 msgstr "日付"
@@ -966,7 +966,7 @@ msgstr "もう一度プレビュー"
 msgid "Books"
 msgstr "帳簿"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Currency"
 msgstr "通貨"
@@ -1235,7 +1235,7 @@ msgstr "照合"
 msgid "Likely explanations"
 msgstr "考えられる原因"
 
-#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Edit"
 msgstr "編集"
@@ -1633,6 +1633,36 @@ msgstr "取引を変更"
 
 #: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Main currency"
+msgstr "基準通貨"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Action"
+msgstr "アクション"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Unit price"
+msgstr "単価"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Decimal places"
+msgstr "小数点以下の桁数"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No price"
+msgstr "価格なし"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net worth"
+msgstr "純資産"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "When Kabacus starts"
 msgstr "Kabacus の起動時"
 
@@ -1754,6 +1784,11 @@ msgstr "銀行取引明細書ファイル"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Automatic"
+msgstr "自動"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Statement"
 msgstr "銀行取引明細書"
 
@@ -1766,6 +1801,11 @@ msgstr "CSV列を割り当てる"
 #, kde-format
 msgid "Separate debit and credit columns"
 msgstr "借方列と貸方列を分離する"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Currency column"
+msgstr "通貨の列"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1791,11 +1831,6 @@ msgstr "口座残高"
 #, kde-format
 msgid "Date format"
 msgstr "日付形式"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Automatic"
-msgstr "自動"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1856,11 +1891,6 @@ msgstr "違い"
 #, kde-format
 msgid "Suggest categories"
 msgstr "カテゴリーを提案"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Action"
-msgstr "アクション"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml
 #, kde-format
@@ -2859,11 +2889,6 @@ msgstr "%1 を使用可能な金額に戻します。"
 #, kde-format
 msgid "%1 since %2"
 msgstr "%2 から %1"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Unit price"
-msgstr "単価"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

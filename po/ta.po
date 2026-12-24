@@ -179,7 +179,7 @@ msgstr "மாற்றங்கள் இல்லை"
 msgid "Retry"
 msgstr "மீண்டும் முயல்"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add"
 msgstr "சேர்"
@@ -291,7 +291,7 @@ msgstr "அனைத்து கோப்புகளும் (%1)"
 msgid "Attached files"
 msgstr "இணைத்த கோப்புகள்"
 
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Remove %1"
 msgstr "%1 ஐ நீக்கு"
@@ -428,7 +428,7 @@ msgstr "புதிய வங்கிக் கணக்கு…"
 msgid "New credit card…"
 msgstr "புதிய கடன் அட்டை…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "பெயர்"
@@ -514,7 +514,7 @@ msgstr "இலக்கு தொகை (விரும்பினால்)"
 msgid "Due date (optional)"
 msgstr "நிலுவைத் தேதி (விரும்பினால்)"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Date"
 msgstr "தேதி"
@@ -967,7 +967,7 @@ msgstr "மீண்டும் முன்னோட்டம்"
 msgid "Books"
 msgstr "கணக்குப் புத்தகங்கள்"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Currency"
 msgstr "நாணயம்"
@@ -1236,7 +1236,7 @@ msgstr "ஒப்பிட்டுச் சரிபார்"
 msgid "Likely explanations"
 msgstr "சாத்தியமான காரணங்கள்"
 
-#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Edit"
 msgstr "திருத்து"
@@ -1634,6 +1634,36 @@ msgstr "பரிவர்த்தனையை மாற்று"
 
 #: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Main currency"
+msgstr "முதன்மை நாணயம்"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Action"
+msgstr "செயல்"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Unit price"
+msgstr "அலகு விலை"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Decimal places"
+msgstr "தசம இடங்கள்"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No price"
+msgstr "விலை இல்லை"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net worth"
+msgstr "நிகரச் சொத்து"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "When Kabacus starts"
 msgstr "Kabacus தொடங்கும்போது"
 
@@ -1755,6 +1785,11 @@ msgstr "வங்கி அறிக்கை கோப்பு"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Automatic"
+msgstr "தானியங்கி"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Statement"
 msgstr "வங்கி அறிக்கை"
 
@@ -1767,6 +1802,11 @@ msgstr "CSV நெடுவரிசைகளை ஒதுக்கவும்"
 #, kde-format
 msgid "Separate debit and credit columns"
 msgstr "தனி பற்று மற்றும் கடன் பத்திகள்"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Currency column"
+msgstr "நாணய நெடுவரிசை"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1792,11 +1832,6 @@ msgstr "கணக்கு இருப்பு"
 #, kde-format
 msgid "Date format"
 msgstr "தேதி வடிவம்"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Automatic"
-msgstr "தானியங்கி"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1857,11 +1892,6 @@ msgstr "வித்தியாசம்"
 #, kde-format
 msgid "Suggest categories"
 msgstr "வகைகளைப் பரிந்துரை"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Action"
-msgstr "செயல்"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml
 #, kde-format
@@ -2864,11 +2894,6 @@ msgstr "செலவழிக்கக் கிடைக்கும் பண�
 #, kde-format
 msgid "%1 since %2"
 msgstr "%2 முதல் %1"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Unit price"
-msgstr "அலகு விலை"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

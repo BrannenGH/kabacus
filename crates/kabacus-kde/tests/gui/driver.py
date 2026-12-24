@@ -489,6 +489,8 @@ def main():
             wait_for(title + " chart", lambda: find(app(), title, pyatspi.ROLE_HEADING, showing=False))
         goto("Settings")
         wait_for("the Settings page", lambda: find(app(), "Reopen my windows", pyatspi.ROLE_CHECK_BOX))
+        wait_for("commodity settings", lambda: label_starting("Main currency"))
+        wait_for("commodity name", lambda: find(app(), "Name", pyatspi.ROLE_ENTRY, showing=False))
         print("ok")
         return
     if command == "phone-navigation":

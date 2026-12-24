@@ -851,6 +851,21 @@ test("reconciliation is opened from a register and freezes the reviewed head", a
 });
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`currency settings require explicit precision at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const writes = await setup(page);
+    await visit(page, "Settings", viewport.width === 390);
+    const settings=page.locator('form[data-form="commodity"]');
+    await settings.locator('input[name="symbol"]').fill("XMR");
+    await settings.locator('input[name="places"]').fill("12");
+    await expect(settings.locator('input[name="places"]')).toHaveValue("12");
+    await expect(settings.locator('input[name="places"]')).toHaveAttribute("max","255");
+    const save = settings.locator('[data-action="save-commodity"]');
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect.poll(() => writes.find(w=>w.body?.action==="declare")?.body).toMatchObject({action:"declare",symbol:"XMR",places:12,dry_run:false});
+  });
+
   test(`statement import reviews and saves on ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const writes = await setup(page);

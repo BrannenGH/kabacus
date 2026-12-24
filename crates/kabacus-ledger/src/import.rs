@@ -909,8 +909,15 @@ pub fn read(src: &dyn ImportSource, main: &Path) -> Result<Read, ImportError> {
                 .map(|u| u.style(&symbol))
                 .unwrap_or_else(|| Style::default_for(&symbol))
         });
-        book.commodities
-            .insert(symbol.clone(), Commodity { symbol, style });
+        book.commodities.insert(
+            symbol.clone(),
+            Commodity {
+                symbol,
+                style,
+                primary: false,
+                prices: Default::default(),
+            },
+        );
     }
     let styles = book.styles();
 

@@ -126,6 +126,11 @@ pub const ENDPOINTS: &[Endpoint] = &[
         mcp_tools: &["get_version"],
     },
     Endpoint {
+        method: "POST",
+        path: "/commodity",
+        mcp_tools: &["declare_commodity", "manage_commodity"],
+    },
+    Endpoint {
         method: "GET",
         path: "/commodity",
         mcp_tools: &["get_commodity"],
@@ -476,6 +481,8 @@ fn parameters(tool: &str) -> serde_json::Value {
         };
     }
     match tool {
+        "declare_commodity" => schema!(DeclareCommodityParams),
+        "manage_commodity" => schema!(ManageCommodityParams),
         "add_transaction" => schema!(AddTransactionParams),
         "edit_transaction" => schema!(EditTransactionParams),
         "set_cleared" => schema!(SetClearedParams),

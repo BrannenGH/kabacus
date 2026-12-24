@@ -17,7 +17,7 @@ use std::borrow::Cow;
 use std::fmt::Write;
 use thiserror::Error;
 
-pub use csv::{inspect_csv, parse_csv, CsvInspection, CsvMapping};
+pub use csv::{inspect_csv, parse_csv, parse_mapped_csv, CsvInspection, CsvMapping};
 pub use ofx::parse_ofx;
 pub use planner::{
     import_tags, plan_rows, Action, Decision, Outcome, PlanInput, PlannedRow, SimplefinFeed,
@@ -97,7 +97,7 @@ pub enum ImportError {
     CsvMapping,
     #[error("Invalid {field} at {location}")]
     Field { location: String, field: String },
-    #[error("Import into a bank or credit card account: {0}")]
+    #[error("Choose a real asset or liability account: {0}")]
     AccountKind(String),
     #[error("Bank imports require a currency code or a recognized symbol")]
     UnsupportedCurrency,

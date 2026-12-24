@@ -21,6 +21,9 @@ pub struct Account {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Commodity {
     pub symbol: String,
+    pub primary: bool,
+    /// Main currency per unit, by ISO date.
+    pub prices: BTreeMap<String, String>,
     pub style: Style,
 }
 

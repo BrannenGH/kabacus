@@ -64,6 +64,10 @@ pub struct AccountRow {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CommodityRow {
+    #[serde(default)]
+    pub main_currency: bool,
+    #[serde(default)]
+    pub prices: Option<String>,
     pub symbol: String,
     pub style_side: String,
     pub style_space: bool,
@@ -451,6 +455,9 @@ pub fn commodity_row(c: &Commodity) -> CommodityRow {
     let style = &c.style;
     CommodityRow {
         symbol: c.symbol.clone(),
+        main_currency: c.primary,
+        prices: (!c.prices.is_empty())
+            .then(|| serde_json::to_string(&c.prices).expect("string map")),
         style_side: match style.side {
             Side::Left => "left",
             Side::Right => "right",
@@ -498,6 +505,14 @@ pub fn commodity(row: &CommodityRow) -> Result<Commodity, RowError> {
     };
     Ok(Commodity {
         symbol: row.symbol.clone(),
+        primary: row.main_currency,
+        prices: row
+            .prices
+            .as_deref()
+            .map(serde_json::from_str)
+            .transpose()
+            .map_err(|e| bad(e.to_string()))?
+            .unwrap_or_default(),
         style: Style {
             side,
             spaced: row.style_space,

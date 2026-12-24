@@ -25,6 +25,7 @@ pub struct Tool {
 pub const REWRITE_TOOLS: &[&str] = &[
     "rewrite_transaction",
     "delete_transaction",
+    "manage_commodity",
     "declare_account",
     "set_account_type",
     "rename_account",
@@ -44,6 +45,8 @@ pub const TOOLS: &[Tool] = &[
         read_only: true,
         description: "The server's version, the books' current head (for the next write), how it authenticates, and tool_list_hash: a stable hash of every tool's name and schema, which changes whenever the tools do (refresh your tool list if it differs from what you saw).",
     },
+    Tool {name:"declare_commodity",read_only:false,description:"Declare a commodity with a unique symbol and 0 to 255 decimal places. Preview first. Set dry_run to false to save."},
+    Tool {name:"manage_commodity",read_only:false,description:"Rename or remove a commodity, set the main currency or enter a dated unit price in the main currency. An empty price removes that date. Preview first. Set dry_run to false to save."},
     Tool {
         name: "get_commodity",
         read_only: true,
@@ -237,7 +240,7 @@ pub const TOOLS: &[Tool] = &[
     Tool {
         name: "batch",
         read_only: false,
-        description: "Run many write operations as one: ops (at most 100) are {tool, args, client_ref?}, args being the tool's own arguments without head and dry_run. Tools: add_transaction, edit_transaction, record_card_purchase, pay_card, allocate, set_cleared, void_transaction, correct_transaction, and (with ledger-rewrite) declare_account, set_account_type, rename_account, remove_account, set_balance_assertion, rewrite_transaction, delete_transaction, convert_money_assertions. Operations apply in order, each seeing the ones before it (declare a fund, then allocate into it); {\"$ref\": \"<client_ref>.id\"} in args is an earlier operation's id. head is checked once, the books are checked once in their final state, and commit \"single\" (default) makes one revision (\"per_op\": one per operation). mode \"atomic\" (default): any failure writes nothing and names its index and client_ref; \"continue_on_error\" (dry runs only) lists every failure. dry_run defaults to true. A batch with any rewrite tool needs the rewrite gates. batch_id is recorded with the write: committing it again returns the first result and writes nothing. Returns {head, dry_run, ops: [{index, client_ref, status, id, warnings}], balance_changes (touched accounts, at most 200), counts}; no diffs. Limits: 100 operations, 10 MB, 120 seconds (batch_too_large).",
+        description: "Run many write operations as one: ops (at most 100) are {tool, args, client_ref?}, args being the tool's own arguments without head and dry_run. Tools: declare_commodity, add_transaction, edit_transaction, record_card_purchase, pay_card, allocate, set_cleared, void_transaction, correct_transaction, and (with ledger-rewrite) manage_commodity, declare_account, set_account_type, rename_account, remove_account, set_balance_assertion, rewrite_transaction, delete_transaction, convert_money_assertions. Operations apply in order, each seeing the ones before it (declare a fund, then allocate into it); {\"$ref\": \"<client_ref>.id\"} in args is an earlier operation's id. head is checked once, the books are checked once in their final state, and commit \"single\" (default) makes one revision (\"per_op\": one per operation). mode \"atomic\" (default): any failure writes nothing and names its index and client_ref; \"continue_on_error\" (dry runs only) lists every failure. dry_run defaults to true. A batch with any rewrite tool needs the rewrite gates. batch_id is recorded with the write: committing it again returns the first result and writes nothing. Returns {head, dry_run, ops: [{index, client_ref, status, id, warnings}], balance_changes (touched accounts, at most 200), counts}; no diffs. Limits: 100 operations, 10 MB, 120 seconds (batch_too_large).",
     },
     Tool {
         name: "import_statement",
@@ -596,6 +599,12 @@ pub async fn call(
         "settle_up" => {
             let p: SettleUpParams = params(args)?;
             write_result(crate::settle::record(state, caller, p.body, &p.head).await?)
+        }
+        "declare_commodity" => simple_write!(DeclareCommodityParams),
+        "manage_commodity" => {
+            let p: ManageCommodityParams = params(args)?;
+            let (head, dry) = (p.head.clone(), p.dry_run);
+            rewrite(state, caller, p.op(&commodity!()), &head, dry).await
         }
         "add_transaction" => simple_write!(AddTransactionParams),
         "allocate" => simple_write!(AllocateParams),

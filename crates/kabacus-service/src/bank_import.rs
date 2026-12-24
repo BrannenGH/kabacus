@@ -45,6 +45,10 @@ impl Limits {
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, JsonSchema)]
 pub struct ImportOptions {
+    /// Map a statement to an existing unit.
+    pub commodity: Option<String>,
+    /// Approve the exact symbol named by the preview.
+    pub approve_commodity: Option<String>,
     /// Defaults to true. Save by sending false with the previewed head.
     pub dry_run: Option<bool>,
     pub since: Option<NaiveDate>,
@@ -152,6 +156,7 @@ pub async fn import_statement(
     let limits = state.settings.statement_limits;
     let bytes = file_content(&mut body, limits)?;
     let dry_run = body.options.dry_run.unwrap_or(true);
+    let mut csv_units = Vec::new();
     let statement = match body.format {
         FileFormat::Csv => {
             let Some(mapping) = &body.mapping else {
@@ -159,9 +164,25 @@ pub async fn import_statement(
                     return Err(ImportError::CsvMapping.into());
                 }
                 return Ok(json!({"head": wc.head, "dry_run": true, "account": target,
-                    "source": {"format": "csv"}, "csv": core::inspect_csv(&bytes, body.skip_rows)?}));
+                    "source": {"format": "csv"}, "commodities":wc.book.commodities.keys().collect::<Vec<_>>(),"csv": core::inspect_csv(&bytes, body.skip_rows)?}));
             };
-            core::parse_csv(&bytes, mapping, wc.places(&wc.commodity()), limits.max_rows)?
+            if mapping.commodity.is_some() == mapping.commodity_column.is_some() {
+                return Err(invalid(
+                    "commodity",
+                    "Choose a commodity or a commodity column".into(),
+                ));
+            }
+            if let Some(unit) = &mapping.commodity {
+                if !wc.book.commodities.contains_key(unit) {
+                    return Err(invalid("commodity", "Choose a declared commodity".into()));
+                }
+            }
+            let (statement, units) =
+                core::parse_mapped_csv(&bytes, mapping, limits.max_rows, |name| {
+                    wc.book.commodities.get(name).map(|_| wc.places(name))
+                })?;
+            csv_units = units;
+            statement
         }
         FileFormat::Ofx | FileFormat::Qfx => {
             let mut statements = core::parse_ofx(&bytes, u32::MAX, limits.max_rows)?;
@@ -190,7 +211,11 @@ pub async fn import_statement(
             }
         }
     };
-    let mut result = apply_statement(&mut wc, target, statement, &body.options, None)?;
+    let mut result = if matches!(body.format, FileFormat::Csv) {
+        apply_csv(&mut wc, target, statement, csv_units, &body.options)?
+    } else {
+        apply_statement(&mut wc, target, statement, &body.options, None)?
+    };
     ops::check(&wc)?;
     let changes = wc.changes();
     if !dry_run && !changes.is_empty() {
@@ -271,17 +296,26 @@ pub(crate) fn plan_statement(
     let currency = statement
         .currency
         .as_deref()
-        .map(core::currency_code)
+        .map(|name| match core::currency_code(name) {
+            Ok(code) => Ok(code),
+            Err(_) if options.commodity.is_some() || wc.book.commodities.contains_key(name) => {
+                Ok(name.to_owned())
+            }
+            Err(e) => Err(e),
+        })
         .transpose()?;
-    let commodity = currency
-        .as_deref()
-        .map_or_else(|| wc.commodity(), |code| import_commodity(wc, target, code));
-    if let Some(places) = wc
-        .book
-        .commodities
-        .get(&commodity)
-        .and_then(|c| c.style.places)
-    {
+    let commodity = if let Some(symbol) = &options.commodity {
+        if !wc.book.commodities.contains_key(symbol) {
+            return Err(invalid("commodity", "Choose a declared commodity".into()));
+        }
+        symbol.clone()
+    } else if let Some(code) = &currency {
+        import_commodity(wc, target, code)
+    } else {
+        wc.commodity()
+    };
+    if wc.book.commodities.contains_key(&commodity) {
+        let places = wc.places(&commodity);
         if let Some(row) = statement
             .rows
             .iter()
@@ -293,6 +327,14 @@ pub(crate) fn plan_statement(
             }
             .into());
         }
+    }
+    if statement.reported_balance.as_ref().is_some_and(|b| {
+        wc.book.commodities.contains_key(&commodity) && b.amount.places() > wc.places(&commodity)
+    }) {
+        return Err(invalid(
+            "balance",
+            "The balance has too many decimal places".into(),
+        ));
     }
     let chart = wc.chart();
     let planned = core::plan_rows(
@@ -323,17 +365,124 @@ pub(crate) fn apply_statement(
     options: &ImportOptions,
     simplefin_feed: Option<&SimplefinFeed>,
 ) -> Result<Value, Error> {
+    let plan = plan_statement(wc, target, &mut statement, options, simplefin_feed)?;
+    apply_plan(
+        wc,
+        target,
+        statement,
+        options,
+        simplefin_feed,
+        plan,
+        Vec::new(),
+    )
+}
+
+fn apply_csv(
+    wc: &mut WorkingCopy,
+    target: &str,
+    mut statement: Statement,
+    symbols: Vec<String>,
+    options: &ImportOptions,
+) -> Result<Value, Error> {
+    use std::collections::{BTreeMap, HashMap};
+    let mut groups = BTreeMap::new();
+    let mut index = HashMap::new();
+    for (i, (row, symbol)) in std::mem::take(&mut statement.rows)
+        .into_iter()
+        .zip(&symbols)
+        .enumerate()
+    {
+        if index
+            .get(&row.import_id)
+            .is_some_and(|&previous| &symbols[previous] != symbol)
+        {
+            return Err(invalid(
+                "commodity",
+                "Each CSV ID must identify one commodity".into(),
+            ));
+        }
+        index.entry(row.import_id.clone()).or_insert(i);
+        groups.entry(symbol).or_insert_with(Vec::new).push(row);
+    }
+    // Each group needs one matching pass over the register.
+    if groups.len() > 100 {
+        return Err(ImportError::TooLarge.into());
+    }
+    if groups.len() > 1 && statement.reported_balance.is_some() {
+        return Err(invalid(
+            "balance",
+            "Choose one commodity for a statement balance".into(),
+        ));
+    }
+    if options
+        .decisions
+        .iter()
+        .any(|d| !index.contains_key(&d.import_id))
+    {
+        return Err(invalid(
+            "decisions",
+            "Choose a row in this statement".into(),
+        ));
+    }
+    let commodity = groups
+        .keys()
+        .next()
+        .map_or_else(|| wc.commodity(), |symbol| (*symbol).clone());
+    let mut planned = Vec::new();
+    for (symbol, rows) in groups {
+        let mut part = options.clone();
+        part.commodity = Some(symbol.clone());
+        part.decisions
+            .retain(|d| &symbols[index[&d.import_id]] == symbol);
+        statement.rows = rows;
+        planned.extend(plan_statement(wc, target, &mut statement, &part, None)?.rows);
+    }
+    planned.sort_by_key(|p| index[&p.row.import_id]);
+    let symbols = planned
+        .iter()
+        .map(|p| symbols[index[&p.row.import_id]].clone())
+        .collect();
+    let plan = StatementPlan {
+        currency: None,
+        commodity,
+        rows: planned,
+    };
+    apply_plan(wc, target, statement, options, None, plan, symbols)
+}
+
+fn apply_plan(
+    wc: &mut WorkingCopy,
+    target: &str,
+    statement: Statement,
+    options: &ImportOptions,
+    simplefin_feed: Option<&SimplefinFeed>,
+    plan: StatementPlan,
+    symbols: Vec<String>,
+) -> Result<Value, Error> {
     let StatementPlan {
         currency,
         commodity,
         rows: planned,
-    } = plan_statement(wc, target, &mut statement, options, simplefin_feed)?;
+    } = plan;
     let chart = wc.chart();
     let classified = chart
         .get(target)
         .ok_or_else(|| ImportError::AccountKind(target.into()))?;
     let dry_run = options.dry_run.unwrap_or(true);
     let mut warnings = Vec::new();
+    if statement.currency.is_none()
+        && symbols.is_empty()
+        && options.commodity.is_none()
+        && simplefin_feed.is_none()
+    {
+        warnings.push(json!({"code":"missing_commodity","commodity":commodity,"message":format!("Choose a commodity. The preview uses {commodity}")}));
+        if !dry_run {
+            return Err(invalid(
+                "commodity",
+                "Choose a commodity before saving".into(),
+            ));
+        }
+    }
     if statement.kind.is_some_and(|kind| kind != classified.kind) {
         warnings.push(json!({"code": "statement_kind", "message": "The statement and the selected account have different types"}));
     }
@@ -358,7 +507,8 @@ pub(crate) fn apply_statement(
     let mut rows = Vec::new();
     let from = planned.iter().map(|p| p.row.date).min();
     let to = planned.iter().map(|p| p.row.date).max();
-    for item in planned {
+    for (index, item) in planned.into_iter().enumerate() {
+        let commodity = symbols.get(index).unwrap_or(&commodity);
         let row = item.row;
         let (status, transaction) = match item.outcome {
             Outcome::New(tx) => {
@@ -383,7 +533,7 @@ pub(crate) fn apply_statement(
                         .into_iter()
                         .map(|(account, money)| Posting {
                             account,
-                            amount: Amount::new(&commodity, money),
+                            amount: Amount::new(commodity, money),
                             status: Status::Unmarked,
                             kind: PostingKind::Real,
                             comment: String::new(),
@@ -417,7 +567,7 @@ pub(crate) fn apply_statement(
                 ("skipped", None)
             }
         };
-        let mut result = json!({"import_id": row.import_id, "date": row.date, "amount": row.amount.to_string(),
+        let mut result = json!({"commodity":commodity,"import_id": row.import_id, "date": row.date, "amount": row.amount.to_string(),
             "description": row.description, "outcome": status});
         if let Some(id) = transaction {
             result["transaction"] = json!(id);
@@ -427,13 +577,33 @@ pub(crate) fn apply_statement(
         }
         rows.push(result);
     }
-    if counts[0] > 0 && statement.currency.is_some() {
+    if statement.currency.is_some() && !wc.book.commodities.contains_key(&commodity) {
+        ops::validate_symbol(&commodity)?;
+        let message = format!("This import adds the commodity {commodity}");
+        if !dry_run && options.approve_commodity.as_deref() != Some(commodity.as_str()) {
+            return Err(invalid("approve_commodity", message));
+        }
+        warnings.push(json!({"code":"new_commodity","commodity":commodity,"message":message}));
+        let mut style = Style::default_for(&commodity);
+        style.places = Some(
+            wc.book
+                .transactions
+                .iter()
+                .flat_map(|t| &t.postings)
+                .filter(|p| p.amount.commodity == commodity)
+                .map(|p| p.amount.money.places())
+                .max()
+                .unwrap_or(2)
+                .max(2),
+        );
         wc.book
             .commodities
             .entry(commodity.clone())
             .or_insert_with(|| Commodity {
                 symbol: commodity.clone(),
-                style: Style::default_for(&commodity),
+                primary: false,
+                prices: Default::default(),
+                style,
             });
     }
     if counts[0] + counts[1] != 0 {
@@ -474,6 +644,8 @@ pub(crate) fn apply_statement(
         result["balance_check"] = json!({"date": reported.date, "reported": reported_amount.to_string(),
             "books": actual.to_string(), "difference": (actual - reported_amount).to_string()});
     }
+    result["commodities"] = json!(wc.base.book.commodities.keys().collect::<Vec<_>>());
+    result["source"]["commodity"] = json!(commodity);
     Ok(result)
 }
 

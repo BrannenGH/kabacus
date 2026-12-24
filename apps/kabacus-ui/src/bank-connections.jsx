@@ -157,6 +157,9 @@ export function BankConnections({ data, api, status, automaticProblem, startSetu
 export function BankSync({ api, data, onClose, onUpdated, onCategorize, pending = false }) {
   const dialog = useRef(null);
   const [result, setResult] = useState(null);
+  const [approved, setApproved] = useState({});
+  const additions = (result?.accounts || []).flatMap(group=>(group.warnings || [])
+    .filter(w=>w.code==="new_commodity").map(w=>[group.account,w.commodity]));
   const [confirmed, setConfirmed] = useState(null);
   const [starts, setStarts] = useState({});
   const [decisions, setDecisions] = useState({});
@@ -191,7 +194,7 @@ export function BankSync({ api, data, onClose, onUpdated, onCategorize, pending 
     try {
       const head = !dryRun || (result && !rangeChanged) ? result.head : (await api.request("/version")).head;
       const choices = Object.fromEntries(Object.entries(decisions).map(([account, rows]) => [account, decisionList(rows)]));
-      const reply = await api.request("/simplefin/sync", { method: "POST", head, body: { dry_run: dryRun, snapshot: rangeChanged ? null : result?.snapshot, ...(pending ? { pending } : { starts }), decisions: choices, cursors, limit: 100 } });
+      const reply = await api.request("/simplefin/sync", { method: "POST", head, body: { dry_run: dryRun, approved_commodities: approved, snapshot: rangeChanged ? null : result?.snapshot, ...(pending ? { pending } : { starts }), decisions: choices, cursors, limit: 100 } });
       if (dryRun) { setResult(reply); setReviewAgain(false); setRangeChanged(false); }
       else { setConfirmed(reply); onUpdated(); }
     } catch (failure) {
@@ -216,13 +219,14 @@ export function BankSync({ api, data, onClose, onUpdated, onCategorize, pending 
     finally { setBusy(false); }
   }
   const reviewed = result && !reviewAgain && !rangeChanged;
-  const canImport = reviewed && result.counts.new + result.counts.matched > 0;
+  const canImport = reviewed && additions.every(([account,symbol])=>approved[account]===symbol) && result.counts.new + result.counts.matched > 0;
   return <dialog ref={dialog} className="bookkeeping-dialog" aria-labelledby="sync-title" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
     <div className="dialog-heading"><div><h2 id="sync-title">{confirmed ? t("Import complete") : t("Sync bank transactions")}</h2></div><button className="quiet" disabled={busy} onClick={onClose}>{confirmed ? t("Close") : t("Cancel")}</button></div>
     {error && <p role="alert" className="banner error">{error}</p>}
     {busy && <p role="status">{t("Checking with the server…")}</p>}
     {confirmed ? <><p role="status">{t("Imported %1 new and matched %2 transactions.", confirmed.counts.new, confirmed.counts.matched)}</p><button onClick={onCategorize}>{t("Categorize")}</button></> : <>
       {result?.warnings?.map((warning, index) => <p key={index} className="banner">{warning.message}</p>)}
+      {additions.map(([account, symbol])=><label key={account}><input type="checkbox" checked={approved[account]===symbol} onChange={e=>setApproved({...approved,[account]:e.target.checked?symbol:""})}/>{t("Add")} {symbol} · {accountName(account)}</label>)}
       {result?.accounts.map(account => <section className="bank-sync-account" key={account.account}>
         <h3>{accountName(account.account)}</h3>
         {account.other_connection ? <p>{t("Linked through another member’s connection")}</p> : account.unavailable ? <p>{t("This account is unavailable")}</p> : <>

@@ -203,6 +203,71 @@ pub struct GetSkillGuideParams {
     pub file: Option<String>,
 }
 
+#[derive(Debug, Clone, Deserialize, schemars::JsonSchema)]
+#[serde(tag = "action", rename_all = "snake_case")]
+pub enum CommodityAction {
+    Declare {
+        symbol: String,
+        places: u32,
+    },
+    Rename {
+        symbol: String,
+        to: String,
+    },
+    Remove {
+        symbol: String,
+    },
+    SetMain {
+        symbol: String,
+    },
+    Price {
+        symbol: String,
+        date: chrono::NaiveDate,
+        price: String,
+    },
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct CommodityBody {
+    #[serde(flatten)]
+    pub action: CommodityAction,
+    #[serde(default)]
+    pub dry_run: bool,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct DeclareCommodityParams {
+    pub symbol: String,
+    pub places: u32,
+    pub head: String,
+    pub dry_run: Option<bool>,
+    pub include_diff: Option<bool>,
+}
+
+impl DeclareCommodityParams {
+    pub fn op(self, _commodity: &str) -> Result<WriteOp, ApiError> {
+        Ok(WriteOp::Commodity(CommodityAction::Declare {
+            symbol: self.symbol,
+            places: self.places,
+        }))
+    }
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct ManageCommodityParams {
+    pub head: String,
+    #[serde(flatten)]
+    pub change: CommodityAction,
+    pub dry_run: Option<bool>,
+    pub include_diff: Option<bool>,
+}
+
+impl ManageCommodityParams {
+    pub fn op(self, _commodity: &str) -> Result<WriteOp, ApiError> {
+        Ok(WriteOp::Commodity(self.change))
+    }
+}
+
 // --- write tool params ------------------------------------------------------
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
@@ -618,6 +683,8 @@ pub fn op_from_args(tool: &str, mut args: Value, commodity: &str) -> Result<Writ
             .map_err(|e| invalid("args", format!("{tool}'s arguments: {e}")))
     }
     match tool {
+        "declare_commodity" => parse::<DeclareCommodityParams>(tool, args)?.op(commodity),
+        "manage_commodity" => parse::<ManageCommodityParams>(tool, args)?.op(commodity),
         "add_transaction" => parse::<AddTransactionParams>(tool, args)?.op(commodity),
         "edit_transaction" => parse::<EditTransactionParams>(tool, args)?.op(commodity),
         "correct_transaction" => parse::<CorrectTransactionParams>(tool, args)?.op(commodity),

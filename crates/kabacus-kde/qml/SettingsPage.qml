@@ -30,10 +30,40 @@ Kirigami.ScrollablePage {
         if (aiKey.text !== "") body.api_key = aiKey.text
         aiRequest("PUT", body)
     }
-    Component.onCompleted: if (app.hasBooks) aiRequest("GET", null)
+    property int unitTicket: 0
+    property var units: null
+    property var holdings: null
+    property string unitHead: ""
+    property string unitStep: ""
+    function unitRequest(step: string, path: string, body: var) {
+        unitStep = step
+        problem = ""
+        unitTicket = app.ledger.startRequest(JSON.stringify({method: body ? "POST" : "GET", path, head: unitHead, body}))
+    }
+    function readUnits() { unitRequest("version", "/version", null) }
+    Component.onCompleted: if (app.hasBooks) { aiRequest("GET", null); readUnits() }
     Connections {
         target: page.app.ledger
         function onRequestFinished(ticket: int, reply: string) {
+            if (ticket === page.unitTicket && ticket > 0) {
+                page.unitTicket = 0
+                const answer = JSON.parse(reply)
+                if (answer.status >= 400) { page.problem = answer.body.message || answer.body.error; return }
+                if (page.unitStep === "version") {
+                    page.unitHead = answer.body.head
+                    page.unitRequest("units", "/commodity", null)
+                } else if (page.unitStep === "units") {
+                    page.units = answer.body
+                    page.unitRequest("sheet", "/reports/balance-sheet?group_by=account", null)
+                } else if (page.unitStep === "sheet") {
+                    page.holdings = answer.body
+                } else {
+                    page.app.ledger.refresh()
+                    unitName.clear()
+                    page.readUnits()
+                }
+                return
+            }
             if (ticket !== page.aiTicket) return
             page.aiTicket = 0
             const response = JSON.parse(reply)
@@ -46,6 +76,87 @@ Kirigami.ScrollablePage {
         }
     }
     Kirigami.FormLayout {
+        ColumnLayout {
+            visible: page.units !== null
+            Kirigami.FormData.label: i18n("Currency")
+            Layout.fillWidth: true
+            Controls.Label { text: i18n("Main currency") + " · " + (page.units?.symbol || ""); textFormat: Text.PlainText; wrapMode: Text.WrapAnywhere; Layout.fillWidth: true }
+            Controls.ComboBox {
+                id: unitAction
+                objectName: "commodityAction"
+                Layout.fillWidth: true
+                Accessible.name: i18n("Action")
+                model: [i18n("Add"), i18n("Edit"), i18n("Main currency"), i18n("Unit price"), i18n("Remove %1", selectedUnit.currentText)]
+            }
+            Controls.ComboBox {
+                id: selectedUnit
+                objectName: "commoditySelection"
+                visible: unitAction.currentIndex > 0
+                Layout.fillWidth: true
+                Accessible.name: i18n("Currency")
+                model: (page.units?.commodities || []).map(c => c.symbol)
+            }
+            Controls.TextField {
+                id: unitName
+                objectName: "commodityName"
+                visible: unitAction.currentIndex < 2
+                Layout.fillWidth: true
+                Accessible.name: i18n("Name")
+                placeholderText: i18n("Name")
+            }
+            Controls.Label { visible: decimals.visible; text: i18n("Decimal places") }
+            Controls.SpinBox {
+                id: decimals
+                objectName: "commodityPlaces"
+                visible: unitAction.currentIndex === 0
+                Accessible.name: i18n("Decimal places")
+                from: 0
+                to: 255
+                value: 2
+                editable: true
+                Layout.fillWidth: true
+            }
+            Controls.TextField {
+                id: priceDate
+                visible: unitAction.currentIndex === 3
+                Layout.fillWidth: true
+                Accessible.name: i18n("Date")
+                placeholderText: "YYYY-MM-DD"
+            }
+            Controls.TextField {
+                id: priceInput
+                visible: priceDate.visible
+                Layout.fillWidth: true
+                Accessible.name: i18n("Unit price")
+                placeholderText: i18n("Unit price") + " · " + (page.units?.symbol || "")
+                inputMethodHints: Qt.ImhFormattedNumbersOnly
+            }
+            Controls.Button {
+                objectName: "commoditySave"
+                text: i18n("Save")
+                Layout.minimumHeight: 48
+                enabled: page.app.canWrite && page.units !== null && !page.unitTicket && (!unitName.visible || unitName.text.trim() !== "")
+                onClicked: {
+                    const action = ["declare","rename","set_main","price","remove"][unitAction.currentIndex]
+                    const body = {action, symbol: selectedUnit.currentText}
+                    if (action === "declare") { body.symbol = unitName.text; body.places = decimals.value }
+                    if (action === "rename") body.to = unitName.text
+                    if (action === "price") { body.date = priceDate.text; body.price = priceInput.text }
+                    page.unitRequest("save", "/commodity", body)
+                }
+            }
+            Repeater {
+                model: page.holdings?.holdings || []
+                delegate: Controls.Label {
+                    required property var modelData
+                    text: modelData.quantity + " " + modelData.commodity + " · " + (modelData.value === null ? i18n("No price") : modelData.value + " " + page.holdings.commodity + " · " + modelData.price_date)
+                    textFormat: Text.PlainText
+                    Layout.fillWidth: true
+                    wrapMode: Text.WrapAnywhere
+                }
+            }
+            Controls.Label { text: page.holdings ? i18n("Net worth") + " · " + page.holdings.net_worth + " " + page.holdings.commodity : ""; textFormat: Text.PlainText; wrapMode: Text.WrapAnywhere; Layout.fillWidth: true }
+        }
         Controls.CheckBox { id: reopen; visible: !page.app.deployment; Kirigami.FormData.label: i18n("When Kabacus starts"); text: i18n("Reopen my windows"); checked: page.preferences.reopen; onToggled: page.save() }
         Controls.Label { visible: !page.app.deployment; text: i18n("Show Welcome when this is off."); wrapMode: Text.Wrap; Layout.fillWidth: true }
         Controls.CheckBox { id: automation; Kirigami.FormData.label: i18n("Automation"); text: i18n("Let agents drive this window"); checked: page.preferences.automation; enabled: page.app.hasBooks; onToggled: page.save() }
@@ -54,7 +165,7 @@ Kirigami.ScrollablePage {
         Kirigami.Separator { Kirigami.FormData.isSection: true }
         Controls.Button {
             Kirigami.FormData.label: i18n("Bank connections")
-            Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
+            Layout.minimumHeight: 48
             text: page.app.bankStatus?.connected ? i18n("Bank connections") : i18n("Connect SimpleFIN")
             enabled: page.app.bankStatus !== null
             onClicked: page.app.openBankConnections()
@@ -121,9 +232,9 @@ Kirigami.ScrollablePage {
         }
         Kirigami.Separator { Kirigami.FormData.isSection: true }
         Controls.Label { Kirigami.FormData.label: i18n("Account"); text: page.app.auth.username || i18n("On this computer"); wrapMode: Text.Wrap; Layout.fillWidth: true }
-        Controls.Button { Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight; text: i18n("Sign out"); visible: page.app.auth.status === "signed_in"; onClicked: page.app.signOut() }
+        Controls.Button { Layout.minimumHeight: 48; text: i18n("Sign out"); visible: page.app.auth.status === "signed_in"; onClicked: page.app.signOut() }
         Kirigami.Separator { Kirigami.FormData.isSection: true }
         Controls.Label { Kirigami.FormData.label: i18n("About"); text: "Kabacus " + (page.about.app_version || ""); Layout.fillWidth: true }
-        Controls.Button { Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight; text: i18n("Open the source code"); flat: true; onClicked: Qt.openUrlExternally(page.about.source_url || "https://github.com/BrannenGH/kabacus") }
+        Controls.Button { Layout.minimumHeight: 48; text: i18n("Open the source code"); flat: true; onClicked: Qt.openUrlExternally(page.about.source_url || "https://github.com/BrannenGH/kabacus") }
     }
 }

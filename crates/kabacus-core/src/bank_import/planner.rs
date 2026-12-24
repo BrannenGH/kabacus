@@ -120,7 +120,13 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
         .filter(|a| !a.synthetic)
         .ok_or_else(|| ImportError::AccountKind(target.into()))?;
     match account.kind {
-        AccountKind::Money => (),
+        AccountKind::Money
+        | AccountKind::Receivable
+        | AccountKind::Clearing
+        | AccountKind::TermLiability
+        | AccountKind::Payable => (),
+        AccountKind::NonLiquid | AccountKind::Unclassified
+            if target.starts_with("assets:") || target.starts_with("liabilities:") => {}
         AccountKind::RevolvingDebt => {
             card_and_reserve(chart, target)?;
         }
@@ -316,7 +322,12 @@ fn cash_effect(
         if p.kind != PostingKind::Real || p.amount.commodity != commodity {
             continue;
         }
-        match chart.physical_home(p.account.as_str()) {
+        let home = if &p.account == target {
+            Some(target.clone())
+        } else {
+            chart.physical_home(p.account.as_str())
+        };
+        match home {
             Some(home) if &home == target => {
                 let amount = &p.amount.money;
                 total = Some(total.map_or_else(|| amount.clone(), |sum| sum + amount));

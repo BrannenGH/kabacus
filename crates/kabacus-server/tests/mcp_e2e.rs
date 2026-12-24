@@ -399,7 +399,7 @@ async fn statement_import_commits_once_with_postgres() {
     let caller = LocalCaller::new("Dana Okafor", "cli");
     let body = serde_json::from_value(json!({"format":"csv", "dry_run":false,
         "content":"Date,Payee,Amount\n2026-02-03,Northside Hardware,-18.40\n2026-02-04,Northside Hardware,18.40\n",
-        "mapping":{"date":0,"description":[1],"amount":2}})).unwrap();
+        "mapping":{"commodity":"USD","date":0,"description":[1],"amount":2}})).unwrap();
     let result = import_statement(
         &state,
         &caller,

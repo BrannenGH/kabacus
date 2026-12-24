@@ -20,6 +20,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0003_simplefin.sql"),
     include_str!("migrations/0004_simplefin_pending.sql"),
     include_str!("migrations/0005_ai_settings.sql"),
+    include_str!("migrations/0006_commodity_values.sql"),
 ];
 
 /// `PRAGMA application_id` of a `.kabacus` file: ASCII `KBCS`.

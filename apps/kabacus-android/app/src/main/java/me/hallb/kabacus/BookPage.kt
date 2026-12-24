@@ -199,7 +199,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                                 "synthetic" to selected.optBoolean("synthetic")))
                         }) { Text("Account type") }
                     }
-                    if (selected != null && !selected.optBoolean("synthetic") && kind in setOf("money", "revolving-debt")) {
+                    if (selected != null && !selected.optBoolean("synthetic") && kind in setOf("money", "revolving-debt", "receivable", "payable", "clearing", "term-liability", "non-liquid", "unclassified") && !selected.str("account").startsWith("equity:")) {
                         TextButton(enabled = !model.busy, onClick = { statementFile.launch(arrayOf("*/*")) }) {
                             Text("Import statement")
                         }
@@ -520,6 +520,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     TextButton(onClick = model::signOut, enabled = !model.busy) { Text("Sign out") }
                 }
                 item { TextButton(onClick = model::close, enabled = !model.busy) { Text("Close books") } }
+                item { CommoditySettings(model) }
                 item { AiSettings(model) }
             }
         }
@@ -589,5 +590,46 @@ private fun ReportDetails(data: JSONObject) {
             Entry(line.str("name").ifEmpty { line.str("account") }, detail = line.money("non_cash"),
                 amount = line.money("amount").ifEmpty { line.money("cash") })
         }
+    }
+}
+
+@Composable
+private fun CommoditySettings(model: BooksModel) {
+    var action by rememberSaveable { mutableStateOf("declare") }
+    var symbol by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var places by rememberSaveable { mutableStateOf("2") }
+    var date by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    var price by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(model.book) { model.readUnits() }
+    val main = model.units.str("symbol")
+    val current = symbol.ifEmpty { main }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Heading("Currency")
+        Entry("Main currency", amount = main)
+        Choice("Action", action, listOf("declare" to "Add", "rename" to "Rename", "remove" to "Remove",
+            "set_main" to "Main currency", "price" to "Unit price")) { action = it }
+        if (action != "declare") {
+            Choice("Currency", current, model.units.rows("commodities").map { it.str("symbol") to it.str("symbol") }) { symbol = it }
+        }
+        if (action in setOf("declare","rename")) Field("Name", name, { name = it })
+        if (action == "declare") Field("Decimal places", places, { places = it })
+        if (action == "price") {
+            Field("Date", date, { date = it })
+            Field("Unit price ($main)", price, { price = it })
+        }
+        Button(enabled = !model.busy && main.isNotEmpty(), onClick = {
+            val body = obj("action" to action, "symbol" to if (action == "declare") name else current)
+            when (action) {
+                "declare" -> body.put("places", places.toIntOrNull())
+                "rename" -> body.put("to", name)
+                "price" -> body.put("price", price).put("date", date)
+            }
+            model.saveUnit(body)
+        }) { Text("Save") }
+        for (row in model.holdings.rows("holdings")) {
+            Entry(row.str("commodity"),row.str("quantity"),if (row.isNull("value")) "No price" else row.str("value") + " " + main)
+        }
+        Entry("Net worth", amount = model.holdings.str("net_worth") + " " + main)
     }
 }

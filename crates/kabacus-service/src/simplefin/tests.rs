@@ -403,6 +403,7 @@ async fn simplefin_imports_in_the_feed_currency_within_one_revision() {
         &head,
         body(json!({
             "since": "2026-10-01", "end_date": "2026-11-01",
+            "approved_commodities":{(TARGET):"CAD"},
             "snapshot": preview["snapshot"], "dry_run": false
         })),
     )

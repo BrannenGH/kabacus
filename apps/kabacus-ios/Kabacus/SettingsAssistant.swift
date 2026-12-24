@@ -36,6 +36,7 @@ struct SettingsPage: View {
                 if !books.warning.isEmpty { Text(books.warning) }
                 Button("Close books") { books.close() }
             }
+            CommoditySettings()
             Section("Assistant") {
                 if let ai {
                     if ai.flag("available") { Label("Available", systemImage: "checkmark.circle") }
@@ -193,6 +194,65 @@ struct Insights: View {
         case "funds": return Page("funds", "Funds")
         case "reports": return Page("report", "Cash flow", "cash_flow")
         default: return morePages.first { $0.view == link.text("page") }
+        }
+    }
+}
+
+private struct CommoditySettings: View {
+    @Environment(Books.self) private var books
+    @State private var info: Object = [:]
+    @State private var sheet: Object = [:]
+    @State private var head = ""
+    @State private var action = "declare"
+    @State private var name = ""
+    @State private var symbol = ""
+    @State private var places = "2"
+    @State private var price = ""
+    @State private var date = Date()
+
+    var body: some View {
+        Section("Currency") {
+            let main = info.text("symbol")
+            LabeledContent("Main currency", value:main)
+            Choice(title:"Action",options:[("declare","Add"),("rename","Rename"),("remove","Remove"),("set_main","Main currency"),("price","Unit price")],selection:$action)
+            if action != "declare" {
+                Choice(title:"Currency",options:info.rows("commodities").map { ($0.text("symbol"),$0.text("symbol")) },selection:$symbol)
+            }
+            if action == "declare" || action == "rename" { TextField("Name", text:$name) }
+            if action == "declare" { TextField("Decimal places", text:$places).keyboardType(.numberPad) }
+            if action == "price" {
+                DatePicker("Date",selection:$date,displayedComponents:.date)
+                TextField("Unit price (\(main))",text:$price).keyboardType(.numbersAndPunctuation)
+            }
+            Button("Save") { save() }.disabled(head.isEmpty)
+            EachRow(sheet.rows("holdings")) { item in
+                LedgerRow(item.text("commodity"), detail:item.text("quantity"),amount:item.text("value").isEmpty ? "No price" : item.text("value") + " " + main)
+            }
+            LabeledContent("Net worth",value:sheet.text("net_worth") + " " + main)
+        }.task(id:books.revision) {
+            do {
+                head = try await books.call("head") as? String ?? ""
+                info = try await books.request("/commodity")
+                symbol = info.text("symbol")
+                sheet = try await books.request("/reports/balance-sheet")
+            } catch { books.error = error.localizedDescription }
+        }
+    }
+
+    private func save() {
+        let fmt = DateFormatter()
+        fmt.locale = Locale(identifier: "en_US_POSIX")
+        fmt.dateFormat = "yyyy-MM-dd"
+        var args:Object = ["action":action,"symbol":action == "declare" ? name : symbol]
+        if action == "declare" { args["places"] = Int(places) }
+        if action == "rename" { args["to"] = name }
+        if action == "price" { args["date"] = fmt.string(from: date); args["price"] = price }
+        let body = args
+        books.perform {
+            _ = try await books.request("/commodity", method:"POST", body:body,head:head)
+            name = ""
+            price = ""
+            books.revision += 1
         }
     }
 }

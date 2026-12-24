@@ -12,7 +12,7 @@ export function AccountSetup({ active, data, api, status, local, disabled, onBan
   useEffect(() => { heading.current?.focus(); }, [step, active]);
 
   if (!active) return null;
-  const accounts = data.accounts.filter(item => !item.synthetic && ["money", "revolving-debt"].includes(item.kind));
+  const accounts = data.accounts.filter(item => !item.synthetic && ((item.kind === "money" || item.kind === "revolving-debt") || (/^(assets|liabilities):/.test(item.account) && !["parent", "debt-reserve", "pre-allocation"].includes(item.kind))));
   const target = accounts.find(item => item.account === account);
 
   return <Sheet id="account-setup-title" className="add-chooser account-setup" title={t("Set up accounts")} close={t("Close")} onClose={onClose}>

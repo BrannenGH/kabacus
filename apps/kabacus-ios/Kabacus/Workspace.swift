@@ -286,7 +286,7 @@ struct BookPage: View {
                     Button("Account type") {
                         books.begin("Account type", "account_type", ["account": page.key, "synthetic": account.flag("synthetic")])
                     }
-                    if !account.flag("synthetic") && ["money", "revolving-debt"].contains(account.text("kind")) {
+                    if !account.flag("synthetic") && ["money", "revolving-debt", "receivable", "payable", "clearing", "term-liability", "non-liquid", "unclassified"].contains(account.text("kind")) && !account.text("account").hasPrefix("equity:") {
                         Button("Import statement") { importing = true }
                     }
                     if ["money", "revolving-debt", "term-liability", "non-liquid"].contains(account.text("kind")) {

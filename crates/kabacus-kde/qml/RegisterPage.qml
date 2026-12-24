@@ -80,7 +80,7 @@ Kirigami.ScrollablePage {
             && ["money", "revolving-debt", "term-liability", "non-liquid"].includes(a.kind))
     readonly property bool linked: (kinds.value?.accounts || []).some(account => account.account === page.account && account.simplefin_linked)
     readonly property bool importable: (kinds.value ? kinds.value.accounts : [])
-        .some(a => a.account === page.account && !a.synthetic && ["money", "revolving-debt"].includes(a.kind))
+        .some(a => a.account === page.account && !a.synthetic && (/^(assets|liabilities):/.test(a.account) && !["parent","debt-reserve","pre-allocation"].includes(a.kind)))
 
     actions: [...registerActions, page.app.refreshAction]
     readonly property list<Kirigami.Action> registerActions: [
