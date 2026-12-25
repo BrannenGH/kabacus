@@ -299,7 +299,15 @@ pub async fn balance_sheet(
                 .checked_add(v)
                 .ok_or_else(|| invalid("price", "The value has too many decimal places".into()))?;
         }
-        holdings.push(json!({"commodity":symbol,"quantity":holding.net_worth.to_string(),"price":price.map(s),"price_date":quote.map(|(d,_)|d),"value":value.map(s),"assets":rows(&holding.assets),"liabilities":rows(&holding.liabilities)}));
+        holdings.push(json!({
+            "commodity": symbol,
+            "quantity": holding.net_worth.to_string(),
+            "price": price.map(s),
+            "price_date": quote.map(|(date, _)| date),
+            "value": value.map(s),
+            "assets": rows(&holding.assets),
+            "liabilities": rows(&holding.liabilities),
+        }));
     }
     let sheet = core_reports::balance_sheet(
         &b.chart,

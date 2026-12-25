@@ -1529,6 +1529,21 @@ async fn wallet_units_survive_reload_and_csv_needs_a_unit() {
     let rev = commit(&state, wc.changes(), &who, wc.revision)
         .await
         .unwrap();
+    let mut fixed = body.clone();
+    fixed["mapping"]["commodity"] = serde_json::json!("XMR");
+    fixed["content"] =
+        serde_json::json!("date,direction,amount,unit\n2026-03-31,out,-0.5271706,XMR\n");
+    let preview = crate::bank_import::import_statement(
+        &state,
+        &local(),
+        "assets:bank:wallet",
+        &rev.to_string(),
+        serde_json::from_value(fixed).unwrap(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(preview["rows"][0]["amount"], "-0.5271706");
+    assert_eq!(preview["rows"][0]["commodity"], "XMR");
     body["mapping"]["commodity_column"] = serde_json::json!(3);
     body["content"]=serde_json::json!("date,direction,amount,unit\n2026-03-31,out,-0.5271706,XMR\n2026-04-01,in,0.000000000000000001,ETH\n");
     let result = crate::bank_import::import_statement(
@@ -1618,4 +1633,50 @@ async fn unused_units_can_be_removed_and_renames_preserve_the_main_selection() {
     )
     .unwrap();
     assert!(apply(&mut wc, remove).is_err());
+}
+
+#[tokio::test]
+async fn wallet_transfers_do_not_change_cash() {
+    use serde_json::{json, Value};
+    let state = state("account assets:bank:wallet\naccount assets:bank:spare\naccount assets:bank:checking\n\n2026-02-01 Transfer\n    assets:bank:checking  1000.00 USD\n    assets:checking\n\n").await;
+    for (name, places) in [
+        ("Stanley nickel", 0),
+        ("dog toy", 0),
+        ("XMR", 12),
+        ("ETH", 18),
+    ] {
+        wallet_request(
+            &state,
+            "POST",
+            "/commodity",
+            json!({"action":"declare","symbol":name,"places":places}),
+        )
+        .await;
+    }
+    for (name, count) in [("Stanley nickel", 10), ("dog toy", 3)] {
+        for (from, to) in [
+            ("equity:opening", "assets:bank:wallet"),
+            ("assets:bank:wallet", "assets:bank:spare"),
+            ("assets:bank:spare", "expenses:household"),
+        ] {
+            wallet_request(&state,"POST","/transactions",json!({
+                "date":"2026-04-03","description":"Cedar Street Market","dry_run":false,"postings":[
+                    {"account":from,"amount":{"commodity":name,"places":0,"mantissa":(-count).to_string()}},
+                    {"account":to,"amount":{"commodity":name,"places":0,"mantissa":count.to_string()}}
+                ]
+            })).await;
+        }
+    }
+    wallet_request(&state,"POST","/transactions",json!({
+        "date":"2026-04-04","description":"Wallet exchange","dry_run":false,"postings":[
+            {"account":"assets:bank:wallet","amount":{"commodity":"ETH","mantissa":"-50000000000000000","places":18},
+             "cost":{"kind":"total","amount":{"commodity":"XMR","mantissa":"290469700000","places":12}}},
+            {"account":"assets:bank:spare","amount":{"commodity":"XMR","mantissa":"290469700000","places":12}}
+        ]
+    })).await;
+    let sheet = wallet_request(&state, "GET", "/reports/balance-sheet", Value::Null).await;
+    assert_eq!(sheet["commodity"], "USD");
+    assert_eq!(sheet["liquid"], "1000.00");
+    assert_eq!(sheet["holdings"].as_array().unwrap().len(), 2);
+    assert!(kabacus_ledger::check(&state.books_snapshot().await.unwrap().book).is_empty());
 }

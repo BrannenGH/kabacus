@@ -8,6 +8,7 @@ const kinds = {
   "cash-flow": "Cash flow",
   "income-statement": "Income statement",
   categories: "Categories",
+  "balance-sheet": "Net worth",
 };
 export function Reports({ api, data }) {
   const [month, setMonth] = useState(
@@ -26,9 +27,14 @@ export function Reports({ api, data }) {
     const [year, number] = month.split("-").map(Number);
     if (!year || !number) return () => controller.abort();
     const to = new Date(year, number, 0).getDate();
-    const query = new URLSearchParams({
+    const end = `${month}-${String(to).padStart(2, "0")}`;
+    const query = new URLSearchParams(kind === "balance-sheet" ? {
+      as_of: end,
+      group_by: "account",
+      depth: "99",
+    } : {
       from: `${month}-01`,
-      to: `${month}-${String(to).padStart(2, "0")}`,
+      to: end,
       compare_previous: "true",
       commodity,
       depth: "99",
@@ -95,7 +101,7 @@ export function Reports({ api, data }) {
             onChange={(e) => setMonth(e.target.value)}
           />
         </label>
-        {currencies(data).length > 1 && <label>{t("Currency")}<select value={commodity} onChange={e => setCommodity(e.target.value)}>{currencies(data).map(c => <option key={c.symbol} value={c.symbol}>{c.symbol}</option>)}</select></label>}
+        {kind !== "balance-sheet" && currencies(data).length > 1 && <label>{t("Currency")}<select value={commodity} onChange={e => setCommodity(e.target.value)}>{currencies(data).map(c => <option key={c.symbol} value={c.symbol}>{c.symbol}</option>)}</select></label>}
       </div>
       {error && (
         <div className="banner error">
@@ -107,6 +113,26 @@ export function Reports({ api, data }) {
         month && !error && <p className="empty" role="status">{t("Loading…")}</p>
       ) : (
         <>
+          {kind === "balance-sheet" && <>
+            <div className="panel-heading">
+              <h2>{t("Net worth")}</h2>
+              {value(result.net_worth)}
+            </div>
+            {[result, ...(result.holdings ?? [])].map(unit => (
+              <section key={unit.commodity}>
+                <h3>{unit.quantity} {unit.commodity}</h3>
+                {unit.quantity != null && <p>
+                  {unit.value == null ? t("No price") : `${unit.value} ${result.commodity} · ${t("Unit price")} ${unit.price} · ${unit.price_date}`}
+                </p>}
+                {[...(unit.assets ?? []), ...(unit.liabilities ?? [])].map(row => (
+                  <div className="list-row" key={row.account}>
+                    <span>{row.display_name || row.account}</span>
+                    <span className="amount">{row.balance} {unit.commodity}</span>
+                  </div>
+                ))}
+              </section>
+            ))}
+          </>}
           {kind === "cash-flow" && (
             <CashStatementRows rows={result.statement ?? []} commodity={result.commodity} />
           )}

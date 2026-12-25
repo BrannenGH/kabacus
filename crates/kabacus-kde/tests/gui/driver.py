@@ -503,6 +503,11 @@ def main():
             fail(f"a phone tab is smaller than 48 px: {bounds}")
         goto("Reports")
         wait_for("the phone report picker", lambda: find(app(), "Reports", pyatspi.ROLE_COMBO_BOX))
+        picker = find(app(), "Reports", pyatspi.ROLE_COMBO_BOX)
+        click(picker)
+        key(0xFF57)  # End
+        key(0xFF0D)  # Return
+        wait_for("the month-end net worth", lambda: label_starting("Net worth"))
         goto("More")
         for label in ["Loans", "People", "Reports", "Activity", "Settings"]:
             wait_for(f"{label} under More", lambda label=label: find_any(label, {pyatspi.ROLE_LIST_ITEM}))

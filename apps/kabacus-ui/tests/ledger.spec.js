@@ -2708,6 +2708,19 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     const phone = viewport.width === 390;
     const aiSettings = { available: true, source: "server", user: {}, server: { available: true } };
 
+    test("net worth keeps holdings without a price visible", async ({ page }) => {
+      await setup(page);
+      await page.route("**/reports/balance-sheet?*", route => route.fulfill({ json: {
+        commodity: "USD", net_worth: "525.00", assets: [], liabilities: [],
+        holdings: [{ commodity: "XMR", quantity: "0.2904697", value: null, price: null }],
+      } }));
+      await visit(page, "Reports", phone);
+      await page.locator(".filters select").first().selectOption("balance-sheet");
+      await expect(page.getByText("0.2904697 XMR")).toBeVisible();
+      await expect(page.getByText("No price", { exact: true })).toBeVisible();
+      await expect(page.getByText("USD 525.00", { exact: true })).toBeVisible();
+    });
+
     test("keeps the date field available after clearing the report period", async ({ page }) => {
       await setup(page);
       await page.route("**/reports/cash-flow?*", route => route.fulfill({ json: { commodity: "USD", statement: [{ key: "opening_cash", amount: "100.00" }] } }));
