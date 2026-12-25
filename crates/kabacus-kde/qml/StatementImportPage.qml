@@ -55,8 +55,17 @@ Kirigami.ScrollablePage {
     property var units: []
     property string unitOverride: ""
     property var approvals: ({})
-    readonly property var proposed: (syncMode ? result?.accounts || [] : result ? [result] : []).flatMap(group =>
-        (group.warnings || []).filter(w => w.code === "new_commodity").map(w => ({account: group.account, symbol: w.commodity})))
+    readonly property var proposed: {
+        const unitsToAdd = []
+        const groups = syncMode ? result?.accounts || [] : result ? [result] : []
+        for (const group of groups) {
+            for (const warning of group.warnings || []) {
+                if (warning.code === "new_commodity")
+                    unitsToAdd.push({account: group.account, symbol: warning.commodity})
+            }
+        }
+        return unitsToAdd
+    }
     readonly property bool approved: proposed.every(entry => approvals[entry.account] === entry.symbol)
     property var mapping: ({})
     property var result: null
