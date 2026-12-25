@@ -1098,6 +1098,9 @@ async fn sidebar_keeps_settings_accessible_and_status_out_of_the_rail() {
     let socket = socket_path("sidebar");
     let journal = format!(
         "{BOOKS}
+commodity ETH1.00000000
+account assets:bank:wallet
+
 {} Currency exchange
     assets:bank:checking  -300.00 USD
     assets:bank:wallet  0.10 ETH @@ 300.00 USD
