@@ -1610,6 +1610,7 @@ async fn wallet_units_survive_reload_and_csv_needs_a_unit() {
 async fn unused_units_can_be_removed_and_renames_preserve_the_main_selection() {
     use serde_json::{json, Value};
     let state = state("").await;
+    assert!(books(&state).await.commodities["USD"].primary);
     for body in [
         json!({"action":"declare","symbol":"dog toy","places":0}),
         json!({"action":"declare","symbol":"Stanley nickel","places":0}),

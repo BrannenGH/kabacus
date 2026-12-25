@@ -902,6 +902,7 @@ pub fn read(src: &dyn ImportSource, main: &Path) -> Result<Read, ImportError> {
         }
     }
 
+    let single_commodity = declared.len() == 1;
     for (symbol, style) in declared {
         let style = style.unwrap_or_else(|| {
             usage
@@ -914,7 +915,7 @@ pub fn read(src: &dyn ImportSource, main: &Path) -> Result<Read, ImportError> {
             Commodity {
                 symbol,
                 style,
-                primary: false,
+                primary: single_commodity,
                 prices: Default::default(),
             },
         );
