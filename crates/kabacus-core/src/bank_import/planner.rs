@@ -319,7 +319,16 @@ fn cash_effect(
     let mut external = false;
     let mut transfer = true;
     for p in &tx.postings {
-        if p.kind != PostingKind::Real || p.amount.commodity != commodity {
+        if p.kind != PostingKind::Real {
+            continue;
+        }
+        // A priced exchange can have just one posting in the statement unit.
+        if p.cost.as_ref().is_some_and(|cost| {
+            p.amount.commodity == commodity || cost.amount.commodity == commodity
+        }) {
+            external = true;
+        }
+        if p.amount.commodity != commodity {
             continue;
         }
         let home = if &p.account == target {

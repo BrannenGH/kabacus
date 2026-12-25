@@ -15,6 +15,8 @@ const DATE_FORMATS: &[&str] = &[
     "%Y-%m-%d",
     "%Y/%m/%d",
     "%m/%d/%Y",
+    "%m/%d/%Y %H:%M",
+    "%d/%m/%Y %H:%M",
     "%d/%m/%Y",
     "%m-%d-%Y",
     "%d-%m-%Y",

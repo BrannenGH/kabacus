@@ -1530,9 +1530,9 @@ async fn wallet_units_survive_reload_and_csv_needs_a_unit() {
         .await
         .unwrap();
     let mut fixed = body.clone();
-    fixed["mapping"]["commodity"] = serde_json::json!("XMR");
-    fixed["content"] =
-        serde_json::json!("date,direction,amount,unit\n2026-03-31,out,-0.5271706,XMR\n");
+    fixed["content"] = serde_json::json!("blockHeight,epoch,date,direction,amount,atomicAmount,fee\n1477121,1514755423,12/31/2017 15:23,out,0.5271706,527170600000,0.01150292\n");
+    fixed["mapping"] =
+        serde_json::json!({"date":2,"description":[3],"amount":4,"commodity":"XMR","header":true});
     let preview = crate::bank_import::import_statement(
         &state,
         &local(),
@@ -1542,7 +1542,7 @@ async fn wallet_units_survive_reload_and_csv_needs_a_unit() {
     )
     .await
     .unwrap();
-    assert_eq!(preview["rows"][0]["amount"], "-0.5271706");
+    assert_eq!(preview["rows"][0]["amount"], "0.5271706");
     assert_eq!(preview["rows"][0]["commodity"], "XMR");
     body["mapping"]["commodity_column"] = serde_json::json!(3);
     body["content"]=serde_json::json!("date,direction,amount,unit\n2026-03-31,out,-0.5271706,XMR\n2026-04-01,in,0.000000000000000001,ETH\n");
@@ -1674,6 +1674,14 @@ async fn wallet_transfers_do_not_change_cash() {
             {"account":"assets:bank:spare","amount":{"commodity":"XMR","mantissa":"290469700000","places":12}}
         ]
     })).await;
+    let review = crate::bank_import::import_statement(
+        &state, &local(), "assets:bank:spare", &head(&state).await,
+        serde_json::from_value(json!({
+          "format":"csv","content":"date,description,amount\n2026-04-04,Wallet exchange,0.2904697\n",
+          "mapping":{"date":0,"description":[1],"amount":2,"commodity":"XMR","header":true}
+        })).unwrap(),
+    ).await.unwrap();
+    assert_eq!(review["counts"]["matched"], 1, "{review}");
     let sheet = wallet_request(&state, "GET", "/reports/balance-sheet", Value::Null).await;
     assert_eq!(sheet["commodity"], "USD");
     assert_eq!(sheet["liquid"], "1000.00");
