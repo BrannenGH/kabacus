@@ -81,6 +81,7 @@ pub struct CommodityDto {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct CurrencyDto {
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub prices: std::collections::BTreeMap<String, String>,
     pub symbol: String,
     pub places: u32,

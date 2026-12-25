@@ -1588,6 +1588,11 @@ async fn wallet_units_survive_reload_and_csv_needs_a_unit() {
     commit(&state, wc.changes(), &actor, wc.revision)
         .await
         .unwrap();
+    let units = wallet_request(&state, "GET", "/commodity", serde_json::Value::Null).await;
+    let declared = units["commodities"].as_array().unwrap();
+    let find = |name: &str| declared.iter().find(|unit| unit["symbol"] == name).unwrap();
+    assert_eq!(find("ETH")["prices"]["2026-04-10"], "2");
+    assert!(find("XMR").get("prices").is_none());
     let wallet = crate::reports::balance_sheet(
         &state,
         &local(),
