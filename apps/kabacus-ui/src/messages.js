@@ -142,6 +142,7 @@ export const messages = [
   "Payables paid",
   "Increase in card balances",
   "Other operating adjustments",
+  "Exchanged to other commodities",
   "Operating",
   "Investing",
   "Financing",

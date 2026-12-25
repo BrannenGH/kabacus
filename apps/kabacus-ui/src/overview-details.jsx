@@ -119,6 +119,7 @@ const statementLabels = {
   payables_paid: "Payables paid",
   increase_in_card_balances: "Increase in card balances",
   other_operating_adjustments: "Other operating adjustments",
+  commodity_exchange: "Exchanged to other commodities",
   operating: "Operating",
   investing: "Investing",
   loan_principal: "Loan principal",

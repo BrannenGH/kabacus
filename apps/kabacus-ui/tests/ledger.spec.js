@@ -2750,9 +2750,14 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     test("aligns cash flow statement amounts", async ({ page }) => {
       await setup(page);
       await page.route("**/reports/cash-flow?*", route => route.fulfill({ json: {
-        commodity: "USD", statement: [{ key: "opening_cash", amount: "100.00" }, { key: "closing_cash", amount: "8.50" }],
+        commodity: "USD", statement: [
+          { key: "opening_cash", amount: "100.00" },
+          { key: "commodity_exchange", amount: "-91.50" },
+          { key: "closing_cash", amount: "8.50" },
+        ],
       } }));
       await visit(page, "Reports", phone);
+      await expect(page.getByText("Exchanged to other commodities", { exact: true })).toBeVisible();
       const closing = page.getByText("Closing", { exact: true });
       await expect(closing).toBeVisible();
       await expect(page.getByText("USD 8.50", { exact: true })).toHaveCSS("text-align", "end");
