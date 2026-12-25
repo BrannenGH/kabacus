@@ -77,7 +77,7 @@ async fn statement_import_contract(books: &impl Books) {
     let mut import = json!({
         "format": "csv",
         "content": "Date,Payee,Amount,ID\n2026-02-03,Harbor Street Cafe,-18.40,HC0261\n2026-02-04,Linden Corner Market,-62.18,HC0262\n",
-        "mapping": {"date": 0, "description": [1], "amount": 2, "id": 3},
+        "mapping": {"commodity":"USD","date": 0, "description": [1], "amount": 2, "id": 3},
         "limit": 1,
     });
     let mut conflicting = import.clone();

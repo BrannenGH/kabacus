@@ -21,6 +21,9 @@ pub struct Account {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Commodity {
     pub symbol: String,
+    pub primary: bool,
+    /// Main currency per unit, by ISO date.
+    pub prices: BTreeMap<String, String>,
     pub style: Style,
 }
 
@@ -35,6 +38,27 @@ pub struct Book {
     pub commodities: BTreeMap<String, Commodity>,
     /// In id order.
     pub transactions: Vec<Transaction>,
+}
+
+/// Preserve the cash currency when importing a journal or opening a legacy book.
+pub fn primary_commodity(book: &Book, chart: &kabacus_core::Chart) -> String {
+    if let Some(unit) = book.commodities.values().find(|unit| unit.primary) {
+        return unit.symbol.clone();
+    }
+    book.transactions
+        .iter()
+        .flat_map(|t| &t.postings)
+        .find(|p| chart.kind_of(&p.account) == kabacus_core::AccountKind::Money)
+        .map(|p| p.amount.commodity.clone())
+        .or_else(|| {
+            book.transactions
+                .iter()
+                .flat_map(|t| &t.postings)
+                .map(|p| p.amount.commodity.clone())
+                .min()
+        })
+        .or_else(|| book.commodities.keys().next().cloned())
+        .unwrap_or_else(|| "USD".to_string())
 }
 
 impl Book {

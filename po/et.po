@@ -179,7 +179,7 @@ msgstr "Muudatusi pole"
 msgid "Retry"
 msgstr "Proovi uuesti"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add"
 msgstr "Lisa"
@@ -291,7 +291,7 @@ msgstr "Kõik failid (%1)"
 msgid "Attached files"
 msgstr "Lisatud failid"
 
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Remove %1"
 msgstr "Eemalda %1"
@@ -428,7 +428,7 @@ msgstr "Uus pangakonto…"
 msgid "New credit card…"
 msgstr "Uus krediitkaart…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "Nimi"
@@ -514,7 +514,7 @@ msgstr "Sihtsumma (valikuline)"
 msgid "Due date (optional)"
 msgstr "Tähtaeg (valikuline)"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Date"
 msgstr "Kuupäev"
@@ -967,7 +967,7 @@ msgstr "Vaata eelvaadet uuesti"
 msgid "Books"
 msgstr "Raamatud"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Currency"
 msgstr "Valuuta"
@@ -1236,7 +1236,7 @@ msgstr "Kooskõlasta"
 msgid "Likely explanations"
 msgstr "Tõenäolised selgitused"
 
-#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Edit"
 msgstr "Muuda"
@@ -1570,6 +1570,11 @@ msgstr "Järgmine kuu"
 msgid "Categories"
 msgstr "Kategooriad"
 
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net worth"
+msgstr "Netovara"
+
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
 msgctxt "@label"
@@ -1593,6 +1598,16 @@ msgstr "Kulutatud"
 msgctxt "column: compared with %1, the month before"
 msgid "vs %1"
 msgstr "vs %1"
+
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No price"
+msgstr "Hind puudub"
+
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Unit price"
+msgstr "Ühikuhind"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -1727,6 +1742,21 @@ msgstr "Teave"
 msgid "Open the source code"
 msgstr "Ava lähtekood"
 
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Main currency"
+msgstr "Põhivaluuta"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Action"
+msgstr "Tegevus"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Decimal places"
+msgstr "Kümnendkohad"
+
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Import complete"
@@ -1755,6 +1785,11 @@ msgstr "Pangaväljavõtte fail"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Automatic"
+msgstr "Automaatne"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Statement"
 msgstr "Panga väljavõte"
 
@@ -1767,6 +1802,11 @@ msgstr "Määrake CSV veerud"
 #, kde-format
 msgid "Separate debit and credit columns"
 msgstr "Eraldage deebet- ja kreeditveerud"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Currency column"
+msgstr "Valuuta veerg"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1792,11 +1832,6 @@ msgstr "Konto saldo"
 #, kde-format
 msgid "Date format"
 msgstr "Kuupäeva formaat"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Automatic"
-msgstr "Automaatne"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1857,11 +1892,6 @@ msgstr "Erinevus"
 #, kde-format
 msgid "Suggest categories"
 msgstr "Paku kategooriaid"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Action"
-msgstr "Tegevus"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml
 #, kde-format
@@ -2864,11 +2894,6 @@ msgstr "Tagasta %1 kulutamiseks saadaolevale rahale."
 #, kde-format
 msgid "%1 since %2"
 msgstr "%1 alates %2"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Unit price"
-msgstr "Ühikuhind"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

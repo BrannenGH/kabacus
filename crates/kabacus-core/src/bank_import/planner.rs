@@ -120,7 +120,13 @@ pub fn plan_rows(input: PlanInput<'_>, rows: Vec<Row>) -> Result<Vec<PlannedRow>
         .filter(|a| !a.synthetic)
         .ok_or_else(|| ImportError::AccountKind(target.into()))?;
     match account.kind {
-        AccountKind::Money => (),
+        AccountKind::Money
+        | AccountKind::Receivable
+        | AccountKind::Clearing
+        | AccountKind::TermLiability
+        | AccountKind::Payable => (),
+        AccountKind::NonLiquid | AccountKind::Unclassified
+            if target.starts_with("assets:") || target.starts_with("liabilities:") => {}
         AccountKind::RevolvingDebt => {
             card_and_reserve(chart, target)?;
         }
@@ -313,10 +319,24 @@ fn cash_effect(
     let mut external = false;
     let mut transfer = true;
     for p in &tx.postings {
-        if p.kind != PostingKind::Real || p.amount.commodity != commodity {
+        if p.kind != PostingKind::Real {
             continue;
         }
-        match chart.physical_home(p.account.as_str()) {
+        // A priced exchange can have just one posting in the statement unit.
+        if p.cost.as_ref().is_some_and(|cost| {
+            p.amount.commodity == commodity || cost.amount.commodity == commodity
+        }) {
+            external = true;
+        }
+        if p.amount.commodity != commodity {
+            continue;
+        }
+        let home = if &p.account == target {
+            Some(target.clone())
+        } else {
+            chart.physical_home(p.account.as_str())
+        };
+        match home {
             Some(home) if &home == target => {
                 let amount = &p.amount.money;
                 total = Some(total.map_or_else(|| amount.clone(), |sum| sum + amount));

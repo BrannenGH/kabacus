@@ -179,7 +179,7 @@ msgstr "ئۆزگىرىش يوق"
 msgid "Retry"
 msgstr "قايتا سىناش"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add"
 msgstr "قوشۇش"
@@ -291,7 +291,7 @@ msgstr "بارلىق ھۆججەتلەر (%1)"
 msgid "Attached files"
 msgstr "قوشۇلغان ھۆججەتلەر"
 
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Remove %1"
 msgstr "%1 نى چىقىرىۋېتىش"
@@ -428,7 +428,7 @@ msgstr "يېڭى بانكا ھېسابى…"
 msgid "New credit card…"
 msgstr "يېڭى ئىناۋەت كارتىسى…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "ئاتى"
@@ -514,7 +514,7 @@ msgstr "نىشان سوممىسى (ئىختىيارى)"
 msgid "Due date (optional)"
 msgstr "قەرەلى توشقان (ئىختىيارىي)"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Date"
 msgstr "چېسلا"
@@ -966,7 +966,7 @@ msgstr "قايتا ئالدىن كۆزەت"
 msgid "Books"
 msgstr "ھېساب دەپتەرلىرى"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Currency"
 msgstr "پۇل بىرلىكى"
@@ -1235,7 +1235,7 @@ msgstr "سېلىشتۇرۇش"
 msgid "Likely explanations"
 msgstr "مۇمكىن بولغان چۈشەندۈرۈشلەر"
 
-#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Edit"
 msgstr "تەھرىرلەش"
@@ -1569,6 +1569,11 @@ msgstr "كېيىنكى ئاي"
 msgid "Categories"
 msgstr "تۈرلەر"
 
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net worth"
+msgstr "ساپ مۈلۈك"
+
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
 msgctxt "@label"
@@ -1592,6 +1597,16 @@ msgstr "خەجلەندى"
 msgctxt "column: compared with %1, the month before"
 msgid "vs %1"
 msgstr "%1 بىلەن سېلىشتۇرغاندا"
+
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No price"
+msgstr "باھا يوق"
+
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Unit price"
+msgstr "بىرلىك باھاسى"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -1726,6 +1741,21 @@ msgstr "ھەققىدە"
 msgid "Open the source code"
 msgstr "مەنبە كودىنى ئېچىش"
 
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Main currency"
+msgstr "ئاساسلىق پۇل بىرلىكى"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Action"
+msgstr "ھەرىكەت"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Decimal places"
+msgstr "ئونلۇق ئورۇن"
+
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Import complete"
@@ -1754,6 +1784,11 @@ msgstr "بانكا بايان ھۆججىتى"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Automatic"
+msgstr "ئاپتوماتىك"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Statement"
 msgstr "بانكا باياناتى"
 
@@ -1766,6 +1801,11 @@ msgstr "CSV ئىستونلىرىنى تەقسىم قىلىڭ"
 #, kde-format
 msgid "Separate debit and credit columns"
 msgstr "قەرز ۋە كرېدىت تۈرىنى ئايرىڭ"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Currency column"
+msgstr "پۇل بىرلىكى ئىستونى"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1791,11 +1831,6 @@ msgstr "ھېسابات قالدۇقى"
 #, kde-format
 msgid "Date format"
 msgstr "چېسلا فورماتى"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Automatic"
-msgstr "ئاپتوماتىك"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1856,11 +1891,6 @@ msgstr "پەرقى"
 #, kde-format
 msgid "Suggest categories"
 msgstr "تۈر تەۋسىيە قىل"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Action"
-msgstr "ھەرىكەت"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml
 #, kde-format
@@ -2859,11 +2889,6 @@ msgstr "خەجلەشكە بولىدىغان پۇلغا%1 نى قايتۇرۇڭ."
 #, kde-format
 msgid "%1 since %2"
 msgstr "%2 دىن بۇيان %1"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Unit price"
-msgstr "بىرلىك باھاسى"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

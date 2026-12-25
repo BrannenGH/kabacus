@@ -179,7 +179,7 @@ msgstr "Nulle modificationes"
 msgid "Retry"
 msgstr "Reproba"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add"
 msgstr "Adde"
@@ -291,7 +291,7 @@ msgstr "Tote le files (%1)"
 msgid "Attached files"
 msgstr "Files attachate"
 
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Remove %1"
 msgstr "Remover %1"
@@ -428,7 +428,7 @@ msgstr "Nove conto bancari…"
 msgid "New credit card…"
 msgstr "Nove carta de credito…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "Nomine"
@@ -514,7 +514,7 @@ msgstr "Summma a reservar (optional)"
 msgid "Due date (optional)"
 msgstr "Data de vencimento (optional)"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Date"
 msgstr "Data"
@@ -967,7 +967,7 @@ msgstr "Previsualisar de novo"
 msgid "Books"
 msgstr "Libros"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Currency"
 msgstr "Moneta"
@@ -1236,7 +1236,7 @@ msgstr "Reconcilia"
 msgid "Likely explanations"
 msgstr "Explicationes probabile"
 
-#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Edit"
 msgstr "Modifica"
@@ -1570,6 +1570,11 @@ msgstr "Mense sequente"
 msgid "Categories"
 msgstr "Categorias"
 
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net worth"
+msgstr "Patrimonio nette"
+
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
 msgctxt "@label"
@@ -1593,6 +1598,16 @@ msgstr "Expendite"
 msgctxt "column: compared with %1, the month before"
 msgid "vs %1"
 msgstr "contra %1"
+
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No price"
+msgstr "Sin precio"
+
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Unit price"
+msgstr "Precio unitari"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -1727,6 +1742,21 @@ msgstr "A proposito"
 msgid "Open the source code"
 msgstr "Aperir le codice fonte"
 
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Main currency"
+msgstr "Moneta principal"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Action"
+msgstr "Action"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Decimal places"
+msgstr "Decimales"
+
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Import complete"
@@ -1755,6 +1785,11 @@ msgstr "File del extracto"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Automatic"
+msgstr "Automatic"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Statement"
 msgstr "Extracto bancari"
 
@@ -1767,6 +1802,11 @@ msgstr "Assignar columnas CSV"
 #, kde-format
 msgid "Separate debit and credit columns"
 msgstr "Columnas separate pro debito e credito"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Currency column"
+msgstr "Columna de moneta"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1792,11 +1832,6 @@ msgstr "Saldo"
 #, kde-format
 msgid "Date format"
 msgstr "Formato de data"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Automatic"
-msgstr "Automatic"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1857,11 +1892,6 @@ msgstr "Differentia"
 #, kde-format
 msgid "Suggest categories"
 msgstr "Suggerer categorias"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Action"
-msgstr "Action"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml
 #, kde-format
@@ -2864,11 +2894,6 @@ msgstr "Retornar %1 al moneta disponibile."
 #, kde-format
 msgid "%1 since %2"
 msgstr "%1 desde %2"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Unit price"
-msgstr "Precio unitari"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

@@ -246,6 +246,69 @@ pub async fn balance_sheet(
 ) -> Result<Value, ApiError> {
     let b = books(state, principal).await?;
     let as_of = parse_optional_date(p.as_of.as_deref())?;
+    let snapshot = &b.txs.0;
+    let day = as_of.unwrap_or_else(crate::reserves::today).to_string();
+    let rows = |items: &[core_reports::SheetRow]| {
+        items
+            .iter()
+            .map(|entry| {
+                json!({
+                    "account":entry.group,
+                    "display_name":entry.display_name,
+                    "balance":entry.balance.to_string()
+                })
+            })
+            .collect::<Vec<_>>()
+    };
+    let mut holdings = Vec::new();
+    let mut net_worth = Money::zero();
+    for (symbol, unit) in &snapshot.book.commodities {
+        if symbol == &b.commodity {
+            continue;
+        }
+        let holding = core_reports::balance_sheet(
+            &b.chart,
+            &b.txs,
+            symbol,
+            as_of,
+            p.depth.unwrap_or(2),
+            group_by(p.group_by.as_deref(), GroupBy::Kind)?,
+        );
+        if holding
+            .assets
+            .iter()
+            .chain(&holding.liabilities)
+            .all(|r| r.balance.is_zero())
+        {
+            continue;
+        }
+        let quote = unit.prices.range(..=day.clone()).next_back();
+        let price = quote
+            .map(|(_, v)| v.parse::<Money>())
+            .transpose()
+            .map_err(|e| invalid("price", e.to_string()))?;
+        let value = price.as_ref().map(|v| holding.net_worth.times(v));
+        if let Some(v) = &value {
+            if v.places() > kabacus_ledger::MAX_PLACES {
+                return Err(invalid(
+                    "price",
+                    "The value has too many decimal places".into(),
+                ));
+            }
+            net_worth = net_worth
+                .checked_add(v)
+                .ok_or_else(|| invalid("price", "The value has too many decimal places".into()))?;
+        }
+        holdings.push(json!({
+            "commodity": symbol,
+            "quantity": holding.net_worth.to_string(),
+            "price": price.map(s),
+            "price_date": quote.map(|(date, _)| date),
+            "value": value.map(s),
+            "assets": rows(&holding.assets),
+            "liabilities": rows(&holding.liabilities),
+        }));
+    }
     let sheet = core_reports::balance_sheet(
         &b.chart,
         &b.txs,
@@ -254,11 +317,7 @@ pub async fn balance_sheet(
         p.depth.unwrap_or(2),
         group_by(p.group_by.as_deref(), GroupBy::Kind)?,
     );
-    let rows = |rows: &[core_reports::SheetRow]| -> Vec<Value> {
-        rows.iter()
-            .map(|r| json!({"account": r.group, "display_name": r.display_name, "balance": s(r.balance.clone())}))
-            .collect()
-    };
+
     Ok(json!({
         "commodity": b.commodity,
         "as_of": sheet.as_of.map(|d| d.format("%Y-%m-%d").to_string()),
@@ -268,7 +327,9 @@ pub async fn balance_sheet(
         "total_liabilities": s(sheet.total_liabilities),
         "by_kind": sheet.by_kind.iter().map(|(k, m)| json!({"kind": k, "total": s(m.clone())})).collect::<Vec<_>>(),
         "liquid": s(sheet.liquid),
-        "net_worth": s(sheet.net_worth),
+        "holdings":holdings,
+        "unpriced":holdings.iter().filter(|h|h["price"].is_null()).map(|h|&h["commodity"]).collect::<Vec<_>>(),
+        "net_worth": s(sheet.net_worth+net_worth),
     }))
 }
 

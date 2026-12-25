@@ -170,6 +170,7 @@ pub(crate) async fn routes(
             s::require(caller, crate::caller::Permission::Read)?;
             Response::json(crate::catalog::commands())
         }
+        ("POST", ["commodity"]) => result!(s::change_commodity(state, caller, parse(body)?, head)),
         ("GET", ["commodity"]) => result!(s::books_commodity_info(state, caller)),
         ("GET", ["transactions"]) => {
             let q: search::SearchQuery = query(qs)?;

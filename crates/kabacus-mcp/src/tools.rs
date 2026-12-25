@@ -901,6 +901,30 @@ impl KabacusMcp {
     }
 
     #[tool(
+        description = kabacus_service::tools::description("declare_commodity"),
+        annotations(read_only_hint = false, destructive_hint = false)
+    )]
+    async fn declare_commodity(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(args): Parameters<Args<DeclareCommodityParams>>,
+    ) -> Result<CallToolResult, McpError> {
+        self.run(&parts, "declare_commodity", args.0).await
+    }
+
+    #[tool(
+        description = kabacus_service::tools::description("manage_commodity"),
+        annotations(read_only_hint = false, destructive_hint = true)
+    )]
+    async fn manage_commodity(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(args): Parameters<Args<ManageCommodityParams>>,
+    ) -> Result<CallToolResult, McpError> {
+        self.run(&parts, "manage_commodity", args.0).await
+    }
+
+    #[tool(
         description = kabacus_service::tools::description("declare_account"),
         annotations(read_only_hint = false, destructive_hint = false)
     )]

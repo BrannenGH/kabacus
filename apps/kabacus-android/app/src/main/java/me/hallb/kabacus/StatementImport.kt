@@ -20,6 +20,7 @@ internal data class StatementImport(
     val body: JSONObject,
     val head: String = "",
     val result: JSONObject = JSONObject(),
+    val approved: String = "",
 )
 
 @Composable
@@ -27,6 +28,9 @@ internal fun StatementReview(model: BooksModel, state: StatementImport) {
     val inspection = state.result.optJSONObject("csv")
     val statements = state.result.rows("statements")
     val counts = state.result.optJSONObject("counts")
+    val proposed = state.result.rows("warnings").firstOrNull { it.str("code") == "new_commodity" }?.str("commodity").orEmpty()
+    val symbols = state.result.optJSONArray("commodities") ?: JSONArray()
+    val units = List(symbols.length()) { symbols.getString(it) to symbols.getString(it) }
     val ai = model.ai
     LaunchedEffect(Unit) { if (ai.settings == null) ai.load() }
     fun update(key: String, value: Any) =
@@ -42,6 +46,12 @@ internal fun StatementReview(model: BooksModel, state: StatementImport) {
                 fun map(key: String, value: Any) = update("mapping", JSONObject(mapping.toString()).put(key, value))
                 val columns = inspection.optJSONArray("columns") ?: JSONArray()
                 val choices = List(columns.length()) { index -> index.toString() to columns.getString(index) }
+                Choice("Currency", mapping.str("commodity"), units) {
+                    update("mapping", JSONObject(mapping.toString()).put("commodity", it).apply { remove("commodity_column") })
+                }
+                Choice("Currency column", if (mapping.isNull("commodity_column")) "" else mapping.str("commodity_column"), choices) {
+                    update("mapping", JSONObject(mapping.toString()).put("commodity_column", it.toInt()).apply { remove("commodity") })
+                }
                 Choice("Date column", mapping.str("date"), choices) { map("date", it.toInt()) }
                 val description = mapping.optJSONArray("description")?.optInt(0, -1)?.toString().orEmpty()
                 Choice("Description column", description, choices) { map("description", JSONArray(listOf(it.toInt()))) }
@@ -85,6 +95,17 @@ internal fun StatementReview(model: BooksModel, state: StatementImport) {
                 }) { update("statement", it.toInt()) }
             }
         }
+        if (inspection == null && units.isNotEmpty()) item {
+            Choice("Currency", state.body.str("commodity"), units) {
+                if (it != state.body.str("commodity")) update("commodity", it)
+            }
+        }
+        if (proposed.isNotEmpty()) item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(state.approved == proposed, { model.approveUnit(if (it) proposed else "") })
+                Text("Add $proposed")
+            }
+        }
         if (counts != null) {
             item {
                 Entry("New transactions", amount = counts.str("new"))
@@ -96,7 +117,7 @@ internal fun StatementReview(model: BooksModel, state: StatementImport) {
                 Text(warning.str("message"), color = MaterialTheme.colorScheme.error)
             }
             items(state.result.rows("rows")) { row ->
-                Entry(row.str("description"), row.str("date"), row.str("amount"))
+                Entry(row.str("description"), row.str("date"), row.str("amount") + " " + row.str("commodity"))
                 val decisions = state.body.rows("decisions")
                 val id = row.str("import_id")
                 ImportAction(row, decisions, ai.suggestions[id]) { action ->
@@ -114,7 +135,7 @@ internal fun StatementReview(model: BooksModel, state: StatementImport) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = model::reviewStatement, enabled = !model.busy) { Text("Review") }
                 OutlinedButton(onClick = model::saveStatement, enabled = !model.busy && state.head.isNotEmpty()
-                    && counts != null && counts.optInt("new") + counts.optInt("matched") > 0) { Text("Save") }
+                    && counts != null && state.approved == proposed && state.result.rows("warnings").none { it.str("code") == "missing_commodity" } && counts.optInt("new") + counts.optInt("matched") > 0) { Text("Save") }
             }
         }
     }

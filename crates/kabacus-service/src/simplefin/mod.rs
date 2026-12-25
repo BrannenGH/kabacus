@@ -832,6 +832,8 @@ pub async fn link(
 
 #[derive(Deserialize, Serialize, JsonSchema)]
 pub struct SyncBody {
+    #[serde(default)]
+    pub approved_commodities: BTreeMap<String, String>,
     /// Fetch and save posted rows from reviewed mappings without importing them.
     #[serde(default)]
     pub automatic: bool,
@@ -1139,6 +1141,7 @@ pub async fn sync(
             since: starts.get(&target).copied(),
             limit: body.limit,
             cursor: body.cursors.get(&target).cloned(),
+            approve_commodity: body.approved_commodities.get(&target).cloned(),
             decisions: decisions.remove(&target).unwrap_or_default(),
             ..Default::default()
         };

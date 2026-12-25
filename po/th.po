@@ -179,7 +179,7 @@ msgstr "ไม่มีการเปลี่ยนแปลง"
 msgid "Retry"
 msgstr "ลองใหม่"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add"
 msgstr "เพิ่ม"
@@ -291,7 +291,7 @@ msgstr "ไฟล์ทั้งหมด (%1)"
 msgid "Attached files"
 msgstr "ไฟล์ที่แนบ"
 
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Remove %1"
 msgstr "เอา %1 ออก"
@@ -428,7 +428,7 @@ msgstr "บัญชีธนาคารใหม่…"
 msgid "New credit card…"
 msgstr "บัตรเครดิตใหม่…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "ชื่อ"
@@ -514,7 +514,7 @@ msgstr "จำนวนเป้าหมาย (ไม่บังคับ)"
 msgid "Due date (optional)"
 msgstr "วันครบกำหนด (ไม่บังคับ)"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Date"
 msgstr "วันที่"
@@ -966,7 +966,7 @@ msgstr "ดูตัวอย่างอีกครั้ง"
 msgid "Books"
 msgstr "สมุดบัญชี"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Currency"
 msgstr "สกุลเงิน"
@@ -1235,7 +1235,7 @@ msgstr "กระทบยอด"
 msgid "Likely explanations"
 msgstr "คำอธิบายที่เป็นไปได้"
 
-#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Edit"
 msgstr "แก้ไข"
@@ -1569,6 +1569,11 @@ msgstr "เดือนถัดไป"
 msgid "Categories"
 msgstr "หมวดหมู่"
 
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net worth"
+msgstr "สินทรัพย์สุทธิ"
+
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
 msgctxt "@label"
@@ -1592,6 +1597,16 @@ msgstr "ใช้จ่าย"
 msgctxt "column: compared with %1, the month before"
 msgid "vs %1"
 msgstr "เทียบกับ %1"
+
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No price"
+msgstr "ไม่มีราคา"
+
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Unit price"
+msgstr "ราคาต่อหน่วย"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -1726,6 +1741,21 @@ msgstr "เกี่ยวกับ"
 msgid "Open the source code"
 msgstr "เปิดซอร์สโค้ด"
 
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Main currency"
+msgstr "สกุลเงินหลัก"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Action"
+msgstr "การดำเนินการ"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Decimal places"
+msgstr "ตำแหน่งทศนิยม"
+
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Import complete"
@@ -1754,6 +1784,11 @@ msgstr "ไฟล์ใบแจ้งยอดธนาคาร"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Automatic"
+msgstr "อัตโนมัติ"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Statement"
 msgstr "ใบแจ้งยอดธนาคาร"
 
@@ -1766,6 +1801,11 @@ msgstr "กำหนดคอลัมน์ CSV"
 #, kde-format
 msgid "Separate debit and credit columns"
 msgstr "แยกคอลัมน์เดบิตและเครดิต"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Currency column"
+msgstr "คอลัมน์สกุลเงิน"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1791,11 +1831,6 @@ msgstr "ยอดเงินในบัญชี"
 #, kde-format
 msgid "Date format"
 msgstr "รูปแบบวันที่"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Automatic"
-msgstr "อัตโนมัติ"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1856,11 +1891,6 @@ msgstr "ความแตกต่าง"
 #, kde-format
 msgid "Suggest categories"
 msgstr "แนะนำหมวดหมู่"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Action"
-msgstr "การดำเนินการ"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml
 #, kde-format
@@ -2859,11 +2889,6 @@ msgstr "คืน %1 เป็นเงินที่สามารถใช�
 #, kde-format
 msgid "%1 since %2"
 msgstr "%1 ตั้งแต่ %2"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Unit price"
-msgstr "ราคาต่อหน่วย"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

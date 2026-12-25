@@ -851,6 +851,21 @@ test("reconciliation is opened from a register and freezes the reviewed head", a
 });
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`currency settings require explicit precision at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const writes = await setup(page);
+    await visit(page, "Settings", viewport.width === 390);
+    const settings=page.locator('form[data-form="commodity"]');
+    await settings.locator('input[name="symbol"]').fill("XMR");
+    await settings.locator('input[name="places"]').fill("12");
+    await expect(settings.locator('input[name="places"]')).toHaveValue("12");
+    await expect(settings.locator('input[name="places"]')).toHaveAttribute("max","255");
+    const save = settings.locator('[data-action="save-commodity"]');
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect.poll(() => writes.find(w=>w.body?.action==="declare")?.body).toMatchObject({action:"declare",symbol:"XMR",places:12,dry_run:false});
+  });
+
   test(`statement import reviews and saves on ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const writes = await setup(page);
@@ -2692,6 +2707,19 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     test.use({ viewport });
     const phone = viewport.width === 390;
     const aiSettings = { available: true, source: "server", user: {}, server: { available: true } };
+
+    test("net worth keeps holdings without a price visible", async ({ page }) => {
+      await setup(page);
+      await page.route("**/reports/balance-sheet?*", route => route.fulfill({ json: {
+        commodity: "USD", net_worth: "525.00", assets: [], liabilities: [],
+        holdings: [{ commodity: "XMR", quantity: "0.2904697", value: null, price: null }],
+      } }));
+      await visit(page, "Reports", phone);
+      await page.locator(".filters select").first().selectOption("balance-sheet");
+      await expect(page.getByText("0.2904697 XMR")).toBeVisible();
+      await expect(page.getByText("No price", { exact: true })).toBeVisible();
+      await expect(page.getByText("USD 525.00", { exact: true })).toBeVisible();
+    });
 
     test("keeps the date field available after clearing the report period", async ({ page }) => {
       await setup(page);

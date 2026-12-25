@@ -27,6 +27,7 @@ pub const TIME_LIMIT: Duration = Duration::from_secs(120);
 
 /// The ordinary tools a batch may run.
 pub const ORDINARY_TOOLS: &[&str] = &[
+    "declare_commodity",
     "add_transaction",
     "edit_transaction",
     "record_card_purchase",
@@ -42,6 +43,7 @@ pub const ORDINARY_TOOLS: &[&str] = &[
 /// The rewrite-class tools a batch may run: any of them puts the whole
 /// batch behind the rewrite gates.
 pub const REWRITE_TOOLS: &[&str] = &[
+    "manage_commodity",
     "declare_account",
     "set_account_type",
     "rename_account",

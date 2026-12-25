@@ -489,6 +489,9 @@ def main():
             wait_for(title + " chart", lambda: find(app(), title, pyatspi.ROLE_HEADING, showing=False))
         goto("Settings")
         wait_for("the Settings page", lambda: find(app(), "Reopen my windows", pyatspi.ROLE_CHECK_BOX))
+        field = wait_for("commodity name", lambda: find(app(), "Name", pyatspi.ROLE_TEXT, showing=False))
+        set_text(field, "XMR")
+        wait_for("the selected wallet unit", lambda: field.queryText().getText(0, -1) == "XMR")
         print("ok")
         return
     if command == "phone-navigation":
@@ -501,6 +504,11 @@ def main():
             fail(f"a phone tab is smaller than 48 px: {bounds}")
         goto("Reports")
         wait_for("the phone report picker", lambda: find(app(), "Reports", pyatspi.ROLE_COMBO_BOX))
+        picker = find(app(), "Reports", pyatspi.ROLE_COMBO_BOX)
+        click(picker)
+        key(0xFF57)  # End
+        key(0xFF0D)  # Return
+        wait_for("the month-end net worth", lambda: label_starting("Net worth"))
         goto("More")
         for label in ["Loans", "People", "Reports", "Activity", "Settings"]:
             wait_for(f"{label} under More", lambda label=label: find_any(label, {pyatspi.ROLE_LIST_ITEM}))
@@ -1120,6 +1128,9 @@ def main():
         choose_action("Review")
         wait_for("reviewed transaction", lambda: find(app(), "Harbor Street Cafe"))
         wait_for("reviewed amount in the feed currency", lambda: find(app(), "-18.40 CAD"))
+        if find(app(), "Import", pyatspi.ROLE_PUSH_BUTTON, enabled=True):
+            fail("the statement can add CAD without approval")
+        press(enabled_control("Add CAD", pyatspi.ROLE_CHECK_BOX))
         choose_action("Import")
         choose_action("Categorize")
         wait_for("uncategorized transaction", lambda: label_starting("Harbor Street Cafe"))

@@ -52,6 +52,21 @@ Kirigami.ScrollablePage {
     property var file: null
     property var statements: null
     property var inspection: null
+    property var units: []
+    property string unitOverride: ""
+    property var approvals: ({})
+    readonly property var proposed: {
+        const unitsToAdd = []
+        const groups = syncMode ? result?.accounts || [] : result ? [result] : []
+        for (const group of groups) {
+            for (const warning of group.warnings || []) {
+                if (warning.code === "new_commodity")
+                    unitsToAdd.push({account: group.account, symbol: warning.commodity})
+            }
+        }
+        return unitsToAdd
+    }
+    readonly property bool approved: proposed.every(entry => approvals[entry.account] === entry.symbol)
     property var mapping: ({})
     property var result: null
     property var saved: null
@@ -63,9 +78,9 @@ Kirigami.ScrollablePage {
     property bool splitAmounts: false
     property bool needsReview: false
     readonly property bool busy: stage !== ""
-    readonly property bool ready: syncMode || file !== null && (!inspection || (mapping.date != null && mapping.description?.length > 0 &&
+    readonly property bool ready: syncMode || file !== null && (!inspection || ((mapping.commodity || mapping.commodity_column != null) && mapping.date != null && mapping.description?.length > 0 &&
         (splitAmounts ? mapping.debit != null && mapping.credit != null : mapping.amount != null)))
-    readonly property bool canSave: result !== null && !needsReview && result.counts.new + result.counts.matched > 0
+    readonly property bool canSave: result !== null && !result.warnings?.some(w => w.code === "missing_commodity") && !needsReview && result.counts.new + result.counts.matched > 0
     readonly property bool nothingToSave: syncMode && result !== null && !needsReview && !canSave
 
     function send(method, path, body, phase) {
@@ -79,11 +94,13 @@ Kirigami.ScrollablePage {
             for (const account of Object.keys(decisions)) choices[account] = Object.values(decisions[account])
             const cursors = {}
             if (group && cursor) cursors[group] = cursor
-            send("POST", "/simplefin/sync", {dry_run:!commit, pending:pendingMode, limit:100, snapshot:rangeChanged ? null : result?.snapshot, starts, decisions:choices, cursors}, commit ? "commit" : "preview")
+            send("POST", "/simplefin/sync", {dry_run:!commit, approved_commodities: approvals, pending:pendingMode, limit:100, snapshot:rangeChanged ? null : result?.snapshot, starts, decisions:choices, cursors}, commit ? "commit" : "preview")
             return
         }
         const body = Object.assign({}, file, { dry_run: !commit, limit: 100, cursor: cursor || null, decisions: Object.values(decisions) })
         if (inspection) body.mapping = mapping
+        if (unitOverride) body.commodity = unitOverride
+        if (commit && approvals[account]) body.approve_commodity = approvals[account]
         if (statements) body.statement = statements[statementColumn.currentIndex].statement
         send("POST", "/accounts/" + encodeURIComponent(account) + "/import", body, commit ? "commit" : "preview")
     }
@@ -93,6 +110,7 @@ Kirigami.ScrollablePage {
     }
     function setColumn(key, value) {
         const next = Object.assign({}, mapping)
+        if (key === "commodity_column" && value >= 0) delete next.commodity
         if (value < 0) delete next[key]
         else next[key] = value
         mapping = next
@@ -157,6 +175,7 @@ Kirigami.ScrollablePage {
             page.stage = ""
             const response = JSON.parse(reply)
             const body = response.body
+            if (body?.commodities) page.units = body.commodities
             if (response.status >= 400) {
                 page.problem = body.code === "simplefin_payment"
                     ? i18n("Your SimpleFIN account is not paid. Kabacus can get bank transactions only from a paid SimpleFIN account.")
@@ -171,6 +190,10 @@ Kirigami.ScrollablePage {
             }
             if (phase === "head") {
                 page.head = body.head
+                if (page.syncMode) page.importRequest(false)
+                else page.send("GET", "/commodity", null, "units")
+            } else if (phase === "units") {
+                page.units = body.commodities.map(unit => unit.symbol)
                 page.importRequest(false)
             } else if (phase === "commit") {
                 page.saved = body
@@ -180,7 +203,7 @@ Kirigami.ScrollablePage {
                 page.inspection = body.csv
                 const savedMapping = JSON.parse(page.ledger.statementMapping(page.account))
                 const compatible = savedMapping && JSON.stringify(savedMapping.columns) === JSON.stringify(body.csv.columns)
-                page.mapping = compatible ? savedMapping.mapping : body.csv.mapping || {description: [], header: body.csv.header, delimiter: body.csv.delimiter}
+                page.mapping = compatible ? Object.assign({}, savedMapping.mapping, {commodity:null, commodity_column:body.csv.mapping?.commodity_column ?? null}) : body.csv.mapping || {description: [], header: body.csv.header, delimiter: body.csv.delimiter}
                 page.splitAmounts = page.mapping.amount == null && page.mapping.debit != null
             } else if (body.statements) {
                 page.statements = body.statements
@@ -201,6 +224,7 @@ Kirigami.ScrollablePage {
         onAccepted: {
             const read = JSON.parse(page.ledger.readStatement(page.app.localPath(selectedFile)))
             if (read.error) { page.problem = read.error; return }
+            page.unitOverride = ""; page.approvals = ({})
             page.file = read.ok
             page.problem = ""
             page.statements = null
@@ -227,7 +251,7 @@ Kirigami.ScrollablePage {
             Controls.Button {
                 text: page.saved ? i18n("Categorize") : page.canSave ? i18n("Import") : page.nothingToSave ? i18n("Close") : i18n("Review")
                 highlighted: true
-                enabled: !page.busy && (page.saved !== null || page.nothingToSave || (page.app.canWrite && page.ready && (page.result === null || page.needsReview || page.canSave)))
+                enabled: !page.busy && (page.saved !== null || page.nothingToSave || (page.app.canWrite && page.ready && (!page.canSave || page.approved) && (page.result === null || page.needsReview || page.canSave)))
                 Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
                 onClicked: {
                     if (page.saved) page.categorize()
@@ -257,6 +281,31 @@ Kirigami.ScrollablePage {
         }
         Controls.Label { text: page.file?.filename || ""; textFormat: Text.PlainText; visible: !page.syncMode && page.saved === null && page.result === null; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
         Controls.ComboBox {
+            id: unitPicker
+            objectName: "statementCommodity"
+            visible: !page.syncMode && page.units.length > 0 && page.saved === null && page.file !== null
+            Layout.fillWidth: true
+            Accessible.name: i18n("Currency")
+            model: [i18n("Automatic")].concat(page.units)
+            currentIndex: Math.max(0, page.units.indexOf(page.inspection ? page.mapping.commodity : page.unitOverride) + 1)
+            onActivated: index => {
+                page.approvals = ({})
+                if (page.inspection) page.mapping = Object.assign({}, page.mapping, {commodity: page.units[index - 1] || null, commodity_column: null})
+                else page.unitOverride = page.units[index - 1] || ""
+                page.result = null
+                page.decisions = ({})
+            }
+        }
+        Repeater {
+            model: page.saved ? [] : page.proposed
+            delegate: Controls.CheckBox {
+                required property var modelData
+                text: i18n("Add") + " " + modelData.symbol
+                checked: page.approvals[modelData.account] === modelData.symbol
+                onToggled: page.approvals = Object.assign({}, page.approvals, {[modelData.account]:checked ? modelData.symbol : ""})
+            }
+        }
+        Controls.ComboBox {
             id: statementColumn
             visible: page.statements !== null && page.result === null && page.saved === null
             model: (page.statements || []).map(item => (item.account_hint || item.statement + 1) + " · " + item.rows)
@@ -278,6 +327,7 @@ Kirigami.ScrollablePage {
             }
             Repeater {
                 model: [
+                    {key: "commodity_column", label: i18n("Currency column")},
                     {key: "date", label: i18n("Date")},
                     {key: "amount", label: i18n("Amount")},
                     {key: "debit", label: i18n("Debit")},
@@ -370,7 +420,7 @@ Kirigami.ScrollablePage {
                 ColumnLayout {
                     id: review
                     function amount(value) {
-                        const currency = group.modelData.source?.currency
+                        const currency = group.modelData.source?.commodity || group.modelData.source?.currency
                         return currency ? value + " " + currency : value
                     }
                     visible: !!group.modelData.counts
@@ -431,7 +481,7 @@ Kirigami.ScrollablePage {
                             RowLayout {
                                 Layout.fillWidth: true
                                 Controls.Label { text: row.modelData.description; textFormat: Text.PlainText; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
-                                Controls.Label { text: review.amount(row.modelData.amount); textFormat: Text.PlainText }
+                                Controls.Label { text: row.modelData.commodity ? row.modelData.amount + " " + row.modelData.commodity : review.amount(row.modelData.amount); textFormat: Text.PlainText }
                             }
                             Controls.Label { text: row.modelData.date; font: Kirigami.Theme.smallFont }
                             Controls.ComboBox {

@@ -112,13 +112,15 @@ fn read_accounts(conn: &Connection, ledger: LedgerId) -> Result<Vec<AccountRow>>
 
 fn read_commodities(conn: &Connection, ledger: LedgerId) -> Result<Vec<CommodityRow>> {
     let mut stmt = conn.prepare(
-        "SELECT symbol, style_side, style_space, decimal_mark, group_mark, group_sizes, places
+        "SELECT symbol, style_side, style_space, decimal_mark, group_mark, group_sizes, places, main_currency, prices
          FROM commodities WHERE ledger_id = ?1 ORDER BY symbol",
     )?;
     let rows = stmt
         .query_map([ledger], |r| {
             Ok(CommodityRow {
                 symbol: r.get(0)?,
+                main_currency: r.get(7)?,
+                prices: r.get(8)?,
                 style_side: r.get(1)?,
                 style_space: r.get::<_, i64>(2)? != 0,
                 decimal_mark: r.get(3)?,
@@ -345,10 +347,10 @@ fn insert_account(tx: &SqlTx, ledger: LedgerId, a: &AccountRow) -> Result<()> {
 fn upsert_commodity(tx: &SqlTx, ledger: LedgerId, c: &CommodityRow, insert: bool) -> Result<()> {
     let sql = if insert {
         "INSERT INTO commodities (ledger_id, symbol, style_side, style_space, decimal_mark,
-            group_mark, group_sizes, places) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)"
+            group_mark, group_sizes, places, main_currency, prices) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)"
     } else {
         "UPDATE commodities SET style_side = ?3, style_space = ?4, decimal_mark = ?5,
-            group_mark = ?6, group_sizes = ?7, places = ?8 WHERE ledger_id = ?1 AND symbol = ?2"
+            group_mark = ?6, group_sizes = ?7, places = ?8, main_currency = ?9, prices = ?10 WHERE ledger_id = ?1 AND symbol = ?2"
     };
     tx.execute(
         sql,
@@ -360,7 +362,9 @@ fn upsert_commodity(tx: &SqlTx, ledger: LedgerId, c: &CommodityRow, insert: bool
             c.decimal_mark,
             c.group_mark,
             c.group_sizes,
-            c.places.map(i64::from)
+            c.places.map(i64::from),
+            c.main_currency,
+            c.prices
         ],
     )?;
     Ok(())

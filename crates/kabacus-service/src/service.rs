@@ -81,6 +81,8 @@ pub struct CommodityDto {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct CurrencyDto {
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub prices: std::collections::BTreeMap<String, String>,
     pub symbol: String,
     pub places: u32,
 }
@@ -90,15 +92,16 @@ pub async fn books_commodity_info(
     principal: &dyn Caller,
 ) -> Result<CommodityDto, ApiError> {
     require(principal, Role::Read)?;
-    let symbol = books_commodity(state).await?;
     let books = state.books_snapshot().await.map_err(ApiError::Internal)?;
     let wc = crate::books::WorkingCopy::from_snapshot(books, state.kind_table());
+    let symbol = wc.commodity();
     let places = wc.places(&symbol);
     let commodities = wc
         .book
         .commodities
         .keys()
         .map(|symbol| CurrencyDto {
+            prices: wc.book.commodities[symbol].prices.clone(),
             symbol: symbol.clone(),
             places: wc.places(symbol),
         })
@@ -108,6 +111,20 @@ pub async fn books_commodity_info(
         places,
         commodities,
     })
+}
+
+pub async fn change_commodity(
+    state: &Service,
+    caller: &dyn Caller,
+    body: crate::commands::CommodityBody,
+    head: &str,
+) -> Result<WriteResultDto, ApiError> {
+    let op = ops::WriteOp::Commodity(body.action);
+    if op.is_rewrite() {
+        return run_rewrite(state, caller, op, head, body.dry_run).await;
+    }
+    require(caller, Role::Write)?;
+    run_write(state, caller, op, head, body.dry_run, true).await
 }
 
 // --- DTOs -------------------------------------------------------------------

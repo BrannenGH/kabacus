@@ -508,7 +508,7 @@ export function App({ auth, book, onFileAction, deployment, nativeLink }) {
         <button className="quiet overflow-button" aria-label={t("More")} title={t("More")} popoverTarget="phone-overflow"><Icon name="Overflow" /></button>
         <div id="phone-overflow" className="phone-overflow" popover="auto" onClick={(event) => { if (event.target.closest("button, a")) event.currentTarget.hidePopover(); }}>
           <button className="quiet" data-action="refresh" onClick={refresh}>{t("Refresh")}</button>
-          {registerOpen && data?.accounts.some(item => item.account === openedAccount && !item.synthetic && ["money", "revolving-debt"].includes(item.kind)) && <button className="quiet" disabled={!!error || loading} onClick={() => setOperationForm({kind: "statement-import", account: openedAccount})}>{t("Import statement…")}</button>}
+          {registerOpen && data?.accounts.some(item => item.account === openedAccount && !item.synthetic && ((item.kind === "money" || item.kind === "revolving-debt") || (/^(assets|liabilities):/.test(item.account) && !["parent", "debt-reserve", "pre-allocation"].includes(item.kind)))) && <button className="quiet" disabled={!!error || loading} onClick={() => setOperationForm({kind: "statement-import", account: openedAccount})}>{t("Import statement…")}</button>}
           {bankStatus && registerOpen && data?.accounts.some(item => item.account === openedAccount && item.simplefin_linked) && <button className="quiet" onClick={openBankSync}>{bankStatus.connected ? t("Sync") : t("Connect")}</button>}
           {registerOpen && <button className="quiet" onClick={() => setOperationForm({kind: "reconcile", account: openedAccount})}>{t("Reconcile…")}</button>}
           {!deployment && <button className="quiet" onClick={() => setBookMenu(true)}>{t("Books")}</button>}
@@ -614,7 +614,7 @@ export function App({ auth, book, onFileAction, deployment, nativeLink }) {
           </section>}
           {page === "Assistant" && <Assistant api={api} onSettings={() => go("Settings")} onChanged={saved} />}
           {page === "Settings" && (
-            <Settings
+            <Settings onUpdated={refresh}
               data={data}
               api={api}
               auth={{ ...auth, signOut }} book={book} deployment={deployment} bankStatus={bankStatus} bankSyncProblem={bankSyncProblem?.message} replacingBankConnection={replacingBankConnection} onBankChanged={() => { setBankSyncProblem(null); reloadBankStatus(); refresh(); }} onBankSync={openBankSync}
@@ -1012,7 +1012,7 @@ function Register({ phone, query, onQuery, searchRef, onSearchKey, data, api, on
               {t("Account type")}
             </button>
             {bankStatus && data.accounts.some(item => item.account === account && item.simplefin_linked) && <button className="secondary" onClick={onBankSync}>{bankStatus.connected ? t("Sync") : t("Connect")}</button>}
-            {data.accounts.some(item => item.account === account && !item.synthetic && ["money", "revolving-debt"].includes(item.kind)) && (
+            {data.accounts.some(item => item.account === account && !item.synthetic && ((item.kind === "money" || item.kind === "revolving-debt") || (/^(assets|liabilities):/.test(item.account) && !["parent", "debt-reserve", "pre-allocation"].includes(item.kind)))) && (
               <button className="secondary" onClick={() => onOperation({ kind: "statement-import", account })}>{t("Import statement…")}</button>
             )}
             <button

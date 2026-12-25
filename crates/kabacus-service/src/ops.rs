@@ -167,6 +167,7 @@ pub struct ReconcileWrite {
 
 /// One write operation, as the API, the MCP tools and `batch` name them.
 pub enum WriteOp {
+    Commodity(crate::commands::CommodityAction),
     Add(AddRequest),
     Reserve(crate::reserves::Action),
     Schedule {
@@ -247,7 +248,10 @@ impl WriteOp {
     pub fn is_rewrite(&self) -> bool {
         matches!(
             self,
-            WriteOp::Rewrite(_)
+            WriteOp::Commodity(
+                crate::commands::CommodityAction::Rename { .. }
+                    | crate::commands::CommodityAction::Remove { .. }
+            ) | WriteOp::Rewrite(_)
                 | WriteOp::Delete { .. }
                 | WriteOp::DeclareAccount { .. }
                 | WriteOp::SetAccountType { .. }
@@ -684,6 +688,141 @@ fn declaration_tags(tags: &[Tag]) -> String {
         .join(", ")
 }
 
+pub(crate) fn validate_symbol(symbol: &str) -> Result<(), OpError> {
+    if symbol.trim().is_empty()
+        || symbol.trim() != symbol
+        || symbol.contains('"')
+        || symbol.chars().any(char::is_control)
+    {
+        return Err(OpError::invalid(
+            "commodity",
+            "Enter a commodity name without quotes or control characters",
+        ));
+    }
+    Ok(())
+}
+
+fn commodity_change(
+    wc: &mut WorkingCopy,
+    action: crate::commands::CommodityAction,
+) -> Result<Applied, OpError> {
+    use crate::commands::CommodityAction::*;
+    let units = &mut wc.book.commodities;
+    let mut result = Applied::new(None, "edit", "Update commodities".into());
+    match action {
+        Declare { symbol, places } => {
+            validate_symbol(&symbol)?;
+            if places > kabacus_ledger::MAX_PLACES || units.contains_key(&symbol) {
+                return Err(OpError::invalid(
+                    "commodity",
+                    "Use a new name and 0 to 255 decimal places",
+                ));
+            }
+            let mut style = kabacus_ledger::Style::default_for(&symbol);
+            style.places = Some(places);
+            let primary = units.is_empty();
+            units.insert(
+                symbol.clone(),
+                kabacus_ledger::Commodity {
+                    symbol: symbol.clone(),
+                    style,
+                    primary,
+                    prices: Default::default(),
+                },
+            );
+            result.subject = format!("Declare {symbol} with {places} decimal places");
+        }
+        Rename { symbol, to } => {
+            validate_symbol(&to)?;
+            if units.contains_key(&to) {
+                return Err(OpError::invalid("commodity", "That name is in use"));
+            }
+            let mut unit = units
+                .remove(&symbol)
+                .ok_or_else(|| OpError::invalid("commodity", "Choose a declared commodity"))?;
+            unit.symbol = to.clone();
+            units.insert(to.clone(), unit);
+            for tx in &mut wc.book.transactions {
+                for p in &mut tx.postings {
+                    for a in std::iter::once(&mut p.amount)
+                        .chain(p.cost.iter_mut().map(|c| &mut c.amount))
+                        .chain(p.balance_assertion.iter_mut().map(|a| &mut a.amount))
+                    {
+                        if a.commodity == symbol {
+                            a.commodity.clone_from(&to);
+                        }
+                    }
+                }
+            }
+            result.subject = format!("Rename {symbol} to {to}");
+        }
+        Remove { symbol } => {
+            let unit = units
+                .get(&symbol)
+                .ok_or_else(|| OpError::invalid("commodity", "Choose a declared commodity"))?;
+            if unit.primary
+                || !unit.prices.is_empty()
+                || wc
+                    .book
+                    .transactions
+                    .iter()
+                    .flat_map(|tx| &tx.postings)
+                    .any(|p| {
+                        p.amount.commodity == symbol
+                            || p.cost
+                                .as_ref()
+                                .is_some_and(|c| c.amount.commodity == symbol)
+                            || p.balance_assertion
+                                .as_ref()
+                                .is_some_and(|a| a.amount.commodity == symbol)
+                    })
+            {
+                return Err(OpError::invalid("commodity", "This commodity is in use"));
+            }
+            units.remove(&symbol);
+            result.subject = format!("Remove {symbol}");
+        }
+        SetMain { symbol } => {
+            if !units.contains_key(&symbol) {
+                return Err(OpError::invalid("commodity", "Choose a declared commodity"));
+            }
+            if !units[&symbol].primary && units.values().any(|c| !c.prices.is_empty()) {
+                return Err(OpError::invalid(
+                    "commodity",
+                    "Remove the prices before you change the main currency",
+                ));
+            }
+            for unit in units.values_mut() {
+                unit.primary = unit.symbol == symbol;
+            }
+            result.subject = format!("Set the main currency to {symbol}");
+        }
+        Price {
+            symbol,
+            date,
+            price,
+        } => {
+            let unit = units
+                .get_mut(&symbol)
+                .filter(|c| !c.primary)
+                .ok_or_else(|| OpError::invalid("commodity", "Choose a declared holding"))?;
+            let day = date.to_string();
+            if price.is_empty() {
+                unit.prices.remove(&day);
+            } else {
+                let value = price
+                    .parse::<Money>()
+                    .ok()
+                    .filter(|v| v.is_positive())
+                    .ok_or_else(|| OpError::invalid("price", "Enter a positive decimal price"))?;
+                unit.prices.insert(day, value.to_string());
+            }
+            result.subject = format!("Set the price of {symbol} on {date}");
+        }
+    }
+    Ok(result)
+}
+
 pub(crate) fn declare_account(
     wc: &mut WorkingCopy,
     account: &str,
@@ -966,6 +1105,7 @@ fn apply_unchecked(wc: &mut WorkingCopy, op: WriteOp) -> Result<Applied, OpError
         WriteOp::Reserve(action) => crate::reserves::apply(wc, action),
         WriteOp::Schedule { action, today } => crate::recurring::apply(wc, action, today),
         WriteOp::AdvanceSchedule { id, today } => crate::recurring::advance(wc, &id, today),
+        WriteOp::Commodity(action) => commodity_change(wc, action),
         WriteOp::Add(req) => add_one(wc, req, "add"),
         WriteOp::Edit(req) => edit(wc, req, "edit"),
         WriteOp::Rewrite(req) => edit(wc, req, "rewrite"),

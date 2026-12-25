@@ -15,6 +15,8 @@ const DATE_FORMATS: &[&str] = &[
     "%Y-%m-%d",
     "%Y/%m/%d",
     "%m/%d/%Y",
+    "%m/%d/%Y %H:%M",
+    "%d/%m/%Y %H:%M",
     "%d/%m/%Y",
     "%m-%d-%Y",
     "%d-%m-%Y",
@@ -26,6 +28,8 @@ const DATE_FORMATS: &[&str] = &[
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct CsvMapping {
+    pub commodity: Option<String>,
+    pub commodity_column: Option<usize>,
     pub date: usize,
     pub description: Vec<usize>,
     pub date_format: Option<String>,
@@ -118,6 +122,8 @@ fn guess_mapping(headers: &StringRecord, delimiter: u8, skip_rows: usize) -> Opt
         return None;
     }
     Some(CsvMapping {
+        commodity: None,
+        commodity_column: column(&["commodity", "currency", "unit"]),
         date,
         description: vec![description],
         date_format: None,
@@ -312,6 +318,16 @@ pub fn parse_csv(
     places: u32,
     row_limit: usize,
 ) -> Result<Statement, ImportError> {
+    parse_mapped_csv(bytes, mapping, row_limit, |_| Some(places)).map(|(statement, _)| statement)
+}
+
+pub fn parse_mapped_csv(
+    bytes: &[u8],
+    mapping: &CsvMapping,
+    row_limit: usize,
+    precision: impl Fn(&str) -> Option<u32>,
+) -> Result<(Statement, Vec<String>), ImportError> {
+    let mut symbols = Vec::new();
     let text = decode_text(bytes);
     let delimiter = match mapping.delimiter {
         Some(c @ (',' | ';' | '\t')) => c as u8,
@@ -361,6 +377,15 @@ pub fn parse_csv(
     let mut seen = HashMap::new();
     let mut reported_balance: Option<ReportedBalance> = None;
     for (record, date) in records.iter().zip(dates) {
+        let symbol = match mapping.commodity_column {
+            Some(column) => field(record, column, "commodity")?.0,
+            None => mapping.commodity.as_deref().unwrap_or_default(),
+        };
+        let places = precision(symbol).ok_or_else(|| ImportError::Field {
+            location: format!("line {}", record.position().map_or(1, |p| p.line())),
+            field: "commodity".into(),
+        })?;
+        symbols.push(symbol.to_owned());
         let parts = mapping
             .description
             .iter()
@@ -420,12 +445,15 @@ pub fn parse_csv(
             description,
         });
     }
-    Ok(Statement {
-        source: SourceKind::Csv,
-        kind: None,
-        currency: None,
-        account_hint: None,
-        rows,
-        reported_balance,
-    })
+    Ok((
+        Statement {
+            source: SourceKind::Csv,
+            kind: None,
+            currency: None,
+            account_hint: None,
+            rows,
+            reported_balance,
+        },
+        symbols,
+    ))
 }

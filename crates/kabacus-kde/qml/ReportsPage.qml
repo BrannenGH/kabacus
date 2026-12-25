@@ -53,7 +53,32 @@ Kirigami.ScrollablePage {
     readonly property var flow: flowFetch.value
     readonly property var income: incomeFetch.value
     readonly property var categories: categoriesFetch.value || []
-    readonly property string problem: [flowFetch, incomeFetch, categoriesFetch][tab].problem
+    property int sheetTicket: 0
+    property var sheet: null
+    property string sheetError: ""
+    function fetchSheet() {
+        if (tab !== 3) return
+        sheet = null
+        sheetError = ""
+        const end = Qt.formatDate(new Date(year, month, 0), "yyyy-MM-dd")
+        sheetTicket = ledger.startRequest(JSON.stringify({
+            method: "GET", path: "/reports/balance-sheet?group_by=account&depth=99&as_of=" + end
+        }))
+    }
+    onTabChanged: fetchSheet()
+    onMonthChanged: fetchSheet()
+    onYearChanged: fetchSheet()
+    Connections {
+        target: page.ledger
+        function onRequestFinished(ticket: int, reply: string) {
+            if (ticket !== page.sheetTicket || ticket <= 0) return
+            page.sheetTicket = 0
+            const answer = JSON.parse(reply)
+            if (answer.status >= 400) page.sheetError = answer.body.message || answer.body.error
+            else page.sheet = answer.body
+        }
+    }
+    readonly property string problem: tab === 3 ? sheetError : [flowFetch, incomeFetch, categoriesFetch][tab].problem
 
     function step(by) {
         let m = month + by
@@ -111,7 +136,7 @@ Kirigami.ScrollablePage {
             Layout.margins: Kirigami.Units.largeSpacing
             Layout.minimumHeight: 48
             Accessible.name: page.title
-            model: [i18n("Cash flow"), i18n("Income statement"), i18n("Categories")]
+            model: [i18n("Cash flow"), i18n("Income statement"), i18n("Categories"), i18n("Net worth")]
             currentIndex: page.tab
             onActivated: index => page.tab = index
         }
@@ -123,6 +148,7 @@ Kirigami.ScrollablePage {
             Controls.TabButton { text: i18n("Cash flow") }
             Controls.TabButton { text: i18n("Income statement") }
             Controls.TabButton { text: i18n("Categories") }
+            Controls.TabButton { text: i18n("Net worth") }
         }
     }
 
@@ -225,6 +251,46 @@ Kirigami.ScrollablePage {
                         height: parent.height
                         radius: height / 2
                         color: categoryDelegate.modelData.uncategorized ? page.tokens.splitReserves : page.tokens.splitFree
+                    }
+                }
+            }
+        }
+        Controls.Label {
+            visible: page.tab === 3 && page.sheet !== null
+            text: page.sheet ? i18n("Net worth") + " · " + page.sheet.net_worth + " " + page.sheet.commodity : ""
+            textFormat: Text.PlainText
+            font.bold: true
+            Layout.fillWidth: true
+            wrapMode: Text.WrapAnywhere
+        }
+        Repeater {
+            model: page.tab === 3 && page.sheet ? [page.sheet].concat(page.sheet.holdings || []) : []
+            delegate: ColumnLayout {
+                id: unit
+                required property var modelData
+                Layout.fillWidth: true
+                Controls.Label {
+                    text: (unit.modelData.quantity ?? "") + " " + unit.modelData.commodity
+                    font.bold: true
+                    textFormat: Text.PlainText
+                    wrapMode: Text.WrapAnywhere
+                    Layout.fillWidth: true
+                }
+                Controls.Label {
+                    visible: unit.modelData.quantity !== undefined
+                    text: unit.modelData.value == null ? i18n("No price") : unit.modelData.value + " " + page.sheet.commodity + " · " + i18n("Unit price") + " " + unit.modelData.price + " · " + unit.modelData.price_date
+                    textFormat: Text.PlainText
+                    wrapMode: Text.WrapAnywhere
+                    Layout.fillWidth: true
+                }
+                Repeater {
+                    model: (unit.modelData.assets || []).concat(unit.modelData.liabilities || [])
+                    delegate: Controls.Label {
+                        required property var modelData
+                        text: (modelData.display_name || modelData.account) + " · " + modelData.balance + " " + unit.modelData.commodity
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WrapAnywhere
+                        Layout.fillWidth: true
                     }
                 }
             }

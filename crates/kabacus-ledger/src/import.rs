@@ -909,8 +909,15 @@ pub fn read(src: &dyn ImportSource, main: &Path) -> Result<Read, ImportError> {
                 .map(|u| u.style(&symbol))
                 .unwrap_or_else(|| Style::default_for(&symbol))
         });
-        book.commodities
-            .insert(symbol.clone(), Commodity { symbol, style });
+        book.commodities.insert(
+            symbol.clone(),
+            Commodity {
+                symbol,
+                style,
+                primary: false,
+                prices: Default::default(),
+            },
+        );
     }
     let styles = book.styles();
 
@@ -965,6 +972,15 @@ pub fn read(src: &dyn ImportSource, main: &Path) -> Result<Read, ImportError> {
             &at,
             format!("{symbol} now shows {places} decimal places because of {shown} on {account}."),
         );
+    }
+
+    let chart = kabacus_core::Chart::from_rules(
+        kabacus_core::default_kind_rules(),
+        kabacus_core::DEFAULT_RESERVE_TEMPLATE.into(),
+    );
+    let symbol = crate::book::primary_commodity(&book, &chart);
+    if let Some(unit) = book.commodities.get_mut(&symbol) {
+        unit.primary = true;
     }
 
     Ok(Read {

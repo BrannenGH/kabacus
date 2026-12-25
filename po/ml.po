@@ -179,7 +179,7 @@ msgstr "മാറ്റങ്ങളൊന്നുമില്ല"
 msgid "Retry"
 msgstr "വീണ്ടും ശ്രമിക്കുക"
 
-#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Add"
 msgstr "ചേർക്കുക"
@@ -291,7 +291,7 @@ msgstr "എല്ലാ ഫയലുകളും (%1)"
 msgid "Attached files"
 msgstr "ചേർത്ത ഫയലുകൾ"
 
-#: crates/kabacus-kde/qml/AssistantPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AssistantPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Remove %1"
 msgstr "%1 നീക്കുക"
@@ -428,7 +428,7 @@ msgstr "പുതിയ ബാങ്ക് അക്കൗണ്ട്…"
 msgid "New credit card…"
 msgstr "പുതിയ ക്രെഡിറ്റ് കാർഡ്…"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Name"
 msgstr "പേര്"
@@ -514,7 +514,7 @@ msgstr "ടാർഗെറ്റ് തുക (ഓപ്ഷണൽ)"
 msgid "Due date (optional)"
 msgstr "അവസാന തീയതി (ഓപ്ഷണൽ)"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Date"
 msgstr "തീയതി"
@@ -967,7 +967,7 @@ msgstr "വീണ്ടും തിരനോട്ടം"
 msgid "Books"
 msgstr "കണക്കുപുസ്തകങ്ങൾ"
 
-#: crates/kabacus-kde/qml/Main.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Currency"
 msgstr "നാണയം"
@@ -1236,7 +1236,7 @@ msgstr "ഒത്തുനോക്കുക"
 msgid "Likely explanations"
 msgstr "സാധ്യമായ കാരണങ്ങൾ"
 
-#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/ReconcilePage.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Edit"
 msgstr "തിരുത്തുക"
@@ -1570,6 +1570,11 @@ msgstr "അടുത്ത മാസം"
 msgid "Categories"
 msgstr "വിഭാഗങ്ങൾ"
 
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Net worth"
+msgstr "ആകെ ആസ്തിമൂല്യം"
+
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
 msgctxt "@label"
@@ -1593,6 +1598,16 @@ msgstr "ചെലവ്"
 msgctxt "column: compared with %1, the month before"
 msgid "vs %1"
 msgstr "%1-നെ അപേക്ഷിച്ച്"
+
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "No price"
+msgstr "വിലയില്ല"
+
+#: crates/kabacus-kde/qml/ReportsPage.qml crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Unit price"
+msgstr "യൂണിറ്റ് വില"
 
 #: crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -1727,6 +1742,21 @@ msgstr "വിവരങ്ങൾ"
 msgid "Open the source code"
 msgstr "സോഴ്സ് കോഡ് തുറക്കുക"
 
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Main currency"
+msgstr "പ്രധാന നാണയം"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Action"
+msgstr "ആക്ഷൻ"
+
+#: crates/kabacus-kde/qml/SettingsPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Decimal places"
+msgstr "ദശാംശ സ്ഥാനങ്ങൾ"
+
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Import complete"
@@ -1755,6 +1785,11 @@ msgstr "ബാങ്ക് സ്റ്റേറ്റ്മെൻ്റ് ഫ�
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
+msgid "Automatic"
+msgstr "ഓട്ടോമാറ്റിക്"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
 msgid "Statement"
 msgstr "ബാങ്ക് സ്റ്റേറ്റ്മെൻ്റ്"
 
@@ -1767,6 +1802,11 @@ msgstr "CSV നിരകൾ അസൈൻ ചെയ്യുക"
 #, kde-format
 msgid "Separate debit and credit columns"
 msgstr "ഡെബിറ്റ്, ക്രെഡിറ്റ് കോളങ്ങൾ വേർതിരിക്കുക"
+
+#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Currency column"
+msgstr "നാണയത്തിന്റെ നിര"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1792,11 +1832,6 @@ msgstr "അക്കൗണ്ട് ബാലൻസ്"
 #, kde-format
 msgid "Date format"
 msgstr "തീയതി ഫോർമാറ്റ്"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Automatic"
-msgstr "ഓട്ടോമാറ്റിക്"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -1857,11 +1892,6 @@ msgstr "വ്യത്യാസം"
 #, kde-format
 msgid "Suggest categories"
 msgstr "വിഭാഗങ്ങൾ നിർദ്ദേശിക്കുക"
-
-#: crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Action"
-msgstr "ആക്ഷൻ"
 
 #: crates/kabacus-kde/qml/StatementImportPage.qml
 #, kde-format
@@ -2864,11 +2894,6 @@ msgstr "ചെലവഴിക്കാൻ ലഭ്യമായ പണത്ത�
 #, kde-format
 msgid "%1 since %2"
 msgstr "%2 മുതൽ %1"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Unit price"
-msgstr "യൂണിറ്റ് വില"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format

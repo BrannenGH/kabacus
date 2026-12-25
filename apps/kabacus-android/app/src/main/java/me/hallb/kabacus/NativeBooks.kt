@@ -18,6 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 
 internal fun obj(vararg fields: Pair<String, Any?>) = JSONObject(mapOf(*fields))
@@ -283,6 +284,24 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
 
     fun reload() = job { refresh() }
 
+    var units by mutableStateOf(JSONObject())
+        private set
+    var holdings by mutableStateOf(JSONObject())
+        private set
+    private var unitHead = ""
+
+    fun readUnits() = job { readUnitData() }
+    private suspend fun readUnitData() {
+        unitHead = call("head") as String
+        units = request("GET", "/commodity")
+        holdings = request("GET", "/reports/balance-sheet")
+    }
+
+    fun saveUnit(body: JSONObject) = job {
+        request("POST", "/commodity", body, unitHead)
+        readUnitData()
+    }
+
     private suspend fun request(method: String, path: String, body: JSONObject? = null, head: String? = null) =
         call("request", "request" to obj("method" to method, "path" to path, "body" to body, "head" to head)) as JSONObject
 
@@ -420,7 +439,11 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
         val body = JSONObject(state.body.toString()).put("dry_run", true)
         val head = call("head") as String
         val result = call("statement_import", "account" to state.account, "head" to head, "body" to body) as JSONObject
-        statement = state.copy(head = head, result = result)
+        if (!result.has("commodities")) {
+            val declared = request("GET", "/commodity").rows("commodities").map { it.str("symbol") }
+            result.put("commodities", JSONArray(declared))
+        }
+        statement = state.copy(head = head, result = result, approved = "")
     }
 
     fun updateStatement(state: StatementImport) {
@@ -429,10 +452,15 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
 
     fun reviewStatement() = job { previewStatement(checkNotNull(statement)) }
 
+    fun approveUnit(symbol: String) {
+        statement = statement?.copy(approved = symbol)
+    }
+
     fun saveStatement() = job {
         val state = checkNotNull(statement)
         require(state.head.isNotEmpty()) { "Review the statement again before saving." }
         val body = JSONObject(state.body.toString()).put("dry_run", false)
+        if (state.approved.isNotEmpty()) body.put("approve_commodity", state.approved)
         statement = state.copy(head = "")
         call("statement_import", "account" to state.account, "head" to state.head, "body" to body)
         statement = null

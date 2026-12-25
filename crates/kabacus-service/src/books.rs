@@ -12,6 +12,7 @@ use crate::cache::Snapshot;
 use crate::ops::OpError as BooksError;
 use crate::state::{KindTable, Service};
 use kabacus_core::{AccountName, Chart, Status, Tag, Transaction};
+pub use kabacus_ledger::book::primary_commodity;
 use kabacus_ledger::{render_transaction, Account, Book, Styles};
 use kabacus_store::{ChangeSet, Revision};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -85,23 +86,6 @@ pub fn normalized(mut tx: Transaction) -> Transaction {
     tx
 }
 
-pub fn primary_commodity(book: &kabacus_ledger::Book, chart: &kabacus_core::Chart) -> String {
-    book.transactions
-        .iter()
-        .flat_map(|t| &t.postings)
-        .find(|p| chart.kind_of(&p.account) == kabacus_core::AccountKind::Money)
-        .map(|p| p.amount.commodity.clone())
-        .or_else(|| {
-            book.transactions
-                .iter()
-                .flat_map(|t| &t.postings)
-                .map(|p| p.amount.commodity.clone())
-                .min()
-        })
-        .or_else(|| book.commodities.keys().next().cloned())
-        .unwrap_or_else(|| "USD".to_string())
-}
-
 impl WorkingCopy {
     /// The books at `expected_head`; books that have moved on are a
     /// conflict, for a dry run as for a commit.
@@ -117,8 +101,16 @@ impl WorkingCopy {
     }
 
     pub fn from_snapshot(base: Arc<Snapshot>, kinds: KindTable) -> WorkingCopy {
+        let mut book = base.book.clone();
+        if !book.commodities.values().any(|c| c.primary) {
+            let chart = Chart::from_rules(kinds.rules.clone(), kinds.reserve_template.clone());
+            let symbol = primary_commodity(&book, &chart);
+            if let Some(unit) = book.commodities.get_mut(&symbol) {
+                unit.primary = true;
+            }
+        }
         WorkingCopy {
-            book: base.book.clone(),
+            book,
             checkpoint: base.book.clone(),
             next_id: base.next_id,
             head: base.key.clone(),
@@ -132,7 +124,7 @@ impl WorkingCopy {
         self.book.styles()
     }
 
-    /// The cash commodity, falling back to the first used symbol.
+    /// The main currency for cash and prices.
     pub fn commodity(&self) -> String {
         primary_commodity(&self.book, &self.rules_chart())
     }
@@ -303,14 +295,38 @@ impl WorkingCopy {
 
     /// Every row changed since the books were loaded.
     pub fn changes(&self) -> ChangeSet {
-        ChangeSet::between(&self.base.book, &self.book)
+        Self::changes_since(&self.base.book, &self.book)
+    }
+
+    fn changes_since(before: &Book, after: &Book) -> ChangeSet {
+        let mut delta = ChangeSet::between(before, after);
+        // A read or an unchanged edit must not create a migration revision.
+        if let [change] = delta.changes.as_slice() {
+            if let (
+                Some(kabacus_store::Row::Commodity(old)),
+                Some(kabacus_store::Row::Commodity(new)),
+            ) = (&change.before, &change.after)
+            {
+                let mut pinned = old.clone();
+                pinned.main_currency = true;
+                if !old.main_currency
+                    && &pinned == new
+                    && !before.commodities.values().any(|unit| unit.primary)
+                {
+                    delta.changes.clear();
+                }
+            }
+        }
+        delta
     }
 
     /// The rows changed since the last checkpoint, and a new checkpoint:
     /// one commit's worth, for a batch committed per operation.
     pub fn checkpoint(&mut self) -> ChangeSet {
-        let changes = ChangeSet::between(&self.checkpoint, &self.book);
-        self.checkpoint = self.book.clone();
+        let changes = Self::changes_since(&self.checkpoint, &self.book);
+        if !changes.is_empty() {
+            self.checkpoint = self.book.clone();
+        }
         changes
     }
 
