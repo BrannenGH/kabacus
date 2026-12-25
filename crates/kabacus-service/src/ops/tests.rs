@@ -1607,6 +1607,17 @@ async fn wallet_units_survive_reload_and_csv_needs_a_unit() {
 }
 
 #[tokio::test]
+async fn imported_books_have_a_main_unit_before_the_first_edit() {
+    let state = state("commodity $1,000.00\naccount assets:bank:groceries\n\n2026-01-01 Transfer\n    assets:bank:groceries  125.00 USD\n    assets:checking  -125.00 USD\n\n2026-01-02 Orchard Market\n    expenses:groceries  $20.00\n    assets:checking  -$20.00\n\n").await;
+    let mut wc = WorkingCopy::load(&state, &head(&state).await)
+        .await
+        .unwrap();
+    wc.book.transactions[2].description = "Orchard Market | Checked".into();
+    assert_eq!(wc.changes().changes.len(), 1);
+    assert_eq!(wc.commodity(), "USD");
+}
+
+#[tokio::test]
 async fn unused_units_can_be_removed_and_renames_preserve_the_main_selection() {
     use serde_json::{json, Value};
     let state = state("").await;

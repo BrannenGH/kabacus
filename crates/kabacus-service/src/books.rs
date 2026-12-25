@@ -12,6 +12,7 @@ use crate::cache::Snapshot;
 use crate::ops::OpError as BooksError;
 use crate::state::{KindTable, Service};
 use kabacus_core::{AccountName, Chart, Status, Tag, Transaction};
+pub use kabacus_ledger::book::primary_commodity;
 use kabacus_ledger::{render_transaction, Account, Book, Styles};
 use kabacus_store::{ChangeSet, Revision};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -83,26 +84,6 @@ pub fn normalized(mut tx: Transaction) -> Transaction {
         p.tags = kabacus_core::declared_tags(&p.comment);
     }
     tx
-}
-
-pub fn primary_commodity(book: &kabacus_ledger::Book, chart: &kabacus_core::Chart) -> String {
-    if let Some(unit) = book.commodities.values().find(|unit| unit.primary) {
-        return unit.symbol.clone();
-    }
-    book.transactions
-        .iter()
-        .flat_map(|t| &t.postings)
-        .find(|p| chart.kind_of(&p.account) == kabacus_core::AccountKind::Money)
-        .map(|p| p.amount.commodity.clone())
-        .or_else(|| {
-            book.transactions
-                .iter()
-                .flat_map(|t| &t.postings)
-                .map(|p| p.amount.commodity.clone())
-                .min()
-        })
-        .or_else(|| book.commodities.keys().next().cloned())
-        .unwrap_or_else(|| "USD".to_string())
 }
 
 impl WorkingCopy {

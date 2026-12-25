@@ -224,7 +224,7 @@ private struct CommoditySettings: View {
                 DatePicker("Date",selection:$date,displayedComponents:.date)
                 TextField("Unit price (\(main))",text:$price).keyboardType(.numbersAndPunctuation)
             }
-            Button("Save") { save() }.disabled(head.isEmpty)
+            Button("Save currency") { save() }.disabled(head.isEmpty)
             EachRow(sheet.rows("holdings")) { item in
                 LedgerRow(item.text("commodity"), detail:item.text("quantity"),amount:item.text("value").isEmpty ? "No price" : item.text("value") + " " + main)
             }

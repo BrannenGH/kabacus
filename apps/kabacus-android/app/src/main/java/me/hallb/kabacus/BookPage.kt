@@ -626,7 +626,7 @@ private fun CommoditySettings(model: BooksModel) {
                 "price" -> body.put("price", price).put("date", date)
             }
             model.saveUnit(body)
-        }) { Text("Save") }
+        }) { Text("Save currency") }
         for (row in model.holdings.rows("holdings")) {
             Entry(row.str("commodity"),row.str("quantity"),if (row.isNull("value")) "No price" else row.str("value") + " " + main)
         }
