@@ -150,7 +150,7 @@ pub const TOOLS: &[Tool] = &[
     Tool {
         name: "cash_flow",
         read_only: true,
-        description: "Cash flow from..to. Cash is money, pre-allocation and debt-reserve balances. Transfers between those accounts cancel. The statement shows opening cash, net income and operating adjustments, investing, financing, net change and closing cash. For transaction drill-down, lines group counter-postings by kind or account and show cash and non_cash amounts. exclude gives change_excluding without their cash. include_transactions lists each line's transactions (limit per line, next_cursor to page one line).",
+        description: "Cash flow from..to. Cash is money, pre-allocation and debt-reserve balances. Transfers between those accounts cancel. The statement shows opening cash, net income and operating adjustments, investing, financing, exchanges between commodities, net change and closing cash. The cash amounts in lines add up to change for the selected commodity. For transaction drill-down, lines group counter-postings by kind or account and show cash and non_cash amounts. exclude gives change_excluding without their cash. include_transactions lists each line's transactions (limit per line, next_cursor to page one line).",
     },
     Tool {
         name: "receivables_activity",

@@ -50,7 +50,10 @@ credit to the payment's expense category; it remains owed until repaid.
 the balance at the end of `to`. Cash includes money, funds and card
 reserves. Transfers between these accounts have zero effect. The
 `statement` rows show net income, operating adjustments, investing and
-financing. The closing balance equals `liquid` on the balance sheet.
+financing. For each commodity, the cash amounts in the lines add up to
+the change. The `commodity_exchange` line shows the amount paid (negative)
+or received (positive) in that commodity. Fees have their own expense line.
+The closing balance equals `liquid` on the balance sheet.
 
 The `lines` field provides counter-postings grouped by kind or account.
 Use `include_transactions` for the transactions behind each line and

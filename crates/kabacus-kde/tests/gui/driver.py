@@ -487,6 +487,8 @@ def main():
         goto("Overview")
         for title in ("Cash flow", "Income statement"):
             wait_for(title + " chart", lambda: find(app(), title, pyatspi.ROLE_HEADING, showing=False))
+        goto("Reports")
+        wait_for("exchange in cash flow", lambda: find(app(), "Exchanged to other commodities", showing=False))
         goto("Settings")
         wait_for("the Settings page", lambda: find(app(), "Reopen my windows", pyatspi.ROLE_CHECK_BOX))
         field = wait_for("commodity name", lambda: find(app(), "Name", pyatspi.ROLE_TEXT, showing=False))

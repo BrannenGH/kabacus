@@ -1067,10 +1067,12 @@ pub async fn cash_flow(
     // The bridge: each line moves the running total from where the last
     // one left it.
     let mut steps = vec![(flow_name("opening_cash"), opening.clone(), "base")];
-    for l in lines
-        .iter()
-        .filter(|l| matches!(l.key.as_str(), "operating" | "investing" | "financing"))
-    {
+    for l in lines.iter().filter(|l| {
+        matches!(
+            l.key.as_str(),
+            "operating" | "investing" | "financing" | "commodity_exchange"
+        )
+    }) {
         if l.amount.money().is_zero() {
             continue;
         }
@@ -1148,6 +1150,7 @@ fn flow_name(key: &str) -> String {
         "payables_paid" => i18n!("Payables paid"),
         "increase_in_card_balances" => i18n!("Increase in card balances"),
         "other_operating_adjustments" => i18n!("Other operating adjustments"),
+        "commodity_exchange" => i18n!("Exchanged to other commodities"),
         "operating" => i18n!("Operating"),
         "investing" => i18n!("Investing"),
         "loan_principal" => i18n!("Loan principal"),

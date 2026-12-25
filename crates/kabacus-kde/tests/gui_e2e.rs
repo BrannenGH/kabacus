@@ -1095,7 +1095,16 @@ async fn the_app_speaks_the_users_language_on_every_form_factor() {
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs the gui build and a display; run scripts/gui-e2e"]
 async fn sidebar_keeps_settings_accessible_and_status_out_of_the_rail() {
-    let server = books("sidebar").await;
+    let socket = socket_path("sidebar");
+    let journal = format!(
+        "{BOOKS}
+{} Currency exchange
+    assets:bank:checking  -300.00 USD
+    assets:bank:wallet  0.10 ETH @@ 300.00 USD
+",
+        chrono::Local::now().date_naive()
+    );
+    let server = spawn_server_with_journal(&journal, |c| c.socket_path = socket.clone()).await;
     for (size, layout) in [
         (DESKTOP, "desktop"),
         ("900x800", "rail"),

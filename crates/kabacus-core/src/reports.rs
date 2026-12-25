@@ -898,6 +898,7 @@ pub struct CashFlowStatement {
     pub payables: Money,
     pub cards: Money,
     pub other_operating: Money,
+    pub exchange: Money,
     pub investing: Money,
     pub principal: Money,
     pub contributions: Money,
@@ -927,6 +928,11 @@ impl CashFlowStatement {
             ("loan_principal", self.principal.clone()),
             ("co_owner_contribution", self.contributions.clone()),
             ("financing", &self.principal + &self.contributions),
+        ]);
+        if !self.exchange.is_zero() {
+            rows.push((EXCHANGE_GROUP, self.exchange.clone()));
+        }
+        rows.extend([
             ("net_change_in_cash", self.change()),
             ("closing_cash", self.closing.clone()),
         ]);
@@ -938,6 +944,19 @@ fn liquid_effect(chart: &Chart, tx: &Transaction, commodity: &str) -> Money {
     tx.postings
         .iter()
         .filter(|p| p.amount.commodity == commodity && is_liquid(chart.kind_of(&p.account)))
+        .map(|p| p.amount.money.clone())
+        .sum()
+}
+
+// Costs balance the transaction in the price commodity. In native units the
+// sum leaves exactly the amount exchanged, after fees and other splits.
+fn exchange_effect(tx: &Transaction, commodity: &str) -> Money {
+    if !tx.postings.iter().any(|p| p.cost.is_some()) {
+        return Money::zero();
+    }
+    tx.postings
+        .iter()
+        .filter(|p| p.amount.commodity == commodity)
         .map(|p| p.amount.money.clone())
         .sum()
 }
@@ -960,6 +979,7 @@ fn cash_flow_statement(
         payables: scale.zero(),
         cards: scale.zero(),
         other_operating: scale.zero(),
+        exchange: scale.zero(),
         investing: scale.zero(),
         principal: scale.zero(),
         contributions: scale.zero(),
@@ -972,6 +992,9 @@ fn cash_flow_statement(
         }
         // A clearing split classifies the bank payment without counting more cash.
         let settles_cash = !cash.is_zero() || settles_through_clearing(chart, tx, commodity);
+        if settles_cash {
+            flow.exchange = &flow.exchange + &exchange_effect(tx, commodity);
+        }
         if cash.is_negative() {
             flow.cash_out = &flow.cash_out + &cash;
         } else {
@@ -997,7 +1020,7 @@ fn cash_flow_statement(
         }
     }
     flow.closing = &flow.opening + &flow.cash_in + &flow.cash_out;
-    // Accruals, clearing accounts and currency exchanges can change the bridge
+    // Accruals and clearing accounts can change the bridge
     // without appearing in the named cash movements.
     flow.other_operating = flow.change()
         - flow.net_income.clone()
@@ -1006,12 +1029,15 @@ fn cash_flow_statement(
         - flow.cards.clone()
         - flow.investing.clone()
         - flow.principal.clone()
-        - flow.contributions.clone();
+        - flow.contributions.clone()
+        - flow.exchange.clone();
     flow
 }
 
 /// The group the term-liability kind is shown as in `cash_flow`.
 pub const EQUITY_CONVERSION_GROUP: &str = "equity_conversion";
+
+const EXCHANGE_GROUP: &str = "commodity_exchange";
 
 /// What one transaction contributed to one cash flow line.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1139,6 +1165,18 @@ pub fn cash_flow(
                 *cash = cash.clone() + contribution;
             } else {
                 *non_cash = non_cash.clone() + contribution;
+            }
+        }
+        let exchange = exchange_effect(tx, commodity);
+        if !exchange.is_zero() {
+            let key = (
+                EXCHANGE_GROUP.to_string(),
+                "Exchanged to other commodities".to_string(),
+            );
+            if in_cash {
+                by_line.insert(key, (exchange, Money::zero()));
+            } else {
+                by_line.insert(key, (Money::zero(), exchange));
             }
         }
         for ((group, display_name), (c, n)) in by_line {
@@ -1946,6 +1984,65 @@ mod tests {
             Interval::None,
         );
         assert_eq!(daily.len(), MAX_HISTORY_POINTS);
+    }
+
+    #[test]
+    fn cash_flow_reconciles_each_side_of_an_exchange() {
+        let mut swap = tx(
+            "2026-05-14",
+            "Buy Monero",
+            &[
+                (CHECKING, -30200),
+                ("expenses:fees", 200),
+                ("assets:bank:wallet", 0),
+            ],
+        );
+        let units = Money::from_decimal(70393667, 8);
+        swap.postings[2].amount = Amount::new("XMR", units.clone());
+        swap.postings[2].cost = Some(crate::Cost {
+            kind: crate::CostKind::Total,
+            amount: Amount::new("USD", usd(30000)),
+        });
+        let txs = [swap];
+        let chart = chart(&txs);
+        for (commodity, exchanged, change) in [
+            ("USD", usd(-30000), usd(-30200)),
+            ("XMR", units.clone(), units),
+        ] {
+            for group_by in [GroupBy::Kind, GroupBy::Account] {
+                let options = CashFlowOptions {
+                    group_by,
+                    depth: 2,
+                    exclude: Exclude::default(),
+                };
+                let flow = cash_flow(
+                    &chart,
+                    &txs,
+                    commodity,
+                    date("2026-05-01"),
+                    date("2026-05-31"),
+                    &options,
+                );
+                assert_eq!(flow.change, change);
+                assert_eq!(
+                    flow.lines.iter().map(|l| l.cash.clone()).sum::<Money>(),
+                    change
+                );
+                let line = flow
+                    .lines
+                    .iter()
+                    .find(|l| l.group == "commodity_exchange")
+                    .unwrap();
+                assert_eq!(line.display_name, "Exchanged to other commodities");
+                assert_eq!(line.cash, exchanged);
+                assert_eq!(line.transactions[0].cash, exchanged);
+                assert!(flow
+                    .statement
+                    .rows()
+                    .contains(&("commodity_exchange", exchanged.clone())));
+                assert!(flow.statement.other_operating.is_zero());
+            }
+        }
     }
 
     #[test]
