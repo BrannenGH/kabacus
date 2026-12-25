@@ -1128,6 +1128,9 @@ def main():
         choose_action("Review")
         wait_for("reviewed transaction", lambda: find(app(), "Harbor Street Cafe"))
         wait_for("reviewed amount in the feed currency", lambda: find(app(), "-18.40 CAD"))
+        if find(app(), "Import", pyatspi.ROLE_PUSH_BUTTON, enabled=True):
+            fail("the statement can add CAD without approval")
+        press(enabled_control("Add CAD", pyatspi.ROLE_CHECK_BOX))
         choose_action("Import")
         choose_action("Categorize")
         wait_for("uncategorized transaction", lambda: label_starting("Harbor Street Cafe"))
