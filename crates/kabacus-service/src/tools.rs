@@ -50,7 +50,7 @@ pub const TOOLS: &[Tool] = &[
     Tool {
         name: "get_commodity",
         read_only: true,
-        description: "The books' commodity and how many decimal places its amounts show. A write with an amount with more is refused.",
+        description: "The main currency and all declared commodities with their decimal places and dated prices. Enter amounts within each unit’s precision.",
     },
     Tool {
         name: "list_accounts",
@@ -135,7 +135,7 @@ pub const TOOLS: &[Tool] = &[
     Tool {
         name: "balance_sheet",
         read_only: true,
-        description: "Balance sheet as_of a day: assets and liabilities (as booked: negative while owed), grouped by kind (default) or account (to depth), per-kind subtotals, the liquid subtotal (money, funds, card reserves), and net worth (assets + liabilities).",
+        description: "Balance sheet as_of a day: assets and liabilities (as booked: negative while owed), grouped by kind (default) or account (to depth), per-kind subtotals, the liquid subtotal (money, funds, card reserves), and net worth. See holdings for exact quantities and their latest prices through the report date. The unpriced list names the units excluded from net worth.",
     },
     Tool {
         name: "category_breakdown",
@@ -245,7 +245,7 @@ pub const TOOLS: &[Tool] = &[
     Tool {
         name: "import_statement",
         read_only: false,
-        description: "Import an OFX, QFX, or mapped CSV statement into one bank or card account. Supply a current head and preview (dry_run defaults to true). Review counts, per-row outcomes and match candidates, warnings, and the reported balance difference. For a CSV without a mapping, preview detected columns and example rows. Save with dry_run false and the same head after the person explicitly confirms. All adds and matches commit in one revision.",
+        description: "Import an OFX, QFX, or mapped CSV statement into a real asset or liability account. Set mapping.commodity or mapping.commodity_column for CSV. To map an OFX or QFX statement, set commodity to a declared unit. A new unit requires approve_commodity with the exact symbol from the preview. Supply a current head and preview (dry_run defaults to true). Review counts, per-row outcomes and match candidates, warnings, and the reported balance difference. For a CSV without a mapping, preview detected columns and example rows. Save with dry_run false and the same head after the person explicitly confirms. All adds and matches commit in one revision.",
     },
     Tool {
         name: "get_simplefin_connection",

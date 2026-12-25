@@ -59,7 +59,7 @@ function CommoditySettings({ api, data, onUpdated }) {
       {action==="price" && <><label>{t("Date")}<input name="date" type="date" required/></label>
         <label>{t("Unit price")} ({main})<input name="price" inputMode="decimal" required/></label></>}
       {error && <p role="alert">{error}</p>}
-      <button data-action="save-commodity" disabled={saving || (action==="price" && current===main)}>{t("Save")}</button>
+      <button data-action="save-commodity" aria-label={t("Save") + " · " + t("Currency")} disabled={saving || (action==="price" && current===main)}>{t("Save")}</button>
     </form>
     {sheet?.holdings?.map(h=><p key={h.commodity}>{h.quantity} {h.commodity} · {h.value==null?t("No price"):`${h.value} ${main} · ${h.price_date}`}</p>)}
     {sheet?.net_worth!=null && <p>{t("Net worth")} · {sheet.net_worth} {main}</p>}

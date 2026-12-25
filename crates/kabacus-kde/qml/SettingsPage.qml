@@ -133,6 +133,7 @@ Kirigami.ScrollablePage {
             }
             Controls.Button {
                 objectName: "commoditySave"
+                Accessible.name: text + " · " + i18n("Currency")
                 text: i18n("Save")
                 Layout.minimumHeight: 48
                 enabled: page.app.canWrite && page.units !== null && !page.unitTicket && (!unitName.visible || unitName.text.trim() !== "")
