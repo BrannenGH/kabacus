@@ -80,6 +80,39 @@ let morePages = [
     Page("report", "Spending by category", "categories"), Page("assistant", "Assistant"), Page("settings", "Settings")
 ]
 
+private struct PocketShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let x = rect.width, y = rect.height
+        path.move(to: CGPoint(x: 16, y: 0))
+        path.addLine(to: CGPoint(x: x - 16, y: 0))
+        path.addQuadCurve(to: CGPoint(x: x, y: 16), control: CGPoint(x: x, y: 0))
+        path.addLine(to: CGPoint(x: x, y: y - 32))
+        path.addLine(to: CGPoint(x: x / 2, y: y))
+        path.addLine(to: CGPoint(x: 0, y: y - 32))
+        path.addLine(to: CGPoint(x: 0, y: 16))
+        path.addQuadCurve(to: CGPoint(x: 16, y: 0), control: .zero)
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct SatchelIcon: Shape {
+    func path(in rect: CGRect) -> Path {
+        var bag = Path()
+        bag.move(to: CGPoint(x: 9, y: 10))
+        bag.addLine(to: CGPoint(x: 15, y: 10))
+        bag.addCurve(to: CGPoint(x: 12, y: 23), control1: CGPoint(x: 24, y: 17), control2: CGPoint(x: 23, y: 23))
+        bag.addCurve(to: CGPoint(x: 9, y: 10), control1: CGPoint(x: 1, y: 23), control2: CGPoint(x: 0, y: 17))
+        bag.closeSubpath()
+        bag.addRoundedRect(in: CGRect(x: 7, y: 7, width: 10, height: 2), cornerSize: CGSize(width: 1, height: 1))
+        bag.move(to: CGPoint(x: 9, y: 6))
+        bag.addLines([CGPoint(x: 6, y: 1), CGPoint(x: 12, y: 2), CGPoint(x: 18, y: 1), CGPoint(x: 15, y: 6)])
+        bag.closeSubpath()
+        return bag.applying(CGAffineTransform(scaleX: rect.width / 24, y: rect.height / 24))
+    }
+}
+
 struct BookPage: View {
     @Environment(Books.self) private var books
     let page: Page
@@ -216,15 +249,32 @@ struct BookPage: View {
     private var overview: some View {
         Group {
             Section {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(spacing: 6) {
                     Text("In your pocket").font(.headline)
                     Text(object.money("cash_on_hand")).font(.largeTitle.weight(.semibold)).monospacedDigit()
-                    Text("Available to spend").font(.subheadline).foregroundStyle(.secondary)
+                    Text("Available to spend").font(.subheadline)
+                }
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 50)
+                .frame(maxWidth: .infinity)
+                .background(PocketShape().fill(Color(red: 0.32, green: 0.16, blue: 0.26)))
+                .overlay {
+                    PocketShape().stroke(Color(red: 0.89, green: 0.72, blue: 0.57),
+                        style: StrokeStyle(lineWidth: 1, dash: [4, 5])).padding(8)
                 }
                 DisclosureGroup("How it’s worked out") {
                     LedgerRow("Money on hand", amount: object.money("money_on_hand"))
                     LedgerRow("Future allocations", amount: object.money("future_allocations"))
                     LedgerRow("Receivables", amount: object.money("receivables"))
+                }
+            }
+            if let bill = object["next_shortfall"] as? Object {
+                Section {
+                    NavigationLink(value: Page("funds", "Funds")) {
+                        LedgerRow(bill.text("name"), detail: "Due \(bill.text("due"))",
+                            amount: "\(bill.object("amount").text("formatted")) still to reserve")
+                    }
                 }
             }
             Insights()
@@ -242,7 +292,12 @@ struct BookPage: View {
             Section {
                 Text(object.rows("funds").isEmpty ? "Nothing is set aside yet" : "Money set aside")
                     .font(.subheadline).foregroundStyle(.secondary)
-                accountRows(object.rows("funds"), amount: "amount")
+                EachRow(object.rows("funds")) { row in
+                    NavigationLink(value: Page("register", row.text("name"), row.text("account"))) {
+                        SatchelIcon().fill(.tint).frame(width: 30, height: 30).accessibilityHidden(true)
+                        LedgerRow(row.text("name"), amount: row.money("amount"))
+                    }
+                }
             } header: {
                 Text("Satchels").textCase(nil)
             }

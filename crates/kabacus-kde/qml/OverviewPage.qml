@@ -105,26 +105,76 @@ Kirigami.ScrollablePage {
                 Layout.alignment: Qt.AlignTop
                 contentItem: ColumnLayout {
                     spacing: Kirigami.Units.smallSpacing
-                    RowLayout {
-                        Kirigami.Heading { text: i18n("In your pocket"); level: 3; Layout.fillWidth: true; wrapMode: Text.Wrap }
-                        InfoButton {
-                            text: i18n("About Cash on Hand")
-                            topic: i18n("Cash on Hand")
-                            explanation: i18n("This is the free money that you can spend now. It does not include reserves or card reserves.")
+                    Controls.Pane {
+                        Layout.fillWidth: true
+                        padding: Kirigami.Units.gridUnit
+                        bottomPadding: 3 * Kirigami.Units.gridUnit
+                        background: Canvas {
+                            onWidthChanged: requestPaint()
+                            onHeightChanged: requestPaint()
+                            onPaint: {
+                                const ctx = getContext("2d")
+                                ctx.reset()
+                                for (const edge of [0, 8]) {
+                                    const right = width - edge
+                                    const bottom = height - edge
+                                    ctx.beginPath()
+                                    ctx.moveTo(edge + 14, edge)
+                                    ctx.lineTo(right - 14, edge)
+                                    ctx.quadraticCurveTo(right, edge, right, edge + 14)
+                                    ctx.lineTo(right, bottom - 32)
+                                    ctx.lineTo(width / 2, bottom)
+                                    ctx.lineTo(edge, bottom - 32)
+                                    ctx.lineTo(edge, edge + 14)
+                                    ctx.quadraticCurveTo(edge, edge, edge + 14, edge)
+                                    ctx.closePath()
+                                    if (edge === 0) {
+                                        ctx.fillStyle = "#522942"
+                                        ctx.fill()
+                                    } else {
+                                        ctx.strokeStyle = "#e4b891"
+                                        ctx.setLineDash([4, 5])
+                                        ctx.stroke()
+                                    }
+                                }
+                            }
+                        }
+                        contentItem: ColumnLayout {
+                            RowLayout {
+                                Kirigami.Heading { text: i18n("In your pocket"); level: 3; color: "white"; horizontalAlignment: Text.AlignHCenter; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                                InfoButton {
+                                    icon.color: "white"
+                                    text: i18n("About Cash on Hand")
+                                    topic: i18n("Cash on Hand")
+                                    explanation: i18n("This is the free money that you can spend now. It does not include reserves or card reserves.")
+                                }
+                            }
+                            Money {
+                                objectName: "cashOnHand"
+                                amount: page.overview ? page.overview.cash_on_hand : null
+                                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2.6
+                                font.weight: Font.Medium
+                                colored: false
+                                Layout.fillWidth: true
+                                wrapMode: Text.Wrap
+                                color: "white"
+                                horizontalAlignment: Text.AlignHCenter
+                                Accessible.name: i18nc("%1 is an amount", "Available to spend %1", text)
+                            }
+                            Controls.Label { text: i18n("Available to spend"); color: "white"; horizontalAlignment: Text.AlignHCenter; Layout.fillWidth: true; wrapMode: Text.Wrap }
                         }
                     }
-                    Money {
-                        objectName: "cashOnHand"
-                        amount: page.overview ? page.overview.cash_on_hand : null
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2.6
-                        font.weight: Font.Medium
-                        colored: false
+                    Controls.Button {
+                        id: shortfall
+                        readonly property var bill: page.overview?.next_shortfall
+                        visible: !!bill
                         Layout.fillWidth: true
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignLeft
-                        Accessible.name: i18nc("%1 is an amount", "Available to spend %1", text)
+                        Layout.minimumHeight: 48
+                        text: bill ? [bill.name, i18n("Due %1", new Date(bill.due + "T12:00:00").toLocaleDateString(Qt.locale(), Locale.ShortFormat)),
+                            i18nc("%1 is an amount", "%1 still to reserve", bill.amount.formatted)].join(" · ") : ""
+                        contentItem: Controls.Label { text: shortfall.text; textFormat: Text.PlainText; wrapMode: Text.Wrap }
+                        onClicked: page.app.go("Funds")
                     }
-                    Controls.Label { text: i18n("Available to spend"); Layout.fillWidth: true; wrapMode: Text.Wrap }
                     Kirigami.Separator { Layout.fillWidth: true }
                     // Closed at first, on every form factor: Cash on Hand is
                     // the figure, the sum is there when asked for.
@@ -251,6 +301,32 @@ Kirigami.ScrollablePage {
                             enabled: page.app.canWrite
                             onClicked: page.app.openForm("set_aside", { from: modelData.home, to: modelData.account })
                             contentItem: RowLayout {
+                                Canvas {
+                                    Layout.preferredWidth: 30
+                                    Layout.preferredHeight: 30
+                                    readonly property color ink: Kirigami.Theme.textColor
+                                    onInkChanged: requestPaint()
+                                    onPaint: {
+                                        const ctx = getContext("2d")
+                                        ctx.reset()
+                                        ctx.scale(width / 24, height / 24)
+                                        ctx.fillStyle = ink
+                                        ctx.beginPath()
+                                        ctx.moveTo(9, 10)
+                                        ctx.lineTo(15, 10)
+                                        ctx.bezierCurveTo(24, 17, 23, 23, 12, 23)
+                                        ctx.bezierCurveTo(1, 23, 0, 17, 9, 10)
+                                        ctx.fill()
+                                        ctx.fillRect(7, 7, 10, 2)
+                                        ctx.beginPath()
+                                        ctx.moveTo(9, 6)
+                                        ctx.lineTo(6, 1)
+                                        ctx.lineTo(12, 2)
+                                        ctx.lineTo(18, 1)
+                                        ctx.lineTo(15, 6)
+                                        ctx.fill()
+                                    }
+                                }
                                 Controls.Label { text: fundDelegate.modelData.name; elide: Text.ElideRight; Layout.fillWidth: true }
                                 Money { amount: fundDelegate.modelData.amount; colored: false }
                             }

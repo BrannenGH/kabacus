@@ -933,6 +933,7 @@ def main():
         # form; KDE's menu bar is there except on a phone.
         account, fund, empty = args
         goto("Overview")
+        wait_for("pocket balance", lambda: label_starting("Available to spend "))
         wait_for("pocket heading", lambda: find(app(), "In your pocket"))
         wait_for("satchels heading", lambda: find(app(), "Satchels", showing=False))
         wait_for("available-to-spend heading", lambda: find(app(), "Available to spend"))

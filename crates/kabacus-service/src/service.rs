@@ -1302,6 +1302,8 @@ pub struct CashOnHandDto {
     pub cash_on_hand: AmountDto,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub change: Option<CashChangeDto>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub next_shortfall: Option<crate::reserves::Shortfall>,
     pub by_kind: Vec<KindGroupDto>,
     /// Free money per home: each money account's exclusive balance.
     pub homes: Vec<HomeDto>,
@@ -1384,6 +1386,7 @@ pub async fn cash_on_hand(
     let limit = full.then(|| q.unreserved_limit.unwrap_or(20));
     let cards: Vec<CardDto> = report.cards.iter().map(|c| card_dto(c, limit)).collect();
     Ok(CashOnHandDto {
+        next_shortfall: crate::reserves::next_shortfall(book, day, &commodity, &report.funds),
         as_of: report.as_of.map(|d| d.format("%Y-%m-%d").to_string()),
         detail: if full { "full" } else { "summary" }.to_string(),
         money_on_hand: AmountDto::from(&report.money_on_hand),

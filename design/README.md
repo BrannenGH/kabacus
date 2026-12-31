@@ -7,10 +7,9 @@ The [Kabacus manual](https://kabacus.hallb.me/wiki) defines product behavior.
 
 ## Visual direction
 
-Kabacus is a working ledger. Give the current book, page title, amounts, and
-next action a clear order. Use flat reading surfaces, quiet rules, and
-consistent alignment for dense data. Kabacus is designed for people with moderate
-financial knowledge who manage several accounts or reserves.
+Give the current book, page title, amounts, and next action a clear order.
+Use familiar names, exact figures and plain language. Show the amount still
+needed in money. Keep detailed calculations available on demand.
 
 Use crisp type, clean white surfaces, and fine edges where sections meet.
 Use the plum Kabacus emblem as the mark of identity. Keep the working
@@ -27,8 +26,10 @@ Use [Selvedge](https://brannen.hallb.me/design) for restraint and fine edges.
 Keep the working surfaces flat and reserve elevation for overlays.
 
 Align the app bar, page heading, and content to a common grid. On Overview,
-place the cash total directly on the reading surface in ink. Give it space
-above and below, then align the breakdown beneath it. In Accounts, carry the
+center the spendable amount inside a plum pocket with a fine inset seam.
+Use a simple drawstring bag for each satchel. Keep its name and balance
+beside the icon. Show the next shortfall with the name, due date and
+amount still needed. In Accounts, carry the
 same surface through the ledger. Use signs and labels for financial meaning.
 Explain financial terms in plain language. Green marks money flowing in.
 Red marks money flowing out. Use neutral ink for totals and for transfers
@@ -40,7 +41,7 @@ between accounts in the same book. Keep signs and labels visible in every mode.
   of the book. Give each suggestion a specific reason and a link to the
   relevant records.
 - **The amount line.** Use one prominent total on Overview. Set it in
-  neutral ink with tabular figures. Align the supporting amounts on one
+  light ink on plum with tabular figures. Align the supporting amounts on one
   edge and keep their labels on the other. Use the same alignment in the
   register and transaction review.
 - **The fine rule.** Use a single hairline to mark a change in hierarchy,
@@ -74,8 +75,7 @@ after amounts and put one primary Save action in the native action area.
   system font and icons. Use `Kirigami.Theme` for surfaces, text, and
   contrast pairs. Let Breeze and other KDE themes supply their own focus,
   selection, and default-button treatment. Use plum for the emblem and
-  app-owned identity details. Keep the total and ledger text in the theme
-  foreground. See [Colors and themes in Kirigami](https://develop.kde.org/docs/getting-started/kirigami/style-colors/).
+  app-owned identity details. Keep ledger text in the theme foreground. See [Colors and themes in Kirigami](https://develop.kde.org/docs/getting-started/kirigami/style-colors/).
 - **Android.** Use Material 3 navigation, buttons, sheets, and typography.
   Set plum in the branded light and dark `MaterialTheme` color schemes
   with paired `primary` and `onPrimary` roles. Keep the existing dynamic

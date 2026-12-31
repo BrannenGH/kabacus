@@ -57,6 +57,7 @@ class BooksTest {
         compose.onNodeWithText("Available to spend").assertIsDisplayed()
         screenshot("overview")
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Satchels"))
+        compose.onNodeWithText("Satchels").assertIsDisplayed()
         compose.onNodeWithText("Accounts").performClick()
         waitFor("Community Checking")
         compose.onNodeWithText("All transactions").assertIsDisplayed()
