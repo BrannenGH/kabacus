@@ -14,13 +14,14 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
     <div className="overview-cash">
     <section className="cash-summary" aria-labelledby="spendable-heading">
       <div className="cash-label">
-        <h2 id="spendable-heading">{t("Available to spend")}</h2>
+        <h2 id="spendable-heading">{t("In your pocket")}</h2>
         <details className="info-button">
           <summary aria-label={t("About Cash on Hand")}><Icon name="Info" /></summary>
           <p>{t("This is the free money that you can spend now. It does not include reserves or card reserves.")}</p>
         </details>
       </div>
       <div className="cash-total"><Amount value={cash.cash_on_hand} /></div>
+      <p className="overview-caption">{t("Available to spend")}</p>
       <details className="cash-breakdown">
         <summary>{t("How it's worked out")}</summary>
         <dl>{[
@@ -59,7 +60,8 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
       {!cash.homes.some(home => nonzero(home.free)) && <p className="empty">{t("No account has free money right now.")}</p>}
     </section>
     <section className="panel overview-reserves">
-      <h2>{t("Reserves")}</h2>
+      <h2>{t("Satchels")}</h2>
+      <p className="overview-caption">{t("Money set aside")}</p>
       {funds.slice(0, reservePreviewLimit).map(fund => <button className="overview-row quiet" key={fund.account} onClick={() => onReserve(fund)}>
         <span>{fund.display_name || fund.account}</span><Amount value={fund.balance} />
       </button>)}

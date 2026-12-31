@@ -217,8 +217,9 @@ struct BookPage: View {
         Group {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Cash on hand").font(.headline)
+                    Text("In your pocket").font(.headline)
                     Text(object.money("cash_on_hand")).font(.largeTitle.weight(.semibold)).monospacedDigit()
+                    Text("Available to spend").font(.subheadline).foregroundStyle(.secondary)
                 }
                 DisclosureGroup("How it’s worked out") {
                     LedgerRow("Money on hand", amount: object.money("money_on_hand"))
@@ -238,7 +239,13 @@ struct BookPage: View {
                 }
             }
             Section("Available by account") { accountRows(object.rows("homes"), amount: "inclusive", detail: "free") }
-            Section("Funds") { accountRows(object.rows("funds"), amount: "amount") }
+            Section {
+                Text(object.rows("funds").isEmpty ? "Nothing is set aside yet" : "Money set aside")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                accountRows(object.rows("funds"), amount: "amount")
+            } header: {
+                Text("Satchels").textCase(nil)
+            }
             if !object.rows("cards").isEmpty {
                 Section("Cards") {
                     EachRow(object.rows("cards")) { row in

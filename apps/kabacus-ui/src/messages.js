@@ -52,6 +52,9 @@ export const messages = [
   "Return %1 to free money.", "None",
 
   "Transactions to import (%1)",
+  "In your pocket",
+  "Satchels",
+  "Money set aside",
   "Available to spend",
   "Available by account",
   "%1 since %2",
