@@ -106,7 +106,7 @@ Kirigami.ScrollablePage {
                 contentItem: ColumnLayout {
                     spacing: Kirigami.Units.smallSpacing
                     RowLayout {
-                        Kirigami.Heading { text: i18n("Available to spend"); level: 3; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                        Kirigami.Heading { text: i18n("In your pocket"); level: 3; Layout.fillWidth: true; wrapMode: Text.Wrap }
                         InfoButton {
                             text: i18n("About Cash on Hand")
                             topic: i18n("Cash on Hand")
@@ -124,6 +124,7 @@ Kirigami.ScrollablePage {
                         horizontalAlignment: Text.AlignLeft
                         Accessible.name: i18nc("%1 is an amount", "Available to spend %1", text)
                     }
+                    Controls.Label { text: i18n("Available to spend"); Layout.fillWidth: true; wrapMode: Text.Wrap }
                     Kirigami.Separator { Layout.fillWidth: true }
                     // Closed at first, on every form factor: Cash on Hand is
                     // the figure, the sum is there when asked for.
@@ -235,9 +236,10 @@ Kirigami.ScrollablePage {
                 Layout.alignment: Qt.AlignTop
                 contentItem: ColumnLayout {
                     RowLayout {
-                        Kirigami.Heading { text: page.app.labels.Funds; level: 3; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                        Kirigami.Heading { text: i18n("Satchels"); level: 3; Layout.fillWidth: true; wrapMode: Text.Wrap }
                         Money { amount: page.overview ? page.overview.funds_total : null; colored: false }
                     }
+                    Controls.Label { text: i18n("Money set aside"); Layout.fillWidth: true; wrapMode: Text.Wrap }
                     Repeater {
                         model: page.overview ? page.overview.funds.slice(0, page.reservePreviewLimit) : []
                         delegate: Controls.ItemDelegate {

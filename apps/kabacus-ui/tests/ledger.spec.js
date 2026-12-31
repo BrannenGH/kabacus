@@ -1712,7 +1712,10 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         } }));
         await page.reload();
         const summary = page.locator(".cash-summary");
-        await expect(summary.getByRole("heading", { name: "Available to spend", exact: true })).toBeVisible();
+        await expect(summary.getByRole("heading", { name: "In your pocket", exact: true })).toBeVisible();
+        await expect(summary.getByText("Available to spend", { exact: true }).first()).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Satchels", exact: true })).toBeVisible();
+        await expect(page.locator(".overview-reserves")).toContainText("Money set aside");
         await expect(summary.locator(".cash-total")).toHaveText("$4520.75");
         await expect(page.getByText("Change in unassigned money", { exact: true })).toHaveCount(0);
         await expect(page.locator(".page-heading")).not.toContainText(/at a glance/i);
@@ -1749,6 +1752,13 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         expect(bounds.x).toBeGreaterThanOrEqual(0);
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
         await summary.getByLabel("About Cash on Hand", { exact: true }).click();
+        const info = summary.locator(".cash-label summary");
+        await info.hover();
+        const tipBottom = await info.evaluate(node => {
+          const tip = getComputedStyle(node, "::after");
+          return node.getBoundingClientRect().bottom - parseFloat(tip.bottom);
+        });
+        expect(tipBottom).toBeLessThanOrEqual((await summary.locator(".cash-total").boundingBox()).y);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await page.screenshot({ path: `test-results/spendable-${viewport.width}-${colorScheme}.png`, fullPage: true });
         await visit(page, "Funds", viewport.width === 390);
@@ -2235,7 +2245,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       { path: "/accounts/liabilities:credit-card:Maple Travel/simplefin-link", body: { create: "revolving-debt", remote: { conn_id: "Cedar Cards", id: "Maple Travel" } } },
     ]);
     await visit(page, "Overview", viewport.width === 390);
-    await expect(page.getByRole("heading", { name: "Available to spend" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "In your pocket" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Sync", exact: true })).toHaveCount(0);
   });
 

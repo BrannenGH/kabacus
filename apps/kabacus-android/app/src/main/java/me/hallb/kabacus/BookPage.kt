@@ -72,8 +72,9 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     Surface(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(model.book, style = MaterialTheme.typography.labelLarge)
-                            Text("Cash on hand", style = MaterialTheme.typography.titleMedium)
+                            Text("In your pocket", style = MaterialTheme.typography.titleMedium)
                             Text(data.money("cash_on_hand"), style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"))
+                            Text("Available to spend", style = MaterialTheme.typography.bodyMedium)
                             HorizontalDivider()
                             TextButton(onClick = { showBreakdown = !showBreakdown }) {
                                 Text(if (showBreakdown) "Hide calculation" else "How it's worked out")
@@ -117,10 +118,10 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { Heading("Funds") }
+                        Box(Modifier.weight(1f)) { Heading("Satchels") }
                         Text(data.money("funds_total"))
                     }
-                    if (data.rows("funds").isEmpty()) Text("Nothing is set aside in a reserve")
+                    Text(if (data.rows("funds").isEmpty()) "Nothing is set aside yet" else "Money set aside", style = MaterialTheme.typography.bodyMedium)
                 }
                 items(data.rows("funds")) { fund ->
                     Entry(fund.str("name"), amount = fund.money("amount")) {

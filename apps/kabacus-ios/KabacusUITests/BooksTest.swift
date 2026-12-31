@@ -19,7 +19,7 @@ final class BooksTest: XCTestCase {
         nameField.typeText(name)
         app.buttons["Create"].tap()
 
-        XCTAssertTrue(app.staticTexts["Cash on hand"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["In your pocket"].waitForExistence(timeout: 15))
         app.buttons["Add transaction"].tap()
         app.buttons["Money received"].tap()
         let payee = app.textFields["Payee"]
@@ -40,7 +40,7 @@ final class BooksTest: XCTestCase {
         app.buttons["Review"].tap()
         XCTAssertTrue(app.navigationBars["Review"].waitForExistence(timeout: 10))
         app.buttons["Save"].tap()
-        XCTAssertTrue(app.staticTexts["Cash on hand"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["In your pocket"].waitForExistence(timeout: 10))
 
         let more = app.tabBars.buttons["More"]
         if more.exists { more.tap() }
@@ -50,7 +50,7 @@ final class BooksTest: XCTestCase {
         app.buttons["Close books"].tap()
         XCTAssertTrue(app.buttons[name].waitForExistence(timeout: 10))
         app.buttons[name].tap()
-        XCTAssertTrue(app.staticTexts["Cash on hand"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["In your pocket"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "42.18")).firstMatch.exists)
     }
 }

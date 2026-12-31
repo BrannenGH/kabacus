@@ -1122,7 +1122,9 @@ th { background: var(--ground); color: var(--muted); font-size: 12px; }
 .overview-trend { grid-area:trend; }
 .cash-label { display:flex;align-items:center;gap:8px; }
 .cash-label h2 { margin:0; font-size:18px; }
-.cash-total { font-size:32px; font-weight:650; line-height:1.25; font-variant-numeric:lining-nums tabular-nums; color:var(--ink); margin:8px 0 16px; }
+.cash-total { font-size:32px; font-weight:650; line-height:1.25; font-variant-numeric:lining-nums tabular-nums; color:var(--ink); margin:4px 0; }
+.overview-caption { color:var(--muted); font-size:14px; margin:4px 0 12px; }
+.overview-reserves h2 { margin-bottom:0; }
 .cash-total .amount { color: inherit; }
 .cash-breakdown { border-top:1px solid var(--border); padding-top:8px; }
 .cash-summary p { font-size:14px; }
@@ -1417,6 +1419,12 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
   font: 12px Inter, sans-serif;
   white-space: nowrap;
   pointer-events: none;
+}
+.cash-label .info-button > summary:is(:hover, :focus-visible)::after {
+  inset-block: auto calc(100% + 4px);
+  inset-inline: auto 0;
+  max-width: 10rem;
+  white-space: normal;
 }
 @media (--tablet) {
   aside button[title] { position: relative; }

@@ -48,13 +48,15 @@ class BooksTest {
         compose.onNodeWithText("Book name").performTextInput(name)
         compose.onNodeWithText("First bank account").performTextInput("Community checking")
         compose.onNodeWithText("Create").performClick()
-        waitFor("Cash on hand")
+        waitFor("In your pocket")
     }
 
     @Test fun newBooksShowAccountsThroughRust() {
         newBooks("Garden household")
         compose.onNodeWithText("Garden household").assertIsDisplayed()
+        compose.onNodeWithText("Available to spend").assertIsDisplayed()
         screenshot("overview")
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Satchels"))
         compose.onNodeWithText("Accounts").performClick()
         waitFor("Community Checking")
         compose.onNodeWithText("All transactions").assertIsDisplayed()
@@ -84,7 +86,7 @@ class BooksTest {
         compose.onNodeWithText("Close books").performClick()
         waitFor("New books")
         compose.onNodeWithText("Garden household").performClick()
-        waitFor("Cash on hand")
+        waitFor("In your pocket")
     }
 
     @Test fun theAssistantOpensAnInsightAndRecordsAChange() {
