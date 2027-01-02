@@ -247,7 +247,7 @@ Kirigami.ApplicationWindow {
         "Overview": i18n("Overview"),
         "Accounts": i18n("Accounts"),
         "Recurring": i18n("Recurring"),
-        "Funds": i18nc("destination: money set aside for later", "Reserves"),
+        "Funds": i18n("Satchels"),
         "Loans": i18nc("destination: loans and mortgages", "Loans"),
         "Cards": i18nc("destination: credit cards", "Credit"),
         "People": i18n("People"),

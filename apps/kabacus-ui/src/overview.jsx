@@ -23,8 +23,8 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
         <div className="cash-label">
           <h2 id="spendable-heading">{t("In your pocket")}</h2>
           <details className="info-button">
-            <summary aria-label={t("About Cash on Hand")}><Icon name="Info" /></summary>
-            <p>{t("This is the free money that you can spend now. It does not include reserves or card reserves.")}</p>
+            <summary aria-label={t("About your pocket")}><Icon name="Info" /></summary>
+            <p>{t("You can spend this money now. We left out the money you set aside for bills and card payments.")}</p>
           </details>
         </div>
         <div className="cash-total"><Amount value={cash.cash_on_hand} /></div>
@@ -34,13 +34,13 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
         <summary>{t("How it's worked out")}</summary>
         <dl>{[
           ["Money on Hand", cash.money_on_hand],
-          ["Set aside in reserves", cash.future_allocations],
+          ["Money set aside", cash.future_allocations],
           ["Owes you", cash.receivables],
           ["Available to spend", cash.cash_on_hand],
         ].map(([label, value], i) => <div key={label} className={i === 3 ? "total-line" : ""}>
           <dt>{t(label)}{i === 0 && <details className="info-button">
             <summary aria-label={t("About Money on Hand")}><Icon name="Info" /></summary>
-            <p>{t("This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you.")}</p>
+            <p>{t("This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside.")}</p>
           </details>}</dt>
           <dd>{i === 1 || i === 2 ? "− " : ""}<Amount value={value} /></dd>
         </div>)}</dl>
@@ -51,7 +51,7 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
     <div className="overview-warnings">
       {bill && <button className="banner warning next-shortfall" onClick={onReserves}>
         <span>{bill.name}<small>{t("Due %1", formatReserveDate(bill.due))}</small></span>
-        <span><Amount value={bill.amount} /><small>{t("Still to reserve")}</small></span>
+        <span><Amount value={bill.amount} /><small>{t("Still needed")}</small></span>
       </button>}
       {cash.warnings.map((warning, i) => <div className="banner warning" key={i}>
         {warning.message}<button className="quiet" onClick={() => onFix(warning)}>{t("Fix")}</button>
@@ -79,18 +79,18 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
         <span>{fund.display_name || fund.account}</span><Amount value={fund.balance} /><Icon name="Forward" />
       </button>)}
       {funds.length > reservePreviewLimit && <button className="quiet" onClick={onReserves}>
-        <span>{t("Reserves")}</span><Icon name="Forward" />
+        <span>{t("Satchels")}</span><Icon name="Forward" />
       </button>}
-      {!funds.length && <><p>{t("Nothing is set aside yet")}</p><p className="muted">{t("A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account.")}</p><button onClick={() => onReserve(null)}>{t("Set aside")}</button></>}
+      {!funds.length && <><p>{t("Nothing is set aside yet")}</p><p className="muted">{t("Put money in a satchel for a bill or a goal. The money stays in your bank account.")}</p><button onClick={() => onReserve(null)}>{t("Set aside")}</button></>}
     </section>
     <section className="panel overview-credit">
       <h2>{t("Credit")}</h2>
       {cash.cards.filter(card => nonzero(card.owed)).map(card => <button className="overview-row quiet" key={card.card} onClick={onCredit}>
         <Icon name="Cards" />
-        <span>{card.display_name || card.card}<small>{nonzero(card.difference) ? t("Still to reserve") : t("Reserved")}</small></span>
+        <span>{card.display_name || card.card}<small>{nonzero(card.difference) ? t("Still needed") : t("Covers the card")}</small></span>
         <span className="card-amounts"><small>{t("Owes")}</small><Amount value={card.owed} />{nonzero(card.difference) && <><small>{t("Set Aside for Credit Card Payments")}</small><Amount value={card.reserve_balance} /></>}</span>
       </button>)}
-      <p className="muted">{t("Each card's reserve should equal what it owes.")}</p>
+      <p className="muted">{t("Set aside enough to pay each card in full.")}</p>
     </section>
     <div className="overview-trend"><OverviewDetails api={api} data={data} /></div>
   </div>;

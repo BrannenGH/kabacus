@@ -223,7 +223,7 @@ msgstr "Cuir i leataobh"
 
 #: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Into a reserve, out, or between reserves"
+msgid "Move money into, out of or between satchels"
 msgstr "Isteach i gcúlchiste, amach, nó idir cúlchistí"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
@@ -231,10 +231,10 @@ msgstr "Isteach i gcúlchiste, amach, nó idir cúlchistí"
 msgid "Pay a card"
 msgstr "Íoc cárta"
 
-#: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "From its reserve"
-msgstr "Óna chúlchiste"
+msgid "Money set aside"
+msgstr "Airgead curtha i leataobh"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -445,18 +445,18 @@ msgstr "Dada"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "New reserve"
-msgstr "Cruthaigh cúlchiste buiséid nua"
+msgid "New satchel"
+msgstr "Mála nua"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Edit reserve"
-msgstr "Cuir an cúlchiste buiséid in eagar"
+msgid "Edit satchel"
+msgstr "Cuir mála in eagar"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free Reserve"
-msgstr "Scaoileadh na cistí in áirithe"
+msgid "Return to pocket"
+msgstr "Ar ais sa phóca"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -524,7 +524,7 @@ msgstr "Dáta"
 msgid "Amount"
 msgstr "Méid"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cash on Hand"
 msgstr "Airgead le caitheamh"
@@ -555,16 +555,10 @@ msgctxt "what a card owes"
 msgid "Owes"
 msgstr "Dlite"
 
-#: crates/kabacus-kde/qml/CardDetail.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "Cúlchiste"
-
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Still to reserve"
-msgstr "Le cur i gcúlchiste fós"
+msgid "Still needed"
+msgstr "Fós de dhíth"
 
 #: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -603,11 +597,6 @@ msgstr "Cúlchiste in easnamh %1"
 #, kde-format
 msgid "Add reserve lines"
 msgstr "Cuir línte cúlchiste leis"
-
-#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "Cad atá sa chúlchiste"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -653,11 +642,10 @@ msgstr "Bog"
 msgid "in the bank"
 msgstr "sa bhanc"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "Saor"
+msgid "In your pocket"
+msgstr "I do phóca"
 
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -670,7 +658,7 @@ msgctxt "%1 is a card"
 msgid "%1 reserve"
 msgstr "Cúlchiste %1"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Covers the card"
 msgstr "Clúdaíonn sé an cárta"
@@ -678,18 +666,18 @@ msgstr "Clúdaíonn sé an cárta"
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "%1 le cur i gcúlchiste fós"
+msgid "%1 still needed"
+msgstr "Fós de dhíth %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
-msgid "Can't load reserves"
+msgid "Can't load satchels"
 msgstr "Ní féidir na cúlchistí a lódáil"
 
-#: crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "No bank accounts with reserves yet"
-msgstr "Níl cuntas bainc ar bith le cúlchistí fós"
+msgid "Nothing is set aside yet"
+msgstr "Níl rud ar bith curtha ar leataobh fós"
 
 #: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -738,11 +726,10 @@ msgstr "Forbhreathnú"
 msgid "Recurring"
 msgstr "Athfhillteach"
 
-#: crates/kabacus-kde/qml/Main.qml
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "destination: money set aside for later"
-msgid "Reserves"
-msgstr "Cúlchistí"
+msgid "Satchels"
+msgstr "Málaí"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1012,17 +999,12 @@ msgstr "Ní féidir an t-airgead le caitheamh a lódáil"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "In your pocket"
-msgstr "I do phóca"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "About Cash on Hand"
+msgid "About your pocket"
 msgstr "Maidir le hairgead le caitheamh"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgid "You can spend this money now. We left out the money you set aside for bills and card payments."
 msgstr "Seo an t-airgead saor is féidir leat a chaitheamh anois. Ní áirítear cúlchistí ná cúlchistí cártaí ann."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
@@ -1053,13 +1035,13 @@ msgstr "Maidir le hairgead ar láimh"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgid "This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside."
 msgstr "Seo an t-airgead go léir i do chuntais bhainc, móide an t-airgead atá daoine eile faoi chomaoin agat. Áirítear cúlchistí agus cúlchistí cártaí ann. Is é an t-airgead le caitheamh an t-iomlán seo lúide cúlchistí, cúlchistí cártaí agus an t-airgead atá daoine eile faoi chomaoin agat."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
-msgid "− Future allocations (reserves and card reserves)"
-msgstr "− Leithdháiltí amach anseo (cúlchistí agus cúlchistí na gcártaí)"
+msgid "− Money set aside"
+msgstr "− Airgead curtha i leataobh"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1082,21 +1064,6 @@ msgstr "%1 saor %2"
 msgid "No account has free money right now."
 msgstr "Níl airgead saor ag cuntas ar bith faoi láthair."
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Satchels"
-msgstr "Málaí"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Money set aside"
-msgstr "Airgead curtha i leataobh"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Nothing is set aside in a reserve."
-msgstr "Níl aon rud curtha i leataobh i gcúlchiste."
-
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "a card's reserve covers what it owes"
@@ -1110,7 +1077,7 @@ msgstr "Dlite"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Each card's reserve should equal what it owes."
+msgid "Set aside enough to pay each card in full."
 msgstr "Ba chóir go mbeadh cúlchiste gach cárta cothrom lena bhfuil dlite air."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
@@ -1369,10 +1336,10 @@ msgstr "Sos sceideal"
 msgid "Edit schedule"
 msgstr "Cuir sceideal in eagar"
 
-#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserve name"
-msgstr "Ainm an áirithinte"
+msgid "Satchel name"
+msgstr "Ainm an mhála"
 
 #: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2124,19 +2091,8 @@ msgstr "Íoctha as:"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money"
-msgstr "Airgead saor"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgid "A reserve"
-msgstr "Cúlchiste"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgctxt "money set aside"
-msgid "Reserve"
-msgstr "Cúlchiste"
+msgid "Satchel"
+msgstr "Mála"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2730,11 +2686,6 @@ msgstr[2] "Úsáid %1 ionad deachúlacha ar a mhéad"
 msgstr[3] "Úsáid %1 n-ionad deachúlacha ar a mhéad"
 msgstr[4] "Úsáid %1 ionad deachúlach ar a mhéad"
 
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Name the new reserve"
-msgstr "Ainmnigh an cúlchiste nua"
-
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
@@ -2746,11 +2697,6 @@ msgstr "Ní féidir le “%1” a bheith ina ainm cúlchiste. Ná húsáid “:�
 msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "Níl aon chuntas darb ainm %1"
-
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "Cúlchistí"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2922,8 +2868,8 @@ msgstr "Níl línte cúlchiste ag idirbheart cárta. Marcálfaidh Kabacus é."
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Return %1 to free money."
-msgstr "Cuir %1 ar ais chuig an airgead atá ar fáil le caitheamh."
+msgid "Return %1 to your pocket."
+msgstr "Cuir %1 ar ais i do phóca."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3077,16 +3023,6 @@ msgstr "An feidhmchlár seo"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "Curtha i leataobh i gcúlchistí"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserve"
-msgstr "Cúlchiste"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "unreserved"
 msgstr "gan chúlchiste"
 
@@ -3187,11 +3123,6 @@ msgstr "Airgead saor de réir cuntais"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Nothing is set aside yet"
-msgstr "Níl rud ar bith curtha ar leataobh fós"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Pick up where you left off"
 msgstr "Lean ar aghaidh ón áit ar fhág tú é"
 
@@ -3202,12 +3133,7 @@ msgstr "Athoscail"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserved"
-msgstr "Curtha in áirithe"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgid "Put money in a satchel for a bill or a goal. The money stays in your bank account."
 msgstr "Coinníonn cúlchiste airgead do chostas sa todhchaí, mar shampla cáin mhaoine nó deisiúcháin ghluaisteáin. Fanann an t-airgead i do chuntas bainc."
 
 #: apps/kabacus-ui/src/messages.js
@@ -3254,6 +3180,131 @@ msgstr "Ní féidir le Kabacus %1 a cheangal. Ceangail comhad téacs nó íomhá
 #, kde-format
 msgid "Import as %1"
 msgstr "Iompórtáil mar %1"
+
+#, kde-format
+#~ msgid "From its reserve"
+#~ msgstr "Óna chúlchiste"
+
+#, kde-format
+#~ msgid "What the reserve holds"
+#~ msgstr "Cad atá sa chúlchiste"
+
+#, kde-format
+#~ msgctxt "free money"
+#~ msgid "Free"
+#~ msgstr "Saor"
+
+#, kde-format
+#~ msgid "Into a reserve, out, or between reserves"
+#~ msgstr "Isteach i gcúlchiste, amach, nó idir cúlchistí"
+
+#, kde-format
+#~ msgid "New reserve"
+#~ msgstr "Cruthaigh cúlchiste buiséid nua"
+
+#, kde-format
+#~ msgid "Edit reserve"
+#~ msgstr "Cuir an cúlchiste buiséid in eagar"
+
+#, kde-format
+#~ msgid "Free Reserve"
+#~ msgstr "Scaoileadh na cistí in áirithe"
+
+#, kde-format
+#~ msgctxt "a card's reserve"
+#~ msgid "Reserve"
+#~ msgstr "Cúlchiste"
+
+#, kde-format
+#~ msgid "Still to reserve"
+#~ msgstr "Le cur i gcúlchiste fós"
+
+#, kde-format
+#~ msgctxt "%1 is an amount"
+#~ msgid "%1 still to reserve"
+#~ msgstr "%1 le cur i gcúlchiste fós"
+
+#, kde-format
+#~ msgid "Can't load reserves"
+#~ msgstr "Ní féidir na cúlchistí a lódáil"
+
+#, kde-format
+#~ msgid "No bank accounts with reserves yet"
+#~ msgstr "Níl cuntas bainc ar bith le cúlchistí fós"
+
+#, kde-format
+#~ msgctxt "destination: money set aside for later"
+#~ msgid "Reserves"
+#~ msgstr "Cúlchistí"
+
+#, kde-format
+#~ msgid "About Cash on Hand"
+#~ msgstr "Maidir le hairgead le caitheamh"
+
+#, kde-format
+#~ msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+#~ msgstr "Seo an t-airgead saor is féidir leat a chaitheamh anois. Ní áirítear cúlchistí ná cúlchistí cártaí ann."
+
+#, kde-format
+#~ msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+#~ msgstr "Seo an t-airgead go léir i do chuntais bhainc, móide an t-airgead atá daoine eile faoi chomaoin agat. Áirítear cúlchistí agus cúlchistí cártaí ann. Is é an t-airgead le caitheamh an t-iomlán seo lúide cúlchistí, cúlchistí cártaí agus an t-airgead atá daoine eile faoi chomaoin agat."
+
+#, kde-format
+#~ msgid "− Future allocations (reserves and card reserves)"
+#~ msgstr "− Leithdháiltí amach anseo (cúlchistí agus cúlchistí na gcártaí)"
+
+#, kde-format
+#~ msgid "Nothing is set aside in a reserve."
+#~ msgstr "Níl aon rud curtha i leataobh i gcúlchiste."
+
+#, kde-format
+#~ msgid "Each card's reserve should equal what it owes."
+#~ msgstr "Ba chóir go mbeadh cúlchiste gach cárta cothrom lena bhfuil dlite air."
+
+#, kde-format
+#~ msgid "Reserve name"
+#~ msgstr "Ainm an áirithinte"
+
+#, kde-format
+#~ msgid "Free money"
+#~ msgstr "Airgead saor"
+
+#, kde-format
+#~ msgid "A reserve"
+#~ msgstr "Cúlchiste"
+
+#, kde-format
+#~ msgctxt "money set aside"
+#~ msgid "Reserve"
+#~ msgstr "Cúlchiste"
+
+#, kde-format
+#~ msgid "Name the new reserve"
+#~ msgstr "Ainmnigh an cúlchiste nua"
+
+#, kde-format
+#~ msgid "Reserves"
+#~ msgstr "Cúlchistí"
+
+#, kde-format
+#~ msgid "Return %1 to free money."
+#~ msgstr "Cuir %1 ar ais chuig an airgead atá ar fáil le caitheamh."
+
+#, kde-format
+#~ msgid "Set aside in reserves"
+#~ msgstr "Curtha i leataobh i gcúlchistí"
+
+#, kde-format
+#~ msgid "Reserve"
+#~ msgstr "Cúlchiste"
+
+#, kde-format
+#~ msgid "Reserved"
+#~ msgstr "Curtha in áirithe"
+
+#, kde-format
+#~ msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+#~ msgstr "Coinníonn cúlchiste airgead do chostas sa todhchaí, mar shampla cáin mhaoine nó deisiúcháin ghluaisteáin. Fanann an t-airgead i do chuntas bainc."
 
 #, kde-format
 #~ msgctxt "%1 is a month and year"

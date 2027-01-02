@@ -144,9 +144,9 @@ Kirigami.ScrollablePage {
                                 Kirigami.Heading { text: i18n("In your pocket"); level: 3; color: "white"; horizontalAlignment: Text.AlignHCenter; Layout.fillWidth: true; wrapMode: Text.Wrap }
                                 InfoButton {
                                     icon.color: "white"
-                                    text: i18n("About Cash on Hand")
-                                    topic: i18n("Cash on Hand")
-                                    explanation: i18n("This is the free money that you can spend now. It does not include reserves or card reserves.")
+                                    text: i18n("About your pocket")
+                                    topic: i18n("In your pocket")
+                                    explanation: i18n("You can spend this money now. We left out the money you set aside for bills and card payments.")
                                 }
                             }
                             Money {
@@ -171,7 +171,7 @@ Kirigami.ScrollablePage {
                         Layout.fillWidth: true
                         Layout.minimumHeight: 48
                         text: bill ? [bill.name, i18n("Due %1", new Date(bill.due + "T12:00:00").toLocaleDateString(Qt.locale(), Locale.ShortFormat)),
-                            i18nc("%1 is an amount", "%1 still to reserve", bill.amount.formatted)].join(" · ") : ""
+                            i18nc("%1 is an amount", "%1 still needed", bill.amount.formatted)].join(" · ") : ""
                         contentItem: Controls.Label { text: shortfall.text; textFormat: Text.PlainText; wrapMode: Text.Wrap }
                         onClicked: page.app.go("Funds")
                     }
@@ -194,7 +194,7 @@ Kirigami.ScrollablePage {
                             visible: breakdown.checked
                             text: i18n("About Money on Hand")
                             topic: i18n("Money on Hand")
-                            explanation: i18n("This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you.")
+                            explanation: i18n("This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside.")
                         }
                         Item { Layout.fillWidth: true }
                         Money { visible: breakdown.checked; amount: page.overview ? page.overview.money_on_hand : null; colored: false }
@@ -204,7 +204,7 @@ Kirigami.ScrollablePage {
                         columns: 2
                         Layout.fillWidth: true
                         // Wraps rather than elides: translations run longer.
-                        Controls.Label { text: i18n("− Future allocations (reserves and card reserves)"); Layout.fillWidth: true; wrapMode: Text.Wrap }
+                        Controls.Label { text: i18n("− Money set aside"); Layout.fillWidth: true; wrapMode: Text.Wrap }
                         Money { amount: page.overview ? page.overview.future_allocations : null; colored: false }
                         Controls.Label { text: i18n("− Receivables (owed to you)"); Layout.fillWidth: true; wrapMode: Text.Wrap }
                         Money { amount: page.overview ? page.overview.receivables : null; colored: false }
@@ -310,21 +310,24 @@ Kirigami.ScrollablePage {
                                         const ctx = getContext("2d")
                                         ctx.reset()
                                         ctx.scale(width / 24, height / 24)
-                                        ctx.fillStyle = ink
+                                        ctx.strokeStyle = ink
+                                        ctx.lineWidth = 1.6
+                                        ctx.lineJoin = "round"
+                                        ctx.lineCap = "round"
                                         ctx.beginPath()
-                                        ctx.moveTo(9, 10)
-                                        ctx.lineTo(15, 10)
-                                        ctx.bezierCurveTo(24, 17, 23, 23, 12, 23)
-                                        ctx.bezierCurveTo(1, 23, 0, 17, 9, 10)
-                                        ctx.fill()
-                                        ctx.fillRect(7, 7, 10, 2)
-                                        ctx.beginPath()
-                                        ctx.moveTo(9, 6)
-                                        ctx.lineTo(6, 1)
-                                        ctx.lineTo(12, 2)
-                                        ctx.lineTo(18, 1)
-                                        ctx.lineTo(15, 6)
-                                        ctx.fill()
+                                        ctx.moveTo(9, 7)
+                                        ctx.lineTo(6.5, 2.5)
+                                        ctx.lineTo(12, 3.5)
+                                        ctx.lineTo(17.5, 2.5)
+                                        ctx.lineTo(15, 7)
+                                        ctx.bezierCurveTo(18, 10, 21, 14, 20.5, 18)
+                                        ctx.quadraticCurveTo(20, 22, 12, 22)
+                                        ctx.quadraticCurveTo(4, 22, 3.5, 18)
+                                        ctx.bezierCurveTo(3, 14, 6, 10, 9, 7)
+                                        ctx.closePath()
+                                        ctx.moveTo(7.5, 7)
+                                        ctx.lineTo(16.5, 7)
+                                        ctx.stroke()
                                     }
                                 }
                                 Controls.Label { text: fundDelegate.modelData.name; elide: Text.ElideRight; Layout.fillWidth: true }
@@ -342,7 +345,7 @@ Kirigami.ScrollablePage {
                     }
                     Controls.Label {
                         visible: page.overview !== null && page.overview.funds.length === 0
-                        text: i18n("Nothing is set aside in a reserve.")
+                        text: i18n("Nothing is set aside yet")
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -375,7 +378,7 @@ Kirigami.ScrollablePage {
                                     Kirigami.Chip {
                                         closable: false
                                         checkable: false
-                                        text: cardDelegate.modelData.covered ? i18nc("a card's reserve covers what it owes", "covered") : i18nc("%1 is an amount", "%1 still to reserve", cardDelegate.modelData.short.text)
+                                        text: cardDelegate.modelData.covered ? i18nc("a card's reserve covers what it owes", "covered") : i18nc("%1 is an amount", "%1 still needed", cardDelegate.modelData.short.text)
                                         onClicked: page.app.go("Cards", { focusCard: cardDelegate.modelData.card })
                                     }
                                 }
@@ -391,7 +394,7 @@ Kirigami.ScrollablePage {
                         }
                     }
                     Controls.Label {
-                        text: i18n("Each card's reserve should equal what it owes.")
+                        text: i18n("Set aside enough to pay each card in full.")
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }

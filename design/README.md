@@ -27,8 +27,9 @@ Keep the working surfaces flat and reserve elevation for overlays.
 
 Align the app bar, page heading, and content to a common grid. On Overview,
 center the spendable amount inside a plum pocket with a fine inset seam.
-Use a simple drawstring bag for each satchel. Keep its name and balance
-beside the icon. Show the next shortfall with the name, due date and
+Outline each drawstring bag with the same stroke as the navigation icons.
+Keep its name and balance beside the icon.
+Show the next shortfall with the name, due date and
 amount still needed. In Accounts, carry the
 same surface through the ledger. Use signs and labels for financial meaning.
 Explain financial terms in plain language. Green marks money flowing in.

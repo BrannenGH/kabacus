@@ -408,7 +408,7 @@ impl Books {
             field(
                 "to",
                 if to.trim().is_empty() {
-                    i18n!("Name the new reserve")
+                    i18n!("Satchel name")
                 } else {
                     i18nc!(
                         "%1 is what was typed",
@@ -542,7 +542,7 @@ fn summary(draft: &Draft, books: &Books) -> String {
     let n = |a: &str| books.name(a);
     match draft {
         Draft::Schedule { .. } => i18n!("Recurring"),
-        Draft::Reserve { .. } => i18n!("Reserves"),
+        Draft::Reserve { .. } => i18n!("Satchels"),
         Draft::AccountType { account, synthetic } => format!(
             "{} — {}",
             n(account),
@@ -1711,7 +1711,7 @@ pub async fn preview(client: &KabacusClient, draft: &Draft) -> Result<Preview, W
     Ok(Preview {
         details: result.details.clone(),
         summary: match result.details["released"]["formatted"].as_str() {
-            Some(amount) => i18n!("Return %1 to free money.", amount),
+            Some(amount) => i18n!("Return %1 to your pocket.", amount),
             None => summary(draft, &books),
         },
         changes: result

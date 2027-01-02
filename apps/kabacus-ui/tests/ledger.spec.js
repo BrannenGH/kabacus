@@ -492,8 +492,8 @@ for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) 
       /^Spent\s*Money left an account/,
       /^Received\s*Income or a refund/,
       /^Transfer\s*Between two bank accounts/,
-      /^Set aside\s*Into a reserve, out, or between reserves/,
-      /^Pay a card\s*From its reserve/,
+      /^Set aside\s*Move money into, out of or between satchels/,
+      /^Pay a card\s*Money set aside/,
       /^Split with someone\s*They owe you, or you owe them/,
       /^Settle up with someone\s*Money you paid them or they paid you/,
       /^Postings\s*Any two accounts/,
@@ -581,7 +581,7 @@ test("desktop navigation and account register", async ({ page }) => {
   ).toBeVisible();
   await page
     .getByRole("navigation")
-    .getByRole("link", { name: "Reserves", exact: true })
+    .getByRole("link", { name: "Satchels", exact: true })
     .click();
   await expect(page.getByRole("heading", { name: "Travel" })).toBeVisible();
   await page
@@ -1327,7 +1327,7 @@ test.describe("phone layout", () => {
   test("shared tabs, More, Books and register Back", async ({ page }) => {
     await setup(page);
     const tabs = page.getByRole("navigation", { name: "Go" });
-    await expect(tabs.getByRole("link")).toHaveText(["Overview", "Accounts", "Reserves", "Credit", "More"]);
+    await expect(tabs.getByRole("link")).toHaveText(["Overview", "Accounts", "Satchels", "Credit", "More"]);
     for (const tab of await tabs.getByRole("link").all()) {
       const box = await tab.boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(48);
@@ -1706,7 +1706,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   for (const colorScheme of ["light", "dark"]) {
     test.describe(`spendable overview ${viewport.width}px ${colorScheme}`, () => {
       test.use({ viewport, colorScheme });
-      test("shows available money on Overview and its dated change on Reserves", async ({ page }) => {
+      test("shows available money on Overview and its dated change on Satchels", async ({ page }) => {
         await setup(page);
         await page.route("**/cash-on-hand?**", route => route.fulfill({ json: {
           ...cash,
@@ -1733,7 +1733,15 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         await expect(page.getByRole("heading", { name: "Satchels", exact: true })).toBeVisible();
         await expect(page.locator(".overview-reserves")).toContainText("Money set aside");
         await expect(summary.locator(".pocket")).toBeVisible();
-        await expect(page.locator(".overview-reserves .satchel-icon").first()).toBeVisible();
+        const satchel = page.locator(".overview-reserves .satchel-icon").first();
+        await expect(satchel).toBeVisible();
+        for (const icon of [satchel, page.locator('[data-destination="Funds"]:visible svg').first()]) {
+          await expect(icon).toHaveAttribute("fill", "none");
+          await expect(icon).toHaveAttribute("stroke", "currentColor");
+          await expect(icon).toHaveAttribute("stroke-width", "1.6");
+        }
+        await expect(page.locator('[data-destination="Funds"]:visible').first()).toHaveAccessibleName("Satchels");
+        await expect(page.locator(".next-shortfall")).toContainText("Still needed");
         await expect(page.locator(".next-shortfall")).toContainText("Utilities");
         await expect(page.locator(".next-shortfall")).toContainText("$32.00");
         await expect(summary.locator(".cash-total")).toHaveText("$284.50");
@@ -1768,13 +1776,13 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         await expect(summary.locator("dl")).toBeVisible();
         await expect(summary.locator("dd .amount")).toHaveText(["$2939.50", "$2655.00", "$0.00", "$284.50"]);
         await expect(summary.locator(".total-line")).toContainText("Available to spend");
-        await summary.getByLabel("About Cash on Hand", { exact: true }).click();
+        await summary.getByLabel("About your pocket", { exact: true }).click();
         const explanation = summary.locator(".cash-label .info-button p");
         await expect(explanation).toBeVisible();
         const bounds = await explanation.boundingBox();
         expect(bounds.x).toBeGreaterThanOrEqual(0);
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
-        await summary.getByLabel("About Cash on Hand", { exact: true }).click();
+        await summary.getByLabel("About your pocket", { exact: true }).click();
         const info = summary.locator(".cash-label summary");
         await info.hover();
         const tipBottom = await info.evaluate(node => {
@@ -1881,7 +1889,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await form.locator('select[name="source"]').click();
       const picker = page.locator(".phone-picker");
       await expect(picker.locator(".picker-options button")).toHaveText([
-        /^Free money/, /^Car insurance\$112\.40 · Dec 12, 2026/, /^Travel\$1800\.00$/,
+        /^In your pocket/, /^Car insurance\$112\.40 · Dec 12, 2026/, /^Travel\$1800\.00$/,
         /^Holiday gifts\$60\.00 · Dec 11, 2026/, /^Bathroom renovation\$0\.00$/, /^Passport renewal\$0\.00 · Oct 17, 2026/,
       ]);
       await expect(picker.getByRole("heading", { name: "History" })).toBeVisible();      await picker.getByRole("button", { name: /^Car insurance/ }).click();
@@ -2394,7 +2402,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await expect(row.getByText("$3.00 set aside")).toBeVisible();
       await expect(row.getByRole("button", { name: "Record payment" })).toHaveCount(0);
       await row.getByRole("button", { name: "Electric bill" }).click();
-      await page.getByRole("menuitem", { name: "Free Reserve" }).click();
+      await page.getByRole("menuitem", { name: "Return to pocket" }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("button", { name: "Review" }).click();
       await expect(dialog.getByRole("status")).toContainText("$950.00 → $953.00");
@@ -2457,9 +2465,9 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await row.getByRole("button").click();
       const menu = page.getByRole("menu");
       await expect(menu.getByRole("menuitem", { name: "Set aside" })).toBeVisible();
-      await expect(menu.getByRole("menuitem", { name: "Edit reserve" })).toBeVisible();
+      await expect(menu.getByRole("menuitem", { name: "Edit satchel" })).toBeVisible();
       await expect(menu.getByRole("menuitem", { name: "Record payment" })).toHaveCount(0);
-      await menu.getByRole("menuitem", { name: "Edit reserve" }).click();
+      await menu.getByRole("menuitem", { name: "Edit satchel" }).click();
       const editor = page.getByRole("dialog");
       await expect(editor).toBeVisible();
       // iOS scrolls the page behind a modal unless the root itself is locked;
@@ -2524,8 +2532,8 @@ test.describe("reserve time zone", () => {
     const menu = page.getByRole("menu");
     await expect(menu.getByRole("menuitem", { name: "Record payment" })).toHaveCount(0);
     await expect(menu.getByRole("menuitem", { name: "Set aside" })).toBeVisible();
-    await expect(menu.getByRole("menuitem", { name: "Edit reserve" })).toBeVisible();
-    await menu.getByRole("menuitem", { name: "Free Reserve" }).click();
+    await expect(menu.getByRole("menuitem", { name: "Edit satchel" })).toBeVisible();
+    await menu.getByRole("menuitem", { name: "Return to pocket" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Date").fill("2026-08-20");
     await expect(dialog).not.toContainText("Return 50.00 USD");
@@ -2534,7 +2542,7 @@ test.describe("reserve time zone", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeVisible();
     reviewReply();
-    await expect(dialog).toContainText("Return $20.00 to free money.");
+    await expect(dialog).toContainText("Return $20.00 to your pocket.");
     head = "43";
     await dialog.getByRole("button", { name: "Save" }).click();
     await expect(dialog.getByRole("alert")).toBeVisible();
@@ -2595,7 +2603,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         await page.locator("main").getByRole("searchbox").fill("Electric");
         await expect(page.getByRole("heading", { name: names[1] })).toHaveCount(0);
         await page.locator("main").getByRole("searchbox").clear();
-        await page.getByRole("button", { name: destination === "Funds" ? "New reserve" : "New schedule" }).click();
+        await page.getByRole("button", { name: destination === "Funds" ? "New satchel" : "New schedule" }).click();
         const editor = page.getByRole("dialog");
         await expect(editor.getByRole("combobox", { name: "Account", exact: true })).toHaveValue(savings.account);
         await editor.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -2631,7 +2639,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await page.getByRole("button", { name: "New schedule" }).click();
       const editor = page.getByRole("dialog");
       await editor.getByLabel("Name", { exact: true }).fill("Electric bills");
-      await editor.getByLabel("Reserve name").fill("Electric bill");
+      await editor.getByLabel("Satchel name").fill("Electric bill");
       await editor.getByLabel("First due date").fill("2093-06-05");
       await editor.getByLabel("Repeat rule").selectOption("weekly");
       await editor.getByLabel("Interval").fill("2");

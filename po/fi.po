@@ -223,7 +223,7 @@ msgstr "Siirrä sivuun"
 
 #: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Into a reserve, out, or between reserves"
+msgid "Move money into, out of or between satchels"
 msgstr "Varaukseen, siitä pois tai varausten välillä"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
@@ -231,10 +231,10 @@ msgstr "Varaukseen, siitä pois tai varausten välillä"
 msgid "Pay a card"
 msgstr "Maksa kortti"
 
-#: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "From its reserve"
-msgstr "Kortin varauksesta"
+msgid "Money set aside"
+msgstr "Sivuun laitettu raha"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -445,18 +445,18 @@ msgstr "Ei mitään"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "New reserve"
-msgstr "Luo uusi budjettivaraus"
+msgid "New satchel"
+msgstr "Uusi laukku"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Edit reserve"
-msgstr "Muokkaa budjettivarausta"
+msgid "Edit satchel"
+msgstr "Muokkaa laukkua"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free Reserve"
-msgstr "Vapauta varatut varat"
+msgid "Return to pocket"
+msgstr "Palauta taskuun"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -524,7 +524,7 @@ msgstr "Päiväys"
 msgid "Amount"
 msgstr "Summa"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cash on Hand"
 msgstr "Käytettävissä oleva raha"
@@ -555,16 +555,10 @@ msgctxt "what a card owes"
 msgid "Owes"
 msgstr "Velka"
 
-#: crates/kabacus-kde/qml/CardDetail.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "Varaus"
-
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Still to reserve"
-msgstr "Vielä varattavaa"
+msgid "Still needed"
+msgstr "Vielä tarvitaan"
 
 #: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -600,11 +594,6 @@ msgstr "Puuttuva varaus %1"
 #, kde-format
 msgid "Add reserve lines"
 msgstr "Lisää varausrivit"
-
-#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "Mistä varaus koostuu"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -650,11 +639,10 @@ msgstr "Siirrä"
 msgid "in the bank"
 msgstr "pankissa"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "Vapaa"
+msgid "In your pocket"
+msgstr "Taskussasi"
 
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -667,7 +655,7 @@ msgctxt "%1 is a card"
 msgid "%1 reserve"
 msgstr "Kortin %1 varaus"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Covers the card"
 msgstr "Kattaa kortin"
@@ -675,18 +663,18 @@ msgstr "Kattaa kortin"
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "%1 vielä varattavaa"
+msgid "%1 still needed"
+msgstr "Vielä tarvitaan %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
-msgid "Can't load reserves"
+msgid "Can't load satchels"
 msgstr "Varauksia ei voi ladata"
 
-#: crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "No bank accounts with reserves yet"
-msgstr "Varauksia sisältäviä pankkitilejä ei vielä ole"
+msgid "Nothing is set aside yet"
+msgstr "Mitään ei ole vielä varattu"
 
 #: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -735,11 +723,10 @@ msgstr "Yleiskatsaus"
 msgid "Recurring"
 msgstr "Toistuva"
 
-#: crates/kabacus-kde/qml/Main.qml
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "destination: money set aside for later"
-msgid "Reserves"
-msgstr "Varaukset"
+msgid "Satchels"
+msgstr "Laukut"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1009,17 +996,12 @@ msgstr "Käytettävissä olevaa rahaa ei voi ladata"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "In your pocket"
-msgstr "Taskussasi"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "About Cash on Hand"
+msgid "About your pocket"
 msgstr "Tietoa käytettävissä olevasta rahasta"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgid "You can spend this money now. We left out the money you set aside for bills and card payments."
 msgstr "Tämä on vapaa raha, jonka voit käyttää nyt. Siihen eivät kuulu varaukset eivätkä korttien varaukset."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
@@ -1050,13 +1032,13 @@ msgstr "Tietoa hallussa olevasta rahasta"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgid "This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside."
 msgstr "Tämä on kaikki raha pankkitileilläsi sekä raha, jonka muut ovat sinulle velkaa. Siihen kuuluvat varaukset ja korttien varaukset. Käytettävissä oleva raha on tämä summa miinus varaukset, korttien varaukset ja raha, jonka muut ovat sinulle velkaa."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
-msgid "− Future allocations (reserves and card reserves)"
-msgstr "− Tulevat kohdistukset (varaukset ja korttien varaukset)"
+msgid "− Money set aside"
+msgstr "− Sivuun laitettu raha"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1079,21 +1061,6 @@ msgstr "%1 vapaa %2"
 msgid "No account has free money right now."
 msgstr "Millään tilillä ei nyt ole vapaata rahaa."
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Satchels"
-msgstr "Laukut"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Money set aside"
-msgstr "Sivuun laitettu raha"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Nothing is set aside in a reserve."
-msgstr "Mihinkään varaukseen ei ole siirretty mitään."
-
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "a card's reserve covers what it owes"
@@ -1107,7 +1074,7 @@ msgstr "Velka"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Each card's reserve should equal what it owes."
+msgid "Set aside enough to pay each card in full."
 msgstr "Kunkin kortin varauksen pitäisi olla yhtä suuri kuin sen velka."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
@@ -1366,10 +1333,10 @@ msgstr "Keskeytä aikataulu"
 msgid "Edit schedule"
 msgstr "Muokkaa aikataulua"
 
-#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserve name"
-msgstr "Varauksen nimi"
+msgid "Satchel name"
+msgstr "Laukun nimi"
 
 #: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2121,19 +2088,8 @@ msgstr "Maksettu:"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money"
-msgstr "Vapaasta rahasta"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgid "A reserve"
-msgstr "Varaus"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgctxt "money set aside"
-msgid "Reserve"
-msgstr "Varaus"
+msgid "Satchel"
+msgstr "Laukku"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2718,11 +2674,6 @@ msgid_plural "Use at most %1 decimal places"
 msgstr[0] "Käytä enintään %1 desimaalia"
 msgstr[1] "Käytä enintään %1 desimaalia"
 
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Name the new reserve"
-msgstr "Nimeä uusi varaus"
-
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
@@ -2734,11 +2685,6 @@ msgstr "”%1” ei voi olla varauksen nimi. Älä käytä merkkejä ”:” tai
 msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "Tiliä nimeltä %1 ei ole"
-
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "Varaukset"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2907,8 +2853,8 @@ msgstr "Korttitapahtumalla ei ole varausrivejä. Kabacus merkitsee sen."
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Return %1 to free money."
-msgstr "Palauta %1 käytettävissä oleville rahoille."
+msgid "Return %1 to your pocket."
+msgstr "Palauta %1 taskuusi."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3062,16 +3008,6 @@ msgstr "Tämä sovellus"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "Siirretty varauksiin"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserve"
-msgstr "Varaus"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "unreserved"
 msgstr "ilman varausta"
 
@@ -3172,11 +3108,6 @@ msgstr "Vapaa raha tileittäin"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Nothing is set aside yet"
-msgstr "Mitään ei ole vielä varattu"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Pick up where you left off"
 msgstr "Jatka siitä mihin jäit"
 
@@ -3187,12 +3118,7 @@ msgstr "Avaa uudelleen"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserved"
-msgstr "Varattu"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgid "Put money in a satchel for a bill or a goal. The money stays in your bank account."
 msgstr "Varaus pitää rahaa tulevaa kulua varten, esimerkiksi kiinteistöveroa tai auton korjauksia varten. Raha pysyy pankkitililläsi."
 
 #: apps/kabacus-ui/src/messages.js
@@ -3239,6 +3165,131 @@ msgstr "Kabacus ei voi liittää tiedostoa %1. Liitä tekstitiedosto tai kuva."
 #, kde-format
 msgid "Import as %1"
 msgstr "Tuo luokkaan %1"
+
+#, kde-format
+#~ msgid "From its reserve"
+#~ msgstr "Kortin varauksesta"
+
+#, kde-format
+#~ msgid "What the reserve holds"
+#~ msgstr "Mistä varaus koostuu"
+
+#, kde-format
+#~ msgctxt "free money"
+#~ msgid "Free"
+#~ msgstr "Vapaa"
+
+#, kde-format
+#~ msgid "Into a reserve, out, or between reserves"
+#~ msgstr "Varaukseen, siitä pois tai varausten välillä"
+
+#, kde-format
+#~ msgid "New reserve"
+#~ msgstr "Luo uusi budjettivaraus"
+
+#, kde-format
+#~ msgid "Edit reserve"
+#~ msgstr "Muokkaa budjettivarausta"
+
+#, kde-format
+#~ msgid "Free Reserve"
+#~ msgstr "Vapauta varatut varat"
+
+#, kde-format
+#~ msgctxt "a card's reserve"
+#~ msgid "Reserve"
+#~ msgstr "Varaus"
+
+#, kde-format
+#~ msgid "Still to reserve"
+#~ msgstr "Vielä varattavaa"
+
+#, kde-format
+#~ msgctxt "%1 is an amount"
+#~ msgid "%1 still to reserve"
+#~ msgstr "%1 vielä varattavaa"
+
+#, kde-format
+#~ msgid "Can't load reserves"
+#~ msgstr "Varauksia ei voi ladata"
+
+#, kde-format
+#~ msgid "No bank accounts with reserves yet"
+#~ msgstr "Varauksia sisältäviä pankkitilejä ei vielä ole"
+
+#, kde-format
+#~ msgctxt "destination: money set aside for later"
+#~ msgid "Reserves"
+#~ msgstr "Varaukset"
+
+#, kde-format
+#~ msgid "About Cash on Hand"
+#~ msgstr "Tietoa käytettävissä olevasta rahasta"
+
+#, kde-format
+#~ msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+#~ msgstr "Tämä on vapaa raha, jonka voit käyttää nyt. Siihen eivät kuulu varaukset eivätkä korttien varaukset."
+
+#, kde-format
+#~ msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+#~ msgstr "Tämä on kaikki raha pankkitileilläsi sekä raha, jonka muut ovat sinulle velkaa. Siihen kuuluvat varaukset ja korttien varaukset. Käytettävissä oleva raha on tämä summa miinus varaukset, korttien varaukset ja raha, jonka muut ovat sinulle velkaa."
+
+#, kde-format
+#~ msgid "− Future allocations (reserves and card reserves)"
+#~ msgstr "− Tulevat kohdistukset (varaukset ja korttien varaukset)"
+
+#, kde-format
+#~ msgid "Nothing is set aside in a reserve."
+#~ msgstr "Mihinkään varaukseen ei ole siirretty mitään."
+
+#, kde-format
+#~ msgid "Each card's reserve should equal what it owes."
+#~ msgstr "Kunkin kortin varauksen pitäisi olla yhtä suuri kuin sen velka."
+
+#, kde-format
+#~ msgid "Reserve name"
+#~ msgstr "Varauksen nimi"
+
+#, kde-format
+#~ msgid "Free money"
+#~ msgstr "Vapaasta rahasta"
+
+#, kde-format
+#~ msgid "A reserve"
+#~ msgstr "Varaus"
+
+#, kde-format
+#~ msgctxt "money set aside"
+#~ msgid "Reserve"
+#~ msgstr "Varaus"
+
+#, kde-format
+#~ msgid "Name the new reserve"
+#~ msgstr "Nimeä uusi varaus"
+
+#, kde-format
+#~ msgid "Reserves"
+#~ msgstr "Varaukset"
+
+#, kde-format
+#~ msgid "Return %1 to free money."
+#~ msgstr "Palauta %1 käytettävissä oleville rahoille."
+
+#, kde-format
+#~ msgid "Set aside in reserves"
+#~ msgstr "Siirretty varauksiin"
+
+#, kde-format
+#~ msgid "Reserve"
+#~ msgstr "Varaus"
+
+#, kde-format
+#~ msgid "Reserved"
+#~ msgstr "Varattu"
+
+#, kde-format
+#~ msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+#~ msgstr "Varaus pitää rahaa tulevaa kulua varten, esimerkiksi kiinteistöveroa tai auton korjauksia varten. Raha pysyy pankkitililläsi."
 
 #, kde-format
 #~ msgctxt "%1 is a month and year"

@@ -36,10 +36,10 @@ Item {
     readonly property var past: shown.filter(bill => isPast(bill)).sort((a, b) => dateOf(b).localeCompare(dateOf(a)))
     readonly property string shortDateFormat: Qt.locale().dateFormat(Locale.ShortFormat).replace(/\byy\b/g, "yyyy")
     readonly property var titles: ({
-        create: i18n("New reserve"),
-        update: i18n("Edit reserve"),
+        create: i18n("New satchel"),
+        update: i18n("Edit satchel"),
         fund: i18n("Set aside"),
-        free: i18n("Free Reserve")
+        free: i18n("Return to pocket")
     })
     readonly property Kirigami.Action createAction: Kirigami.Action {
         text: root.titles.create

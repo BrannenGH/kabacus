@@ -16,14 +16,14 @@ struct PlanRows: View {
 
     var body: some View {
         Section {
-            Button(recurring ? "New schedule" : "New reserve") {
+            Button(recurring ? "New schedule" : "New satchel") {
                 let plan: Object = recurring ? [
                     "first_due": today, "home": home,
                     "rule": ["type": "monthly", "interval": 1, "day": ["type": "numbered", "day": 1]]
                 ] : [:]
-                begin(recurring ? "New schedule" : "New reserve", ["action": "create", "active": true, planKey: plan])
+                begin(recurring ? "New schedule" : "New satchel", ["action": "create", "active": true, planKey: plan])
             }
-            Field(recurring ? "Search schedules" : "Search reserves", text: $query)
+            Field(recurring ? "Search schedules" : "Search satchels", text: $query)
             if recurring {
                 Choice(title: "Account", options: [("", "All accounts")] + accountOptions(data.rows("accounts"), kinds: ["money"]),
                     selection: $home)
@@ -35,11 +35,11 @@ struct PlanRows: View {
             let plan = item.object(planKey)
             Section(plan.text("name")) {
                 Button {
-                    begin(recurring ? "Edit schedule" : "Edit reserve", [
+                    begin(recurring ? "Edit schedule" : "Edit satchel", [
                         "action": "update", "id": item.text("id"), "home": item.text("home"), planKey: plan
                     ])
                 } label: {
-                    LedgerRow(recurring ? "Edit schedule" : "Edit reserve",
+                    LedgerRow(recurring ? "Edit schedule" : "Edit satchel",
                         detail: recurring ? joined(item.text("status"), item.text("next_creation")) : joined(plan.text("due"), item.text("home")),
                         amount: recurring ? plan.text("target") : joined(item.text("funded"), plan.text("target"), data.text("commodity")))
                 }
@@ -53,7 +53,7 @@ struct PlanRows: View {
                 } else if !recurring {
                     Button("Set aside") { begin("Set aside", ["action": "fund", "id": item.text("id"), "date": today]) }
                     if (Decimal(string: item.text("funded"), locale: Locale(identifier: "en_US_POSIX")) ?? 0) > 0 {
-                        Button("Free reserve") { begin("Free reserve", ["action": "free", "id": item.text("id"), "date": today]) }
+                        Button("Return to pocket") { begin("Return to pocket", ["action": "free", "id": item.text("id"), "date": today]) }
                     }
                     ForEach((item["payments"] as? [Any] ?? []).map { String(describing: $0) }, id: \.self) { id in
                         Button("Open transaction \(id)") { books.edit(id) }
@@ -61,7 +61,7 @@ struct PlanRows: View {
                 }
             }
         }
-        if visible.isEmpty { Text(recurring ? "No schedules to show" : "No reserves to show").foregroundStyle(.secondary) }
+        if visible.isEmpty { Text(recurring ? "No schedules to show" : "No satchels to show").foregroundStyle(.secondary) }
     }
 
     private var visible: [Object] {
@@ -109,7 +109,7 @@ struct PlanFields: View {
             Field("Target amount", text: optionalField("target"), keyboard: .decimalPad)
             if recurring {
                 BookDate(title: "First due date", value: stringBinding(plan, "first_due"))
-                Field("Reserve name", text: stringBinding(plan, "reserve_name"))
+                Field("Satchel name", text: stringBinding(plan, "reserve_name"))
                 ruleFields
                 endFields
             } else {

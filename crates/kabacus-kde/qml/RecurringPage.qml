@@ -274,8 +274,8 @@ Kirigami.ScrollablePage {
                     Layout.fillWidth: true
                     Controls.Label { text: i18n("Name") }
                     Field { id: scheduleName; label: i18n("Name") }
-                    Controls.Label { text: i18n("Reserve name") }
-                    Field { id: reserveName; label: i18n("Reserve name") }
+                    Controls.Label { text: i18n("Satchel name") }
+                    Field { id: reserveName; label: i18n("Satchel name") }
                     Controls.Label { text: i18n("Account") }
                     Controls.ComboBox {
                         id: home

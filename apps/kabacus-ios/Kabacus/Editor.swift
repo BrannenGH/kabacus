@@ -116,7 +116,7 @@ struct Editor: View {
     }
 
     private var reserveSource: some View {
-        accountMenu("Reserve from", key: "source", regular: [("free", "Available cash")])
+        accountMenu("Paid from", key: "source", regular: [("free", "In your pocket")])
     }
 
     private func accountMenu(_ title: String, key: String, regular: [(String, String)]) -> some View {
@@ -128,10 +128,10 @@ struct Editor: View {
                 Button(option.1) { draft[key] = option.0 }
             }
             if !reserves.ready.isEmpty {
-                Section("Reserves") { reserveActions(reserves.ready, key: key) }
+                Section("Satchels") { reserveActions(reserves.ready, key: key) }
             }
             if !reserves.older.isEmpty {
-                Menu("Older reserves") { reserveActions(reserves.older, key: key) }
+                Menu("History") { reserveActions(reserves.older, key: key) }
             }
         } label: {
             LabeledContent(title, value: selected.isEmpty ? "Choose" : selected)
@@ -281,7 +281,7 @@ struct Editor: View {
         let targets = mode == "release" ? banks.filter { $0.text("account") == home }
             : funds.filter { $0.text("home") == home && $0.text("account") != source }
         return Group {
-            Choice(title: "Move money", options: [("aside", "Set aside"), ("release", "Release"), ("move", "Move between funds")],
+            Choice(title: "Move money", options: [("aside", "Set aside"), ("release", "Return to pocket"), ("move", "Move between satchels")],
                 selection: Binding(get: { mode }, set: { draft["mode"] = $0; draft["from"] = ""; draft["to"] = "" }))
             Choice(title: "From", options: accountOptions(mode == "aside" ? banks : funds),
                 selection: Binding(get: { source }, set: { draft["from"] = $0; draft["to"] = "" }))

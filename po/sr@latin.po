@@ -223,7 +223,7 @@ msgstr "Odvoji"
 
 #: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Into a reserve, out, or between reserves"
+msgid "Move money into, out of or between satchels"
 msgstr "U rezervu, iz nje ili između rezervi"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
@@ -231,10 +231,10 @@ msgstr "U rezervu, iz nje ili između rezervi"
 msgid "Pay a card"
 msgstr "Plati karticu"
 
-#: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "From its reserve"
-msgstr "Iz njene rezerve"
+msgid "Money set aside"
+msgstr "Novac ostavljen sa strane"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -445,18 +445,18 @@ msgstr "Ništa"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "New reserve"
-msgstr "Kreirajte novu budžetsku rezervu"
+msgid "New satchel"
+msgstr "Nova torba"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Edit reserve"
-msgstr "Uredite budžetsku rezervu"
+msgid "Edit satchel"
+msgstr "Uredi torbu"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free Reserve"
-msgstr "Oslobodite rezervisana sredstva"
+msgid "Return to pocket"
+msgstr "Vrati u džep"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -524,7 +524,7 @@ msgstr "Datum"
 msgid "Amount"
 msgstr "Iznos"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cash on Hand"
 msgstr "Raspoloživ novac"
@@ -555,16 +555,10 @@ msgctxt "what a card owes"
 msgid "Owes"
 msgstr "Duguje"
 
-#: crates/kabacus-kde/qml/CardDetail.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "Rezerva"
-
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Still to reserve"
-msgstr "Još za rezervisanje"
+msgid "Still needed"
+msgstr "Još treba"
 
 #: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -602,11 +596,6 @@ msgstr "Nedostaje rezerva %1"
 #, kde-format
 msgid "Add reserve lines"
 msgstr "Dodaj redove rezerve"
-
-#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "Od čega se sastoji rezerva"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -652,11 +641,10 @@ msgstr "Premesti"
 msgid "in the bank"
 msgstr "u banci"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "Slobodno"
+msgid "In your pocket"
+msgstr "U vašem džepu"
 
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -669,7 +657,7 @@ msgctxt "%1 is a card"
 msgid "%1 reserve"
 msgstr "Rezerva za %1"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Covers the card"
 msgstr "Pokriva karticu"
@@ -677,18 +665,18 @@ msgstr "Pokriva karticu"
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "Još %1 za rezervisanje"
+msgid "%1 still needed"
+msgstr "Još treba %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
-msgid "Can't load reserves"
+msgid "Can't load satchels"
 msgstr "Ne mogu da učitam rezerve"
 
-#: crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "No bank accounts with reserves yet"
-msgstr "Još nema bankovnih računa sa rezervama"
+msgid "Nothing is set aside yet"
+msgstr "Još ništa nije odvojeno"
 
 #: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -737,11 +725,10 @@ msgstr "Pregled"
 msgid "Recurring"
 msgstr "Понављајући"
 
-#: crates/kabacus-kde/qml/Main.qml
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "destination: money set aside for later"
-msgid "Reserves"
-msgstr "Rezerve"
+msgid "Satchels"
+msgstr "Torbe"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1011,17 +998,12 @@ msgstr "Ne mogu da učitam raspoloživ novac"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "In your pocket"
-msgstr "U vašem džepu"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "About Cash on Hand"
+msgid "About your pocket"
 msgstr "O raspoloživom novcu"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgid "You can spend this money now. We left out the money you set aside for bills and card payments."
 msgstr "Ovo je slobodan novac koji možete da potrošite sada. Ne uključuje rezerve ni rezerve kartica."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
@@ -1052,13 +1034,13 @@ msgstr "O novcu pri ruci"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgid "This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside."
 msgstr "Ovo je sav novac na vašim bankovnim računima, plus novac koji vam drugi duguju. Uključuje rezerve i rezerve kartica. Raspoloživ novac je ovaj iznos umanjen za rezerve, rezerve kartica i novac koji vam drugi duguju."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
-msgid "− Future allocations (reserves and card reserves)"
-msgstr "− Buduće raspodele (rezerve i rezerve kartica)"
+msgid "− Money set aside"
+msgstr "− Novac ostavljen sa strane"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1081,21 +1063,6 @@ msgstr "%1 slobodno %2"
 msgid "No account has free money right now."
 msgstr "Trenutno nijedan račun nema slobodnog novca."
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Satchels"
-msgstr "Torbe"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Money set aside"
-msgstr "Novac ostavljen sa strane"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Nothing is set aside in a reserve."
-msgstr "Ništa nije odvojeno u rezervu."
-
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "a card's reserve covers what it owes"
@@ -1109,7 +1076,7 @@ msgstr "Duguje"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Each card's reserve should equal what it owes."
+msgid "Set aside enough to pay each card in full."
 msgstr "Rezerva svake kartice treba da bude jednaka njenom dugu."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
@@ -1368,10 +1335,10 @@ msgstr "Паузирајте распоред"
 msgid "Edit schedule"
 msgstr "Уредите распоред"
 
-#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserve name"
-msgstr "Резервно име"
+msgid "Satchel name"
+msgstr "Naziv torbe"
 
 #: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2123,19 +2090,8 @@ msgstr "Plaćeno iz:"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money"
-msgstr "Slobodan novac"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgid "A reserve"
-msgstr "Rezerva"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgctxt "money set aside"
-msgid "Reserve"
-msgstr "Rezerva"
+msgid "Satchel"
+msgstr "Torba"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2726,11 +2682,6 @@ msgstr[1] "Upotrebite najviše %1 decimale"
 msgstr[2] "Upotrebite najviše %1 decimala"
 msgstr[3] "Upotrebite najviše %1 decimalu"
 
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Name the new reserve"
-msgstr "Imenujte novu rezervu"
-
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
@@ -2742,11 +2693,6 @@ msgstr "„%1“ ne može biti naziv rezerve. Ne koristite „:“ ni „;“ u 
 msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "Nema računa po imenu %1"
-
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "Rezerve"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2917,8 +2863,8 @@ msgstr "Transakcija kartice nema redove rezerve. Kabacus će je označiti."
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Return %1 to free money."
-msgstr "Vratite %1 na novac koji je dostupan za trošenje."
+msgid "Return %1 to your pocket."
+msgstr "Vrati %1 u džep."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3072,16 +3018,6 @@ msgstr "Ovaj program"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "Odvojeno u rezerve"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserve"
-msgstr "Rezerva"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "unreserved"
 msgstr "bez rezerve"
 
@@ -3182,11 +3118,6 @@ msgstr "Slobodan novac po računima"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Nothing is set aside yet"
-msgstr "Još ništa nije odvojeno"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Pick up where you left off"
 msgstr "Nastavite gde ste stali"
 
@@ -3197,12 +3128,7 @@ msgstr "Ponovo otvori"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserved"
-msgstr "Rezervisano"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgid "Put money in a satchel for a bill or a goal. The money stays in your bank account."
 msgstr "Rezerva čuva novac za budući trošak, na primer porez na imovinu ili popravke automobila. Novac ostaje na vašem bankovnom računu."
 
 #: apps/kabacus-ui/src/messages.js
@@ -3249,6 +3175,131 @@ msgstr "Kabacus ne može da priloži %1. Priložite tekstualni fajl ili sliku."
 #, kde-format
 msgid "Import as %1"
 msgstr "Uvezi kao %1"
+
+#, kde-format
+#~ msgid "From its reserve"
+#~ msgstr "Iz njene rezerve"
+
+#, kde-format
+#~ msgid "What the reserve holds"
+#~ msgstr "Od čega se sastoji rezerva"
+
+#, kde-format
+#~ msgctxt "free money"
+#~ msgid "Free"
+#~ msgstr "Slobodno"
+
+#, kde-format
+#~ msgid "Into a reserve, out, or between reserves"
+#~ msgstr "U rezervu, iz nje ili između rezervi"
+
+#, kde-format
+#~ msgid "New reserve"
+#~ msgstr "Kreirajte novu budžetsku rezervu"
+
+#, kde-format
+#~ msgid "Edit reserve"
+#~ msgstr "Uredite budžetsku rezervu"
+
+#, kde-format
+#~ msgid "Free Reserve"
+#~ msgstr "Oslobodite rezervisana sredstva"
+
+#, kde-format
+#~ msgctxt "a card's reserve"
+#~ msgid "Reserve"
+#~ msgstr "Rezerva"
+
+#, kde-format
+#~ msgid "Still to reserve"
+#~ msgstr "Još za rezervisanje"
+
+#, kde-format
+#~ msgctxt "%1 is an amount"
+#~ msgid "%1 still to reserve"
+#~ msgstr "Još %1 za rezervisanje"
+
+#, kde-format
+#~ msgid "Can't load reserves"
+#~ msgstr "Ne mogu da učitam rezerve"
+
+#, kde-format
+#~ msgid "No bank accounts with reserves yet"
+#~ msgstr "Još nema bankovnih računa sa rezervama"
+
+#, kde-format
+#~ msgctxt "destination: money set aside for later"
+#~ msgid "Reserves"
+#~ msgstr "Rezerve"
+
+#, kde-format
+#~ msgid "About Cash on Hand"
+#~ msgstr "O raspoloživom novcu"
+
+#, kde-format
+#~ msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+#~ msgstr "Ovo je slobodan novac koji možete da potrošite sada. Ne uključuje rezerve ni rezerve kartica."
+
+#, kde-format
+#~ msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+#~ msgstr "Ovo je sav novac na vašim bankovnim računima, plus novac koji vam drugi duguju. Uključuje rezerve i rezerve kartica. Raspoloživ novac je ovaj iznos umanjen za rezerve, rezerve kartica i novac koji vam drugi duguju."
+
+#, kde-format
+#~ msgid "− Future allocations (reserves and card reserves)"
+#~ msgstr "− Buduće raspodele (rezerve i rezerve kartica)"
+
+#, kde-format
+#~ msgid "Nothing is set aside in a reserve."
+#~ msgstr "Ništa nije odvojeno u rezervu."
+
+#, kde-format
+#~ msgid "Each card's reserve should equal what it owes."
+#~ msgstr "Rezerva svake kartice treba da bude jednaka njenom dugu."
+
+#, kde-format
+#~ msgid "Reserve name"
+#~ msgstr "Резервно име"
+
+#, kde-format
+#~ msgid "Free money"
+#~ msgstr "Slobodan novac"
+
+#, kde-format
+#~ msgid "A reserve"
+#~ msgstr "Rezerva"
+
+#, kde-format
+#~ msgctxt "money set aside"
+#~ msgid "Reserve"
+#~ msgstr "Rezerva"
+
+#, kde-format
+#~ msgid "Name the new reserve"
+#~ msgstr "Imenujte novu rezervu"
+
+#, kde-format
+#~ msgid "Reserves"
+#~ msgstr "Rezerve"
+
+#, kde-format
+#~ msgid "Return %1 to free money."
+#~ msgstr "Vratite %1 na novac koji je dostupan za trošenje."
+
+#, kde-format
+#~ msgid "Set aside in reserves"
+#~ msgstr "Odvojeno u rezerve"
+
+#, kde-format
+#~ msgid "Reserve"
+#~ msgstr "Rezerva"
+
+#, kde-format
+#~ msgid "Reserved"
+#~ msgstr "Rezervisano"
+
+#, kde-format
+#~ msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+#~ msgstr "Rezerva čuva novac za budući trošak, na primer porez na imovinu ili popravke automobila. Novac ostaje na vašem bankovnom računu."
 
 #, kde-format
 #~ msgctxt "%1 is a month and year"

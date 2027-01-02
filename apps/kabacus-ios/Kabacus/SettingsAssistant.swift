@@ -191,7 +191,7 @@ struct Insights: View {
     private func page(_ link: Object) -> Page? {
         switch link.text("page") {
         case "account", "import": return Page("register", "Transactions", link.text("target"))
-        case "funds": return Page("funds", "Funds")
+        case "funds": return Page("funds", "Satchels")
         case "reports": return Page("report", "Cash flow", "cash_flow")
         default: return morePages.first { $0.view == link.text("page") }
         }

@@ -174,7 +174,7 @@ internal fun BooksModel.openInsight(link: JSONObject) {
     when (link.str("page")) {
         "account", "import" -> go(Page("register", target.substringAfterLast(':'), obj("account" to target)))
         "transaction" -> edit(target)
-        "funds" -> go(Page("funds", "Funds"), root = true)
+        "funds" -> go(Page("funds", "Satchels"), root = true)
         "cards" -> go(Page("cards", "Cards"))
         "recurring" -> go(Page("recurring", "Recurring"))
         "reports" -> go(Page("report", "Reports", reportArgs("cash_flow", YearMonth.now())))

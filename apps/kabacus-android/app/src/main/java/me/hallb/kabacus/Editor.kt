@@ -167,7 +167,7 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
             }
             "set_aside" -> {
                 val mode = draft.str("mode").ifEmpty { "aside" }
-                Choice("Move money", mode, listOf("aside" to "Set aside", "release" to "Release", "move" to "Move between funds")) {
+                Choice("Move money", mode, listOf("aside" to "Set aside", "release" to "Return to pocket", "move" to "Move between satchels")) {
                     stored = JSONObject(stored).put("mode", it).put("from", "").put("to", "").toString()
                 }
                 val funds = model.pickers.filter { it.str("kind") == "pre-allocation" }
@@ -272,7 +272,7 @@ internal fun Choice(label: String, selected: String, options: List<Pair<String, 
 @Composable
 internal fun ReserveChoice(
     selected: String, ready: List<ReserveOption>, empty: List<ReserveOption>, choose: (String) -> Unit,
-) = AccountChoice("Reserve from", selected.ifEmpty { "free" }, listOf("free" to "Available cash"), ready, empty, choose)
+) = AccountChoice("Paid from", selected.ifEmpty { "free" }, listOf("free" to "In your pocket"), ready, empty, choose)
 
 /** The `accounts`, then the reserves in order with their balance and due date, then empty ones under History. */
 @OptIn(ExperimentalMaterial3Api::class)

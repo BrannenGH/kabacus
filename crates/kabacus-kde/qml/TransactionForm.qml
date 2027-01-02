@@ -695,14 +695,14 @@ Kirigami.ScrollablePage {
                     Kirigami.FormData.label: i18nc("@label", "Paid from:")
                     Controls.RadioButton {
                     Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
-                        text: i18n("Free money")
+                        text: i18n("In your pocket")
                         checked: page.source === "free"
                         Controls.ButtonGroup.group: sourceGroup
                         onToggled: { page.source = "free"; page.edited() }
                     }
                     Controls.RadioButton {
                     Layout.minimumHeight: page.app.narrow ? 48 : implicitHeight
-                        text: i18n("A reserve")
+                        text: i18n("Satchel")
                         checked: page.source === "fund"
                         Controls.ButtonGroup.group: sourceGroup
                         onToggled: { page.source = "fund"; page.edited() }
@@ -711,7 +711,7 @@ Kirigami.ScrollablePage {
                 AccountPicker {
                     id: fundPicker
                     visible: ["card_purchase", "fix_reserves"].includes(page.kind) && page.source === "fund"
-                    label: i18nc("money set aside", "Reserve")
+                    label: i18n("Satchel")
                     flat: true
                     accounts: page.fundChoices
                     onEdited: page.edited()

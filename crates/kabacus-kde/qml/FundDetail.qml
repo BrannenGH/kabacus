@@ -94,7 +94,7 @@ Kirigami.ScrollablePage {
                     spacing: Kirigami.Units.largeSpacing
                     Repeater {
                         model: page.homeData ? [
-                            { label: i18nc("free money", "Free"), amount: page.homeData.home.free, color: page.tokens.splitFree },
+                            { label: i18n("In your pocket"), amount: page.homeData.home.free, color: page.tokens.splitFree },
                             { label: page.app.labels.Funds, amount: page.homeData.home.funds, color: page.tokens.splitFunds },
                             { label: i18n("Set Aside for Credit Card Payments"), amount: page.homeData.home.reserves, color: page.tokens.splitReserves }
                         ] : []
@@ -164,7 +164,7 @@ Kirigami.ScrollablePage {
                                 Layout.fillWidth: true
                                 Controls.Label { text: i18nc("%1 is a card", "%1 reserve", reserveDelegate.modelData.name); elide: Text.ElideRight; Layout.fillWidth: true }
                                 Controls.Label {
-                                    text: reserveDelegate.modelData.covered ? i18n("Covers the card") : i18nc("%1 is an amount", "%1 still to reserve", reserveDelegate.modelData.short.text)
+                                    text: reserveDelegate.modelData.covered ? i18n("Covers the card") : i18nc("%1 is an amount", "%1 still needed", reserveDelegate.modelData.short.text)
                                     color: reserveDelegate.modelData.covered ? Kirigami.Theme.disabledTextColor : page.tokens.warningText
                                     font: Kirigami.Theme.smallFont
                                 }

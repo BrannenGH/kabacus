@@ -155,7 +155,7 @@ function ScheduleEditor({ api, accounts, editor, head, close, saved }) {
       onChange={() => { setPreview(null); setDirty(true); }}>
       {toggling ? <p>{current.name}</p> : <fieldset disabled={busy}>
         <label>{t("Name")}<input name="name" required defaultValue={current?.name} /></label>
-        <label>{t("Reserve name")}<input name="reserveName" required defaultValue={current?.reserve_name} /></label>
+        <label>{t("Satchel name")}<input name="reserveName" required defaultValue={current?.reserve_name} /></label>
         <label>{t("Account")}<select name="home" defaultValue={current?.home || home}>
           {accounts.filter(account => account.kind === "money").map(account => <option key={account.account} value={account.account}>{account.display_name || account.account}</option>)}
         </select></label>

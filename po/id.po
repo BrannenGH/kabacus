@@ -223,7 +223,7 @@ msgstr "Sisihkan"
 
 #: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Into a reserve, out, or between reserves"
+msgid "Move money into, out of or between satchels"
 msgstr "Ke cadangan, keluar, atau antarcadangan"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
@@ -231,10 +231,10 @@ msgstr "Ke cadangan, keluar, atau antarcadangan"
 msgid "Pay a card"
 msgstr "Bayar kartu"
 
-#: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "From its reserve"
-msgstr "Dari cadangannya"
+msgid "Money set aside"
+msgstr "Uang yang disisihkan"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -445,18 +445,18 @@ msgstr "Tidak ada"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "New reserve"
-msgstr "Buat cadangan anggaran baru"
+msgid "New satchel"
+msgstr "Tas baru"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Edit reserve"
-msgstr "Edit cadangan anggaran"
+msgid "Edit satchel"
+msgstr "Edit tas"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free Reserve"
-msgstr "Lepaskan dana cadangan"
+msgid "Return to pocket"
+msgstr "Kembalikan ke saku"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -524,7 +524,7 @@ msgstr "Tanggal"
 msgid "Amount"
 msgstr "Jumlah"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cash on Hand"
 msgstr "Uang yang bisa dibelanjakan"
@@ -555,16 +555,10 @@ msgctxt "what a card owes"
 msgid "Owes"
 msgstr "Tagihan"
 
-#: crates/kabacus-kde/qml/CardDetail.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "Cadangan"
-
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Still to reserve"
-msgstr "Masih perlu dicadangkan"
+msgid "Still needed"
+msgstr "Masih perlu"
 
 #: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -600,11 +594,6 @@ msgstr "Cadangan kurang %1"
 #, kde-format
 msgid "Add reserve lines"
 msgstr "Tambahkan baris cadangan"
-
-#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "Isi cadangan"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -650,11 +639,10 @@ msgstr "Pindahkan"
 msgid "in the bank"
 msgstr "di bank"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "Bebas"
+msgid "In your pocket"
+msgstr "Di saku Anda"
 
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -667,7 +655,7 @@ msgctxt "%1 is a card"
 msgid "%1 reserve"
 msgstr "Cadangan %1"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Covers the card"
 msgstr "Menutupi kartu"
@@ -675,18 +663,18 @@ msgstr "Menutupi kartu"
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "%1 masih perlu dicadangkan"
+msgid "%1 still needed"
+msgstr "Masih perlu %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
-msgid "Can't load reserves"
+msgid "Can't load satchels"
 msgstr "Tidak dapat memuat cadangan"
 
-#: crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "No bank accounts with reserves yet"
-msgstr "Belum ada rekening bank dengan cadangan"
+msgid "Nothing is set aside yet"
+msgstr "Belum ada yang disisihkan"
 
 #: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -735,11 +723,10 @@ msgstr "Ringkasan"
 msgid "Recurring"
 msgstr "Berulang"
 
-#: crates/kabacus-kde/qml/Main.qml
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "destination: money set aside for later"
-msgid "Reserves"
-msgstr "Cadangan"
+msgid "Satchels"
+msgstr "Tas"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1009,17 +996,12 @@ msgstr "Tidak dapat memuat uang yang bisa dibelanjakan"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "In your pocket"
-msgstr "Di saku Anda"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "About Cash on Hand"
+msgid "About your pocket"
 msgstr "Tentang uang yang bisa dibelanjakan"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgid "You can spend this money now. We left out the money you set aside for bills and card payments."
 msgstr "Ini adalah uang bebas yang bisa Anda belanjakan sekarang. Ini tidak termasuk cadangan atau cadangan kartu."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
@@ -1050,13 +1032,13 @@ msgstr "Tentang uang di tangan"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgid "This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside."
 msgstr "Ini adalah semua uang di rekening bank Anda, ditambah uang yang orang lain utangkan kepada Anda. Ini termasuk cadangan dan cadangan kartu. Uang yang bisa dibelanjakan adalah total ini dikurangi cadangan, cadangan kartu, dan uang yang orang lain utangkan kepada Anda."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
-msgid "− Future allocations (reserves and card reserves)"
-msgstr "− Alokasi mendatang (cadangan dan cadangan kartu)"
+msgid "− Money set aside"
+msgstr "− Uang yang disisihkan"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1079,21 +1061,6 @@ msgstr "%1 bebas %2"
 msgid "No account has free money right now."
 msgstr "Saat ini tidak ada rekening yang punya uang bebas."
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Satchels"
-msgstr "Tas"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Money set aside"
-msgstr "Uang yang disisihkan"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Nothing is set aside in a reserve."
-msgstr "Tidak ada yang disisihkan di cadangan."
-
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "a card's reserve covers what it owes"
@@ -1107,7 +1074,7 @@ msgstr "Tagihan"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Each card's reserve should equal what it owes."
+msgid "Set aside enough to pay each card in full."
 msgstr "Cadangan setiap kartu seharusnya sama dengan tagihannya."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
@@ -1366,10 +1333,10 @@ msgstr "Jeda jadwal"
 msgid "Edit schedule"
 msgstr "Sunting jadwal"
 
-#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserve name"
-msgstr "Nama cadangan"
+msgid "Satchel name"
+msgstr "Nama tas"
 
 #: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2121,19 +2088,8 @@ msgstr "Dibayar dari:"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money"
-msgstr "Uang bebas"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgid "A reserve"
-msgstr "Sebuah cadangan"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgctxt "money set aside"
-msgid "Reserve"
-msgstr "Cadangan"
+msgid "Satchel"
+msgstr "Tas"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2718,11 +2674,6 @@ msgid_plural "Use at most %1 decimal places"
 msgstr[0] "Gunakan paling banyak %1 angka desimal"
 msgstr[1] "Gunakan paling banyak %1 angka desimal"
 
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Name the new reserve"
-msgstr "Beri nama cadangan baru"
-
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
@@ -2734,11 +2685,6 @@ msgstr "“%1” tidak bisa menjadi nama cadangan. Jangan pakai “:” atau “
 msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "Tidak ada akun bernama %1"
-
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "Cadangan"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2907,8 +2853,8 @@ msgstr "Transaksi kartu tidak punya baris cadangan. Kabacus akan menandainya."
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Return %1 to free money."
-msgstr "Kembalikan %1 ke uang yang tersedia untuk dibelanjakan."
+msgid "Return %1 to your pocket."
+msgstr "Kembalikan %1 ke saku Anda."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3062,16 +3008,6 @@ msgstr "Aplikasi ini"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "Disisihkan di cadangan"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserve"
-msgstr "Cadangan"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "unreserved"
 msgstr "tanpa cadangan"
 
@@ -3172,11 +3108,6 @@ msgstr "Uang bebas per akun"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Nothing is set aside yet"
-msgstr "Belum ada yang disisihkan"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Pick up where you left off"
 msgstr "Lanjutkan dari posisi terakhir"
 
@@ -3187,12 +3118,7 @@ msgstr "Buka kembali"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserved"
-msgstr "Dicadangkan"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgid "Put money in a satchel for a bill or a goal. The money stays in your bank account."
 msgstr "Cadangan menyimpan uang untuk biaya di masa depan, misalnya pajak properti atau perbaikan mobil. Uangnya tetap ada di rekening bank Anda."
 
 #: apps/kabacus-ui/src/messages.js
@@ -3239,6 +3165,131 @@ msgstr "Kabacus tidak dapat melampirkan %1. Lampirkan berkas teks atau gambar."
 #, kde-format
 msgid "Import as %1"
 msgstr "Impor sebagai %1"
+
+#, kde-format
+#~ msgid "From its reserve"
+#~ msgstr "Dari cadangannya"
+
+#, kde-format
+#~ msgid "What the reserve holds"
+#~ msgstr "Isi cadangan"
+
+#, kde-format
+#~ msgctxt "free money"
+#~ msgid "Free"
+#~ msgstr "Bebas"
+
+#, kde-format
+#~ msgid "Into a reserve, out, or between reserves"
+#~ msgstr "Ke cadangan, keluar, atau antarcadangan"
+
+#, kde-format
+#~ msgid "New reserve"
+#~ msgstr "Buat cadangan anggaran baru"
+
+#, kde-format
+#~ msgid "Edit reserve"
+#~ msgstr "Edit cadangan anggaran"
+
+#, kde-format
+#~ msgid "Free Reserve"
+#~ msgstr "Lepaskan dana cadangan"
+
+#, kde-format
+#~ msgctxt "a card's reserve"
+#~ msgid "Reserve"
+#~ msgstr "Cadangan"
+
+#, kde-format
+#~ msgid "Still to reserve"
+#~ msgstr "Masih perlu dicadangkan"
+
+#, kde-format
+#~ msgctxt "%1 is an amount"
+#~ msgid "%1 still to reserve"
+#~ msgstr "%1 masih perlu dicadangkan"
+
+#, kde-format
+#~ msgid "Can't load reserves"
+#~ msgstr "Tidak dapat memuat cadangan"
+
+#, kde-format
+#~ msgid "No bank accounts with reserves yet"
+#~ msgstr "Belum ada rekening bank dengan cadangan"
+
+#, kde-format
+#~ msgctxt "destination: money set aside for later"
+#~ msgid "Reserves"
+#~ msgstr "Cadangan"
+
+#, kde-format
+#~ msgid "About Cash on Hand"
+#~ msgstr "Tentang uang yang bisa dibelanjakan"
+
+#, kde-format
+#~ msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+#~ msgstr "Ini adalah uang bebas yang bisa Anda belanjakan sekarang. Ini tidak termasuk cadangan atau cadangan kartu."
+
+#, kde-format
+#~ msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+#~ msgstr "Ini adalah semua uang di rekening bank Anda, ditambah uang yang orang lain utangkan kepada Anda. Ini termasuk cadangan dan cadangan kartu. Uang yang bisa dibelanjakan adalah total ini dikurangi cadangan, cadangan kartu, dan uang yang orang lain utangkan kepada Anda."
+
+#, kde-format
+#~ msgid "− Future allocations (reserves and card reserves)"
+#~ msgstr "− Alokasi mendatang (cadangan dan cadangan kartu)"
+
+#, kde-format
+#~ msgid "Nothing is set aside in a reserve."
+#~ msgstr "Tidak ada yang disisihkan di cadangan."
+
+#, kde-format
+#~ msgid "Each card's reserve should equal what it owes."
+#~ msgstr "Cadangan setiap kartu seharusnya sama dengan tagihannya."
+
+#, kde-format
+#~ msgid "Reserve name"
+#~ msgstr "Nama cadangan"
+
+#, kde-format
+#~ msgid "Free money"
+#~ msgstr "Uang bebas"
+
+#, kde-format
+#~ msgid "A reserve"
+#~ msgstr "Sebuah cadangan"
+
+#, kde-format
+#~ msgctxt "money set aside"
+#~ msgid "Reserve"
+#~ msgstr "Cadangan"
+
+#, kde-format
+#~ msgid "Name the new reserve"
+#~ msgstr "Beri nama cadangan baru"
+
+#, kde-format
+#~ msgid "Reserves"
+#~ msgstr "Cadangan"
+
+#, kde-format
+#~ msgid "Return %1 to free money."
+#~ msgstr "Kembalikan %1 ke uang yang tersedia untuk dibelanjakan."
+
+#, kde-format
+#~ msgid "Set aside in reserves"
+#~ msgstr "Disisihkan di cadangan"
+
+#, kde-format
+#~ msgid "Reserve"
+#~ msgstr "Cadangan"
+
+#, kde-format
+#~ msgid "Reserved"
+#~ msgstr "Dicadangkan"
+
+#, kde-format
+#~ msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+#~ msgstr "Cadangan menyimpan uang untuk biaya di masa depan, misalnya pajak properti atau perbaikan mobil. Uangnya tetap ada di rekening bank Anda."
 
 #, kde-format
 #~ msgctxt "%1 is a month and year"
