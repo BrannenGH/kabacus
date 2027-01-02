@@ -223,7 +223,7 @@ msgstr "積み立て"
 
 #: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Into a reserve, out, or between reserves"
+msgid "Move money into, out of or between satchels"
 msgstr "引当への入金、引当からの出金、引当間の移動"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
@@ -231,10 +231,10 @@ msgstr "引当への入金、引当からの出金、引当間の移動"
 msgid "Pay a card"
 msgstr "カードの支払い"
 
-#: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "From its reserve"
-msgstr "引当から"
+msgid "Money set aside"
+msgstr "取り分けたお金"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -445,18 +445,18 @@ msgstr "なし"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "New reserve"
-msgstr "新しい予算予備を作成する"
+msgid "New satchel"
+msgstr "新しい小分け袋"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Edit reserve"
-msgstr "予約予算を編集する"
+msgid "Edit satchel"
+msgstr "小分け袋を編集"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free Reserve"
-msgstr "留保資金を解放する"
+msgid "Return to pocket"
+msgstr "ポケットに戻す"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -524,7 +524,7 @@ msgstr "日付"
 msgid "Amount"
 msgstr "金額"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cash on Hand"
 msgstr "使えるお金"
@@ -555,16 +555,10 @@ msgctxt "what a card owes"
 msgid "Owes"
 msgstr "利用額"
 
-#: crates/kabacus-kde/qml/CardDetail.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "引当"
-
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Still to reserve"
-msgstr "未引当"
+msgid "Still needed"
+msgstr "不足額"
 
 #: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -599,11 +593,6 @@ msgstr "引当不足 %1"
 #, kde-format
 msgid "Add reserve lines"
 msgstr "引当の行を追加"
-
-#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "引当の内訳"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -649,11 +638,10 @@ msgstr "移動"
 msgid "in the bank"
 msgstr "銀行残高"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "自由"
+msgid "In your pocket"
+msgstr "ポケットの中"
 
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -666,7 +654,7 @@ msgctxt "%1 is a card"
 msgid "%1 reserve"
 msgstr "%1 の引当"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Covers the card"
 msgstr "カードを賄えています"
@@ -674,18 +662,18 @@ msgstr "カードを賄えています"
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "未引当 %1"
+msgid "%1 still needed"
+msgstr "不足額 %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
-msgid "Can't load reserves"
+msgid "Can't load satchels"
 msgstr "引当を読み込めません"
 
-#: crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "No bank accounts with reserves yet"
-msgstr "引当のある銀行口座はまだありません"
+msgid "Nothing is set aside yet"
+msgstr "まだ取り置きがありません"
 
 #: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -734,11 +722,10 @@ msgstr "概要"
 msgid "Recurring"
 msgstr "繰り返し発生する"
 
-#: crates/kabacus-kde/qml/Main.qml
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "destination: money set aside for later"
-msgid "Reserves"
-msgstr "引当"
+msgid "Satchels"
+msgstr "小分け袋"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1008,17 +995,12 @@ msgstr "使えるお金を読み込めません"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "In your pocket"
-msgstr "ポケットの中"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "About Cash on Hand"
+msgid "About your pocket"
 msgstr "使えるお金について"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgid "You can spend this money now. We left out the money you set aside for bills and card payments."
 msgstr "これは今使える自由なお金です。引当とカードの引当は含みません。"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
@@ -1049,13 +1031,13 @@ msgstr "手元のお金について"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgid "This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside."
 msgstr "これは銀行口座のすべてのお金に、ほかの人があなたに借りているお金を足したものです。引当とカードの引当を含みます。使えるお金は、この合計から引当、カードの引当、ほかの人があなたに借りているお金を引いたものです。"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
-msgid "− Future allocations (reserves and card reserves)"
-msgstr "− 将来の割り当て (引当とカード引当)"
+msgid "− Money set aside"
+msgstr "− 取り分けたお金"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1078,21 +1060,6 @@ msgstr "%1 自由 %2"
 msgid "No account has free money right now."
 msgstr "今は自由なお金のある口座がありません。"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Satchels"
-msgstr "小分け袋"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Money set aside"
-msgstr "取り分けたお金"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Nothing is set aside in a reserve."
-msgstr "引当に積み立てたものはありません。"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "a card's reserve covers what it owes"
@@ -1106,7 +1073,7 @@ msgstr "利用額"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Each card's reserve should equal what it owes."
+msgid "Set aside enough to pay each card in full."
 msgstr "各カードの引当は利用額と同じであるべきです。"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
@@ -1365,10 +1332,10 @@ msgstr "スケジュールを一時停止する"
 msgid "Edit schedule"
 msgstr "スケジュールを編集する"
 
-#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserve name"
-msgstr "リザーブ名"
+msgid "Satchel name"
+msgstr "小分け袋の名前"
 
 #: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2120,19 +2087,8 @@ msgstr "支払元:"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money"
-msgstr "自由なお金"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgid "A reserve"
-msgstr "引当"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgctxt "money set aside"
-msgid "Reserve"
-msgstr "引当"
+msgid "Satchel"
+msgstr "小分け袋"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2714,11 +2670,6 @@ msgid "Use at most %1 decimal place"
 msgid_plural "Use at most %1 decimal places"
 msgstr[0] "小数点以下は %1 桁までにしてください"
 
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Name the new reserve"
-msgstr "新しい引当の名前"
-
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
@@ -2730,11 +2681,6 @@ msgstr "「%1」は引当の名前にできません。引当の名前に「:」
 msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "%1 という口座はありません"
-
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "引当"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2902,8 +2848,8 @@ msgstr "カードの取引に引当の行がありません。Kabacus はこの�
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Return %1 to free money."
-msgstr "%1 を使用可能な金額に戻します。"
+msgid "Return %1 to your pocket."
+msgstr "%1 をポケットに戻します。"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3057,16 +3003,6 @@ msgstr "このアプリ"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "引当に積み立て"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserve"
-msgstr "引当"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "unreserved"
 msgstr "引当なし"
 
@@ -3167,11 +3103,6 @@ msgstr "口座別の自由なお金"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Nothing is set aside yet"
-msgstr "まだ取り置きがありません"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Pick up where you left off"
 msgstr "前回の続きから始める"
 
@@ -3182,12 +3113,7 @@ msgstr "再度開く"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserved"
-msgstr "取り置き済み"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgid "Put money in a satchel for a bill or a goal. The money stays in your bank account."
 msgstr "引当は将来の費用のためにお金を取っておきます。たとえば固定資産税や車の修理です。お金は銀行口座に残ります。"
 
 #: apps/kabacus-ui/src/messages.js
@@ -3234,6 +3160,131 @@ msgstr "Kabacus は %1 を添付できません。テキストファイルか画
 #, kde-format
 msgid "Import as %1"
 msgstr "%1 としてインポート"
+
+#, kde-format
+#~ msgid "From its reserve"
+#~ msgstr "引当から"
+
+#, kde-format
+#~ msgid "What the reserve holds"
+#~ msgstr "引当の内訳"
+
+#, kde-format
+#~ msgctxt "free money"
+#~ msgid "Free"
+#~ msgstr "自由"
+
+#, kde-format
+#~ msgid "Into a reserve, out, or between reserves"
+#~ msgstr "引当への入金、引当からの出金、引当間の移動"
+
+#, kde-format
+#~ msgid "New reserve"
+#~ msgstr "新しい予算予備を作成する"
+
+#, kde-format
+#~ msgid "Edit reserve"
+#~ msgstr "予約予算を編集する"
+
+#, kde-format
+#~ msgid "Free Reserve"
+#~ msgstr "留保資金を解放する"
+
+#, kde-format
+#~ msgctxt "a card's reserve"
+#~ msgid "Reserve"
+#~ msgstr "引当"
+
+#, kde-format
+#~ msgid "Still to reserve"
+#~ msgstr "未引当"
+
+#, kde-format
+#~ msgctxt "%1 is an amount"
+#~ msgid "%1 still to reserve"
+#~ msgstr "未引当 %1"
+
+#, kde-format
+#~ msgid "Can't load reserves"
+#~ msgstr "引当を読み込めません"
+
+#, kde-format
+#~ msgid "No bank accounts with reserves yet"
+#~ msgstr "引当のある銀行口座はまだありません"
+
+#, kde-format
+#~ msgctxt "destination: money set aside for later"
+#~ msgid "Reserves"
+#~ msgstr "引当"
+
+#, kde-format
+#~ msgid "About Cash on Hand"
+#~ msgstr "使えるお金について"
+
+#, kde-format
+#~ msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+#~ msgstr "これは今使える自由なお金です。引当とカードの引当は含みません。"
+
+#, kde-format
+#~ msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+#~ msgstr "これは銀行口座のすべてのお金に、ほかの人があなたに借りているお金を足したものです。引当とカードの引当を含みます。使えるお金は、この合計から引当、カードの引当、ほかの人があなたに借りているお金を引いたものです。"
+
+#, kde-format
+#~ msgid "− Future allocations (reserves and card reserves)"
+#~ msgstr "− 将来の割り当て (引当とカード引当)"
+
+#, kde-format
+#~ msgid "Nothing is set aside in a reserve."
+#~ msgstr "引当に積み立てたものはありません。"
+
+#, kde-format
+#~ msgid "Each card's reserve should equal what it owes."
+#~ msgstr "各カードの引当は利用額と同じであるべきです。"
+
+#, kde-format
+#~ msgid "Reserve name"
+#~ msgstr "リザーブ名"
+
+#, kde-format
+#~ msgid "Free money"
+#~ msgstr "自由なお金"
+
+#, kde-format
+#~ msgid "A reserve"
+#~ msgstr "引当"
+
+#, kde-format
+#~ msgctxt "money set aside"
+#~ msgid "Reserve"
+#~ msgstr "引当"
+
+#, kde-format
+#~ msgid "Name the new reserve"
+#~ msgstr "新しい引当の名前"
+
+#, kde-format
+#~ msgid "Reserves"
+#~ msgstr "引当"
+
+#, kde-format
+#~ msgid "Return %1 to free money."
+#~ msgstr "%1 を使用可能な金額に戻します。"
+
+#, kde-format
+#~ msgid "Set aside in reserves"
+#~ msgstr "引当に積み立て"
+
+#, kde-format
+#~ msgid "Reserve"
+#~ msgstr "引当"
+
+#, kde-format
+#~ msgid "Reserved"
+#~ msgstr "取り置き済み"
+
+#, kde-format
+#~ msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+#~ msgstr "引当は将来の費用のためにお金を取っておきます。たとえば固定資産税や車の修理です。お金は銀行口座に残ります。"
 
 #, kde-format
 #~ msgctxt "%1 is a month and year"

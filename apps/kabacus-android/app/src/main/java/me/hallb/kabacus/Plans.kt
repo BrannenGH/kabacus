@@ -47,7 +47,7 @@ internal fun PlanFields(kind: String, operation: JSONObject, accounts: List<JSON
         { planField(due, if (!recurring && it.isBlank()) JSONObject.NULL else it) })
     if (!recurring) return
 
-    Field("Reserve name", plan.str("reserve_name"), { planField("reserve_name", it) })
+    Field("Satchel name", plan.str("reserve_name"), { planField("reserve_name", it) })
     val rule = plan.optJSONObject("rule") ?: JSONObject()
     val period = rule.str("type")
     val periods = listOf("daily" to "Daily", "weekly" to "Weekly", "monthly" to "Monthly",

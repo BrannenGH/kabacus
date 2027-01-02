@@ -223,7 +223,7 @@ msgstr "预留"
 
 #: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Into a reserve, out, or between reserves"
+msgid "Move money into, out of or between satchels"
 msgstr "存入准备金、取出或在准备金之间移动"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
@@ -231,10 +231,10 @@ msgstr "存入准备金、取出或在准备金之间移动"
 msgid "Pay a card"
 msgstr "还信用卡"
 
-#: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "From its reserve"
-msgstr "从其准备金支付"
+msgid "Money set aside"
+msgstr "留出的钱"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -445,18 +445,18 @@ msgstr "无"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "New reserve"
-msgstr "新建预留"
+msgid "New satchel"
+msgstr "新建钱袋"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Edit reserve"
-msgstr "编辑预算储备金"
+msgid "Edit satchel"
+msgstr "编辑钱袋"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free Reserve"
-msgstr "释放预留资金"
+msgid "Return to pocket"
+msgstr "放回口袋"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -524,7 +524,7 @@ msgstr "日期"
 msgid "Amount"
 msgstr "金额"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cash on Hand"
 msgstr "可用资金"
@@ -555,16 +555,10 @@ msgctxt "what a card owes"
 msgid "Owes"
 msgstr "欠款"
 
-#: crates/kabacus-kde/qml/CardDetail.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "准备金"
-
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Still to reserve"
-msgstr "仍需准备"
+msgid "Still needed"
+msgstr "还差"
 
 #: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -599,11 +593,6 @@ msgstr "缺少准备金 %1"
 #, kde-format
 msgid "Add reserve lines"
 msgstr "添加准备金分录行"
-
-#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "准备金的构成"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -649,11 +638,10 @@ msgstr "移动"
 msgid "in the bank"
 msgstr "银行余额"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "未分配"
+msgid "In your pocket"
+msgstr "口袋里的钱"
 
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -666,7 +654,7 @@ msgctxt "%1 is a card"
 msgid "%1 reserve"
 msgstr "%1 准备金"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Covers the card"
 msgstr "足以覆盖信用卡"
@@ -674,18 +662,18 @@ msgstr "足以覆盖信用卡"
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "仍需准备 %1"
+msgid "%1 still needed"
+msgstr "还差 %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
-msgid "Can't load reserves"
+msgid "Can't load satchels"
 msgstr "无法加载准备金"
 
-#: crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "No bank accounts with reserves yet"
-msgstr "还没有带准备金的银行账户"
+msgid "Nothing is set aside yet"
+msgstr "尚未预留任何金额"
 
 #: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -734,11 +722,10 @@ msgstr "概览"
 msgid "Recurring"
 msgstr "重复出现"
 
-#: crates/kabacus-kde/qml/Main.qml
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "destination: money set aside for later"
-msgid "Reserves"
-msgstr "准备金"
+msgid "Satchels"
+msgstr "钱袋"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1008,17 +995,12 @@ msgstr "无法加载可用资金"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "In your pocket"
-msgstr "口袋里的钱"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "About Cash on Hand"
+msgid "About your pocket"
 msgstr "关于可用资金"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgid "You can spend this money now. We left out the money you set aside for bills and card payments."
 msgstr "这是你现在可以花的未分配资金。它不包括准备金和信用卡准备金。"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
@@ -1049,13 +1031,13 @@ msgstr "关于现有资金"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgid "This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside."
 msgstr "这是你银行账户里的全部资金，加上别人欠你的钱。它包括准备金和信用卡准备金。可用资金是这个总额减去准备金、信用卡准备金和别人欠你的钱。"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
-msgid "− Future allocations (reserves and card reserves)"
-msgstr "− 未来分配（准备金和信用卡准备金）"
+msgid "− Money set aside"
+msgstr "− 留出的钱"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1078,21 +1060,6 @@ msgstr "%1 未分配 %2"
 msgid "No account has free money right now."
 msgstr "目前没有账户有未分配资金。"
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Satchels"
-msgstr "钱袋"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Money set aside"
-msgstr "留出的钱"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Nothing is set aside in a reserve."
-msgstr "还没有在任何准备金中预留资金。"
-
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "a card's reserve covers what it owes"
@@ -1106,7 +1073,7 @@ msgstr "欠款"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Each card's reserve should equal what it owes."
+msgid "Set aside enough to pay each card in full."
 msgstr "每张信用卡的准备金应等于其欠款。"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
@@ -1365,10 +1332,10 @@ msgstr "暂停时间表"
 msgid "Edit schedule"
 msgstr "编辑日程"
 
-#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserve name"
-msgstr "预留名称"
+msgid "Satchel name"
+msgstr "钱袋名称"
 
 #: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2120,19 +2087,8 @@ msgstr "资金来源："
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money"
-msgstr "未分配资金"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgid "A reserve"
-msgstr "一项准备金"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgctxt "money set aside"
-msgid "Reserve"
-msgstr "准备金"
+msgid "Satchel"
+msgstr "钱袋"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2714,11 +2670,6 @@ msgid "Use at most %1 decimal place"
 msgid_plural "Use at most %1 decimal places"
 msgstr[0] "最多使用 %1 位小数"
 
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Name the new reserve"
-msgstr "为新准备金命名"
-
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
@@ -2730,11 +2681,6 @@ msgstr "“%1”不能作为准备金名称。准备金名称中不要使用“:
 msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "没有名为 %1 的账户"
-
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "准备金"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2902,8 +2848,8 @@ msgstr "一笔信用卡交易没有准备金行。Kabacus 会标记它。"
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Return %1 to free money."
-msgstr "将 %1 退回可用资金。"
+msgid "Return %1 to your pocket."
+msgstr "把 %1 放回口袋。"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3057,16 +3003,6 @@ msgstr "本应用"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "预留到准备金"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserve"
-msgstr "准备金"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "unreserved"
 msgstr "无准备金"
 
@@ -3167,11 +3103,6 @@ msgstr "各账户的未分配资金"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Nothing is set aside yet"
-msgstr "尚未预留任何金额"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Pick up where you left off"
 msgstr "从上次的位置继续"
 
@@ -3182,12 +3113,7 @@ msgstr "重新打开"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserved"
-msgstr "已预留"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgid "Put money in a satchel for a bill or a goal. The money stays in your bank account."
 msgstr "准备金为将来的开支留出资金，例如房产税或修车费。钱仍留在你的银行账户中。"
 
 #: apps/kabacus-ui/src/messages.js
@@ -3234,6 +3160,131 @@ msgstr "Kabacus 无法附加 %1。请附加文本文件或图像。"
 #, kde-format
 msgid "Import as %1"
 msgstr "导入为 %1"
+
+#, kde-format
+#~ msgid "From its reserve"
+#~ msgstr "从其准备金支付"
+
+#, kde-format
+#~ msgid "What the reserve holds"
+#~ msgstr "准备金的构成"
+
+#, kde-format
+#~ msgctxt "free money"
+#~ msgid "Free"
+#~ msgstr "未分配"
+
+#, kde-format
+#~ msgid "Into a reserve, out, or between reserves"
+#~ msgstr "存入准备金、取出或在准备金之间移动"
+
+#, kde-format
+#~ msgid "New reserve"
+#~ msgstr "新建预留"
+
+#, kde-format
+#~ msgid "Edit reserve"
+#~ msgstr "编辑预算储备金"
+
+#, kde-format
+#~ msgid "Free Reserve"
+#~ msgstr "释放预留资金"
+
+#, kde-format
+#~ msgctxt "a card's reserve"
+#~ msgid "Reserve"
+#~ msgstr "准备金"
+
+#, kde-format
+#~ msgid "Still to reserve"
+#~ msgstr "仍需准备"
+
+#, kde-format
+#~ msgctxt "%1 is an amount"
+#~ msgid "%1 still to reserve"
+#~ msgstr "仍需准备 %1"
+
+#, kde-format
+#~ msgid "Can't load reserves"
+#~ msgstr "无法加载准备金"
+
+#, kde-format
+#~ msgid "No bank accounts with reserves yet"
+#~ msgstr "还没有带准备金的银行账户"
+
+#, kde-format
+#~ msgctxt "destination: money set aside for later"
+#~ msgid "Reserves"
+#~ msgstr "准备金"
+
+#, kde-format
+#~ msgid "About Cash on Hand"
+#~ msgstr "关于可用资金"
+
+#, kde-format
+#~ msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+#~ msgstr "这是你现在可以花的未分配资金。它不包括准备金和信用卡准备金。"
+
+#, kde-format
+#~ msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+#~ msgstr "这是你银行账户里的全部资金，加上别人欠你的钱。它包括准备金和信用卡准备金。可用资金是这个总额减去准备金、信用卡准备金和别人欠你的钱。"
+
+#, kde-format
+#~ msgid "− Future allocations (reserves and card reserves)"
+#~ msgstr "− 未来分配（准备金和信用卡准备金）"
+
+#, kde-format
+#~ msgid "Nothing is set aside in a reserve."
+#~ msgstr "还没有在任何准备金中预留资金。"
+
+#, kde-format
+#~ msgid "Each card's reserve should equal what it owes."
+#~ msgstr "每张信用卡的准备金应等于其欠款。"
+
+#, kde-format
+#~ msgid "Reserve name"
+#~ msgstr "预留名称"
+
+#, kde-format
+#~ msgid "Free money"
+#~ msgstr "未分配资金"
+
+#, kde-format
+#~ msgid "A reserve"
+#~ msgstr "一项准备金"
+
+#, kde-format
+#~ msgctxt "money set aside"
+#~ msgid "Reserve"
+#~ msgstr "准备金"
+
+#, kde-format
+#~ msgid "Name the new reserve"
+#~ msgstr "为新准备金命名"
+
+#, kde-format
+#~ msgid "Reserves"
+#~ msgstr "准备金"
+
+#, kde-format
+#~ msgid "Return %1 to free money."
+#~ msgstr "将 %1 退回可用资金。"
+
+#, kde-format
+#~ msgid "Set aside in reserves"
+#~ msgstr "预留到准备金"
+
+#, kde-format
+#~ msgid "Reserve"
+#~ msgstr "准备金"
+
+#, kde-format
+#~ msgid "Reserved"
+#~ msgstr "已预留"
+
+#, kde-format
+#~ msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+#~ msgstr "准备金为将来的开支留出资金，例如房产税或修车费。钱仍留在你的银行账户中。"
 
 #, kde-format
 #~ msgctxt "%1 is a month and year"

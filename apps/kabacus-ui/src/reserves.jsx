@@ -41,8 +41,8 @@ function placeMenu(event) {
 }
 
 const titles = {
-  create: "New reserve", update: "Edit reserve",
-  fund: "Set aside", free: "Free Reserve",
+  create: "New satchel", update: "Edit satchel",
+  fund: "Set aside", free: "Return to pocket",
 };
 
 function ActionMenu({ id, labelId, children }) {
@@ -145,11 +145,11 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
   const homes = new Map(cash.homes.map(item => [item.account, item]));
   const bankEntries = accounts.filter(item => item.kind === "money").map(item => ({
     account: item.account, label: label(item.account), amounts: [homes.get(item.account)?.free].filter(Boolean),
-    note: t("Free money"), group: "Bank & cash",
+    note: t("In your pocket"), group: "Bank & cash",
   }));
   const entries = [...bankEntries, ...cash.cards.map(card => ({
     account: card.card, label: card.display_name || card.card,
-    amounts: [card.difference].filter(Boolean), note: t("Still to reserve"), group: "Credit", card,
+    amounts: [card.difference].filter(Boolean), note: t("Still needed"), group: "Credit", card,
   }))];
   const change = cash.change?.cash_on_hand;
   const signedChange = change && `${!change.exact.startsWith("-") && /[1-9]/.test(change.exact) ? "+" : ""}${change.formatted}`;
@@ -188,9 +188,9 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
         ? t("%1 of %2 set aside", format(bill.funded), format(bill.plan.target))
         : t("%1 set aside", format(bill.funded))}</strong>
       <ActionMenu id={`reserve-menu-${slot}`} labelId={`reserve-name-${slot}`}>
-        <button type="button" role="menuitem" onClick={() => open("update", bill)}>{t("Edit reserve")}</button>
+        <button type="button" role="menuitem" onClick={() => open("update", bill)}>{t("Edit satchel")}</button>
         <button type="button" role="menuitem" onClick={() => open("fund", bill)}>{t("Set aside")}</button>
-        {Number(bill.funded) > 0 && <button type="button" role="menuitem" onClick={() => open("free", bill)}>{t("Free Reserve")}</button>}
+        {Number(bill.funded) > 0 && <button type="button" role="menuitem" onClick={() => open("free", bill)}>{t("Return to pocket")}</button>}
         {bill.payment && <button type="button" role="menuitem" onClick={() => onPayment(bill.payment)}>{t("Open transaction")}</button>}
         {bill.payments?.slice(1).map(id => <button key={id} type="button" role="menuitem" onClick={() => onPayment(id)}>{t("Open transaction")} #{id}</button>)}
       </ActionMenu>
@@ -200,7 +200,7 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
     <WorkspaceActions toolbar={toolbar}>
       <button className="secondary" disabled={!!current?.card} onClick={() => onAllocate(current ? { home } : null)}>{t("Set money aside")}</button>
       <button disabled={!data || !bankEntries.length || !!current?.card}
-        onClick={() => open("create", current ? { home, plan: {} } : null)}>{t("New reserve")}</button>
+        onClick={() => open("create", current ? { home, plan: {} } : null)}>{t("New satchel")}</button>
     </WorkspaceActions>
     {error && !editor && <p role="alert">{error}</p>}
     {change && <p className="list-row">
@@ -215,13 +215,13 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
       <section key={home} className="panel bill-reserves account-workspace-detail">
         {(!phone || balance) && <div className="panel-heading">
           <div>
-            {!phone && <h2>{current?.label || t("Reserves")}</h2>}
-            {balance && <p>{t("Free money")} <Amount value={balance.free} /> · {t("%1 set aside", balance.funds.formatted)}</p>}
+            {!phone && <h2>{current?.label || t("Satchels")}</h2>}
+            {balance && <p>{t("In your pocket")} <Amount value={balance.free} /> · {t("%1 set aside", balance.funds.formatted)}</p>}
           </div>
         </div>}
         {current?.card ? <div className="reserve-card-detail">
           <p>{t("Set Aside for Credit Card Payments")} <Amount value={current.card.reserve_balance} /></p>
-          <p>{t("Still to reserve")} <Amount value={current.card.difference} /></p>
+          <p>{t("Still needed")} <Amount value={current.card.difference} /></p>
           <button className="secondary" onClick={onCredit}>{t("Credit")} <Icon name="Forward" /></button>
         </div> : <>
           <input type="search" className="reserve-search" aria-label={t("Search")} placeholder={t("Search")}
@@ -238,7 +238,7 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
               <button type="button" role="menuitem" onClick={() => onAllocate(fund)}>{t("Set aside")}</button>
               <button type="button" role="menuitem" onClick={() => open("create", {
                 home: fund.home, adopt: fund.account, plan: { name: fund.display_name || fund.account },
-              })}>{t("Edit reserve")}</button>
+              })}>{t("Edit satchel")}</button>
             </ActionMenu>
           </article>)}
           {query ? history.map((bill, index) => billRow(bill, `history-${index}`)) : history.length + pastFunds > 0 && <details onToggle={event => setShowHistory(event.currentTarget.open)}>
@@ -271,7 +271,7 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
         </>}
         {["fund", "free"].includes(action) && <label>{t("Date")}<input name="date" type="date" required defaultValue={localDate()} /></label>}
         {action === "fund" && <label>{t("Amount")}<input name="amount" required inputMode="decimal" autoFocus /></label>}
-        {action === "free" && preview?.details?.released && <p>{t("Return %1 to free money.", preview.details.released.formatted)}</p>}
+        {action === "free" && preview?.details?.released && <p>{t("Return %1 to your pocket.", preview.details.released.formatted)}</p>}
         </fieldset>
         {preview?.cash_on_hand && <p role="status">{t("Cash on Hand")} <strong>{preview.cash_on_hand.before.formatted} → {preview.cash_on_hand.after.formatted}</strong></p>}
         {error && <p role="alert">{error}</p>}

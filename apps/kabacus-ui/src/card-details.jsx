@@ -18,7 +18,7 @@ export function CardDetails({ card, api, onOperation }) {
   }
   return (
     <details onToggle={open}>
-      <summary>{t("What the reserve holds")}</summary>
+      <summary>{t("Money set aside")}</summary>
       {error && <p className="banner error">{error}</p>}
       {detail?.sources.map((source, i) => (
         <div className="list-row" key={i}>

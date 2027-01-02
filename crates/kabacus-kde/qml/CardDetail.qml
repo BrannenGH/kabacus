@@ -46,8 +46,8 @@ Kirigami.ScrollablePage {
             Repeater {
                 model: page.c ? [
                     { label: i18nc("what a card owes", "Owes"), amount: page.c.owed, warn: false },
-                    { label: i18nc("a card's reserve", "Reserve"), amount: page.c.reserve, warn: false },
-                    { label: i18n("Still to reserve"), amount: page.c.short, warn: !page.c.covered }
+                    { label: i18n("Money set aside"), amount: page.c.reserve, warn: false },
+                    { label: i18n("Still needed"), amount: page.c.short, warn: !page.c.covered }
                 ] : []
                 delegate: ColumnLayout {
                     id: lineDelegate
@@ -105,7 +105,7 @@ Kirigami.ScrollablePage {
                 }
             }
         }
-        Controls.Label { text: i18n("What the reserve holds"); font.bold: true; visible: (page.cardData?.sources.length || 0) > 0 }
+        Controls.Label { text: i18n("Money set aside"); font.bold: true; visible: (page.cardData?.sources.length || 0) > 0 }
         Repeater {
             model: page.cardData?.sources || []
             delegate: ColumnLayout {

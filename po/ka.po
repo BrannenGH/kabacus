@@ -223,7 +223,7 @@ msgstr "გადადება"
 
 #: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Into a reserve, out, or between reserves"
+msgid "Move money into, out of or between satchels"
 msgstr "რეზერვში, რეზერვიდან ან რეზერვებს შორის"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
@@ -231,10 +231,10 @@ msgstr "რეზერვში, რეზერვიდან ან რე�
 msgid "Pay a card"
 msgstr "ბარათის დაფარვა"
 
-#: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "From its reserve"
-msgstr "მისი რეზერვიდან"
+msgid "Money set aside"
+msgstr "გადადებული თანხა"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -445,18 +445,18 @@ msgstr "არცერთი"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "New reserve"
-msgstr "შექმენით ახალი ბიუჯეტის რეზერვი"
+msgid "New satchel"
+msgstr "ახალი ჩანთა"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Edit reserve"
-msgstr "ბიუჯეტის რეზერვის რედაქტირება"
+msgid "Edit satchel"
+msgstr "ჩანთის შეცვლა"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free Reserve"
-msgstr "გაათავისუფლეთ რეზერვირებული სახსრები"
+msgid "Return to pocket"
+msgstr "ჯიბეში დაბრუნება"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -524,7 +524,7 @@ msgstr "თარიღი"
 msgid "Amount"
 msgstr "თანხა"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cash on Hand"
 msgstr "ხარჯვადი ფული"
@@ -555,16 +555,10 @@ msgctxt "what a card owes"
 msgid "Owes"
 msgstr "დავალიანება"
 
-#: crates/kabacus-kde/qml/CardDetail.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "რეზერვი"
-
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Still to reserve"
-msgstr "ჯერ კიდევ დასარეზერვებელი"
+msgid "Still needed"
+msgstr "კიდევ საჭიროა"
 
 #: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -600,11 +594,6 @@ msgstr "აკლია რეზერვი %1"
 #, kde-format
 msgid "Add reserve lines"
 msgstr "რეზერვის ხაზების დამატება"
-
-#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "რისგან შედგება რეზერვი"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -650,11 +639,10 @@ msgstr "გადატანა"
 msgid "in the bank"
 msgstr "ბანკში"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "თავისუფალი"
+msgid "In your pocket"
+msgstr "თქვენს ჯიბეში"
 
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -667,7 +655,7 @@ msgctxt "%1 is a card"
 msgid "%1 reserve"
 msgstr "%1-ის რეზერვი"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Covers the card"
 msgstr "ფარავს ბარათს"
@@ -675,18 +663,18 @@ msgstr "ფარავს ბარათს"
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "ჯერ კიდევ დასარეზერვებელია %1"
+msgid "%1 still needed"
+msgstr "კიდევ საჭიროა %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
-msgid "Can't load reserves"
+msgid "Can't load satchels"
 msgstr "რეზერვების ჩატვირთვა ვერ მოხერხდა"
 
-#: crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "No bank accounts with reserves yet"
-msgstr "რეზერვების მქონე საბანკო ანგარიში ჯერ არ არის"
+msgid "Nothing is set aside yet"
+msgstr "ჯერ არაფერია გადადებული"
 
 #: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -735,11 +723,10 @@ msgstr "მიმოხილვა"
 msgid "Recurring"
 msgstr "განმეორებადი"
 
-#: crates/kabacus-kde/qml/Main.qml
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "destination: money set aside for later"
-msgid "Reserves"
-msgstr "რეზერვები"
+msgid "Satchels"
+msgstr "ჩანთები"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1009,17 +996,12 @@ msgstr "ხარჯვადი ფულის ჩატვირთვა შ
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "In your pocket"
-msgstr "თქვენს ჯიბეში"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "About Cash on Hand"
+msgid "About your pocket"
 msgstr "ხარჯვადი ფულის შესახებ"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgid "You can spend this money now. We left out the money you set aside for bills and card payments."
 msgstr "ეს არის თავისუფალი ფული, რომლის დახარჯვაც ახლა შეგიძლიათ. ის არ მოიცავს რეზერვებს და ბარათის რეზერვებს."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
@@ -1050,13 +1032,13 @@ msgstr "ხელზე არსებული ფულის შესახ
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgid "This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside."
 msgstr "ეს არის მთელი ფული თქვენს საბანკო ანგარიშებზე, პლუს ფული, რომელიც სხვებს თქვენი მართებთ. ის მოიცავს რეზერვებს და ბარათის რეზერვებს. ხარჯვადი ფული არის ეს ჯამი გამოკლებული რეზერვები, ბარათის რეზერვები და ფული, რომელიც სხვებს თქვენი მართებთ."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
-msgid "− Future allocations (reserves and card reserves)"
-msgstr "− მომავალი განაწილებები (რეზერვები და ბარათების რეზერვები)"
+msgid "− Money set aside"
+msgstr "− გადადებული თანხა"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1079,21 +1061,6 @@ msgstr "%1 თავისუფალი %2"
 msgid "No account has free money right now."
 msgstr "ამჟამად არცერთ ანგარიშზე თავისუფალი ფული არ არის."
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Satchels"
-msgstr "ჩანთები"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Money set aside"
-msgstr "გადადებული თანხა"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Nothing is set aside in a reserve."
-msgstr "არცერთ რეზერვში არაფერია გადადებული."
-
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "a card's reserve covers what it owes"
@@ -1107,7 +1074,7 @@ msgstr "დავალიანება"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Each card's reserve should equal what it owes."
+msgid "Set aside enough to pay each card in full."
 msgstr "თითოეული ბარათის რეზერვი მისი დავალიანების ტოლი უნდა იყოს."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
@@ -1366,10 +1333,10 @@ msgstr "განრიგის პაუზა"
 msgid "Edit schedule"
 msgstr "განრიგის რედაქტირება"
 
-#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserve name"
-msgstr "რეზერვის სახელი"
+msgid "Satchel name"
+msgstr "ჩანთის სახელი"
 
 #: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2121,19 +2088,8 @@ msgstr "გადახდილია:"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money"
-msgstr "თავისუფალი ფულიდან"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgid "A reserve"
-msgstr "რეზერვი"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgctxt "money set aside"
-msgid "Reserve"
-msgstr "რეზერვი"
+msgid "Satchel"
+msgstr "ჩანთა"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2718,11 +2674,6 @@ msgid_plural "Use at most %1 decimal places"
 msgstr[0] "გამოიყენეთ მაქსიმუმ %1 ათობითი ნიშანი"
 msgstr[1] "გამოიყენეთ მაქსიმუმ %1 ათობითი ნიშანი"
 
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Name the new reserve"
-msgstr "დაარქვით ახალ რეზერვს სახელი"
-
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
@@ -2734,11 +2685,6 @@ msgstr "„%1“ ვერ იქნება რეზერვის სახ
 msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "ანგარიში სახელით %1 არ არსებობს"
-
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "რეზერვები"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2907,8 +2853,8 @@ msgstr "ბარათის ტრანზაქციას რეზერ�
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Return %1 to free money."
-msgstr "დააბრუნეთ %1 დასახარჯად ხელმისაწვდომ ფულზე."
+msgid "Return %1 to your pocket."
+msgstr "დააბრუნეთ %1 ჯიბეში."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3062,16 +3008,6 @@ msgstr "ეს აპი"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "გადადებულია რეზერვებში"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserve"
-msgstr "რეზერვი"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "unreserved"
 msgstr "რეზერვის გარეშე"
 
@@ -3172,11 +3108,6 @@ msgstr "თავისუფალი ფული ანგარიშებ�
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Nothing is set aside yet"
-msgstr "ჯერ არაფერია გადადებული"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Pick up where you left off"
 msgstr "გააგრძელეთ იქიდან, სადაც შეჩერდით"
 
@@ -3187,12 +3118,7 @@ msgstr "ხელახლა გახსნა"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserved"
-msgstr "რეზერვირებული"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgid "Put money in a satchel for a bill or a goal. The money stays in your bank account."
 msgstr "რეზერვი ინახავს ფულს მომავალი ხარჯისთვის, მაგალითად ქონების გადასახადისთვის ან მანქანის შეკეთებისთვის. ფული თქვენს საბანკო ანგარიშზე რჩება."
 
 #: apps/kabacus-ui/src/messages.js
@@ -3239,6 +3165,131 @@ msgstr "Kabacus-ს არ შეუძლია %1-ის მიმაგრე
 #, kde-format
 msgid "Import as %1"
 msgstr "იმპორტი როგორც %1"
+
+#, kde-format
+#~ msgid "From its reserve"
+#~ msgstr "მისი რეზერვიდან"
+
+#, kde-format
+#~ msgid "What the reserve holds"
+#~ msgstr "რისგან შედგება რეზერვი"
+
+#, kde-format
+#~ msgctxt "free money"
+#~ msgid "Free"
+#~ msgstr "თავისუფალი"
+
+#, kde-format
+#~ msgid "Into a reserve, out, or between reserves"
+#~ msgstr "რეზერვში, რეზერვიდან ან რეზერვებს შორის"
+
+#, kde-format
+#~ msgid "New reserve"
+#~ msgstr "შექმენით ახალი ბიუჯეტის რეზერვი"
+
+#, kde-format
+#~ msgid "Edit reserve"
+#~ msgstr "ბიუჯეტის რეზერვის რედაქტირება"
+
+#, kde-format
+#~ msgid "Free Reserve"
+#~ msgstr "გაათავისუფლეთ რეზერვირებული სახსრები"
+
+#, kde-format
+#~ msgctxt "a card's reserve"
+#~ msgid "Reserve"
+#~ msgstr "რეზერვი"
+
+#, kde-format
+#~ msgid "Still to reserve"
+#~ msgstr "ჯერ კიდევ დასარეზერვებელი"
+
+#, kde-format
+#~ msgctxt "%1 is an amount"
+#~ msgid "%1 still to reserve"
+#~ msgstr "ჯერ კიდევ დასარეზერვებელია %1"
+
+#, kde-format
+#~ msgid "Can't load reserves"
+#~ msgstr "რეზერვების ჩატვირთვა ვერ მოხერხდა"
+
+#, kde-format
+#~ msgid "No bank accounts with reserves yet"
+#~ msgstr "რეზერვების მქონე საბანკო ანგარიში ჯერ არ არის"
+
+#, kde-format
+#~ msgctxt "destination: money set aside for later"
+#~ msgid "Reserves"
+#~ msgstr "რეზერვები"
+
+#, kde-format
+#~ msgid "About Cash on Hand"
+#~ msgstr "ხარჯვადი ფულის შესახებ"
+
+#, kde-format
+#~ msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+#~ msgstr "ეს არის თავისუფალი ფული, რომლის დახარჯვაც ახლა შეგიძლიათ. ის არ მოიცავს რეზერვებს და ბარათის რეზერვებს."
+
+#, kde-format
+#~ msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+#~ msgstr "ეს არის მთელი ფული თქვენს საბანკო ანგარიშებზე, პლუს ფული, რომელიც სხვებს თქვენი მართებთ. ის მოიცავს რეზერვებს და ბარათის რეზერვებს. ხარჯვადი ფული არის ეს ჯამი გამოკლებული რეზერვები, ბარათის რეზერვები და ფული, რომელიც სხვებს თქვენი მართებთ."
+
+#, kde-format
+#~ msgid "− Future allocations (reserves and card reserves)"
+#~ msgstr "− მომავალი განაწილებები (რეზერვები და ბარათების რეზერვები)"
+
+#, kde-format
+#~ msgid "Nothing is set aside in a reserve."
+#~ msgstr "არცერთ რეზერვში არაფერია გადადებული."
+
+#, kde-format
+#~ msgid "Each card's reserve should equal what it owes."
+#~ msgstr "თითოეული ბარათის რეზერვი მისი დავალიანების ტოლი უნდა იყოს."
+
+#, kde-format
+#~ msgid "Reserve name"
+#~ msgstr "რეზერვის სახელი"
+
+#, kde-format
+#~ msgid "Free money"
+#~ msgstr "თავისუფალი ფულიდან"
+
+#, kde-format
+#~ msgid "A reserve"
+#~ msgstr "რეზერვი"
+
+#, kde-format
+#~ msgctxt "money set aside"
+#~ msgid "Reserve"
+#~ msgstr "რეზერვი"
+
+#, kde-format
+#~ msgid "Name the new reserve"
+#~ msgstr "დაარქვით ახალ რეზერვს სახელი"
+
+#, kde-format
+#~ msgid "Reserves"
+#~ msgstr "რეზერვები"
+
+#, kde-format
+#~ msgid "Return %1 to free money."
+#~ msgstr "დააბრუნეთ %1 დასახარჯად ხელმისაწვდომ ფულზე."
+
+#, kde-format
+#~ msgid "Set aside in reserves"
+#~ msgstr "გადადებულია რეზერვებში"
+
+#, kde-format
+#~ msgid "Reserve"
+#~ msgstr "რეზერვი"
+
+#, kde-format
+#~ msgid "Reserved"
+#~ msgstr "რეზერვირებული"
+
+#, kde-format
+#~ msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+#~ msgstr "რეზერვი ინახავს ფულს მომავალი ხარჯისთვის, მაგალითად ქონების გადასახადისთვის ან მანქანის შეკეთებისთვის. ფული თქვენს საბანკო ანგარიშზე რჩება."
 
 #, kde-format
 #~ msgctxt "%1 is a month and year"

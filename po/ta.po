@@ -223,7 +223,7 @@ msgstr "ஒதுக்கி வை"
 
 #: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Into a reserve, out, or between reserves"
+msgid "Move money into, out of or between satchels"
 msgstr "ஒதுக்கீட்டுக்குள், வெளியே, அல்லது ஒதுக்கீடுகளுக்கிடையே"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
@@ -231,10 +231,10 @@ msgstr "ஒதுக்கீட்டுக்குள், வெளியே,
 msgid "Pay a card"
 msgstr "அட்டைக்குச் செலுத்து"
 
-#: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "From its reserve"
-msgstr "அதன் ஒதுக்கீட்டிலிருந்து"
+msgid "Money set aside"
+msgstr "ஒதுக்கி வைத்த பணம்"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -445,18 +445,18 @@ msgstr "இல்லை"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "New reserve"
-msgstr "புதிய பட்ஜெட் இருப்பை உருவாக்கவும்"
+msgid "New satchel"
+msgstr "புதிய பை"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Edit reserve"
-msgstr "பட்ஜெட் இருப்பைத் திருத்தவும்"
+msgid "Edit satchel"
+msgstr "பையைத் திருத்து"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free Reserve"
-msgstr "ஒதுக்கப்பட்ட நிதியை விடுவிக்கவும்"
+msgid "Return to pocket"
+msgstr "பாக்கெட்டில் திருப்பி வை"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -524,7 +524,7 @@ msgstr "தேதி"
 msgid "Amount"
 msgstr "தொகை"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cash on Hand"
 msgstr "கையிருப்புப் பணம்"
@@ -555,16 +555,10 @@ msgctxt "what a card owes"
 msgid "Owes"
 msgstr "நிலுவை"
 
-#: crates/kabacus-kde/qml/CardDetail.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "ஒதுக்கீடு"
-
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Still to reserve"
-msgstr "இன்னும் ஒதுக்க வேண்டியது"
+msgid "Still needed"
+msgstr "இன்னும் தேவை"
 
 #: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -600,11 +594,6 @@ msgstr "ஒதுக்கீடு குறைவு %1"
 #, kde-format
 msgid "Add reserve lines"
 msgstr "ஒதுக்கீட்டு வரிகளைச் சேர்"
-
-#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "ஒதுக்கீட்டில் என்ன உள்ளது"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -650,11 +639,10 @@ msgstr "நகர்த்து"
 msgid "in the bank"
 msgstr "வங்கியில்"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "கட்டற்றது"
+msgid "In your pocket"
+msgstr "உங்கள் பாக்கெட்டில்"
 
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -667,7 +655,7 @@ msgctxt "%1 is a card"
 msgid "%1 reserve"
 msgstr "%1 ஒதுக்கீடு"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Covers the card"
 msgstr "அட்டையின் நிலுவையை ஈடுசெய்கிறது"
@@ -675,18 +663,18 @@ msgstr "அட்டையின் நிலுவையை ஈடுசெய�
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "%1 இன்னும் ஒதுக்க வேண்டியது"
+msgid "%1 still needed"
+msgstr "இன்னும் தேவை %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
-msgid "Can't load reserves"
+msgid "Can't load satchels"
 msgstr "ஒதுக்கீடுகளை ஏற்ற முடியவில்லை"
 
-#: crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "No bank accounts with reserves yet"
-msgstr "ஒதுக்கீடுகள் உள்ள வங்கிக் கணக்குகள் இன்னும் இல்லை"
+msgid "Nothing is set aside yet"
+msgstr "இன்னும் எதுவும் ஒதுக்கப்படவில்லை"
 
 #: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -735,11 +723,10 @@ msgstr "மேலோட்டம்"
 msgid "Recurring"
 msgstr "மீண்டும் மீண்டும்"
 
-#: crates/kabacus-kde/qml/Main.qml
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "destination: money set aside for later"
-msgid "Reserves"
-msgstr "ஒதுக்கீடுகள்"
+msgid "Satchels"
+msgstr "பைகள்"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1009,17 +996,12 @@ msgstr "கையிருப்புப் பணத்தை ஏற்ற ம
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "In your pocket"
-msgstr "உங்கள் பாக்கெட்டில்"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "About Cash on Hand"
+msgid "About your pocket"
 msgstr "கையிருப்புப் பணம் பற்றி"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgid "You can spend this money now. We left out the money you set aside for bills and card payments."
 msgstr "இது நீங்கள் இப்போது செலவழிக்கக்கூடிய கட்டற்ற பணம். இதில் ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும் சேராது."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
@@ -1050,13 +1032,13 @@ msgstr "கையிலுள்ள பணம் பற்றி"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgid "This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside."
 msgstr "இது உங்கள் வங்கிக் கணக்குகளில் உள்ள எல்லாப் பணமும், மற்றவர்கள் உங்களுக்குத் தர வேண்டிய பணமும் சேர்ந்தது. இதில் ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும் சேரும். கையிருப்புப் பணம் என்பது இந்த மொத்தத்திலிருந்து ஒதுக்கீடுகள், அட்டை ஒதுக்கீடுகள், மற்றவர்கள் தர வேண்டிய பணம் ஆகியவற்றைக் கழித்தது."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
-msgid "− Future allocations (reserves and card reserves)"
-msgstr "− எதிர்கால ஒதுக்கீடுகள் (ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும்)"
+msgid "− Money set aside"
+msgstr "− ஒதுக்கி வைத்த பணம்"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1079,21 +1061,6 @@ msgstr "%1 கட்டற்றது %2"
 msgid "No account has free money right now."
 msgstr "இப்போது எந்தக் கணக்கிலும் கட்டற்ற பணம் இல்லை."
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Satchels"
-msgstr "பைகள்"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Money set aside"
-msgstr "ஒதுக்கி வைத்த பணம்"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Nothing is set aside in a reserve."
-msgstr "எந்த ஒதுக்கீட்டிலும் எதுவும் ஒதுக்கி வைக்கப்படவில்லை."
-
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "a card's reserve covers what it owes"
@@ -1107,7 +1074,7 @@ msgstr "நிலுவை"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Each card's reserve should equal what it owes."
+msgid "Set aside enough to pay each card in full."
 msgstr "ஒவ்வொரு அட்டையின் ஒதுக்கீடும் அதன் நிலுவைக்குச் சமமாக இருக்க வேண்டும்."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
@@ -1366,10 +1333,10 @@ msgstr "அட்டவணையை இடைநிறுத்தவும்"
 msgid "Edit schedule"
 msgstr "அட்டவணையைத் திருத்தவும்"
 
-#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserve name"
-msgstr "ரிசர்வ் பெயர்"
+msgid "Satchel name"
+msgstr "பையின் பெயர்"
 
 #: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2121,19 +2088,8 @@ msgstr "இதிலிருந்து செலுத்தியது:"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money"
-msgstr "கட்டற்ற பணம்"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgid "A reserve"
-msgstr "ஓர் ஒதுக்கீடு"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgctxt "money set aside"
-msgid "Reserve"
-msgstr "ஒதுக்கீடு"
+msgid "Satchel"
+msgstr "பை"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2718,11 +2674,6 @@ msgid_plural "Use at most %1 decimal places"
 msgstr[0] "அதிகபட்சம் %1 தசம இடத்தைப் பயன்படுத்தவும்"
 msgstr[1] "அதிகபட்சம் %1 தசம இடங்களைப் பயன்படுத்தவும்"
 
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Name the new reserve"
-msgstr "புதிய ஒதுக்கீட்டுக்குப் பெயரிடுக"
-
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
@@ -2734,11 +2685,6 @@ msgstr "“%1” ஒரு ஒதுக்கீட்டின் பெயர�
 msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "%1 என்ற பெயரில் கணக்கு இல்லை"
-
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "ஒதுக்கீடுகள்"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2907,8 +2853,8 @@ msgstr "ஓர் அட்டைப் பரிவர்த்தனைக்�
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Return %1 to free money."
-msgstr "செலவழிக்கக் கிடைக்கும் பணத்திற்கு %1ஐத் திரும்பவும்."
+msgid "Return %1 to your pocket."
+msgstr "%1 பாக்கெட்டில் திருப்பி வைக்கவும்."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3062,16 +3008,6 @@ msgstr "இந்தச் செயலி"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "ஒதுக்கீடுகளில் ஒதுக்கி வைத்தது"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserve"
-msgstr "ஒதுக்கீடு"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "unreserved"
 msgstr "ஒதுக்கீடு இல்லாமல்"
 
@@ -3172,11 +3108,6 @@ msgstr "கணக்கு வாரியாகக் கட்டற்ற ப
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Nothing is set aside yet"
-msgstr "இன்னும் எதுவும் ஒதுக்கப்படவில்லை"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Pick up where you left off"
 msgstr "விட்ட இடத்திலிருந்து தொடரவும்"
 
@@ -3187,12 +3118,7 @@ msgstr "மீண்டும் திற"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserved"
-msgstr "ஒதுக்கப்பட்டது"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgid "Put money in a satchel for a bill or a goal. The money stays in your bank account."
 msgstr "ஒதுக்கீடு எதிர்காலச் செலவுக்காகப் பணத்தை வைத்திருக்கிறது, எடுத்துக்காட்டாகச் சொத்து வரி அல்லது கார் பழுதுபார்ப்பு. பணம் உங்கள் வங்கிக் கணக்கிலேயே இருக்கும்."
 
 #: apps/kabacus-ui/src/messages.js
@@ -3239,6 +3165,131 @@ msgstr "Kabacus ஆல் %1 ஐ இணைக்க முடியாது. �
 #, kde-format
 msgid "Import as %1"
 msgstr "%1 ஆக இறக்குமதி செய்"
+
+#, kde-format
+#~ msgid "From its reserve"
+#~ msgstr "அதன் ஒதுக்கீட்டிலிருந்து"
+
+#, kde-format
+#~ msgid "What the reserve holds"
+#~ msgstr "ஒதுக்கீட்டில் என்ன உள்ளது"
+
+#, kde-format
+#~ msgctxt "free money"
+#~ msgid "Free"
+#~ msgstr "கட்டற்றது"
+
+#, kde-format
+#~ msgid "Into a reserve, out, or between reserves"
+#~ msgstr "ஒதுக்கீட்டுக்குள், வெளியே, அல்லது ஒதுக்கீடுகளுக்கிடையே"
+
+#, kde-format
+#~ msgid "New reserve"
+#~ msgstr "புதிய பட்ஜெட் இருப்பை உருவாக்கவும்"
+
+#, kde-format
+#~ msgid "Edit reserve"
+#~ msgstr "பட்ஜெட் இருப்பைத் திருத்தவும்"
+
+#, kde-format
+#~ msgid "Free Reserve"
+#~ msgstr "ஒதுக்கப்பட்ட நிதியை விடுவிக்கவும்"
+
+#, kde-format
+#~ msgctxt "a card's reserve"
+#~ msgid "Reserve"
+#~ msgstr "ஒதுக்கீடு"
+
+#, kde-format
+#~ msgid "Still to reserve"
+#~ msgstr "இன்னும் ஒதுக்க வேண்டியது"
+
+#, kde-format
+#~ msgctxt "%1 is an amount"
+#~ msgid "%1 still to reserve"
+#~ msgstr "%1 இன்னும் ஒதுக்க வேண்டியது"
+
+#, kde-format
+#~ msgid "Can't load reserves"
+#~ msgstr "ஒதுக்கீடுகளை ஏற்ற முடியவில்லை"
+
+#, kde-format
+#~ msgid "No bank accounts with reserves yet"
+#~ msgstr "ஒதுக்கீடுகள் உள்ள வங்கிக் கணக்குகள் இன்னும் இல்லை"
+
+#, kde-format
+#~ msgctxt "destination: money set aside for later"
+#~ msgid "Reserves"
+#~ msgstr "ஒதுக்கீடுகள்"
+
+#, kde-format
+#~ msgid "About Cash on Hand"
+#~ msgstr "கையிருப்புப் பணம் பற்றி"
+
+#, kde-format
+#~ msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+#~ msgstr "இது நீங்கள் இப்போது செலவழிக்கக்கூடிய கட்டற்ற பணம். இதில் ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும் சேராது."
+
+#, kde-format
+#~ msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+#~ msgstr "இது உங்கள் வங்கிக் கணக்குகளில் உள்ள எல்லாப் பணமும், மற்றவர்கள் உங்களுக்குத் தர வேண்டிய பணமும் சேர்ந்தது. இதில் ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும் சேரும். கையிருப்புப் பணம் என்பது இந்த மொத்தத்திலிருந்து ஒதுக்கீடுகள், அட்டை ஒதுக்கீடுகள், மற்றவர்கள் தர வேண்டிய பணம் ஆகியவற்றைக் கழித்தது."
+
+#, kde-format
+#~ msgid "− Future allocations (reserves and card reserves)"
+#~ msgstr "− எதிர்கால ஒதுக்கீடுகள் (ஒதுக்கீடுகளும் அட்டை ஒதுக்கீடுகளும்)"
+
+#, kde-format
+#~ msgid "Nothing is set aside in a reserve."
+#~ msgstr "எந்த ஒதுக்கீட்டிலும் எதுவும் ஒதுக்கி வைக்கப்படவில்லை."
+
+#, kde-format
+#~ msgid "Each card's reserve should equal what it owes."
+#~ msgstr "ஒவ்வொரு அட்டையின் ஒதுக்கீடும் அதன் நிலுவைக்குச் சமமாக இருக்க வேண்டும்."
+
+#, kde-format
+#~ msgid "Reserve name"
+#~ msgstr "ரிசர்வ் பெயர்"
+
+#, kde-format
+#~ msgid "Free money"
+#~ msgstr "கட்டற்ற பணம்"
+
+#, kde-format
+#~ msgid "A reserve"
+#~ msgstr "ஓர் ஒதுக்கீடு"
+
+#, kde-format
+#~ msgctxt "money set aside"
+#~ msgid "Reserve"
+#~ msgstr "ஒதுக்கீடு"
+
+#, kde-format
+#~ msgid "Name the new reserve"
+#~ msgstr "புதிய ஒதுக்கீட்டுக்குப் பெயரிடுக"
+
+#, kde-format
+#~ msgid "Reserves"
+#~ msgstr "ஒதுக்கீடுகள்"
+
+#, kde-format
+#~ msgid "Return %1 to free money."
+#~ msgstr "செலவழிக்கக் கிடைக்கும் பணத்திற்கு %1ஐத் திரும்பவும்."
+
+#, kde-format
+#~ msgid "Set aside in reserves"
+#~ msgstr "ஒதுக்கீடுகளில் ஒதுக்கி வைத்தது"
+
+#, kde-format
+#~ msgid "Reserve"
+#~ msgstr "ஒதுக்கீடு"
+
+#, kde-format
+#~ msgid "Reserved"
+#~ msgstr "ஒதுக்கப்பட்டது"
+
+#, kde-format
+#~ msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+#~ msgstr "ஒதுக்கீடு எதிர்காலச் செலவுக்காகப் பணத்தை வைத்திருக்கிறது, எடுத்துக்காட்டாகச் சொத்து வரி அல்லது கார் பழுதுபார்ப்பு. பணம் உங்கள் வங்கிக் கணக்கிலேயே இருக்கும்."
 
 #, kde-format
 #~ msgctxt "%1 is a month and year"

@@ -223,7 +223,7 @@ msgstr "Félretesz"
 
 #: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Into a reserve, out, or between reserves"
+msgid "Move money into, out of or between satchels"
 msgstr "Tartalékba, onnan ki vagy tartalékok között"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
@@ -231,10 +231,10 @@ msgstr "Tartalékba, onnan ki vagy tartalékok között"
 msgid "Pay a card"
 msgstr "Kártya kiegyenlítése"
 
-#: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "From its reserve"
-msgstr "A tartalékából"
+msgid "Money set aside"
+msgstr "Félretett pénz"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -445,18 +445,18 @@ msgstr "Egyik sem"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "New reserve"
-msgstr "Hozzon létre új költségvetési tartalékot"
+msgid "New satchel"
+msgstr "Új táska"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Edit reserve"
-msgstr "Szerkessze a költségvetési tartalékot"
+msgid "Edit satchel"
+msgstr "Táska szerkesztése"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free Reserve"
-msgstr "Szabadítsa fel a lefoglalt összeget"
+msgid "Return to pocket"
+msgstr "Vissza a zsebbe"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -524,7 +524,7 @@ msgstr "Dátum"
 msgid "Amount"
 msgstr "Összeg"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cash on Hand"
 msgstr "Elkölthető pénz"
@@ -555,16 +555,10 @@ msgctxt "what a card owes"
 msgid "Owes"
 msgstr "Tartozás"
 
-#: crates/kabacus-kde/qml/CardDetail.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "Tartalék"
-
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Still to reserve"
-msgstr "Még tartalékolandó"
+msgid "Still needed"
+msgstr "Még hiányzik"
 
 #: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -600,11 +594,6 @@ msgstr "Hiányzó tartalék %1"
 #, kde-format
 msgid "Add reserve lines"
 msgstr "Tartaléksorok hozzáadása"
-
-#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "Miből áll a tartalék"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -650,11 +639,10 @@ msgstr "Áthelyezés"
 msgid "in the bank"
 msgstr "a bankban"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "Szabad"
+msgid "In your pocket"
+msgstr "A zsebedben"
 
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -667,7 +655,7 @@ msgctxt "%1 is a card"
 msgid "%1 reserve"
 msgstr "%1 tartaléka"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Covers the card"
 msgstr "Fedezi a kártyát"
@@ -675,18 +663,18 @@ msgstr "Fedezi a kártyát"
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "Még tartalékolandó: %1"
+msgid "%1 still needed"
+msgstr "Még hiányzik %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
-msgid "Can't load reserves"
+msgid "Can't load satchels"
 msgstr "A tartalékok nem tölthetők be"
 
-#: crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "No bank accounts with reserves yet"
-msgstr "Még nincs tartalékkal rendelkező bankszámla"
+msgid "Nothing is set aside yet"
+msgstr "Még semmi nincs félretéve"
 
 #: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -735,11 +723,10 @@ msgstr "Áttekintés"
 msgid "Recurring"
 msgstr "Visszatérő"
 
-#: crates/kabacus-kde/qml/Main.qml
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "destination: money set aside for later"
-msgid "Reserves"
-msgstr "Tartalékok"
+msgid "Satchels"
+msgstr "Táskák"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1009,17 +996,12 @@ msgstr "Az elkölthető pénz nem tölthető be"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "In your pocket"
-msgstr "A zsebedben"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "About Cash on Hand"
+msgid "About your pocket"
 msgstr "Az elkölthető pénzről"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgid "You can spend this money now. We left out the money you set aside for bills and card payments."
 msgstr "Ez az a szabad pénz, amelyet most elkölthet. Nem tartalmazza a tartalékokat és a kártyatartalékokat."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
@@ -1050,13 +1032,13 @@ msgstr "A meglévő pénzről"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgid "This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside."
 msgstr "Ez a bankszámláin lévő összes pénz, plusz az a pénz, amellyel mások tartoznak Önnek. Tartalmazza a tartalékokat és a kártyatartalékokat. Az elkölthető pénz ez az összeg, mínusz a tartalékok, a kártyatartalékok és az a pénz, amellyel mások tartoznak Önnek."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
-msgid "− Future allocations (reserves and card reserves)"
-msgstr "− Jövőbeli felosztások (tartalékok és kártyatartalékok)"
+msgid "− Money set aside"
+msgstr "− Félretett pénz"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1079,21 +1061,6 @@ msgstr "%1 szabad %2"
 msgid "No account has free money right now."
 msgstr "Most egyik számlán sincs szabad pénz."
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Satchels"
-msgstr "Táskák"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Money set aside"
-msgstr "Félretett pénz"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Nothing is set aside in a reserve."
-msgstr "Egyik tartalékba sincs semmi félretéve."
-
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "a card's reserve covers what it owes"
@@ -1107,7 +1074,7 @@ msgstr "Tartozás"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Each card's reserve should equal what it owes."
+msgid "Set aside enough to pay each card in full."
 msgstr "Minden kártya tartalékának egyenlőnek kell lennie a tartozásával."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
@@ -1366,10 +1333,10 @@ msgstr "Ütemezés szüneteltetése"
 msgid "Edit schedule"
 msgstr "Ütemezés szerkesztése"
 
-#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserve name"
-msgstr "Tartaléknév"
+msgid "Satchel name"
+msgstr "Táska neve"
 
 #: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2121,19 +2088,8 @@ msgstr "Fizetve innen:"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money"
-msgstr "Szabad pénz"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgid "A reserve"
-msgstr "Egy tartalék"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgctxt "money set aside"
-msgid "Reserve"
-msgstr "Tartalék"
+msgid "Satchel"
+msgstr "Táska"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2718,11 +2674,6 @@ msgid_plural "Use at most %1 decimal places"
 msgstr[0] "Legfeljebb %1 tizedesjegyet használjon"
 msgstr[1] "Legfeljebb %1 tizedesjegyet használjon"
 
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Name the new reserve"
-msgstr "Nevezze el az új tartalékot"
-
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
@@ -2734,11 +2685,6 @@ msgstr "„%1” nem lehet tartalék neve. Ne használjon „:” vagy „;” k
 msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "Nincs %1 nevű számla"
-
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "Tartalékok"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2907,8 +2853,8 @@ msgstr "Egy kártyás tranzakciónak nincsenek tartaléksorai. A Kabacus meg fog
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Return %1 to free money."
-msgstr "%1 visszatérítés a rendelkezésre álló pénzhez."
+msgid "Return %1 to your pocket."
+msgstr "Tegyél vissza ennyit a zsebedbe: %1."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3062,16 +3008,6 @@ msgstr "Ez az alkalmazás"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "Tartalékokba félretéve"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserve"
-msgstr "Tartalék"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "unreserved"
 msgstr "tartalék nélkül"
 
@@ -3172,11 +3108,6 @@ msgstr "Szabad pénz számlánként"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Nothing is set aside yet"
-msgstr "Még semmi nincs félretéve"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Pick up where you left off"
 msgstr "Folytatás az utolsó helyről"
 
@@ -3187,12 +3118,7 @@ msgstr "Újranyitás"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserved"
-msgstr "Félretéve"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgid "Put money in a satchel for a bill or a goal. The money stays in your bank account."
 msgstr "Egy tartalék egy jövőbeli költségre tart pénzt, például ingatlanadóra vagy autójavításra. A pénz a bankszámláján marad."
 
 #: apps/kabacus-ui/src/messages.js
@@ -3239,6 +3165,131 @@ msgstr "A Kabacus nem tudja csatolni ezt: %1. Csatoljon szövegfájlt vagy képe
 #, kde-format
 msgid "Import as %1"
 msgstr "Importálás mint %1"
+
+#, kde-format
+#~ msgid "From its reserve"
+#~ msgstr "A tartalékából"
+
+#, kde-format
+#~ msgid "What the reserve holds"
+#~ msgstr "Miből áll a tartalék"
+
+#, kde-format
+#~ msgctxt "free money"
+#~ msgid "Free"
+#~ msgstr "Szabad"
+
+#, kde-format
+#~ msgid "Into a reserve, out, or between reserves"
+#~ msgstr "Tartalékba, onnan ki vagy tartalékok között"
+
+#, kde-format
+#~ msgid "New reserve"
+#~ msgstr "Hozzon létre új költségvetési tartalékot"
+
+#, kde-format
+#~ msgid "Edit reserve"
+#~ msgstr "Szerkessze a költségvetési tartalékot"
+
+#, kde-format
+#~ msgid "Free Reserve"
+#~ msgstr "Szabadítsa fel a lefoglalt összeget"
+
+#, kde-format
+#~ msgctxt "a card's reserve"
+#~ msgid "Reserve"
+#~ msgstr "Tartalék"
+
+#, kde-format
+#~ msgid "Still to reserve"
+#~ msgstr "Még tartalékolandó"
+
+#, kde-format
+#~ msgctxt "%1 is an amount"
+#~ msgid "%1 still to reserve"
+#~ msgstr "Még tartalékolandó: %1"
+
+#, kde-format
+#~ msgid "Can't load reserves"
+#~ msgstr "A tartalékok nem tölthetők be"
+
+#, kde-format
+#~ msgid "No bank accounts with reserves yet"
+#~ msgstr "Még nincs tartalékkal rendelkező bankszámla"
+
+#, kde-format
+#~ msgctxt "destination: money set aside for later"
+#~ msgid "Reserves"
+#~ msgstr "Tartalékok"
+
+#, kde-format
+#~ msgid "About Cash on Hand"
+#~ msgstr "Az elkölthető pénzről"
+
+#, kde-format
+#~ msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+#~ msgstr "Ez az a szabad pénz, amelyet most elkölthet. Nem tartalmazza a tartalékokat és a kártyatartalékokat."
+
+#, kde-format
+#~ msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+#~ msgstr "Ez a bankszámláin lévő összes pénz, plusz az a pénz, amellyel mások tartoznak Önnek. Tartalmazza a tartalékokat és a kártyatartalékokat. Az elkölthető pénz ez az összeg, mínusz a tartalékok, a kártyatartalékok és az a pénz, amellyel mások tartoznak Önnek."
+
+#, kde-format
+#~ msgid "− Future allocations (reserves and card reserves)"
+#~ msgstr "− Jövőbeli felosztások (tartalékok és kártyatartalékok)"
+
+#, kde-format
+#~ msgid "Nothing is set aside in a reserve."
+#~ msgstr "Egyik tartalékba sincs semmi félretéve."
+
+#, kde-format
+#~ msgid "Each card's reserve should equal what it owes."
+#~ msgstr "Minden kártya tartalékának egyenlőnek kell lennie a tartozásával."
+
+#, kde-format
+#~ msgid "Reserve name"
+#~ msgstr "Tartaléknév"
+
+#, kde-format
+#~ msgid "Free money"
+#~ msgstr "Szabad pénz"
+
+#, kde-format
+#~ msgid "A reserve"
+#~ msgstr "Egy tartalék"
+
+#, kde-format
+#~ msgctxt "money set aside"
+#~ msgid "Reserve"
+#~ msgstr "Tartalék"
+
+#, kde-format
+#~ msgid "Name the new reserve"
+#~ msgstr "Nevezze el az új tartalékot"
+
+#, kde-format
+#~ msgid "Reserves"
+#~ msgstr "Tartalékok"
+
+#, kde-format
+#~ msgid "Return %1 to free money."
+#~ msgstr "%1 visszatérítés a rendelkezésre álló pénzhez."
+
+#, kde-format
+#~ msgid "Set aside in reserves"
+#~ msgstr "Tartalékokba félretéve"
+
+#, kde-format
+#~ msgid "Reserve"
+#~ msgstr "Tartalék"
+
+#, kde-format
+#~ msgid "Reserved"
+#~ msgstr "Félretéve"
+
+#, kde-format
+#~ msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+#~ msgstr "Egy tartalék egy jövőbeli költségre tart pénzt, például ingatlanadóra vagy autójavításra. A pénz a bankszámláján marad."
 
 #, kde-format
 #~ msgctxt "%1 is a month and year"

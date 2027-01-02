@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.automirrored.filled.List
@@ -69,13 +68,14 @@ class MainActivity : ComponentActivity() {
 
 private enum class Destination(val view: String, val label: String) {
     Overview("overview", "Overview"), Accounts("accounts", "Accounts"),
-    Funds("funds", "Funds"), More("more", "More");
+    Funds("funds", "Satchels"), More("more", "More");
 
-    val icon get() = when (this) {
-        Overview -> Icons.Default.Home
-        Accounts -> Icons.AutoMirrored.Filled.List
-        Funds -> Icons.Default.AccountBox
-        More -> Icons.Default.MoreVert
+    @Composable
+    fun NavigationIcon() = when (this) {
+        Overview -> Icon(Icons.Default.Home, null)
+        Accounts -> Icon(Icons.AutoMirrored.Filled.List, null)
+        Funds -> SatchelIcon(Modifier.size(24.dp), LocalContentColor.current)
+        More -> Icon(Icons.Default.MoreVert, null)
     }
 }
 
@@ -140,7 +140,7 @@ internal fun Kabacus(model: BooksModel) {
                             NavigationBarItem(
                                 selected = main == dest, enabled = !model.busy,
                                 onClick = { model.go(Page(dest.view, dest.label), root = true) },
-                                icon = { Icon(dest.icon, null) }, label = { Text(dest.label) }
+                                icon = { dest.NavigationIcon() }, label = { Text(dest.label) }
                             )
                         }
                     }
@@ -167,7 +167,7 @@ internal fun Kabacus(model: BooksModel) {
                             NavigationRailItem(
                                 selected = main == dest, enabled = !model.busy,
                                 onClick = { model.go(Page(dest.view, dest.label), root = true) },
-                                icon = { Icon(dest.icon, null) }, label = { Text(dest.label) }
+                                icon = { dest.NavigationIcon() }, label = { Text(dest.label) }
                             )
                         }
                     }

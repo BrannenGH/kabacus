@@ -57,7 +57,7 @@ class BooksTest {
         compose.onNodeWithText("Available to spend").assertIsDisplayed()
         screenshot("overview")
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Satchels"))
-        compose.onNodeWithText("Satchels").assertIsDisplayed()
+        compose.onNode(hasText("Satchels") and hasAnyAncestor(hasScrollAction())).assertIsDisplayed()
         compose.onNodeWithText("Accounts").performClick()
         waitFor("Community Checking")
         compose.onNodeWithText("All transactions").assertIsDisplayed()
@@ -110,7 +110,7 @@ class BooksTest {
         compose.waitUntil(timeoutMillis = 15_000) {
             compose.onAllNodesWithText(INSIGHT).fetchSemanticsNodes().isEmpty()
         }
-        compose.onAllNodesWithText("Funds").fetchSemanticsNodes().let { check(it.size >= 2) { "the Funds page is not open" } }
+        compose.onAllNodesWithText("Satchels").fetchSemanticsNodes().let { check(it.size >= 2) { "the Satchels page is not open" } }
         compose.onNodeWithText("More").performClick()
         compose.onNode(hasText("Assistant") and hasAnyAncestor(hasScrollAction())).performClick()
         compose.onNodeWithText("Attach file").assertIsEnabled()

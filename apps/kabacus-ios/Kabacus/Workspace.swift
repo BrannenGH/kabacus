@@ -28,7 +28,7 @@ struct Workspace: View {
     private let tabs = [
         (Page("overview", "Overview"), "chart.bar"),
         (Page("accounts", "Accounts"), "building.columns"),
-        (Page("funds", "Funds"), "tray.full"),
+        (Page("funds", "Satchels"), "bag"),
         (Page("more", "More"), "ellipsis")
     ]
 
@@ -73,7 +73,7 @@ struct Workspace: View {
 }
 
 let morePages = [
-    Page("register", "Transactions"), Page("recurring", "Recurring"), Page("reserves", "Bill reserves"),
+    Page("register", "Transactions"), Page("recurring", "Recurring"), Page("reserves", "Manage satchels"),
     Page("cards", "Cards"), Page("loans", "Loans"), Page("people", "People"),
     Page("bank", "Bank connections"), Page("import", "Import transactions"), Page("activity", "Activity"),
     Page("report", "Cash flow", "cash_flow"), Page("report", "Income statement", "income"),
@@ -100,15 +100,15 @@ private struct PocketShape: Shape {
 private struct SatchelIcon: Shape {
     func path(in rect: CGRect) -> Path {
         var bag = Path()
-        bag.move(to: CGPoint(x: 9, y: 10))
-        bag.addLine(to: CGPoint(x: 15, y: 10))
-        bag.addCurve(to: CGPoint(x: 12, y: 23), control1: CGPoint(x: 24, y: 17), control2: CGPoint(x: 23, y: 23))
-        bag.addCurve(to: CGPoint(x: 9, y: 10), control1: CGPoint(x: 1, y: 23), control2: CGPoint(x: 0, y: 17))
+        bag.addLines([CGPoint(x: 9, y: 7), CGPoint(x: 6.5, y: 2.5), CGPoint(x: 12, y: 3.5),
+                      CGPoint(x: 17.5, y: 2.5), CGPoint(x: 15, y: 7)])
+        bag.addCurve(to: CGPoint(x: 20.5, y: 18), control1: CGPoint(x: 18, y: 10), control2: CGPoint(x: 21, y: 14))
+        bag.addQuadCurve(to: CGPoint(x: 12, y: 22), control: CGPoint(x: 20, y: 22))
+        bag.addQuadCurve(to: CGPoint(x: 3.5, y: 18), control: CGPoint(x: 4, y: 22))
+        bag.addCurve(to: CGPoint(x: 9, y: 7), control1: CGPoint(x: 3, y: 14), control2: CGPoint(x: 6, y: 10))
         bag.closeSubpath()
-        bag.addRoundedRect(in: CGRect(x: 7, y: 7, width: 10, height: 2), cornerSize: CGSize(width: 1, height: 1))
-        bag.move(to: CGPoint(x: 9, y: 6))
-        bag.addLines([CGPoint(x: 6, y: 1), CGPoint(x: 12, y: 2), CGPoint(x: 18, y: 1), CGPoint(x: 15, y: 6)])
-        bag.closeSubpath()
+        bag.move(to: CGPoint(x: 7.5, y: 7))
+        bag.addLine(to: CGPoint(x: 16.5, y: 7))
         return bag.applying(CGAffineTransform(scaleX: rect.width / 24, y: rect.height / 24))
     }
 }
@@ -271,9 +271,9 @@ struct BookPage: View {
             }
             if let bill = object["next_shortfall"] as? Object {
                 Section {
-                    NavigationLink(value: Page("funds", "Funds")) {
+                    NavigationLink(value: Page("funds", "Satchels")) {
                         LedgerRow(bill.text("name"), detail: "Due \(bill.text("due"))",
-                            amount: "\(bill.object("amount").text("formatted")) still to reserve")
+                            amount: "\(bill.object("amount").text("formatted")) still needed")
                     }
                 }
             }
@@ -294,7 +294,7 @@ struct BookPage: View {
                     .font(.subheadline).foregroundStyle(.secondary)
                 EachRow(object.rows("funds")) { row in
                     NavigationLink(value: Page("register", row.text("name"), row.text("account"))) {
-                        SatchelIcon().fill(.tint).frame(width: 30, height: 30).accessibilityHidden(true)
+                        SatchelIcon().stroke(.tint, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)).frame(width: 30, height: 30).accessibilityHidden(true)
                         LedgerRow(row.text("name"), amount: row.money("amount"))
                     }
                 }
@@ -321,7 +321,7 @@ struct BookPage: View {
         switch row.text("target") {
         case "card": return Page("cards", "Cards", row.text("account"))
         case "register": return Page("register", "Transactions", row.text("account"))
-        case "funds": return Page("funds", "Funds")
+        case "funds": return Page("funds", "Satchels")
         case "settings": return Page("settings", "Settings")
         default: return nil
         }
@@ -384,7 +384,7 @@ struct BookPage: View {
                 accountRows(group.rows("funds"), amount: "amount")
                 EachRow(group.rows("reserves")) { reserve in
                     NavigationLink(value: Page("cards", reserve.text("name"), reserve.text("card"))) {
-                        LedgerRow(reserve.text("name"), detail: reserve.flag("covered") ? "Covered" : "Still to reserve \(reserve.money("short"))",
+                        LedgerRow(reserve.text("name"), detail: reserve.flag("covered") ? "Covered" : "Still needed \(reserve.money("short"))",
                             amount: reserve.money("balance"))
                     }
                 }
@@ -400,8 +400,8 @@ struct BookPage: View {
                 NavigationLink(value: Page("register", card.text("name"), id)) {
                     LedgerRow("Balance owed", amount: card.money("owed"))
                 }
-                LedgerRow("Reserve", amount: card.money("reserve"))
-                LedgerRow("Still to reserve", amount: card.money("short"))
+                LedgerRow("Money set aside", amount: card.money("reserve"))
+                LedgerRow("Still needed", amount: card.money("short"))
                 Button("Record purchase") { books.begin("Card purchase", "card_purchase", ["card": id]) }
                 Button("Pay card") {
                     books.begin("Pay card", "pay_card", ["card": id, "amount": card.object("owed").text("exact")])

@@ -223,7 +223,7 @@ msgstr "Metre de caire"
 
 #: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Into a reserve, out, or between reserves"
+msgid "Move money into, out of or between satchels"
 msgstr "Cap a una reserva, defòra o entre reservas"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
@@ -231,10 +231,10 @@ msgstr "Cap a una reserva, defòra o entre reservas"
 msgid "Pay a card"
 msgstr "Pagar una carta"
 
-#: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "From its reserve"
-msgstr "A partir de sa reserva"
+msgid "Money set aside"
+msgstr "Argent mes de costat"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -445,18 +445,18 @@ msgstr "Cap"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "New reserve"
-msgstr "Crear una nòva resèrva budgetària"
+msgid "New satchel"
+msgstr "Saca novèla"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Edit reserve"
-msgstr "Modificar la resèrva budgetària"
+msgid "Edit satchel"
+msgstr "Modificar la saca"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free Reserve"
-msgstr "Liberar los fonzes reservats"
+msgid "Return to pocket"
+msgstr "Tornar a la pòcha"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -524,7 +524,7 @@ msgstr "Data"
 msgid "Amount"
 msgstr "Montant"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cash on Hand"
 msgstr "Argent disponible"
@@ -555,16 +555,10 @@ msgctxt "what a card owes"
 msgid "Owes"
 msgstr "Deu"
 
-#: crates/kabacus-kde/qml/CardDetail.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "Reserva"
-
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Still to reserve"
-msgstr "Demòra de reservar"
+msgid "Still needed"
+msgstr "Manca encara"
 
 #: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -600,11 +594,6 @@ msgstr "Reserva mancanta %1"
 #, kde-format
 msgid "Add reserve lines"
 msgstr "Apondre de linhas de reserva"
-
-#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "Çò que conten la reserva"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -650,11 +639,10 @@ msgstr "Desplaçar"
 msgid "in the bank"
 msgstr "a la banca"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "Liure"
+msgid "In your pocket"
+msgstr "Dins vòstra pòcha"
 
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -667,7 +655,7 @@ msgctxt "%1 is a card"
 msgid "%1 reserve"
 msgstr "Reserva de %1"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Covers the card"
 msgstr "Cobrís la carta"
@@ -675,18 +663,18 @@ msgstr "Cobrís la carta"
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "%1 demòra de reservar"
+msgid "%1 still needed"
+msgstr "Manca encara %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
-msgid "Can't load reserves"
+msgid "Can't load satchels"
 msgstr "Impossible de cargar las reservas"
 
-#: crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "No bank accounts with reserves yet"
-msgstr "Pas encara de compte bancari amb de reservas"
+msgid "Nothing is set aside yet"
+msgstr "Res es pas encara mes de costat"
 
 #: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -735,11 +723,10 @@ msgstr "Vista d’ensemble"
 msgid "Recurring"
 msgstr "Recurrent"
 
-#: crates/kabacus-kde/qml/Main.qml
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "destination: money set aside for later"
-msgid "Reserves"
-msgstr "Reservas"
+msgid "Satchels"
+msgstr "Sacas"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1009,17 +996,12 @@ msgstr "Impossible de cargar l’argent disponible"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "In your pocket"
-msgstr "Dins vòstra pòcha"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "About Cash on Hand"
+msgid "About your pocket"
 msgstr "A prepaus de l'argent disponible"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgid "You can spend this money now. We left out the money you set aside for bills and card payments."
 msgstr "Aquò es l’argent liure que podètz despensar ara. Compren pas las reservas ni las reservas de carta."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
@@ -1050,13 +1032,13 @@ msgstr "A prepaus de l'argent a la man"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgid "This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside."
 msgstr "Aquò es tot l’argent de vòstres comptes bancaris, mai l’argent que los autres vos devon. Aquò compren las reservas e las reservas de carta. L’argent disponible es aqueste total mens las reservas, las reservas de carta e l’argent que los autres vos devon."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
-msgid "− Future allocations (reserves and card reserves)"
-msgstr "− Afectacions futuras (reservas e reservas de las cartas)"
+msgid "− Money set aside"
+msgstr "− Argent mes de costat"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1079,21 +1061,6 @@ msgstr "%1 liure %2"
 msgid "No account has free money right now."
 msgstr "Cap de compte a pas d'argent liure ara."
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Satchels"
-msgstr "Sacas"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Money set aside"
-msgstr "Argent mes de costat"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Nothing is set aside in a reserve."
-msgstr "Res es pas mes de caire dins una reserva."
-
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "a card's reserve covers what it owes"
@@ -1107,7 +1074,7 @@ msgstr "Deu"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Each card's reserve should equal what it owes."
+msgid "Set aside enough to pay each card in full."
 msgstr "La reserva de cada carta deuriá egalar çò que deu."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
@@ -1366,10 +1333,10 @@ msgstr "Calendari de pausa"
 msgid "Edit schedule"
 msgstr "Modificar l'orari"
 
-#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserve name"
-msgstr "Nom de resèrva"
+msgid "Satchel name"
+msgstr "Nom de la saca"
 
 #: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2121,19 +2088,8 @@ msgstr "Pagat a partir de :"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money"
-msgstr "Argent liure"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgid "A reserve"
-msgstr "Una reserva"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgctxt "money set aside"
-msgid "Reserve"
-msgstr "Reserva"
+msgid "Satchel"
+msgstr "Saca"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2718,11 +2674,6 @@ msgid_plural "Use at most %1 decimal places"
 msgstr[0] "Utilizatz al mai %1 decimala"
 msgstr[1] "Utilizatz al mai %1 decimalas"
 
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Name the new reserve"
-msgstr "Nomenatz la reserva novèla"
-
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
@@ -2734,11 +2685,6 @@ msgstr "« %1 » pòt pas èsser un nom de reserva. Utilizetz pas « : » ni « 
 msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "I a pas cap de compte nomenat %1"
-
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "Reservas"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2907,8 +2853,8 @@ msgstr "Una transaccion de carta a pas de linhas de reserva. Kabacus la marcarà
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Return %1 to free money."
-msgstr "Tornatz %1 a l'argent disponible per despensar."
+msgid "Return %1 to your pocket."
+msgstr "Tornar %1 a la pòcha."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3062,16 +3008,6 @@ msgstr "Aquesta aplicacion"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "Mes de caire dins las reservas"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserve"
-msgstr "Reserva"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "unreserved"
 msgstr "sens reserva"
 
@@ -3172,11 +3108,6 @@ msgstr "Argent liure per compte"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Nothing is set aside yet"
-msgstr "Res es pas encara mes de costat"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Pick up where you left off"
 msgstr "Reprene ont n’èras demorat"
 
@@ -3187,12 +3118,7 @@ msgstr "Tornar dobrir"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserved"
-msgstr "Reservat"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgid "Put money in a satchel for a bill or a goal. The money stays in your bank account."
 msgstr "Una reserva garda d’argent per una despensa futura, per exemple la taxa fonsièra o de reparacions de veitura. L’argent demòra sus vòstre compte bancari."
 
 #: apps/kabacus-ui/src/messages.js
@@ -3239,6 +3165,131 @@ msgstr "Kabacus pòt pas juntar %1. Juntatz un fichièr tèxte o un imatge."
 #, kde-format
 msgid "Import as %1"
 msgstr "Importar coma %1"
+
+#, kde-format
+#~ msgid "From its reserve"
+#~ msgstr "A partir de sa reserva"
+
+#, kde-format
+#~ msgid "What the reserve holds"
+#~ msgstr "Çò que conten la reserva"
+
+#, kde-format
+#~ msgctxt "free money"
+#~ msgid "Free"
+#~ msgstr "Liure"
+
+#, kde-format
+#~ msgid "Into a reserve, out, or between reserves"
+#~ msgstr "Cap a una reserva, defòra o entre reservas"
+
+#, kde-format
+#~ msgid "New reserve"
+#~ msgstr "Crear una nòva resèrva budgetària"
+
+#, kde-format
+#~ msgid "Edit reserve"
+#~ msgstr "Modificar la resèrva budgetària"
+
+#, kde-format
+#~ msgid "Free Reserve"
+#~ msgstr "Liberar los fonzes reservats"
+
+#, kde-format
+#~ msgctxt "a card's reserve"
+#~ msgid "Reserve"
+#~ msgstr "Reserva"
+
+#, kde-format
+#~ msgid "Still to reserve"
+#~ msgstr "Demòra de reservar"
+
+#, kde-format
+#~ msgctxt "%1 is an amount"
+#~ msgid "%1 still to reserve"
+#~ msgstr "%1 demòra de reservar"
+
+#, kde-format
+#~ msgid "Can't load reserves"
+#~ msgstr "Impossible de cargar las reservas"
+
+#, kde-format
+#~ msgid "No bank accounts with reserves yet"
+#~ msgstr "Pas encara de compte bancari amb de reservas"
+
+#, kde-format
+#~ msgctxt "destination: money set aside for later"
+#~ msgid "Reserves"
+#~ msgstr "Reservas"
+
+#, kde-format
+#~ msgid "About Cash on Hand"
+#~ msgstr "A prepaus de l'argent disponible"
+
+#, kde-format
+#~ msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+#~ msgstr "Aquò es l’argent liure que podètz despensar ara. Compren pas las reservas ni las reservas de carta."
+
+#, kde-format
+#~ msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+#~ msgstr "Aquò es tot l’argent de vòstres comptes bancaris, mai l’argent que los autres vos devon. Aquò compren las reservas e las reservas de carta. L’argent disponible es aqueste total mens las reservas, las reservas de carta e l’argent que los autres vos devon."
+
+#, kde-format
+#~ msgid "− Future allocations (reserves and card reserves)"
+#~ msgstr "− Afectacions futuras (reservas e reservas de las cartas)"
+
+#, kde-format
+#~ msgid "Nothing is set aside in a reserve."
+#~ msgstr "Res es pas mes de caire dins una reserva."
+
+#, kde-format
+#~ msgid "Each card's reserve should equal what it owes."
+#~ msgstr "La reserva de cada carta deuriá egalar çò que deu."
+
+#, kde-format
+#~ msgid "Reserve name"
+#~ msgstr "Nom de resèrva"
+
+#, kde-format
+#~ msgid "Free money"
+#~ msgstr "Argent liure"
+
+#, kde-format
+#~ msgid "A reserve"
+#~ msgstr "Una reserva"
+
+#, kde-format
+#~ msgctxt "money set aside"
+#~ msgid "Reserve"
+#~ msgstr "Reserva"
+
+#, kde-format
+#~ msgid "Name the new reserve"
+#~ msgstr "Nomenatz la reserva novèla"
+
+#, kde-format
+#~ msgid "Reserves"
+#~ msgstr "Reservas"
+
+#, kde-format
+#~ msgid "Return %1 to free money."
+#~ msgstr "Tornatz %1 a l'argent disponible per despensar."
+
+#, kde-format
+#~ msgid "Set aside in reserves"
+#~ msgstr "Mes de caire dins las reservas"
+
+#, kde-format
+#~ msgid "Reserve"
+#~ msgstr "Reserva"
+
+#, kde-format
+#~ msgid "Reserved"
+#~ msgstr "Reservat"
+
+#, kde-format
+#~ msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+#~ msgstr "Una reserva garda d’argent per una despensa futura, per exemple la taxa fonsièra o de reparacions de veitura. L’argent demòra sus vòstre compte bancari."
 
 #, kde-format
 #~ msgctxt "%1 is a month and year"

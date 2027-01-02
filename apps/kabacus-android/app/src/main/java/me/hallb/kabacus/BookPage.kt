@@ -21,6 +21,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontFamily
@@ -71,25 +73,24 @@ private fun Pocket(amount: String) {
 }
 
 @Composable
-private fun SatchelIcon() {
-    val ink = MaterialTheme.colorScheme.primary
-    Canvas(Modifier.size(32.dp)) {
-        val w = size.width
+internal fun SatchelIcon(modifier: Modifier, ink: Color) {
+    Canvas(modifier) {
+        val u = size.width / 24
         val bag = Path().apply {
-            moveTo(w * .37f, w * .4f)
-            lineTo(w * .63f, w * .4f)
-            cubicTo(w, w * .7f, w, w * .95f, w * .5f, w * .95f)
-            cubicTo(0f, w * .95f, 0f, w * .7f, w * .37f, w * .4f)
+            moveTo(9 * u, 7 * u)
+            lineTo(6.5f * u, 2.5f * u)
+            lineTo(12 * u, 3.5f * u)
+            lineTo(17.5f * u, 2.5f * u)
+            lineTo(15 * u, 7 * u)
+            cubicTo(18 * u, 10 * u, 21 * u, 14 * u, 20.5f * u, 18 * u)
+            quadraticBezierTo(20 * u, 22 * u, 12 * u, 22 * u)
+            quadraticBezierTo(4 * u, 22 * u, 3.5f * u, 18 * u)
+            cubicTo(3 * u, 14 * u, 6 * u, 10 * u, 9 * u, 7 * u)
             close()
-            moveTo(w * .36f, w * .23f)
-            lineTo(w * .26f, w * .04f)
-            lineTo(w * .5f, w * .1f)
-            lineTo(w * .74f, w * .04f)
-            lineTo(w * .64f, w * .23f)
-            close()
+            moveTo(7.5f * u, 7 * u)
+            lineTo(16.5f * u, 7 * u)
         }
-        drawPath(bag, ink)
-        drawLine(ink, Offset(.31f * w, .315f * w), Offset(.69f * w, .315f * w), 2.dp.toPx())
+        drawPath(bag, ink, style = Stroke(width = 1.6f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
@@ -156,8 +157,8 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 data.optJSONObject("next_shortfall")?.let { bill ->
                     item {
                         val due = LocalDate.parse(bill.str("due")).format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM))
-                        Entry(bill.str("name"), "Due $due", "${bill.optJSONObject("amount")?.str("formatted")} still to reserve") {
-                            model.go(Page("funds", "Funds"), root = true)
+                        Entry(bill.str("name"), "Due $due", "${bill.optJSONObject("amount")?.str("formatted")} still needed") {
+                            model.go(Page("funds", "Satchels"), root = true)
                         }
                     }
                 }
@@ -170,7 +171,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                             when (target) {
                                 "card" -> cardDetails(warning.str("account"), "Cards")
                                 "register" -> register(warning.str("account"), "Transactions")
-                                "funds" -> model.go(Page("funds", "Funds"), root = true)
+                                "funds" -> model.go(Page("funds", "Satchels"), root = true)
                                 "settings" -> model.go(Page("settings", "Settings"))
                             }
                         }) { Text(warning.str("action")) }
@@ -193,7 +194,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 items(data.rows("funds")) { fund ->
                     ListItem(
                         headlineContent = { Text(fund.str("name")) },
-                        leadingContent = { SatchelIcon() },
+                        leadingContent = { SatchelIcon(Modifier.size(32.dp), MaterialTheme.colorScheme.primary) },
                         trailingContent = { Text(fund.money("amount")) },
                         modifier = Modifier.clickable { register(fund.str("account"), fund.str("name")) }
                     )
@@ -201,7 +202,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 }
                 if (data.rows("cards").isNotEmpty()) item { Heading("Cards") }
                 items(data.rows("cards")) { card ->
-                    Entry(card.str("name"), "Reserve  ${card.money("reserve")}", card.money("owed")) {
+                    Entry(card.str("name"), "Set aside  ${card.money("reserve")}", card.money("owed")) {
                         cardDetails(card.str("card"), card.str("name"))
                     }
                 }
@@ -333,8 +334,8 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     Entry("Balance owed", amount = card.money("owed")) {
                         register(cardId, card.str("name"))
                     }
-                    Entry("Reserve", amount = card.money("reserve"))
-                    Entry("Still to reserve", amount = card.money("short"))
+                    Entry("Money set aside", amount = card.money("reserve"))
+                    Entry("Still needed", amount = card.money("short"))
                     Row {
                         TextButton(enabled = !model.busy, onClick = {
                             model.begin("Record purchase", obj("kind" to "card_purchase", "card" to cardId,
@@ -358,7 +359,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                         Text("Add reserve lines")
                     }
                 }
-                if (detail.rows("sources").isNotEmpty()) item { Heading("What the reserve holds") }
+                if (detail.rows("sources").isNotEmpty()) item { Heading("Money set aside") }
                 items(detail.rows("sources")) { source ->
                     Entry(source.str("name"), amount = source.money("amount"))
                     LinearProgressIndicator(progress = { source.optDouble("share", 0.0).toFloat().coerceIn(0f, 1f) },
@@ -520,14 +521,14 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     } else emptyList()
                 item {
                     Button(onClick = {
-                        model.begin("New reserve", obj("kind" to "reserve", "operation" to
+                        model.begin("New satchel", obj("kind" to "reserve", "operation" to
                             obj("action" to "create", "plan" to JSONObject())))
-                    }, enabled = !model.busy) { Text("New reserve") }
-                    if (bills.isNotEmpty()) Field("Search reserves", listQuery, { listQuery = it })
+                    }, enabled = !model.busy) { Text("New satchel") }
+                    if (bills.isNotEmpty()) Field("Search satchels", listQuery, { listQuery = it })
                     if (historical.isNotEmpty() && listQuery.isBlank()) {
                         FilterChip(reserveHistory, { reserveHistory = !reserveHistory }, { Text("History") })
                     }
-                    if (visible.isEmpty()) Text(if (listQuery.isBlank()) "No bills to fund" else "No matching reserves")
+                    if (visible.isEmpty()) Text(if (listQuery.isBlank()) "No bills to fund" else "No matching satchels")
                 }
                 items(visible) { row ->
                     val plan = row.optJSONObject("plan") ?: JSONObject()
@@ -539,7 +540,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     val inProgress = target.isNotEmpty() && row.str("payment").isEmpty()
                     Entry(plan.str("name"), details.filter(String::isNotBlank).joinToString(" · "),
                         if (inProgress) "$funded of $target $commodity" else "$funded $commodity") {
-                        model.begin("Edit reserve", obj("kind" to "reserve", "operation" to
+                        model.begin("Edit satchel", obj("kind" to "reserve", "operation" to
                             obj("action" to "update", "id" to row.str("id"), "home" to row.str("home"), "plan" to plan)))
                     }
                     if (inProgress) {
@@ -554,7 +555,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     }
                     Row {
                         val actions = if (funded.toBigDecimalOrNull()?.signum() == 1)
-                            listOf("Set aside" to "fund", "Free reserve" to "free") else listOf("Set aside" to "fund")
+                            listOf("Set aside" to "fund", "Return to pocket" to "free") else listOf("Set aside" to "fund")
                         actions.forEach { (title, action) ->
                             TextButton(onClick = {
                                 model.begin(title, obj("kind" to "reserve", "operation" to obj("action" to action,
@@ -574,7 +575,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 item { Entry("Assistant", onClick = { model.go(Page("assistant", "Assistant")) }) }
                 item { Entry("Transactions", onClick = { register("", "Transactions") }) }
                 item { Entry("Recurring", onClick = { model.go(Page("recurring", "Recurring")) }) }
-                item { Entry("Bill reserves", onClick = { model.go(Page("reserves", "Bill reserves")) }) }
+                item { Entry("Manage satchels", onClick = { model.go(Page("reserves", "Manage satchels")) }) }
                 item { Entry("Cards", onClick = { model.go(Page("cards", "Cards")) }) }
                 item { Entry("Loans", onClick = { model.go(Page("loans", "Loans")) }) }
                 item { Entry("People", onClick = { model.go(Page("people", "People")) }) }
@@ -610,7 +611,7 @@ private fun HomeBreakdown(home: JSONObject) {
     val colors = MaterialTheme.colorScheme
     val segments = listOf(
         Triple("free", "Available to spend", colors.primary),
-        Triple("funds", "Funds", colors.secondary),
+        Triple("funds", "Satchels", colors.secondary),
         Triple("reserves", "Set aside for card payments", colors.tertiary),
     )
     Canvas(Modifier.fillMaxWidth().height(8.dp)) {

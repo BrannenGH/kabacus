@@ -66,7 +66,7 @@ async function setUp(page, press) {
 async function useAssistant(page, press, keys) {
   await expect(page.getByText('Set money aside for the winter heating bill.')).toBeVisible();
   await press(page.locator('[data-insight="funds"]').getByRole('button', { name: 'Open', exact: true }));
-  await expect(page.getByRole('heading', { name: 'Reserves', exact: true, level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Satchels', exact: true, level: 1 })).toBeVisible();
   return async () => {
     const send = async text => {
       await page.getByLabel('Ask about your books').fill(text);

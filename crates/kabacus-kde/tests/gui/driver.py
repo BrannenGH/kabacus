@@ -341,12 +341,12 @@ def recurring_reserve():
     wait_for("loaded books", lambda: label_starting("Available to spend"))
     goto("Recurring")
     press(wait_for("New schedule", lambda: find(app(), "New schedule", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
-    fill_fields(Name="Electric bills", **{"Reserve name": "Electric bill", "First due date": "2093-06-01"})
+    fill_fields(Name="Electric bills", **{"Satchel name": "Electric bill", "First due date": "2093-06-01"})
     press(wait_for("Review", lambda: find(app(), "Review", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
     wait_for("due date preview", lambda: label_starting("Upcoming due dates"))
     press(wait_for("Save", lambda: find(app(), "Save", pyatspi.ROLE_PUSH_BUTTON, enabled=True)))
     wait_for("the active schedule", lambda: label_starting("Next creation 2093-06-02"))
-    goto("Reserves")
+    goto("Satchels")
     wait_for("the created reserve", lambda: find(app(), "Electric bill"))
     if find(app(), "Record payment", pyatspi.ROLE_PUSH_BUTTON) is not None:
         fail("a reserve offers Record payment")
@@ -428,7 +428,7 @@ def main():
         for reserve in ("Insurance", "Gifts"):
             if find(app(), reserve, pyatspi.ROLE_LIST_ITEM):
                 fail(f"{reserve} is listed in Accounts")
-        for destination, action in [("Reserves", "New reserve"), ("Recurring", "New schedule")]:
+        for destination, action in [("Satchels", "New satchel"), ("Recurring", "New schedule")]:
             goto(destination)
             click(wait_for("the Checking account", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM)))
             wait_for(action, lambda: find(app(), action, pyatspi.ROLE_PUSH_BUTTON, enabled=True))
@@ -468,9 +468,9 @@ def main():
         wait_for("Honda after Show all", lambda: find(app(), "Honda", pyatspi.ROLE_LIST_ITEM))
         press(wait_for("Show all", lambda: find_any("Show all", toggles)))
         wait_for("Honda hidden again", lambda: not find(app(), "Honda", pyatspi.ROLE_LIST_ITEM))
-        goto("Reserves")
+        goto("Satchels")
         click(wait_for("the Checking account", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM)))
-        wait_for("New reserve", lambda: find(app(), "New reserve", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
+        wait_for("New satchel", lambda: find(app(), "New satchel", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
         if find(app(), "Set aside for Gifts", pyatspi.ROLE_PUSH_BUTTON):
             fail("the empty fund Gifts is listed outside History")
         press(wait_for("History", lambda: find_any("History", toggles)))
@@ -497,7 +497,7 @@ def main():
         print("ok")
         return
     if command == "phone-navigation":
-        labels = ["Overview", "Accounts", "Reserves", "Credit", "More"]
+        labels = ["Overview", "Accounts", "Satchels", "Credit", "More"]
         tabs = [wait_for(f"the {label} tab", lambda label=label: find_any(label, {pyatspi.ROLE_PAGE_TAB})) for label in labels]
         bounds = [tab.queryComponent().getExtents(pyatspi.DESKTOP_COORDS) for tab in tabs]
         if [b.x for b in bounds] != sorted(b.x for b in bounds):
@@ -596,12 +596,12 @@ def main():
         print("ok")
         return
     if command == "reserve-choices":
-        # Reserves with money come first with their balance; empty ones
+        # Satchels with money come first with their balance; empty ones
         # with no due date wait under History.
         open_card_purchase("Visa")
         fill_fields(Amount="20.00")
-        click(wait_for("A reserve", lambda: find(app(), "A reserve", pyatspi.ROLE_RADIO_BUTTON)))
-        click(wait_for("the Reserve field", lambda: find(app(), "Reserve", pyatspi.ROLE_COMBO_BOX)))
+        click(wait_for("Satchel", lambda: find(app(), "Satchel", pyatspi.ROLE_RADIO_BUTTON)))
+        click(wait_for("the Reserve field", lambda: find(app(), "Satchel", pyatspi.ROLE_COMBO_BOX)))
         wait_for("the reserve picker", lambda: find(app(), "Search", pyatspi.ROLE_TEXT))
         gifts = wait_for("Gifts with its balance", lambda: find(app(), "Gifts, $150.00", pyatspi.ROLE_LIST_ITEM))
         history = wait_for("the History heading", lambda: find(app(), "History", pyatspi.ROLE_LIST_ITEM))
@@ -611,7 +611,7 @@ def main():
             fail("the reserves are not in the order Gifts, History, Insurance")
         click(gifts)
         wait_for("the picker to close", lambda: not find(app(), "Search", pyatspi.ROLE_TEXT))
-        wait_for("Gifts chosen", lambda: find(app(), "Reserve", pyatspi.ROLE_COMBO_BOX).description == "Gifts")
+        wait_for("Gifts chosen", lambda: find(app(), "Satchel", pyatspi.ROLE_COMBO_BOX).description == "Gifts")
         print("ok")
         return
     if command == "about":
@@ -901,7 +901,7 @@ def main():
         # Set aside into a fund that doesn't exist yet: the name typed in
         # To becomes a new fund, made by the save.
         fund, amount = args
-        goto("Reserves")
+        goto("Satchels")
         press(wait_for("Set aside", lambda: find(app(), "Set aside", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("the form", lambda: find(app(), "Amount", pyatspi.ROLE_TEXT))
         fill_fields(Amount=amount)
@@ -920,7 +920,7 @@ def main():
         # Setting aside more than is free: the server refuses it, and the
         # shortfall shows under Amount. Nothing is saved.
         fund, amount = args
-        goto("Reserves")
+        goto("Satchels")
         press(wait_for(f"Set aside for {fund}", lambda: find(app(), f"Set aside for {fund}", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("the form", lambda: find(app(), "Amount", pyatspi.ROLE_TEXT))
         fill_fields(Amount=amount)
@@ -938,8 +938,8 @@ def main():
         wait_for("satchels heading", lambda: find(app(), "Satchels", showing=False))
         wait_for("available-to-spend heading", lambda: find(app(), "Available to spend"))
         wait_for("available-by-account heading", lambda: find(app(), "Available by account"))
-        meaning = "This is the free money that you can spend now"
-        about = wait_for("Cash on Hand's info button", lambda: find(app(), "About Cash on Hand", pyatspi.ROLE_PUSH_BUTTON))
+        meaning = "You can spend this money now"
+        about = wait_for("Cash on Hand's info button", lambda: find(app(), "About your pocket", pyatspi.ROLE_PUSH_BUTTON))
         if label_starting(meaning):
             fail("what Cash on Hand means shows before it's asked for")
         press(about)
@@ -973,7 +973,7 @@ def main():
             lambda: row("Opening"))
 
         goto("Overview")
-        wait_for("the Overview", lambda: find(app(), "About Cash on Hand", pyatspi.ROLE_PUSH_BUTTON, showing=False))
+        wait_for("the Overview", lambda: find(app(), "About your pocket", pyatspi.ROLE_PUSH_BUTTON, showing=False))
         # Qt reports a menu bar's titles as "menu bar".
         menus = {pyatspi.ROLE_MENU_BAR, pyatspi.ROLE_MENU, pyatspi.ROLE_MENU_ITEM, pyatspi.ROLE_PUSH_BUTTON}
         if find_any("More", {pyatspi.ROLE_PAGE_TAB}):
@@ -981,8 +981,8 @@ def main():
                 fail("a menu bar on a phone")
         else:
             click(wait_for("the Go menu", lambda: find_any("Go", menus), 10))
-            click(wait_for("Go → Reserves", lambda: find_any("Reserves", {pyatspi.ROLE_MENU_ITEM, pyatspi.ROLE_PUSH_BUTTON}), 10))
-            wait_for("the Reserves page", lambda: find(app(), "New reserve", pyatspi.ROLE_PUSH_BUTTON), 20)
+            click(wait_for("Go → Satchels", lambda: find_any("Satchels", {pyatspi.ROLE_MENU_ITEM, pyatspi.ROLE_PUSH_BUTTON}), 10))
+            wait_for("the Satchels page", lambda: find(app(), "New satchel", pyatspi.ROLE_PUSH_BUTTON), 20)
     elif command == "all-transactions":
         # All transactions lists real ones across accounts; fund transfers
         # come back with their switch.
@@ -1050,7 +1050,7 @@ def main():
         goto("Overview")
         wait_for("the insight", lambda: label_starting(insight), 60)
         press(wait_for("Open", lambda: find(app(), "Open", pyatspi.ROLE_PUSH_BUTTON)))
-        wait_for("Reserves", lambda: find_any("Reserves", {pyatspi.ROLE_HEADING}))
+        wait_for("Satchels", lambda: find_any("Satchels", {pyatspi.ROLE_HEADING}))
         goto("Assistant")
         def say(text):
             set_text(wait_for("the question", lambda: find(app(), "Ask about your books", pyatspi.ROLE_TEXT)), text)
@@ -1222,7 +1222,7 @@ def main():
         # A recorded card purchase opens in the card purchase form.
         account, payee, date, amount = args
         open_row(account, payee, date)
-        wait_for("the Paid from choice", lambda: find(app(), "Free money", pyatspi.ROLE_RADIO_BUTTON))
+        wait_for("the Paid from choice", lambda: find(app(), "In your pocket", pyatspi.ROLE_RADIO_BUTTON))
         if find(app(), "Amount 1", pyatspi.ROLE_TEXT, showing=False):
             fail("the card purchase opened as raw postings")
         fill_fields(Amount=amount)
@@ -1242,7 +1242,7 @@ def main():
         save()
     elif command == "set-aside":
         fund, amount = args
-        goto("Reserves")
+        goto("Satchels")
         press(wait_for(f"Set aside for {fund}", lambda: find(app(), f"Set aside for {fund}", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("the form", lambda: find(app(), "Amount", pyatspi.ROLE_TEXT))
         wait_for("the source balance", lambda: find(app(), "$2,000.00", pyatspi.ROLE_LABEL, showing=False))

@@ -39,7 +39,7 @@ function reserveOptions(data, dues, basis, today) {
 }
 function ReserveSelect({ data, dues, basis, today, defaultValue }) {
   return <select name="source" defaultValue={defaultValue} data-flat="">
-    <option value="free">{t("Free money")}</option>
+    <option value="free">{t("In your pocket")}</option>
     {reserveOptions(data, dues, basis, today)}
   </select>;
 }

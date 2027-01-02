@@ -65,14 +65,14 @@ function CreditPage({ data, api, phone, selected, onSelect, disabled, onOperatio
       <div className="panel-heading">
         <div>
           <h2>{t("Set Aside for Credit Card Payments")}</h2>
-          <p>{t("Each card's reserve should equal what it owes.")}</p>
+          <p>{t("Set aside enough to pay each card in full.")}</p>
         </div>
         <span className="badge">{t("%1 unreserved", card.unreserved_count)}</span>
       </div>
       <article className="home">
         <h3>{card.display_name || card.card}</h3>
         <dl>
-          {[[t("Owes"), card.owed], [t("Reserve"), card.reserve_balance], [t("Still to reserve"), card.difference]].map(([label, value]) => (
+          {[[t("Owes"), card.owed], [t("Money set aside"), card.reserve_balance], [t("Still needed"), card.difference]].map(([label, value]) => (
             <div key={label}><dt>{label}</dt><dd><Amount value={value} /></dd></div>
           ))}
         </dl>
@@ -1505,7 +1505,7 @@ function WriteDialog({
                       list="accounts"
                       defaultValue={defaults.to || ""}
                       required
-                      placeholder={allocation ? t("Reserve") : t("Account")}
+                      placeholder={allocation ? t("Satchel") : t("Account")}
                     />
                   )}
                   <datalist id="accounts">
@@ -1526,7 +1526,7 @@ function WriteDialog({
                 {allocation && (
                   <label className="checkbox">
                     <input name="new_fund" type="checkbox" />
-                    {t("Name the new reserve")}
+                    {t("Satchel name")}
                   </label>
                 )}
               </div>

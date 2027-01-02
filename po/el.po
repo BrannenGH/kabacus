@@ -223,7 +223,7 @@ msgstr "Βάλτε στην άκρη"
 
 #: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Into a reserve, out, or between reserves"
+msgid "Move money into, out of or between satchels"
 msgstr "Σε απόθεμα, από αυτό ή μεταξύ αποθεμάτων"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
@@ -231,10 +231,10 @@ msgstr "Σε απόθεμα, από αυτό ή μεταξύ αποθεμάτω�
 msgid "Pay a card"
 msgstr "Εξόφληση κάρτας"
 
-#: crates/kabacus-kde/qml/AddChooser.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "From its reserve"
-msgstr "Από το απόθεμά της"
+msgid "Money set aside"
+msgstr "Χρήματα στην άκρη"
 
 #: crates/kabacus-kde/qml/AddChooser.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -445,18 +445,18 @@ msgstr "Κανένα"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "New reserve"
-msgstr "Δημιουργήστε ένα νέο αποθεματικό προϋπολογισμού"
+msgid "New satchel"
+msgstr "Νέο τσαντάκι"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Edit reserve"
-msgstr "Επεξεργαστείτε το αποθεματικό προϋπολογισμού"
+msgid "Edit satchel"
+msgstr "Επεξεργασία τσαντακιού"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free Reserve"
-msgstr "Αποδεσμεύστε τα δεσμευμένα κεφάλαια"
+msgid "Return to pocket"
+msgstr "Πίσω στην τσέπη"
 
 #: crates/kabacus-kde/qml/BillReserves.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -524,7 +524,7 @@ msgstr "Ημερομηνία"
 msgid "Amount"
 msgstr "Ποσό"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/PreviewPane.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cash on Hand"
 msgstr "Διαθέσιμα χρήματα"
@@ -555,16 +555,10 @@ msgctxt "what a card owes"
 msgid "Owes"
 msgstr "Οφειλή"
 
-#: crates/kabacus-kde/qml/CardDetail.qml
-#, kde-format
-msgctxt "a card's reserve"
-msgid "Reserve"
-msgstr "Απόθεμα"
-
 #: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Still to reserve"
-msgstr "Απομένει για απόθεμα"
+msgid "Still needed"
+msgstr "Λείπουν ακόμα"
 
 #: crates/kabacus-kde/qml/CardDetail.qml crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/ReportsPage.qml
 #, kde-format
@@ -600,11 +594,6 @@ msgstr "Λείπει απόθεμα %1"
 #, kde-format
 msgid "Add reserve lines"
 msgstr "Προσθήκη γραμμών αποθέματος"
-
-#: crates/kabacus-kde/qml/CardDetail.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "What the reserve holds"
-msgstr "Τι περιέχει το απόθεμα"
 
 #: crates/kabacus-kde/qml/CardsPage.qml
 #, kde-format
@@ -650,11 +639,10 @@ msgstr "Μετακίνηση"
 msgid "in the bank"
 msgstr "στην τράπεζα"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "free money"
-msgid "Free"
-msgstr "Ελεύθερα"
+msgid "In your pocket"
+msgstr "Στην τσέπη σας"
 
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -667,7 +655,7 @@ msgctxt "%1 is a card"
 msgid "%1 reserve"
 msgstr "Απόθεμα %1"
 
-#: crates/kabacus-kde/qml/FundDetail.qml
+#: crates/kabacus-kde/qml/FundDetail.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Covers the card"
 msgstr "Καλύπτει την κάρτα"
@@ -675,18 +663,18 @@ msgstr "Καλύπτει την κάρτα"
 #: crates/kabacus-kde/qml/FundDetail.qml crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "%1 is an amount"
-msgid "%1 still to reserve"
-msgstr "Απομένουν %1 για απόθεμα"
+msgid "%1 still needed"
+msgstr "Λείπουν ακόμα %1"
 
 #: crates/kabacus-kde/qml/FundsPage.qml
 #, kde-format
-msgid "Can't load reserves"
+msgid "Can't load satchels"
 msgstr "Αδυναμία φόρτωσης αποθεμάτων"
 
-#: crates/kabacus-kde/qml/FundsPage.qml
+#: crates/kabacus-kde/qml/FundsPage.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "No bank accounts with reserves yet"
-msgstr "Δεν υπάρχουν ακόμη τραπεζικοί λογαριασμοί με αποθέματα"
+msgid "Nothing is set aside yet"
+msgstr "Δεν έχει κρατηθεί τίποτα ακόμη"
 
 #: crates/kabacus-kde/qml/FundsPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -735,11 +723,10 @@ msgstr "Επισκόπηση"
 msgid "Recurring"
 msgstr "Επαναλαμβανόμενο"
 
-#: crates/kabacus-kde/qml/Main.qml
+#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgctxt "destination: money set aside for later"
-msgid "Reserves"
-msgstr "Αποθέματα"
+msgid "Satchels"
+msgstr "Τσαντάκια"
 
 #: crates/kabacus-kde/qml/Main.qml
 #, kde-format
@@ -1009,17 +996,12 @@ msgstr "Δεν είναι δυνατή η φόρτωση των διαθέσιμ
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "In your pocket"
-msgstr "Στην τσέπη σας"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "About Cash on Hand"
+msgid "About your pocket"
 msgstr "Σχετικά με τα διαθέσιμα χρήματα"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+msgid "You can spend this money now. We left out the money you set aside for bills and card payments."
 msgstr "Αυτά είναι τα ελεύθερα χρήματα που μπορείτε να ξοδέψετε τώρα. Δεν περιλαμβάνουν αποθέματα ούτε αποθέματα καρτών."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml packaging/plasma/me.hallb.kabacus.panel/contents/ui/main.qml
@@ -1050,13 +1032,13 @@ msgstr "Σχετικά με τα υπάρχοντα χρήματα"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+msgid "This total includes the money in your bank accounts and the money people owe you. Your pocket excludes what people owe you and what you set aside."
 msgstr "Αυτά είναι όλα τα χρήματα στους τραπεζικούς σας λογαριασμούς, συν τα χρήματα που σας χρωστούν άλλοι. Περιλαμβάνει αποθέματα και αποθέματα καρτών. Τα διαθέσιμα χρήματα είναι αυτό το σύνολο μείον τα αποθέματα, τα αποθέματα καρτών και τα χρήματα που σας χρωστούν άλλοι."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
-msgid "− Future allocations (reserves and card reserves)"
-msgstr "− Μελλοντικές κατανομές (αποθέματα και αποθέματα καρτών)"
+msgid "− Money set aside"
+msgstr "− Χρήματα στην άκρη"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
@@ -1079,21 +1061,6 @@ msgstr "%1 ελεύθερα %2"
 msgid "No account has free money right now."
 msgstr "Κανένας λογαριασμός δεν έχει ελεύθερα χρήματα αυτή τη στιγμή."
 
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Satchels"
-msgstr "Τσαντάκια"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Money set aside"
-msgstr "Χρήματα στην άκρη"
-
-#: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Nothing is set aside in a reserve."
-msgstr "Τίποτα δεν έχει μπει στην άκρη σε απόθεμα."
-
 #: crates/kabacus-kde/qml/OverviewPage.qml
 #, kde-format
 msgctxt "a card's reserve covers what it owes"
@@ -1107,7 +1074,7 @@ msgstr "Οφειλή"
 
 #: crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Each card's reserve should equal what it owes."
+msgid "Set aside enough to pay each card in full."
 msgstr "Το απόθεμα κάθε κάρτας πρέπει να ισούται με την οφειλή της."
 
 #: crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/qml/ReportsPage.qml apps/kabacus-ui/src/messages.js
@@ -1366,10 +1333,10 @@ msgstr "Παύση προγράμματος"
 msgid "Edit schedule"
 msgstr "Επεξεργασία προγράμματος"
 
-#: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserve name"
-msgstr "Όνομα κράτησης"
+msgid "Satchel name"
+msgstr "Όνομα τσαντακιού"
 
 #: crates/kabacus-kde/qml/RecurringPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2121,19 +2088,8 @@ msgstr "Πληρώθηκε από:"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Free money"
-msgstr "Ελεύθερα χρήματα"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgid "A reserve"
-msgstr "Ένα απόθεμα"
-
-#: crates/kabacus-kde/qml/TransactionForm.qml
-#, kde-format
-msgctxt "money set aside"
-msgid "Reserve"
-msgstr "Απόθεμα"
+msgid "Satchel"
+msgstr "Τσαντάκι"
 
 #: crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -2718,11 +2674,6 @@ msgid_plural "Use at most %1 decimal places"
 msgstr[0] "Χρησιμοποιήστε το πολύ %1 δεκαδικό ψηφίο"
 msgstr[1] "Χρησιμοποιήστε το πολύ %1 δεκαδικά ψηφία"
 
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Name the new reserve"
-msgstr "Ονομάστε το νέο απόθεμα"
-
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
 msgctxt "%1 is what was typed"
@@ -2734,11 +2685,6 @@ msgstr "Το «%1» δεν μπορεί να είναι όνομα αποθέμ�
 msgctxt "%1 is what was typed"
 msgid "There's no account called %1"
 msgstr "Δεν υπάρχει λογαριασμός με όνομα %1"
-
-#: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserves"
-msgstr "Αποθέματα"
 
 #: crates/kabacus-kde/src/writes.rs
 #, kde-format
@@ -2907,8 +2853,8 @@ msgstr "Μια συναλλαγή κάρτας δεν έχει γραμμές α
 
 #: crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Return %1 to free money."
-msgstr "Επιστρέψτε το %1 στα χρήματα που είναι διαθέσιμα για δαπάνη."
+msgid "Return %1 to your pocket."
+msgstr "Επιστροφή %1 στην τσέπη σας."
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
@@ -3062,16 +3008,6 @@ msgstr "Αυτή η εφαρμογή"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Set aside in reserves"
-msgstr "Στην άκρη σε αποθέματα"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Reserve"
-msgstr "Απόθεμα"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "unreserved"
 msgstr "χωρίς απόθεμα"
 
@@ -3172,11 +3108,6 @@ msgstr "Ελεύθερα χρήματα ανά λογαριασμό"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Nothing is set aside yet"
-msgstr "Δεν έχει κρατηθεί τίποτα ακόμη"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
 msgid "Pick up where you left off"
 msgstr "Συνεχίστε από εκεί που μείνατε"
 
@@ -3187,12 +3118,7 @@ msgstr "Άνοιγμα ξανά"
 
 #: apps/kabacus-ui/src/messages.js
 #, kde-format
-msgid "Reserved"
-msgstr "Δεσμευμένα"
-
-#: apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+msgid "Put money in a satchel for a bill or a goal. The money stays in your bank account."
 msgstr "Ένα απόθεμα κρατά χρήματα για ένα μελλοντικό έξοδο, για παράδειγμα φόρο ακινήτου ή επισκευές αυτοκινήτου. Τα χρήματα μένουν στον τραπεζικό σας λογαριασμό."
 
 #: apps/kabacus-ui/src/messages.js
@@ -3239,6 +3165,131 @@ msgstr "Το Kabacus δεν μπορεί να επισυνάψει το %1. Επ
 #, kde-format
 msgid "Import as %1"
 msgstr "Εισαγωγή ως %1"
+
+#, kde-format
+#~ msgid "From its reserve"
+#~ msgstr "Από το απόθεμά της"
+
+#, kde-format
+#~ msgid "What the reserve holds"
+#~ msgstr "Τι περιέχει το απόθεμα"
+
+#, kde-format
+#~ msgctxt "free money"
+#~ msgid "Free"
+#~ msgstr "Ελεύθερα"
+
+#, kde-format
+#~ msgid "Into a reserve, out, or between reserves"
+#~ msgstr "Σε απόθεμα, από αυτό ή μεταξύ αποθεμάτων"
+
+#, kde-format
+#~ msgid "New reserve"
+#~ msgstr "Δημιουργήστε ένα νέο αποθεματικό προϋπολογισμού"
+
+#, kde-format
+#~ msgid "Edit reserve"
+#~ msgstr "Επεξεργαστείτε το αποθεματικό προϋπολογισμού"
+
+#, kde-format
+#~ msgid "Free Reserve"
+#~ msgstr "Αποδεσμεύστε τα δεσμευμένα κεφάλαια"
+
+#, kde-format
+#~ msgctxt "a card's reserve"
+#~ msgid "Reserve"
+#~ msgstr "Απόθεμα"
+
+#, kde-format
+#~ msgid "Still to reserve"
+#~ msgstr "Απομένει για απόθεμα"
+
+#, kde-format
+#~ msgctxt "%1 is an amount"
+#~ msgid "%1 still to reserve"
+#~ msgstr "Απομένουν %1 για απόθεμα"
+
+#, kde-format
+#~ msgid "Can't load reserves"
+#~ msgstr "Αδυναμία φόρτωσης αποθεμάτων"
+
+#, kde-format
+#~ msgid "No bank accounts with reserves yet"
+#~ msgstr "Δεν υπάρχουν ακόμη τραπεζικοί λογαριασμοί με αποθέματα"
+
+#, kde-format
+#~ msgctxt "destination: money set aside for later"
+#~ msgid "Reserves"
+#~ msgstr "Αποθέματα"
+
+#, kde-format
+#~ msgid "About Cash on Hand"
+#~ msgstr "Σχετικά με τα διαθέσιμα χρήματα"
+
+#, kde-format
+#~ msgid "This is the free money that you can spend now. It does not include reserves or card reserves."
+#~ msgstr "Αυτά είναι τα ελεύθερα χρήματα που μπορείτε να ξοδέψετε τώρα. Δεν περιλαμβάνουν αποθέματα ούτε αποθέματα καρτών."
+
+#, kde-format
+#~ msgid "This is all the money in your bank accounts, plus the money that people owe you. It includes reserves and card reserves. Cash on Hand is this total minus reserves, card reserves and the money that people owe you."
+#~ msgstr "Αυτά είναι όλα τα χρήματα στους τραπεζικούς σας λογαριασμούς, συν τα χρήματα που σας χρωστούν άλλοι. Περιλαμβάνει αποθέματα και αποθέματα καρτών. Τα διαθέσιμα χρήματα είναι αυτό το σύνολο μείον τα αποθέματα, τα αποθέματα καρτών και τα χρήματα που σας χρωστούν άλλοι."
+
+#, kde-format
+#~ msgid "− Future allocations (reserves and card reserves)"
+#~ msgstr "− Μελλοντικές κατανομές (αποθέματα και αποθέματα καρτών)"
+
+#, kde-format
+#~ msgid "Nothing is set aside in a reserve."
+#~ msgstr "Τίποτα δεν έχει μπει στην άκρη σε απόθεμα."
+
+#, kde-format
+#~ msgid "Each card's reserve should equal what it owes."
+#~ msgstr "Το απόθεμα κάθε κάρτας πρέπει να ισούται με την οφειλή της."
+
+#, kde-format
+#~ msgid "Reserve name"
+#~ msgstr "Όνομα κράτησης"
+
+#, kde-format
+#~ msgid "Free money"
+#~ msgstr "Ελεύθερα χρήματα"
+
+#, kde-format
+#~ msgid "A reserve"
+#~ msgstr "Ένα απόθεμα"
+
+#, kde-format
+#~ msgctxt "money set aside"
+#~ msgid "Reserve"
+#~ msgstr "Απόθεμα"
+
+#, kde-format
+#~ msgid "Name the new reserve"
+#~ msgstr "Ονομάστε το νέο απόθεμα"
+
+#, kde-format
+#~ msgid "Reserves"
+#~ msgstr "Αποθέματα"
+
+#, kde-format
+#~ msgid "Return %1 to free money."
+#~ msgstr "Επιστρέψτε το %1 στα χρήματα που είναι διαθέσιμα για δαπάνη."
+
+#, kde-format
+#~ msgid "Set aside in reserves"
+#~ msgstr "Στην άκρη σε αποθέματα"
+
+#, kde-format
+#~ msgid "Reserve"
+#~ msgstr "Απόθεμα"
+
+#, kde-format
+#~ msgid "Reserved"
+#~ msgstr "Δεσμευμένα"
+
+#, kde-format
+#~ msgid "A reserve keeps money for a future cost, for example property tax or car repairs. The money stays in your bank account."
+#~ msgstr "Ένα απόθεμα κρατά χρήματα για ένα μελλοντικό έξοδο, για παράδειγμα φόρο ακινήτου ή επισκευές αυτοκινήτου. Τα χρήματα μένουν στον τραπεζικό σας λογαριασμό."
 
 #, kde-format
 #~ msgctxt "%1 is a month and year"
