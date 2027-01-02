@@ -12,11 +12,12 @@ Item {
     id: root
     implicitHeight: content.implicitHeight
     required property var app
+    property bool actionsOnly: false
     property string homeFilter: ""
     readonly property var ledger: app.ledger
     property Fetch fetch: Fetch { ledger: root.ledger; view: "reserves" }
     readonly property var reserveData: fetch.value
-    readonly property var bills: reserveData?.bills || []
+    readonly property var bills: actionsOnly ? [] : reserveData?.bills || []
     readonly property var managedAccounts: bills.map(bill => bill.account)
     // Empty funds with no plan, kept with History by the page showing them.
     property int pastFunds: 0
@@ -41,14 +42,6 @@ Item {
         fund: i18n("Set aside"),
         free: i18n("Return to pocket")
     })
-    readonly property Kirigami.Action createAction: Kirigami.Action {
-        text: root.titles.create
-        icon.name: "list-add"
-        displayHint: Kirigami.DisplayHint.KeepVisible
-        enabled: root.app.canWrite && root.reserveData !== null && root.homes.length > 0
-        onTriggered: root.open("create", { home: root.homeFilter })
-    }
-
     function dateOf(bill) { return bill.plan.due || bill.month || "" }
     function isPast(bill) { return Number(bill.funded) === 0 && !!(bill.payment || !bill.plan.due || bill.plan.due < today) }
     function accountName(account) {
@@ -98,13 +91,36 @@ Item {
         width: root.width
 
         Controls.Label { text: root.fetch.problem; visible: text !== ""; wrapMode: Text.Wrap; Layout.fillWidth: true }
+        RowLayout {
+            id: actionsRow
+            Layout.fillWidth: true
+            readonly property bool compact: putSize.advanceWidth + makeSize.advanceWidth
+                + put.leftPadding + put.rightPadding + make.leftPadding + make.rightPadding + spacing > width
+            TextMetrics { id: putSize; font: put.font; text: i18n("Put money in a satchel") }
+            TextMetrics { id: makeSize; font: make.font; text: i18n("Make a new satchel") }
+            Controls.Button {
+                id: put
+                text: actionsRow.compact ? i18n("Put In") : putSize.text
+                Accessible.name: putSize.text
+                enabled: root.app.canWrite
+                onClicked: root.app.openForm("set_aside", { from: root.homeFilter })
+            }
+            Controls.Button {
+                id: make
+                text: actionsRow.compact ? i18n("New") : makeSize.text
+                Accessible.name: makeSize.text
+                enabled: root.app.canWrite && root.homes.length > 0
+                onClicked: root.open("create", { home: root.homeFilter })
+            }
+            Item { Layout.fillWidth: true }
+        }
         Kirigami.SearchField {
             id: search
             Layout.fillWidth: true
             visible: root.bills.length > 0
             Accessible.name: i18n("Search")
         }
-        Controls.Label { text: i18n("No bills to fund."); visible: root.reserveData !== null && root.active.length === 0 && root.query === "" }
+        Controls.Label { text: i18n("No bills to fund."); visible: !root.actionsOnly && root.reserveData !== null && root.active.length === 0 && root.query === "" }
 
         Repeater {
             model: root.active.concat(root.showingPast ? root.past : [])

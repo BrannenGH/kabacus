@@ -110,7 +110,9 @@ class BooksTest {
         compose.waitUntil(timeoutMillis = 15_000) {
             compose.onAllNodesWithText(INSIGHT).fetchSemanticsNodes().isEmpty()
         }
-        compose.onAllNodesWithText("Satchels").fetchSemanticsNodes().let { check(it.size >= 2) { "the Satchels page is not open" } }
+        waitFor("Money I’ve Set Aside")
+        compose.onNode(hasText("Put In") or hasText("Put money in a satchel")).assertIsDisplayed()
+        compose.onNode(hasText("New") or hasText("Make a new satchel")).assertIsDisplayed()
         compose.onNodeWithText("More").performClick()
         compose.onNode(hasText("Assistant") and hasAnyAncestor(hasScrollAction())).performClick()
         compose.onNodeWithText("Attach file").assertIsEnabled()

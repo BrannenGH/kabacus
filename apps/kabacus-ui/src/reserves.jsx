@@ -71,6 +71,33 @@ export function keepLabel(group) {
   return t(group.ids.length === 2 ? "Keep both" : "Keep all");
 }
 
+function SatchelActions({ toolbar, canFund, canCreate, onFund, onCreate }) {
+  const ref = useRef(null);
+  React.useLayoutEffect(() => {
+    const row = ref.current;
+    const fit = () => {
+      row.classList.remove("compact");
+      row.classList.toggle("compact", row.scrollWidth > row.clientWidth);
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(row);
+    document.fonts.addEventListener("loadingdone", fit);
+    fit();
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", fit);
+    };
+  }, [toolbar]);
+  return <WorkspaceActions toolbar={toolbar} rowRef={ref}>
+    <button className="secondary" disabled={!canFund} onClick={onFund} title={t("Put money in a satchel")}>
+      <span>{t("Put money in a satchel")}</span><span>{t("Put In")}</span>
+    </button>
+    <button disabled={!canCreate} onClick={onCreate} title={t("Make a new satchel")}>
+      <span>{t("Make a new satchel")}</span><span>{t("New")}</span>
+    </button>
+  </WorkspaceActions>;
+}
+
 export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, onAllocate, onCredit, phone, account, onAccount, toolbar }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -212,11 +239,9 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
     </article>;
   }
   return <>
-    <WorkspaceActions toolbar={toolbar}>
-      <button className="secondary" disabled={!!current?.card} onClick={() => onAllocate(current ? { home } : null)}>{t("Set money aside")}</button>
-      <button disabled={!data || !bankEntries.length || !!current?.card}
-        onClick={() => open("create", current ? { home, plan: {} } : null)}>{t("New satchel")}</button>
-    </WorkspaceActions>
+    <SatchelActions toolbar={toolbar} canFund={!current?.card} canCreate={data && bankEntries.length && !current?.card}
+      onFund={() => onAllocate(current ? { home } : null)}
+      onCreate={() => open("create", current ? { home, plan: {} } : null)} />
     {error && !editor && <p role="alert">{error}</p>}
     {change && <p className="list-row">
       <span>{t("Change in unassigned money")}</span>

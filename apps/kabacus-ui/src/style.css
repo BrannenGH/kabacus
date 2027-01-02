@@ -1566,6 +1566,14 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
 .account-workspace-detail .panel-heading { align-items: start; overflow-wrap: anywhere; }
 .account-workspace-detail details, .reserve-card-detail { padding: 8px 16px 16px; }
 .account-workspace-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.header-actions:has(.satchel-toolbar) { flex: 1; min-width: min(100%, 280px); }
+.satchel-toolbar { flex: 1; min-width: 0; }
+.satchel-toolbar button:first-child { margin-inline-start: auto; }
+.account-workspace-actions:has(button > span + span) { flex-wrap: nowrap; }
+.account-workspace-actions:not(.compact) button:has(> span + span) { flex: none; }
+.account-workspace-actions:not(.compact) button > span + span,
+.account-workspace-actions.compact button > span:first-child { display: none; }
+.account-workspace-actions:not(.compact) button > span { white-space: nowrap; }
 @media (--desktop) {
   .overview-layout:has(.overview-warnings .banner) { grid-template-areas: "cash free" "warnings warnings" "reserves credit" "trend trend"; }
 }

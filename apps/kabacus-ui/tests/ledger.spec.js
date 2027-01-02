@@ -1663,6 +1663,26 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       expect(writes.map(write => write.dry_run)).toEqual([true, false]);
       expect(writes[1].ids).toEqual(duplicate.ids);
     });
+    test("satchel actions fit together and respond to available space", async ({ page }) => {
+      await setup(page);
+      await visit(page, "Funds", viewport.width === 390);
+      await expect(page.getByRole("heading", { name: "Money I’ve Set Aside", level: 1 })).toBeVisible();
+      const buttons = page.locator(".account-workspace-actions button");
+      const full = ["Put money in a satchel", "Make a new satchel"];
+      const short = ["Put In", "New"];
+      await expect(buttons).toHaveText(viewport.width === 390 ? short : full, { useInnerText: true });
+      await expect(page.getByRole("link", { name: "Satchels", exact: true })).toBeVisible();
+      const row = page.locator(".account-workspace-actions");
+      await row.evaluate(el => { el.style.width = "240px"; });
+      await expect(buttons).toHaveText(short, { useInnerText: true });
+      expect(await buttons.evaluateAll(nodes => nodes[0].offsetTop === nodes[1].offsetTop)).toBe(true);
+      await row.evaluate(el => { el.style.width = "480px"; });
+      await expect(buttons).toHaveText(full, { useInnerText: true });
+      await row.evaluate(el => { el.style.removeProperty("width"); });
+      await expect(buttons).toHaveText(viewport.width === 390 ? short : full, { useInnerText: true });
+      await buttons.first().click();
+      await expect(page.getByRole("dialog")).toContainText("Set money aside");
+    });
     test("review a duplicate before saving a new satchel", async ({ page }) => {
       await setup(page);
       const writes = [];
@@ -1677,7 +1697,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       });
       await visit(page, "Funds", viewport.width === 390);
       if (viewport.width === 390) await page.getByRole("button", { name: /^Checking/ }).click();
-      await page.getByRole("button", { name: "New satchel" }).click();
+      await page.getByRole("button", { name: /^(New|Make a new satchel)$/ }).click();
       const editor = page.getByRole("dialog");
       await editor.getByLabel("Name", { exact: true }).fill("Water bill");
       await editor.getByLabel("Due date (optional)").fill("2093-06-01");
@@ -2656,7 +2676,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         await page.locator("main").getByRole("searchbox").fill("Electric");
         await expect(page.getByRole("heading", { name: names[1] })).toHaveCount(0);
         await page.locator("main").getByRole("searchbox").clear();
-        await page.getByRole("button", { name: destination === "Funds" ? "New satchel" : "New schedule" }).click();
+        await page.getByRole("button", { name: destination === "Funds" ? /^(New|Make a new satchel)$/ : "New schedule" }).click();
         const editor = page.getByRole("dialog");
         await expect(editor.getByRole("combobox", { name: "Account", exact: true })).toHaveValue(savings.account);
         await editor.getByRole("button", { name: "Cancel", exact: true }).click();

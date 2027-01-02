@@ -7,8 +7,8 @@ import { Amount } from "./amount";
 import { t } from "./i18n";
 import { Icon, isReserveAccount } from "./navigation";
 
-export function WorkspaceActions({ toolbar, children }) {
-  const actions = <div className="account-workspace-actions">{children}</div>;
+export function WorkspaceActions({ toolbar, children, rowRef }) {
+  const actions = <div ref={rowRef} className="account-workspace-actions">{children}</div>;
   return toolbar ? createPortal(actions, toolbar) : actions;
 }
 

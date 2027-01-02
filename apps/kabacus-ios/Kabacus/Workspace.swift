@@ -160,7 +160,7 @@ struct BookPage: View {
                 .refreshable { await reload() }
             }
         }
-        .navigationTitle(page.title)
+        .navigationTitle(page.view == "funds" ? "Money I’ve Set Aside" : page.title)
         .toolbar {
             if !["settings", "bank", "assistant", "import"].contains(page.view) {
                 ToolbarItem(placement: .primaryAction) {
@@ -380,8 +380,28 @@ struct BookPage: View {
         }
     }
 
+    private func satchelActions(compact: Bool) -> some View {
+        HStack {
+            Button(compact ? "Put In" : "Put money in a satchel") {
+                begin("Put money in a satchel", "set_aside")
+            }
+            .accessibilityLabel("Put money in a satchel")
+            .buttonStyle(.bordered)
+            Button(compact ? "New" : "Make a new satchel") {
+                let operation: Object = ["action": "create", "plan": Object()]
+                books.begin("New satchel", "reserve", ["operation": operation])
+            }
+            .accessibilityLabel("Make a new satchel")
+            .buttonStyle(.borderedProminent)
+        }
+    }
+
     @ViewBuilder
     private var funds: some View {
+        ViewThatFits(in: .horizontal) {
+            satchelActions(compact: false).fixedSize(horizontal: true, vertical: false)
+            satchelActions(compact: true)
+        }
         if !object.money("change").isEmpty {
             LedgerRow("Change in unassigned money", detail: object.text("compare_to"), amount: object.money("change"))
         }

@@ -13,7 +13,7 @@ import me.hallb.kabacus
 ListDetail {
     id: page
     objectName: "funds"
-    title: app.labels.Funds
+    title: i18n("Money I’ve Set Aside")
 
     readonly property var ledger: app.ledger
     property Fetch fetch: Fetch { ledger: page.ledger; view: "funds_summary"; owner: page }
@@ -23,14 +23,21 @@ ListDetail {
     emptyExplanation: problem
     heading: ColumnLayout {
         width: parent ? parent.width : 0
-        visible: page.fetch.value?.change != null
+        visible: page.app.narrow || page.fetch.value?.change != null
+        Loader {
+            active: page.app.narrow
+            Layout.fillWidth: true
+            sourceComponent: BillReserves { app: page.app; actionsOnly: true }
+        }
         Controls.Label {
+            visible: page.fetch.value?.change != null
             Layout.fillWidth: true
             Layout.margins: Kirigami.Units.smallSpacing
             wrapMode: Text.Wrap
             text: i18n("Change in unassigned money")
         }
         Controls.Label {
+            visible: page.fetch.value?.change != null
             Layout.fillWidth: true
             Layout.margins: Kirigami.Units.smallSpacing
             wrapMode: Text.Wrap
