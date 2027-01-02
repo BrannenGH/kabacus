@@ -428,7 +428,7 @@ def main():
         for reserve in ("Insurance", "Gifts"):
             if find(app(), reserve, pyatspi.ROLE_LIST_ITEM):
                 fail(f"{reserve} is listed in Accounts")
-        for destination, action in [("Satchels", "New satchel"), ("Recurring", "New schedule")]:
+        for destination, action in [("Satchels", "Make a new satchel"), ("Recurring", "New schedule")]:
             goto(destination)
             click(wait_for("the Checking account", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM)))
             wait_for(action, lambda: find(app(), action, pyatspi.ROLE_PUSH_BUTTON, enabled=True))
@@ -470,7 +470,7 @@ def main():
         wait_for("Honda hidden again", lambda: not find(app(), "Honda", pyatspi.ROLE_LIST_ITEM))
         goto("Satchels")
         click(wait_for("the Checking account", lambda: find(app(), "Checking", pyatspi.ROLE_LIST_ITEM)))
-        wait_for("New satchel", lambda: find(app(), "New satchel", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
+        wait_for("Make a new satchel", lambda: find(app(), "Make a new satchel", pyatspi.ROLE_PUSH_BUTTON, enabled=True))
         if find(app(), "Set aside for Gifts", pyatspi.ROLE_PUSH_BUTTON):
             fail("the empty fund Gifts is listed outside History")
         press(wait_for("History", lambda: find_any("History", toggles)))
@@ -902,7 +902,7 @@ def main():
         # To becomes a new fund, made by the save.
         fund, amount = args
         goto("Satchels")
-        press(wait_for("Set aside", lambda: find(app(), "Set aside", pyatspi.ROLE_PUSH_BUTTON)))
+        press(wait_for("Put money in a satchel", lambda: find(app(), "Put money in a satchel", pyatspi.ROLE_PUSH_BUTTON)))
         wait_for("the form", lambda: find(app(), "Amount", pyatspi.ROLE_TEXT))
         fill_fields(Amount=amount)
         # A name that can't be a fund: the error shows under To, and To's
@@ -982,7 +982,7 @@ def main():
         else:
             click(wait_for("the Go menu", lambda: find_any("Go", menus), 10))
             click(wait_for("Go → Satchels", lambda: find_any("Satchels", {pyatspi.ROLE_MENU_ITEM, pyatspi.ROLE_PUSH_BUTTON}), 10))
-            wait_for("the Satchels page", lambda: find(app(), "New satchel", pyatspi.ROLE_PUSH_BUTTON), 20)
+            wait_for("the Satchels page", lambda: find(app(), "Make a new satchel", pyatspi.ROLE_PUSH_BUTTON), 20)
     elif command == "all-transactions":
         # All transactions lists real ones across accounts; fund transfers
         # come back with their switch.
@@ -1050,7 +1050,7 @@ def main():
         goto("Overview")
         wait_for("the insight", lambda: label_starting(insight), 60)
         press(wait_for("Open", lambda: find(app(), "Open", pyatspi.ROLE_PUSH_BUTTON)))
-        wait_for("Satchels", lambda: find_any("Satchels", {pyatspi.ROLE_HEADING}))
+        wait_for("Satchels", lambda: find_any("Money I’ve Set Aside", {pyatspi.ROLE_HEADING}))
         goto("Assistant")
         def say(text):
             set_text(wait_for("the question", lambda: find(app(), "Ask about your books", pyatspi.ROLE_TEXT)), text)

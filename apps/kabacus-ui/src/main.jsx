@@ -579,11 +579,11 @@ export function App({ auth, book, onFileAction, deployment, nativeLink }) {
           <div className={page === "Overview" ? "page-heading overview-heading" : "page-heading"}>
             <div>
 
-              <h1 ref={accountHeading} tabIndex={phone && accountWorkspace ? -1 : undefined}>{accountTitle || (page === "More" ? t("More") : t(pageLabels[page]))}</h1>
+              <h1 ref={accountHeading} tabIndex={phone && accountWorkspace ? -1 : undefined}>{accountTitle || (page === "Funds" ? t("Money I’ve Set Aside") : t(pageLabels[page] || "More"))}</h1>
 
             </div>
             <div className="header-actions">
-              {accountWorkspace && !phone && <div ref={setToolbar} />}
+              {accountWorkspace && !phone && <div className={page === "Funds" ? "satchel-toolbar" : undefined} ref={setToolbar} />}
               {!accountWorkspace && <button disabled={!data || loading || !!error} data-action="add" aria-label={t("Add")} onClick={beginAdd}><Icon name="Add" />{t("Add")}</button>}
               <button className="secondary" data-action="refresh" aria-label={t("Refresh")} onClick={refresh} disabled={loading}><Icon name="Refresh" />{loading ? t("Loading…") : t("Refresh")}</button>
             </div>

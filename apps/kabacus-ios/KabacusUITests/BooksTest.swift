@@ -43,6 +43,13 @@ final class BooksTest: XCTestCase {
         app.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["In your pocket"].waitForExistence(timeout: 10))
 
+        let satchels = app.tabBars.buttons["Satchels"]
+        if satchels.exists {
+            satchels.tap()
+            XCTAssertTrue(app.navigationBars["Money I’ve Set Aside"].waitForExistence(timeout: 10))
+            XCTAssertTrue(app.buttons["Put money in a satchel"].waitForExistence(timeout: 10))
+            XCTAssertTrue(app.buttons["Make a new satchel"].exists)
+        }
         let more = app.tabBars.buttons["More"]
         if more.exists { more.tap() }
         let settings = app.descendants(matching: .any).matching(identifier: "Settings").firstMatch

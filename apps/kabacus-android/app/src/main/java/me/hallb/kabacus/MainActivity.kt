@@ -114,6 +114,7 @@ internal fun Kabacus(model: BooksModel) {
                     title = { Text(when {
                         model.editor != null && ready -> model.editTitle
                         model.statement != null -> "Import statement"
+                        ready && model.page.view == "funds" -> "Money I’ve Set Aside"
                         ready -> model.page.title
                         else -> "Kabacus"
                     }) },

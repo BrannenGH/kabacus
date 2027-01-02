@@ -27,14 +27,7 @@ Kirigami.ScrollablePage {
     readonly property var planlessFunds: (homeData?.funds || []).filter(fund => !bills.managedAccounts.includes(fund.account))
     readonly property var unmanagedFunds: planlessFunds.filter(fund => fund.amount.tone !== "zero" || bills.showingPast)
 
-    actions: [bills.createAction, setAsideAction, page.app.refreshAction, releaseAction, moveAction]
-    Kirigami.Action {
-        id: setAsideAction
-        text: i18n("Set aside")
-        icon.name: "folder-text"
-        enabled: page.app.canWrite
-        onTriggered: page.app.openForm("set_aside", { from: page.account })
-    }
+    actions: [page.app.refreshAction, releaseAction, moveAction]
     Kirigami.Action {
         id: releaseAction
         text: i18nc("@action money out of a fund", "Release")
@@ -55,12 +48,6 @@ Kirigami.ScrollablePage {
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
         visible: page.homeData !== null
-
-        Kirigami.ActionToolBar {
-            visible: page.app.narrow
-            Layout.fillWidth: true
-            actions: [bills.createAction]
-        }
 
         BillReserves {
             id: bills

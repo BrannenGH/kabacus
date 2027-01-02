@@ -24,6 +24,9 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -91,6 +94,37 @@ internal fun SatchelIcon(modifier: Modifier, ink: Color) {
             lineTo(16.5f * u, 7 * u)
         }
         drawPath(bag, ink, style = Stroke(width = 1.6f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+private fun newSatchel(model: BooksModel) {
+    model.begin("New satchel", obj("kind" to "reserve", "operation" to
+        obj("action" to "create", "keep" to true, "plan" to JSONObject())))
+}
+
+@Composable
+private fun SatchelActions(model: BooksModel) {
+    val put = "Put money in a satchel"
+    val make = "Make a new satchel"
+    val measure = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val gap = 8.dp
+    val inset = 16.dp
+    val padding = PaddingValues(horizontal = inset, vertical = 8.dp)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val compact = measure.measure(put, style).size.width + measure.measure(make, style).size.width +
+            with(androidx.compose.ui.platform.LocalDensity.current) { (inset * 4 + gap).roundToPx() } > constraints.maxWidth
+        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            OutlinedButton(onClick = {
+                model.begin(put, obj("kind" to "set_aside", "mode" to "aside", "date" to LocalDate.now().toString()))
+            }, modifier = Modifier.semantics { contentDescription = put }, contentPadding = padding, enabled = !model.busy) {
+                Text(if (compact) "Put In" else put)
+            }
+            Button(onClick = { newSatchel(model) }, modifier = Modifier.semantics { contentDescription = make },
+                contentPadding = padding, enabled = !model.busy) {
+                Text(if (compact) "New" else make)
+            }
+        }
     }
 }
 
@@ -307,6 +341,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 }
             }
             "funds" -> {
+                item { SatchelActions(model) }
                 if (data.money("change").isNotEmpty()) item {
                     Entry("Change in unassigned money", detail = data.str("compare_to"), amount = data.money("change"))
                 }
@@ -528,10 +563,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                         it.optJSONObject("plan")?.str("due").orEmpty()
                     } else emptyList()
                 item {
-                    Button(onClick = {
-                        model.begin("New satchel", obj("kind" to "reserve", "operation" to
-                            obj("action" to "create", "keep" to true, "plan" to JSONObject())))
-                    }, enabled = !model.busy) { Text("New satchel") }
+                    Button(onClick = { newSatchel(model) }, enabled = !model.busy) { Text("New satchel") }
                     if (bills.isNotEmpty()) Field("Search satchels", listQuery, { listQuery = it })
                     if (historical.isNotEmpty() && listQuery.isBlank()) {
                         FilterChip(reserveHistory, { reserveHistory = !reserveHistory }, { Text("History") })
