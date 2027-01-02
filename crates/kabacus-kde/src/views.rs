@@ -154,6 +154,7 @@ fn ymd(d: NaiveDate) -> String {
 #[derive(Debug, Clone, Serialize)]
 pub struct Overview {
     pub cash_on_hand: Shown,
+    pub next_shortfall: Option<kabacus_client::types::ShortfallView>,
     pub money_on_hand: Shown,
     pub future_allocations: Shown,
     pub receivables: Shown,
@@ -278,6 +279,7 @@ fn overview_from(coh: CashOnHandView) -> Overview {
         .unwrap_or_else(|| Shown::from_exact("0", None));
     Overview {
         cash_on_hand: Shown::of(&coh.cash_on_hand),
+        next_shortfall: coh.next_shortfall,
         money_on_hand: Shown::of(&coh.money_on_hand),
         future_allocations: Shown::of(&coh.future_allocations),
         receivables: Shown::of(&coh.receivables),

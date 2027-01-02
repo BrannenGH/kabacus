@@ -20,6 +20,7 @@ final class BooksTest: XCTestCase {
         app.buttons["Create"].tap()
 
         XCTAssertTrue(app.staticTexts["In your pocket"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Available to spend"].exists)
         app.buttons["Add transaction"].tap()
         app.buttons["Money received"].tap()
         let payee = app.textFields["Payee"]

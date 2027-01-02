@@ -6,6 +6,7 @@ package me.hallb.kabacus
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,6 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
@@ -30,6 +37,61 @@ private val reportTitles = listOf("cash_flow" to "Cash flow", "income" to "Incom
 private fun Any?.objects(): List<JSONObject> = (this as? JSONArray)?.let { array ->
     List(array.length()) { array.optJSONObject(it) }.filterNotNull()
 }.orEmpty()
+
+@Composable
+private fun Pocket(amount: String) {
+    Column(
+        Modifier.fillMaxWidth().drawBehind {
+            val w = size.width
+            val h = size.height
+            val point = 32.dp.toPx()
+            fun outline(edge: Float) = Path().apply {
+                val radius = 14.dp.toPx()
+                moveTo(edge + radius, edge)
+                lineTo(w - edge - radius, edge)
+                quadraticBezierTo(w - edge, edge, w - edge, edge + radius)
+                lineTo(w - edge, h - edge - point)
+                lineTo(w / 2, h - edge)
+                lineTo(edge, h - edge - point)
+                lineTo(edge, edge + radius)
+                quadraticBezierTo(edge, edge, edge + radius, edge)
+                close()
+            }
+            drawPath(outline(0f), Color(0xFF522942))
+            val seam = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 5.dp.toPx())))
+            drawPath(outline(8.dp.toPx()), Color(0xFFE4B891), style = seam)
+        }.padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("In your pocket", style = MaterialTheme.typography.titleMedium, color = Color.White)
+        Text(amount, style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
+            color = Color.White, textAlign = TextAlign.Center)
+        Text("Available to spend", style = MaterialTheme.typography.bodyMedium, color = Color.White)
+    }
+}
+
+@Composable
+private fun SatchelIcon() {
+    val ink = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.size(32.dp)) {
+        val w = size.width
+        val bag = Path().apply {
+            moveTo(w * .37f, w * .4f)
+            lineTo(w * .63f, w * .4f)
+            cubicTo(w, w * .7f, w, w * .95f, w * .5f, w * .95f)
+            cubicTo(0f, w * .95f, 0f, w * .7f, w * .37f, w * .4f)
+            close()
+            moveTo(w * .36f, w * .23f)
+            lineTo(w * .26f, w * .04f)
+            lineTo(w * .5f, w * .1f)
+            lineTo(w * .74f, w * .04f)
+            lineTo(w * .64f, w * .23f)
+            close()
+        }
+        drawPath(bag, ink)
+        drawLine(ink, Offset(.31f * w, .315f * w), Offset(.69f * w, .315f * w), 2.dp.toPx())
+    }
+}
 
 @Composable
 internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
@@ -72,10 +134,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     Surface(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(model.book, style = MaterialTheme.typography.labelLarge)
-                            Text("In your pocket", style = MaterialTheme.typography.titleMedium)
-                            Text(data.money("cash_on_hand"), style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"))
-                            Text("Available to spend", style = MaterialTheme.typography.bodyMedium)
-                            HorizontalDivider()
+                            Pocket(data.money("cash_on_hand"))
                             TextButton(onClick = { showBreakdown = !showBreakdown }) {
                                 Text(if (showBreakdown) "Hide calculation" else "How it's worked out")
                             }
@@ -91,6 +150,14 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+                data.optJSONObject("next_shortfall")?.let { bill ->
+                    item {
+                        val due = LocalDate.parse(bill.str("due")).format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM))
+                        Entry(bill.str("name"), "Due $due", "${bill.optJSONObject("amount")?.str("formatted")} still to reserve") {
+                            model.go(Page("funds", "Funds"), root = true)
                         }
                     }
                 }
@@ -124,9 +191,13 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     Text(if (data.rows("funds").isEmpty()) "Nothing is set aside yet" else "Money set aside", style = MaterialTheme.typography.bodyMedium)
                 }
                 items(data.rows("funds")) { fund ->
-                    Entry(fund.str("name"), amount = fund.money("amount")) {
-                        register(fund.str("account"), fund.str("name"))
-                    }
+                    ListItem(
+                        headlineContent = { Text(fund.str("name")) },
+                        leadingContent = { SatchelIcon() },
+                        trailingContent = { Text(fund.money("amount")) },
+                        modifier = Modifier.clickable { register(fund.str("account"), fund.str("name")) }
+                    )
+                    HorizontalDivider()
                 }
                 if (data.rows("cards").isNotEmpty()) item { Heading("Cards") }
                 items(data.rows("cards")) { card ->

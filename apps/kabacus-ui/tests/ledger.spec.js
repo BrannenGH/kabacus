@@ -532,7 +532,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await page.keyboard.press("1");
       await expect(current).toHaveAccessibleName("Overview");
     }
-    await expect(page.locator(".cash-total")).toHaveCSS("color", "rgb(24, 24, 27)");
+    await expect(page.locator(".cash-total")).toHaveCSS("color", "rgb(255, 251, 245)");
     await expect(page.getByRole("button", { name: "Add", exact: true })).toHaveCSS("background-color", "rgb(99, 54, 83)");
     await expect(page.locator(".cash-summary + .insights")).toContainText("Set aside $85.00 for the electric bill.");
     await page.getByText("How it's worked out", { exact: true }).click();
@@ -1221,11 +1221,12 @@ for (const locale of ["en-US", "de-DE", "ar"]) {
         await expectContained(metric);
     });
 
-    test("floating Add choice stays within thumb reach", async ({ page }) => {
+    test("Overview keeps Add above the pocket and clear of the balances", async ({ page }) => {
       await setup(page);
-      const fab = await page.locator(".phone-fab").boundingBox();
+      const fab = await page.locator(".overview-heading [data-action=add]").boundingBox();
       const tabs = await page.locator(".phone-tabs").boundingBox();
       expect(fab.width).toBeGreaterThanOrEqual(48);
+      expect(fab.y + fab.height).toBeLessThanOrEqual((await page.locator(".pocket").boundingBox()).y);
       expect(fab.y + fab.height).toBeLessThan(tabs.y);
       await expectContained(page.locator("html"));
     });
@@ -1708,7 +1709,22 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       test("shows available money on Overview and its dated change on Reserves", async ({ page }) => {
         await setup(page);
         await page.route("**/cash-on-hand?**", route => route.fulfill({ json: {
-          ...cash, change: { compare_to: "2026-09-25", cash_on_hand: amount("393.95") },
+          ...cash,
+          cash_on_hand: amount("284.50"),
+          money_on_hand: amount("2939.50"),
+          future_allocations: amount("2655.00"),
+          receivables: amount("0.00"),
+          homes: [
+            { ...cash.homes[0], inclusive: amount("2839.50"), free: amount("184.50"), funds: amount("2155.00") },
+            { account: "assets:bank:savings", display_name: "Savings", inclusive: amount("100.00"),
+              free: amount("100.00"), funds: amount("0.00"), reserves: amount("0.00") },
+          ],
+          funds: [["Mortgage", "1850.00"], ["Utilities", "220.00"], ["Going out", "85.00"]].map(([name, balance]) => ({
+            account: "assets:bank:checking:" + name.toLowerCase().replace(" ", "-"),
+            home: accounts[0].account, display_name: name, balance: amount(balance),
+          })),
+          next_shortfall: { name: "Utilities", due: "2027-01-08", amount: amount("32.00") },
+          change: { compare_to: "2026-09-25", cash_on_hand: amount("393.95") },
         } }));
         await page.reload();
         const summary = page.locator(".cash-summary");
@@ -1716,7 +1732,12 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         await expect(summary.getByText("Available to spend", { exact: true }).first()).toBeVisible();
         await expect(page.getByRole("heading", { name: "Satchels", exact: true })).toBeVisible();
         await expect(page.locator(".overview-reserves")).toContainText("Money set aside");
-        await expect(summary.locator(".cash-total")).toHaveText("$4520.75");
+        await expect(summary.locator(".pocket")).toBeVisible();
+        await expect(page.locator(".overview-reserves .satchel-icon").first()).toBeVisible();
+        await expect(page.locator(".next-shortfall")).toContainText("Utilities");
+        await expect(page.locator(".next-shortfall")).toContainText("$32.00");
+        await expect(summary.locator(".cash-total")).toHaveText("$284.50");
+        await expect(page.locator(".free-accounts .amount")).toHaveText(["$184.50", "$100.00"]);
         await expect(page.getByText("Change in unassigned money", { exact: true })).toHaveCount(0);
         await expect(page.locator(".page-heading")).not.toContainText(/at a glance/i);
         await expect(page.getByRole("heading", { name: "Available by account" })).toBeVisible();
@@ -1727,7 +1748,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         expect(typography.family).not.toContain("Playfair");
         expect(typography.numbers).toContain("lining-nums");
         expect(typography.numbers).toContain("tabular-nums");
-        const contrasts = await summary.evaluate(panel => {
+        const contrasts = await summary.locator(".pocket").evaluate(panel => {
           const luminance = color => {
             const channels = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(c => {
               const v = c / 255;
@@ -1735,15 +1756,17 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
             });
             return channels.reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
           };
-          const background = luminance(getComputedStyle(panel).backgroundColor);
+          const background = luminance(getComputedStyle(panel.querySelector("svg")).color);
           return [panel.querySelector("h2"), panel.querySelector(".cash-total")].map(node => {
             const foreground = luminance(getComputedStyle(node).color);
             return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
           });
         });
         for (const contrast of contrasts) expect(contrast).toBeGreaterThanOrEqual(4.5);
+        await page.screenshot({ path: `test-results/pocket-${viewport.width}-${colorScheme}.png` });
         await summary.getByText("How it's worked out", { exact: true }).click();
         await expect(summary.locator("dl")).toBeVisible();
+        await expect(summary.locator("dd .amount")).toHaveText(["$2939.50", "$2655.00", "$0.00", "$284.50"]);
         await expect(summary.locator(".total-line")).toContainText("Available to spend");
         await summary.getByLabel("About Cash on Hand", { exact: true }).click();
         const explanation = summary.locator(".cash-label .info-button p");

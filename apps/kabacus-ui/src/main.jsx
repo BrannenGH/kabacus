@@ -576,7 +576,7 @@ export function App({ auth, book, onFileAction, deployment, nativeLink }) {
       </aside></>}
       <div className="workspace">
         <main aria-busy={loading || undefined}>
-          <div className="page-heading">
+          <div className={page === "Overview" ? "page-heading overview-heading" : "page-heading"}>
             <div>
 
               <h1 ref={accountHeading} tabIndex={phone && accountWorkspace ? -1 : undefined}>{accountTitle || (page === "More" ? t("More") : t(pageLabels[page]))}</h1>
@@ -709,7 +709,7 @@ export function App({ auth, book, onFileAction, deployment, nativeLink }) {
       </div>
       {phone && <>
         <nav className="phone-tabs" aria-label={t("Go")}>{["Overview", "Register", "Funds", "Cards", "More"].map(item => <a key={item} data-destination={item} aria-label={t(item === "More" ? "More" : pageLabels[item])} aria-current={(item === page || (item === "More" && ["Loans", "People", "Reports", "Activity", "Recurring", "Assistant", "Settings"].includes(page))) ? "page" : undefined} {...destinationLink(item)}><Icon name={item} /><span>{t(item === "More" ? "More" : pageLabels[item])}</span></a>)}</nav>
-        {!["More", "Reports", "Activity", "Recurring", "Assistant", "Settings"].includes(page) && <button className="phone-fab" aria-label={t("Add")} title={t("Add")} disabled={!data || loading || !!error} onClick={beginAdd}><Icon name="Add" /></button>}
+        {!["Overview", "More", "Reports", "Activity", "Recurring", "Assistant", "Settings"].includes(page) && <button className="phone-fab" aria-label={t("Add")} title={t("Add")} disabled={!data || loading || !!error} onClick={beginAdd}><Icon name="Add" /></button>}
       </>}
       {chooser && data?.commands?.add && <AddChooser commands={data.commands.add} onChoose={choose}
         onSetup={() => { setChooser(false); setAccountSetup(true); }}

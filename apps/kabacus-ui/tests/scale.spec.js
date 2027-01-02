@@ -143,7 +143,7 @@ test("hundreds of reserves and thousands of transactions stay usable", async ({ 
   expect(endGutter).toBe(24);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const covered = await page.evaluate(() => {
-    const fab = document.querySelector(".phone-fab").getBoundingClientRect();
+    const fab = document.querySelector(".overview-heading [data-action=add]").getBoundingClientRect();
     return [...document.querySelectorAll(".overview-layout .amount")].some((el) => {
       const box = el.getBoundingClientRect();
       return box.width > 0 && box.right > fab.left && box.left < fab.right && box.bottom > fab.top && box.top < fab.bottom;

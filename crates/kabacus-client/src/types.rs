@@ -392,6 +392,13 @@ pub struct CashChangeView {
     pub cash_on_hand: AmountView,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ShortfallView {
+    pub name: String,
+    pub due: String,
+    pub amount: AmountView,
+}
+
 /// Cash on Hand and its parts.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CashOnHandView {
@@ -402,6 +409,8 @@ pub struct CashOnHandView {
     pub cash_on_hand: AmountView,
     #[serde(default)]
     pub change: Option<CashChangeView>,
+    #[serde(default)]
+    pub next_shortfall: Option<ShortfallView>,
     pub by_kind: Vec<KindGroupView>,
     pub homes: Vec<HomeView>,
     pub funds: Vec<FundView>,

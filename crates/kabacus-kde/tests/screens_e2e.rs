@@ -748,7 +748,7 @@ async fn pickers_carry_a_reserves_due_date() {
     let (_server, client) = books().await;
     let plan = Draft::Reserve {
         operation: serde_json::json!({ "action": "create", "home": CHECKING, "adopt": INSURANCE,
-            "plan": { "name": "Car insurance", "category": null, "target": null, "due": "2026-11-28" } }),
+            "plan": { "name": "Car insurance", "category": null, "target": "332.00", "due": "2096-11-28" } }),
     };
     save(&client, &plan).await;
     let picks = views::picker(&client).await.unwrap();
@@ -759,8 +759,15 @@ async fn pickers_carry_a_reserves_due_date() {
         .unwrap();
     assert_eq!(
         (insurance.amount.as_str(), insurance.due.as_str()),
-        ("300.00", "2026-11-28")
+        ("300.00", "2096-11-28")
     );
+    let bill = views::overview(&client)
+        .await
+        .unwrap()
+        .next_shortfall
+        .unwrap();
+    assert_eq!(bill.name, "Car insurance");
+    assert_eq!(bill.amount.formatted, "$32.00");
 }
 
 /// Every row carries its transaction's number, and an edit keeps it.

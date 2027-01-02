@@ -9,7 +9,7 @@ export const pageLabels = { Overview: "Overview", Register: "Accounts", Funds: "
 const paths = {
   Overview: "M3 10l9-7 9 7M5 9v12h14V9M9 21v-8h6v8",
   Register: "M4 4h16v16H4zM8 8h8M8 12h8M8 16h5",
-  Funds: "M3 7h7l2 2h9v11H3zM3 7V4h7l2 3",
+  Funds: "M9 6 6.8 2.8Q6 1.4 8 1.7L12 2.5 16 1.7Q18 1.4 17.2 2.8L15 6ZM8 7h8a.9.9 0 0 1 0 1.8H8A.9.9 0 0 1 8 7M8.5 10h7C19 12.5 22 16 21 19.5Q20 23 12 22.5 4 23 3 19.5C2 16 5 12.5 8.5 10",
   Recurring: "M4 11a8 8 0 0 1 14-5l2 2m0-5v5h-5m5 5a8 8 0 0 1-14 5l-2-2m0 5v-5h5",
   Cards: "M3 5h18v14H3zM3 10h18M7 15h3",
   Loans: "M3 9l9-6 9 6M4 10h16M6 11v7M12 11v7M18 11v7M3 21h18",
@@ -32,7 +32,9 @@ const paths = {
 };
 // Back and Forward point the other way in a right-to-left language.
 const directional = new Set(["Back", "Forward"]);
-export function Icon({ name }) { return <svg className={directional.has(name) ? "line-icon directional" : "line-icon"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] || paths.Register} /></svg>; }
+export function Icon({ name }) {
+  if (name === "Funds") return <svg className="line-icon satchel-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d={paths.Funds} /></svg>;
+  return <svg className={directional.has(name) ? "line-icon directional" : "line-icon"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] || paths.Register} /></svg>; }
 // A modal sheet: its title, a close button, and Back or Esc to close it.
 export function Sheet({ id, className, title, close, onClose, onKeyDown, children }) {
   useDialogHistory({ onClose });

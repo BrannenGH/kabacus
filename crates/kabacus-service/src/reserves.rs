@@ -250,6 +250,57 @@ fn balance(book: &Book, account: &str, commodity: &str, date: NaiveDate) -> Mone
         .sum()
 }
 
+fn reserve_account(book: &Book, location: &str, id: &str) -> String {
+    if read_tags::<Reserve>(&book.accounts[location].tags, BILL)
+        .iter()
+        .any(|entry| entry.id == id)
+    {
+        location.to_string()
+    } else {
+        fund_path(location, id)
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Shortfall {
+    pub name: String,
+    pub due: NaiveDate,
+    pub amount: service::AmountDto,
+}
+
+pub(crate) fn next_shortfall(
+    book: &Book,
+    day: NaiveDate,
+    commodity: &str,
+    funds: &[kabacus_core::funds::FundLine],
+) -> Option<Shortfall> {
+    let mut upcoming: Vec<_> = reserves(book)
+        .filter(|(_, bill)| {
+            bill.archived.is_none()
+                && bill.plan.target.is_some()
+                && bill.plan.due.is_some_and(|due| due >= day)
+        })
+        .collect();
+    upcoming.sort_by_key(|(_, bill)| bill.plan.due);
+    upcoming.into_iter().find_map(|(location, bill)| {
+        let target = amount(bill.plan.target.as_deref()?).ok()?;
+        let account = reserve_account(book, location, &bill.id);
+        let held = funds
+            .iter()
+            .find(|f| f.account.as_str() == account)
+            .map_or_else(Money::zero, |f| f.balance.money.clone().max(Money::zero()));
+        let missing = target - held;
+        if !missing.is_positive() || payments(book, &bill.id).next().is_some() {
+            return None;
+        }
+        Some(Shortfall {
+            name: bill.plan.name,
+            due: bill.plan.due?,
+            amount: service::AmountDto::from(&Amount::new(commodity, missing)),
+        })
+    })
+}
+
 pub async fn list(state: &Service, caller: &dyn Caller) -> Result<serde_json::Value, Error> {
     service::require(caller, Permission::Read)?;
     let snapshot = state.books_snapshot().await.map_err(Error::Internal)?;
@@ -259,14 +310,7 @@ pub async fn list(state: &Service, caller: &dyn Caller) -> Result<serde_json::Va
     let mut bills: Vec<_> = reserves(book)
         .filter(|(_, bill)| bill.archived.is_none())
         .map(|(location, bill)| {
-            let account = if read_tags::<Reserve>(&book.accounts[location].tags, BILL)
-                .iter()
-                .any(|entry| entry.id == bill.id)
-            {
-                location.to_string()
-            } else {
-                fund_path(location, &bill.id)
-            };
+            let account = reserve_account(book, location, &bill.id);
             let payments: Vec<_> = payments(book, &bill.id).collect();
             BillView {
                 funded: balance(book, &account, &commodity, today).to_string(),

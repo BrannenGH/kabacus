@@ -1430,7 +1430,15 @@ async fn schedule_edits_reconcile_generated_reserves() {
         id: "s1".into(),
         definition,
     };
+    assert!(cash_on_hand(&state, None).await.next_shortfall.is_none());
     let earlier = apply(update(definition.clone()), created.head).await;
+    let next = cash_on_hand(&state, None).await.next_shortfall.unwrap();
+    assert_eq!(next.name, "Gas bill");
+    assert_eq!(next.due, december);
+    assert_eq!(
+        next.amount.exact.parse::<Money>().unwrap(),
+        "80".parse::<Money>().unwrap()
+    );
     let bills = crate::reserves::list(&state, &caller).await.unwrap();
     assert_eq!(bills["bills"].as_array().unwrap().len(), 2);
     assert_eq!(bills["bills"][0]["plan"]["due"], "2093-12-01");
@@ -1462,6 +1470,7 @@ async fn schedule_edits_reconcile_generated_reserves() {
     )
     .await
     .unwrap();
+    assert!(cash_on_hand(&state, None).await.next_shortfall.is_none());
     let archive = || {
         WriteOp::Reserve(
             serde_json::from_value(serde_json::json!({ "action": "archive", "id": id })).unwrap(),
