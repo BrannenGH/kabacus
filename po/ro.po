@@ -398,7 +398,7 @@ msgstr "Păstrează acest fișier în siguranță. O persoană cu acest fișier 
 msgid "This replaces your current bank connection."
 msgstr "Aceasta înlocuiește conexiunea dvs. bancară actuală."
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cancel"
 msgstr "Renunță"
@@ -468,7 +468,7 @@ msgstr "Nu există facturi pentru care să puneți bani deoparte."
 msgid "Paid"
 msgstr "Plătit"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Due %1"
 msgstr "Plata datorată %1"
@@ -534,7 +534,7 @@ msgstr "Bani disponibili"
 msgid "Save"
 msgstr "Salvează"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Review"
 msgstr "Verifică"
@@ -616,6 +616,31 @@ msgstr "Anulează…"
 msgctxt "%1 is who made a change, %2 when"
 msgid "%1 · %2"
 msgstr "%1 · %2"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Keep both"
+msgstr "Păstrează ambele"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Keep all"
+msgstr "Păstrează toate"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Possible duplicate"
+msgstr "Posibil duplicat"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Recurring"
+msgstr "Recurente"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "One-time"
+msgstr "O singură dată"
 
 #: crates/kabacus-kde/qml/Fetch.qml
 #, kde-format
@@ -718,11 +743,6 @@ msgstr "Reîmprospătează"
 #, kde-format
 msgid "Overview"
 msgstr "Prezentare generală"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Recurring"
-msgstr "Recurente"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format

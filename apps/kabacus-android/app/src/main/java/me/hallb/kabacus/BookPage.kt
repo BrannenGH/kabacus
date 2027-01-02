@@ -163,6 +163,14 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                     }
                 }
                 item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Insights(model) } }
+                items(data.rows("duplicate_satchels")) { group ->
+                    val due = LocalDate.parse(group.str("due")).format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM))
+                    Entry("Possible duplicate", "${group.str("name")} · ${group.str("home")} · Due $due", "Review") {
+                        model.check(obj("kind" to "reserve", "operation" to obj(
+                            "action" to "keep_satchels", "ids" to group.getJSONArray("ids")
+                        )))
+                    }
+                }
                 items(data.rows("warnings")) { warning ->
                     Text(warning.str("message"), color = MaterialTheme.colorScheme.error)
                     val target = warning.str("target")
@@ -522,7 +530,7 @@ internal fun BookPage(model: BooksModel, saveCopy: () -> Unit) {
                 item {
                     Button(onClick = {
                         model.begin("New satchel", obj("kind" to "reserve", "operation" to
-                            obj("action" to "create", "plan" to JSONObject())))
+                            obj("action" to "create", "keep" to true, "plan" to JSONObject())))
                     }, enabled = !model.busy) { Text("New satchel") }
                     if (bills.isNotEmpty()) Field("Search satchels", listQuery, { listQuery = it })
                     if (historical.isNotEmpty() && listQuery.isBlank()) {

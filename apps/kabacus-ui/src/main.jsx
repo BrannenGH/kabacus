@@ -638,7 +638,7 @@ export function App({ auth, book, onFileAction, deployment, nativeLink }) {
                     </button>
                   </div>
                 ))}
-              {page === "Overview" && <Overview data={data} api={api} onFix={fixWarning}
+              {page === "Overview" && <Overview data={data} api={api} onSaved={refresh} onFix={fixWarning}
                 insights={<Insights api={api} revision={data.version?.head} onOpen={openInsight} />}
                 onAccount={openRegister} onReserve={(fund)=>setForm({kind:"allocation",from:fund?.home,to:fund?.account})}
                 onReserves={() => go("Funds")} onCredit={() => go("Cards")}

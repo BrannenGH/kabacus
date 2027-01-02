@@ -175,6 +175,15 @@ Kirigami.ScrollablePage {
                         contentItem: Controls.Label { text: shortfall.text; textFormat: Text.PlainText; wrapMode: Text.Wrap }
                         onClicked: page.app.go("Funds")
                     }
+                    Repeater {
+                        model: page.overview?.duplicate_satchels || []
+                        delegate: DuplicateSatchel {
+                            required property var modelData
+                            app: page.app
+                            group: modelData
+                            Layout.fillWidth: true
+                        }
+                    }
                     Kirigami.Separator { Layout.fillWidth: true }
                     // Closed at first, on every form factor: Cash on Hand is
                     // the figure, the sum is there when asked for.

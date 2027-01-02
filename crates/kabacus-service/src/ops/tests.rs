@@ -1063,6 +1063,7 @@ async fn reserve_keeps_unspent_cash_until_explicitly_freed() {
                 due: None,
             },
             adopt: None,
+            keep: false,
         },
         head(&state).await,
     )
@@ -1118,6 +1119,152 @@ async fn reserve_keeps_unspent_cash_until_explicitly_freed() {
         .map(|posting| posting.amount.money.clone())
         .sum();
     assert_eq!(ledger_spending, "47".parse().unwrap());
+}
+
+#[tokio::test]
+async fn duplicate_satchels_only_match_the_same_account_and_due_date() {
+    use crate::recurring::{self, Action, Definition, Rule};
+    use crate::reserves::{Action as Satchel, Plan};
+    let state = state("account assets:bank:checking\naccount assets:bank:savings\n").await;
+    let caller = local();
+    let checking = "assets:bank:checking";
+    let first = "2093-06-01".parse::<NaiveDate>().unwrap();
+    let second = first.succ_opt().unwrap();
+    let manual = |home: &str, due| {
+        WriteOp::Reserve(Satchel::Create {
+            home: home.into(),
+            plan: Plan {
+                name: " Mortgage ".into(),
+                due,
+                category: None,
+                target: None,
+            },
+            adopt: None,
+            keep: false,
+        })
+    };
+    for op in [
+        manual(checking, None),
+        manual(checking, None),
+        manual("assets:bank:savings", Some(first)),
+        manual(checking, Some(second)),
+    ] {
+        let result = write(&state, &caller, op, &head(&state).await, false)
+            .await
+            .unwrap();
+        assert!(result.details["duplicate"].is_null());
+    }
+    let schedule = WriteOp::Schedule {
+        today: first,
+        action: Action::Create {
+            active: true,
+            definition: Definition {
+                name: "House payments".into(),
+                home: checking.into(),
+                reserve_name: "mortgage".into(),
+                category: None,
+                target: None,
+                first_due: first,
+                rule: Rule::Daily { interval: 1 },
+                end: None,
+            },
+        },
+    };
+    let created = write(&state, &caller, schedule, &head(&state).await, false)
+        .await
+        .unwrap();
+    assert!(created.details["duplicate"].is_null());
+    let before = cash_on_hand(&state, None).await;
+    assert!(before.duplicate_satchels.is_empty());
+    assert!(!before
+        .warnings
+        .iter()
+        .any(|w| w.code == "duplicate-display-name"));
+    let preview = write(
+        &state,
+        &caller,
+        manual(checking, Some(first)),
+        &created.head,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(preview.details["duplicate"]["due"], "2093-06-01");
+    recurring::reconcile(&state, second).await.unwrap();
+    let cash = cash_on_hand(&state, None).await;
+    assert_eq!(cash.duplicate_satchels.len(), 1);
+    let pair = &cash.duplicate_satchels[0];
+    assert_eq!(pair.due, second);
+    assert_eq!(pair.items.len(), 2);
+    assert_eq!(pair.items.iter().filter(|row| row.recurring).count(), 1);
+    let keep = || {
+        WriteOp::Reserve(Satchel::KeepSatchels {
+            ids: pair.ids.clone(),
+        })
+    };
+    let reviewed = write(&state, &caller, keep(), &head(&state).await, true)
+        .await
+        .unwrap();
+    assert_eq!(reviewed.details["duplicate"]["due"], "2093-06-02");
+    assert_eq!(cash_on_hand(&state, None).await.duplicate_satchels.len(), 1);
+    write(&state, &caller, keep(), &reviewed.head, false)
+        .await
+        .unwrap();
+    recurring::reconcile(&state, second.succ_opt().unwrap())
+        .await
+        .unwrap();
+    let after = cash_on_hand(&state, None).await;
+    assert!(after.duplicate_satchels.is_empty());
+    assert_eq!(cash.cash_on_hand.exact, after.cash_on_hand.exact);
+    assert_eq!(after.funds.len(), cash.funds.len() + 1);
+    let third = write(
+        &state,
+        &caller,
+        manual(checking, Some(second)),
+        &head(&state).await,
+        false,
+    )
+    .await
+    .unwrap();
+    let more = cash_on_hand(&state, None).await;
+    assert_eq!(more.duplicate_satchels[0].items.len(), 3);
+    assert!(write(&state, &caller, keep(), &third.head, false)
+        .await
+        .is_err());
+    write(
+        &state,
+        &caller,
+        WriteOp::Reserve(Satchel::Archive {
+            id: third.details["reserve"].as_str().unwrap().into(),
+        }),
+        &third.head,
+        false,
+    )
+    .await
+    .unwrap();
+    assert!(cash_on_hand(&state, None)
+        .await
+        .duplicate_satchels
+        .is_empty());
+
+    let mut confirmed = manual(checking, Some(first));
+    if let WriteOp::Reserve(Satchel::Create { keep, .. }) = &mut confirmed {
+        *keep = true;
+    }
+    let saved = write(&state, &caller, confirmed, &head(&state).await, false)
+        .await
+        .unwrap();
+    assert_eq!(
+        saved.details["duplicate"]["items"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    assert!(cash_on_hand(&state, None)
+        .await
+        .duplicate_satchels
+        .is_empty());
 }
 
 #[tokio::test]

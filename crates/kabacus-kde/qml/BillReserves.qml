@@ -236,6 +236,7 @@ Item {
         function draft() {
             let op = { action: action, id: entry?.id }
             if (plan) {
+                if (action === "create") op.keep = true
                 op.home = home.currentValue
                 op.adopt = entry?.adopt || null
                 op.plan = { name: name.text, target: target.text || null,
@@ -324,6 +325,14 @@ Item {
                         ? i18n("Cash on Hand") + " " + editor.preview.cash_on_hand.before.text + " → " + editor.preview.cash_on_hand.after.text
                         : ""
                 }
+                DuplicateSatchel {
+                    id: duplicate
+                    app: root.app
+                    group: editor.preview?.details?.duplicate || null
+                    embedded: true
+                    visible: !!group
+                    Layout.fillWidth: true
+                }
                 Controls.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: editor.error; visible: text !== "" }
             }
         }
@@ -334,7 +343,7 @@ Item {
                 onClicked: editor.close()
             }
             Controls.Button {
-                text: editor.preview ? i18n("Save") : i18n("Review")
+                text: duplicate.group ? duplicate.keepLabel : editor.preview ? i18n("Save") : i18n("Review")
                 enabled: editor.ticket < 0 && !root.ledger.saving
                 onClicked: {
                     if (editor.preview) {

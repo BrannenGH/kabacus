@@ -278,6 +278,15 @@ struct BookPage: View {
                 }
             }
             Insights()
+            EachRow(object.rows("duplicate_satchels")) { group in
+                Section("Possible duplicate") {
+                    Text(joined(group.text("name"), group.text("home"), "Due \(group.text("due"))"))
+                    Button("Review") {
+                        let operation: Object = ["action": "keep_satchels", "ids": group["ids"] as? [String] ?? []]
+                        books.begin("Satchels", "reserve", ["operation": operation])
+                    }
+                }
+            }
             if !object.rows("warnings").isEmpty {
                 Section("Needs attention") {
                     EachRow(object.rows("warnings")) { row in

@@ -74,6 +74,7 @@ fn main() {
             "qml/Fetch.qml",
             "qml/AccountPicker.qml",
             "qml/OverviewPage.qml",
+            "qml/DuplicateSatchel.qml",
             "qml/ListDetail.qml",
             "qml/AccountsPage.qml",
             "qml/RegisterPage.qml",

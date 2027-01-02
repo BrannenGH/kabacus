@@ -248,6 +248,7 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
     fun back(): Boolean {
         if (busy) return true
         if (preview != null) {
+            if (editor?.optJSONObject("operation")?.str("action") == "keep_satchels") editor = null
             preview = null
             previewDraft = null
         } else if (editor != null) {
@@ -488,7 +489,8 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
     }
 
     fun check(draft: JSONObject) = job {
-        editor = draft
+        val keeping = draft.optJSONObject("operation")?.str("action") == "keep_satchels"
+        if (!keeping) editor = draft
         reconciliation = null
         if (draft.str("kind") == "reconcile") {
             val result = call("load", "view" to "reconcile", "args" to draft) as JSONObject
@@ -498,6 +500,10 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
             }
         }
         val result = call("preview", "draft" to draft) as JSONObject
+        if (keeping) {
+            editTitle = "Satchels"
+            editor = draft
+        }
         previewDraft = draft
         preview = result
     }
@@ -507,6 +513,7 @@ internal class BooksModel(private val app: Application) : AndroidViewModel(app) 
         val head = checkNotNull(preview).str("head")
         preview = null
         previewDraft = null
+        if (draft.optJSONObject("operation")?.str("action") == "keep_satchels") editor = null
         call("commit", "draft" to draft, "head" to head)
         editor = null
         refresh()
