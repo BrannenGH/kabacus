@@ -398,7 +398,7 @@ msgstr "इस फ़ाइल को सुरक्षित रखें। �
 msgid "This replaces your current bank connection."
 msgstr "यह आपके वर्तमान बैंक कनेक्शन को बदल देता है।"
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cancel"
 msgstr "रद्द करें"
@@ -468,7 +468,7 @@ msgstr "पैसे अलग रखने के लिए कोई बिल
 msgid "Paid"
 msgstr "चुकाया गया"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Due %1"
 msgstr "भुगतान देय%1"
@@ -534,7 +534,7 @@ msgstr "ख़र्च योग्य धन"
 msgid "Save"
 msgstr "सहेजें"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Review"
 msgstr "समीक्षा करें"
@@ -615,6 +615,31 @@ msgstr "रद्द करें…"
 msgctxt "%1 is who made a change, %2 when"
 msgid "%1 · %2"
 msgstr "%1 · %2"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Keep both"
+msgstr "दोनों रखें"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Keep all"
+msgstr "सभी रखें"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Possible duplicate"
+msgstr "संभवतः दोहराव"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Recurring"
+msgstr "आवर्ती"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "One-time"
+msgstr "एक बार"
 
 #: crates/kabacus-kde/qml/Fetch.qml
 #, kde-format
@@ -717,11 +742,6 @@ msgstr "ताज़ा करें"
 #, kde-format
 msgid "Overview"
 msgstr "अवलोकन"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Recurring"
-msgstr "आवर्ती"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format

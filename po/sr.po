@@ -398,7 +398,7 @@ msgstr "Чувајте ову датотеку на сигурном. Особа
 msgid "This replaces your current bank connection."
 msgstr "Ово замењује вашу тренутну везу са банком."
 
-#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BankConnectionsPage.qml crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml crates/kabacus-kde/qml/TransactionForm.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Cancel"
 msgstr "Одустани"
@@ -468,7 +468,7 @@ msgstr "Нема рачуна за које треба издвојити нов
 msgid "Paid"
 msgstr "Плаћено"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/OverviewPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Due %1"
 msgstr "Плаћање %1"
@@ -534,7 +534,7 @@ msgstr "Расположив новац"
 msgid "Save"
 msgstr "Сачувај"
 
-#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
+#: crates/kabacus-kde/qml/BillReserves.qml crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/RecurringPage.qml crates/kabacus-kde/qml/StatementImportPage.qml apps/kabacus-ui/src/messages.js
 #, kde-format
 msgid "Review"
 msgstr "Прегледај"
@@ -617,6 +617,31 @@ msgstr "Поништи…"
 msgctxt "%1 is who made a change, %2 when"
 msgid "%1 · %2"
 msgstr "%1 · %2"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Keep both"
+msgstr "Задржи обе"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Keep all"
+msgstr "Задржи све"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Possible duplicate"
+msgstr "Могући дупликат"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "Recurring"
+msgstr "Понављајући"
+
+#: crates/kabacus-kde/qml/DuplicateSatchel.qml apps/kabacus-ui/src/messages.js
+#, kde-format
+msgid "One-time"
+msgstr "Једнократно"
 
 #: crates/kabacus-kde/qml/Fetch.qml
 #, kde-format
@@ -719,11 +744,6 @@ msgstr "Освежи"
 #, kde-format
 msgid "Overview"
 msgstr "Преглед"
-
-#: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
-#, kde-format
-msgid "Recurring"
-msgstr "Понављајући"
 
 #: crates/kabacus-kde/qml/Main.qml crates/kabacus-kde/qml/OverviewPage.qml crates/kabacus-kde/src/writes.rs apps/kabacus-ui/src/messages.js
 #, kde-format

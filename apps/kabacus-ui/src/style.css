@@ -1574,6 +1574,8 @@ button:is(:hover, :focus-visible):has(> .line-icon:only-child)::after,
 }
 .overview-warnings:not(:has(.banner)) { grid-area: auto; position: absolute; }
 .overview-warnings > div:empty { position: absolute; }
+.overview-warnings .duplicate-satchel.banner { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.duplicate-item { display: flex; justify-content: space-between; gap: 12px; margin-block-start: 8px; }
 .overview-warnings .banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block: 0; }
 @media (--phone) {
   .overview-layout:has(.overview-warnings .banner) { grid-template-areas: "cash" "free" "warnings" "reserves" "credit" "trend"; }

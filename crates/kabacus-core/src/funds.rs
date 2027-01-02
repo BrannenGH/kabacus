@@ -583,6 +583,13 @@ fn warnings(
         });
     }
     for (name, accounts) in duplicate_display_names(&chart.accounts) {
+        // A schedule can use the same name for each due date.
+        if accounts
+            .iter()
+            .all(|account| chart.kind_of(account) == AccountKind::PreAllocation)
+        {
+            continue;
+        }
         out.push(Warning {
             code: "duplicate-display-name",
             message: format!("{} accounts are all called {name:?}", accounts.len()),

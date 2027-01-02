@@ -55,10 +55,21 @@ struct Editor: View {
         if initial["source"] == nil { initial["source"] = "free" }
         if initial["paid"] == nil { initial["paid"] = false }
         if initial["mode"] == nil && initial.text("kind") == "set_aside" { initial["mode"] = "aside" }
+        if initial.text("kind") == "reserve", var operation = initial["operation"] as? Object,
+           operation.text("action") == "create" {
+            operation["keep"] = true
+            initial["operation"] = operation
+        }
         _draft = State(initialValue: initial)
     }
 
     private var kind: String { draft.text("kind") }
+    private var keeping: Bool { draft.object("operation").text("action") == "keep_satchels" }
+
+    private func saveLabel(_ preview: Object) -> String {
+        let items = preview.object("details").object("duplicate").rows("items")
+        return items.isEmpty ? "Save" : items.count == 2 ? "Keep both" : "Keep all"
+    }
 
     var body: some View {
         NavigationStack {
@@ -67,7 +78,7 @@ struct Editor: View {
                 if books.busy { ProgressView() }
                 if let preview { review(preview) }
                 else {
-                    fields
+                    if !keeping { fields }
                     Button("Review") { check() }.disabled(books.busy)
                     if ["edit", "edit_postings", "card_purchase"].contains(kind), !draft.text("id").isEmpty {
                         Button("Void transaction", role: .destructive) {
@@ -82,19 +93,20 @@ struct Editor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(preview == nil ? "Cancel" : "Back") {
-                        if preview == nil { dismiss() }
+                    Button(preview == nil || keeping ? "Cancel" : "Back") {
+                        if preview == nil || keeping { dismiss() }
                         else { preview = nil }
                     }.disabled(books.busy)
                 }
                 if let preview {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") { save(preview) }.disabled(books.busy || preview.flag("unchanged") || preview.text("head").isEmpty)
+                        Button(saveLabel(preview)) { save(preview) }.disabled(books.busy || preview.flag("unchanged") || preview.text("head").isEmpty)
                     }
                 }
             }
             .interactiveDismissDisabled(books.busy)
             .task {
+                if keeping { check(); return }
                 do {
                     let data = try await books.call("load", ["view": "picker"]) as? Object ?? [:]
                     accounts = data.rows("accounts")
@@ -296,7 +308,16 @@ struct Editor: View {
 
     private func review(_ data: Object) -> some View {
         Group {
-            Text(data.text("summary")).font(.headline)
+            let duplicate = data.object("details").object("duplicate")
+            if !duplicate.isEmpty {
+                Text("Possible duplicate").font(.headline)
+                Text(joined(duplicate.text("name"), duplicate.text("home"), "Due \(duplicate.text("due"))"))
+                EachRow(duplicate.rows("items")) { item in
+                    LedgerRow(item.flag("recurring") ? "Recurring" : "One-time", amount: item.text("amount"))
+                }
+            } else {
+                Text(data.text("summary")).font(.headline)
+            }
             if data.flag("unchanged") { Text("No changes to save.") }
             EachRow(data.rows("changes")) { row in
                 LedgerRow(row.text("name"), detail: row.money("before"), amount: row.money("after"))

@@ -411,6 +411,8 @@ pub struct CashOnHandView {
     pub change: Option<CashChangeView>,
     #[serde(default)]
     pub next_shortfall: Option<ShortfallView>,
+    #[serde(default)]
+    pub duplicate_satchels: Vec<serde_json::Value>,
     pub by_kind: Vec<KindGroupView>,
     pub homes: Vec<HomeView>,
     pub funds: Vec<FundView>,

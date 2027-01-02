@@ -392,7 +392,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       ...cash, warnings: [{ code: "duplicate-display-name", message: warning, accounts: [accounts[1].account, "assets:bank:savings:travel"] }],
     } }));
     await page.reload();
-    await expect(page.locator(".banner.warning").filter({ hasText: warning })).toBeVisible();
+    await expect(page.locator(".banner.warning").filter({ hasText: warning })).toHaveCount(0);
     await page.getByRole("navigation", { name: "Go" }).getByRole("link", { name: "Accounts", exact: true }).click();
     const list = page.locator(".account-list");
     await expect(list.getByRole("button", { name: "Checking $6200.75" })).toBeVisible();
@@ -1636,6 +1636,59 @@ test.describe("mobile exploration regressions", () => {
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
   test.describe(`stakeholder review at ${viewport.width}px`, () => {
     test.use({ viewport });
+    test("review a recurring satchel that matches a manual one", async ({ page }) => {
+      await setup(page);
+      const duplicate = { name: "Mortgage", home: "Checking", due: "2093-06-01", ids: ["r2", "r3"],
+        items: [{ recurring: false, amount: "$725.00" }, { recurring: true, amount: "$0.00" }] };
+      const writes = [];
+      let kept = false;
+      await page.route("**/cash-on-hand?**", route => route.fulfill({ json: {
+        ...cash, duplicate_satchels: kept ? [] : [duplicate],
+      } }));
+      await page.route("**/reserves", route => {
+        const body = route.request().postDataJSON();
+        writes.push(body);
+        kept = !body.dry_run;
+        return route.fulfill({ json: { head: "42", details: { duplicate } } });
+      });
+      await page.reload();
+      const notice = page.locator(".duplicate-satchel");
+      await expect(notice).toContainText("Mortgage");
+      await notice.getByRole("button", { name: "Review" }).click();
+      await expect(notice).toContainText("$725.00");
+      await expect(notice).toContainText("Recurring");
+      expect(kept).toBe(false);
+      await notice.getByRole("button", { name: "Keep both" }).click();
+      await expect(notice).toHaveCount(0);
+      expect(writes.map(write => write.dry_run)).toEqual([true, false]);
+      expect(writes[1].ids).toEqual(duplicate.ids);
+    });
+    test("review a duplicate before saving a new satchel", async ({ page }) => {
+      await setup(page);
+      const writes = [];
+      await page.route("**/reserves", route => {
+        if (route.request().method() === "GET") return route.fallback();
+        const body = route.request().postDataJSON();
+        writes.push(body);
+        return route.fulfill({ json: { head: "42", details: { duplicate: {
+          name: body.plan.name, home: "Checking", due: body.plan.due, ids: ["r4", "r5"],
+          items: [{ recurring: true, amount: "$70.00" }, { recurring: false, amount: "$0.00" }],
+        } } } });
+      });
+      await visit(page, "Funds", viewport.width === 390);
+      if (viewport.width === 390) await page.getByRole("button", { name: /^Checking/ }).click();
+      await page.getByRole("button", { name: "New satchel" }).click();
+      const editor = page.getByRole("dialog");
+      await editor.getByLabel("Name", { exact: true }).fill("Water bill");
+      await editor.getByLabel("Due date (optional)").fill("2093-06-01");
+      await editor.getByRole("button", { name: "Review" }).click();
+      await expect(editor).toContainText("Possible duplicate");
+      await expect(editor).toContainText("$70.00");
+      await editor.getByRole("button", { name: "Keep both" }).click();
+      await expect(editor).toHaveCount(0);
+      expect(writes.map(write => write.dry_run)).toEqual([true, false]);
+      expect(writes[1].keep).toBe(true);
+    });
     test("zero-balance reserves offer a next action", async ({ page }) => {
       await setup(page);
       await page.route("**/cash-on-hand?**", route => route.fulfill({ json: {

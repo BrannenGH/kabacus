@@ -4,11 +4,42 @@ import React from "react";
 import { t } from "./i18n";
 import { OverviewDetails } from "./overview-details";
 import { Amount } from "./amount";
-import { formatReserveDate } from "./reserves";
+import { DuplicateDetails, formatReserveDate, keepLabel } from "./reserves";
 import { Icon } from "./navigation";
 const reservePreviewLimit = 5;
 const nonzero = (a) => a && !/^[-+]?0(?:\.0+)?$/.test(a.exact);
-export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit, onFix, pending, onReviewImports, reconnect, onReconnect, insights }) {
+function DuplicateNotice({ group, api, head, onSaved }) {
+  const [review, setReview] = React.useState(null);
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState("");
+  async function submit() {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api.request("/reserves", {
+        method: "POST", head: review?.head || head,
+        body: { action: "keep_satchels", ids: group.ids, dry_run: !review },
+      });
+      if (review) await onSaved();
+      else setReview(result);
+    } catch (failure) {
+      setReview(null);
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <div className="banner warning duplicate-satchel">
+    <DuplicateDetails group={review?.details.duplicate || group} expanded={!!review} />
+    {error && <div role="alert">{error}</div>}
+    <div className="dialog-actions">
+      {review && <button className="quiet" disabled={busy} onClick={() => setReview(null)}>{t("Cancel")}</button>}
+      <button className="quiet" disabled={busy} onClick={submit}>{review ? keepLabel(group) : t("Review")}</button>
+    </div>
+  </div>;
+}
+
+export function Overview({ data, api, onSaved, onAccount, onReserve, onReserves, onCredit, onFix, pending, onReviewImports, reconnect, onReconnect, insights }) {
   const cash = data.cash;
   const bill = cash.next_shortfall;
   const funds = cash.funds.filter(fund => nonzero(fund.balance));
@@ -53,7 +84,9 @@ export function Overview({ data, api, onAccount, onReserve, onReserves, onCredit
         <span>{bill.name}<small>{t("Due %1", formatReserveDate(bill.due))}</small></span>
         <span><Amount value={bill.amount} /><small>{t("Still needed")}</small></span>
       </button>}
-      {cash.warnings.map((warning, i) => <div className="banner warning" key={i}>
+      {cash.duplicate_satchels?.map(group => <DuplicateNotice key={group.ids.join(":")} group={group}
+        head={data.version?.head} api={api} onSaved={onSaved} />)}
+      {cash.warnings.filter(w => w.code !== "duplicate-display-name").map((warning, i) => <div className="banner warning" key={i}>
         {warning.message}<button className="quiet" onClick={() => onFix(warning)}>{t("Fix")}</button>
       </div>)}
       {reconnect && <div className="banner warning" role="status">

@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 export const messages = [
   "Recurring",
+  "Possible duplicate",
+  "One-time",
+  "Keep both",
+  "Keep all",
   "Monday",
   "Tuesday",
   "Wednesday",

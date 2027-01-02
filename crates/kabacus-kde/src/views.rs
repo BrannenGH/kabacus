@@ -155,6 +155,7 @@ fn ymd(d: NaiveDate) -> String {
 pub struct Overview {
     pub cash_on_hand: Shown,
     pub next_shortfall: Option<kabacus_client::types::ShortfallView>,
+    pub duplicate_satchels: Vec<serde_json::Value>,
     pub money_on_hand: Shown,
     pub future_allocations: Shown,
     pub receivables: Shown,
@@ -280,6 +281,7 @@ fn overview_from(coh: CashOnHandView) -> Overview {
     Overview {
         cash_on_hand: Shown::of(&coh.cash_on_hand),
         next_shortfall: coh.next_shortfall,
+        duplicate_satchels: coh.duplicate_satchels,
         money_on_hand: Shown::of(&coh.money_on_hand),
         future_allocations: Shown::of(&coh.future_allocations),
         receivables: Shown::of(&coh.receivables),
@@ -304,7 +306,12 @@ fn overview_from(coh: CashOnHandView) -> Overview {
             })
             .collect(),
         cards: coh.cards.iter().map(card_row).collect(),
-        warnings: coh.warnings.iter().map(warning_row).collect(),
+        warnings: coh
+            .warnings
+            .iter()
+            .filter(|w| w.code != "duplicate-display-name")
+            .map(warning_row)
+            .collect(),
         activity: Vec::new(),
         activity_problem: String::new(),
     }

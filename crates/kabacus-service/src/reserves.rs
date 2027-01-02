@@ -69,6 +69,9 @@ pub enum Action {
         home: String,
         plan: Plan,
         adopt: Option<String>,
+        /// Confirm a possible duplicate in the reviewed draft.
+        #[serde(default)]
+        keep: bool,
     },
     Update {
         /// Individual reserve ID from list_reserves.
@@ -76,6 +79,8 @@ pub enum Action {
         /// Omit plan fields to keep their current values. Send null to clear category, target or due.
         plan: PlanUpdate,
     },
+    /// Acknowledge one group from duplicate_satchels without moving money.
+    KeepSatchels { ids: Vec<String> },
     /// Archive an empty reserve with no payment history.
     Archive { id: String },
     Fund {
@@ -132,6 +137,8 @@ pub(crate) struct Reserve {
     pub source: Option<Occurrence>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub archived: Option<NaiveDate>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    kept_with: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -206,6 +213,7 @@ pub(crate) fn reserves(book: &Book) -> impl Iterator<Item = (&str, Reserve)> {
                         plan: entry.plan,
                         source: None,
                         archived: None,
+                        kept_with: Vec::new(),
                     });
                 }
             }
@@ -299,6 +307,81 @@ pub(crate) fn next_shortfall(
             amount: service::AmountDto::from(&Amount::new(commodity, missing)),
         })
     })
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Duplicate {
+    pub name: String,
+    pub home: String,
+    pub due: NaiveDate,
+    pub ids: Vec<String>,
+    pub items: Vec<DuplicateItem>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DuplicateItem {
+    pub recurring: bool,
+    pub amount: String,
+}
+
+pub(crate) fn duplicates(
+    book: &Book,
+    chart: &kabacus_core::Chart,
+    day: NaiveDate,
+    commodity: &str,
+) -> Vec<Duplicate> {
+    let mut groups = std::collections::BTreeMap::new();
+    for (location, bill) in reserves(book) {
+        let Some(due) = bill.plan.due else { continue };
+        if bill.archived.is_some() {
+            continue;
+        }
+        let account = reserve_account(book, location, &bill.id);
+        let key = (
+            due,
+            parent(&account).to_owned(),
+            bill.plan.name.trim().to_lowercase(),
+        );
+        groups
+            .entry(key)
+            .or_insert_with(Vec::new)
+            .push((account, bill));
+    }
+    let mut matches = Vec::new();
+    for ((due, home, _), mut group) in groups {
+        if group.len() < 2 {
+            continue;
+        }
+        group.sort_by(|a, b| a.1.id.cmp(&b.1.id));
+        let ids: Vec<_> = group.iter().map(|(_, bill)| bill.id.clone()).collect();
+        if group[0].1.kept_with == ids {
+            continue;
+        }
+        let items = group
+            .iter()
+            .map(|(account, bill)| DuplicateItem {
+                recurring: bill.source.is_some(),
+                amount: kabacus_core::format_money(&Amount::new(
+                    commodity,
+                    balance(book, account, commodity, day),
+                )),
+            })
+            .collect();
+        matches.push(Duplicate {
+            name: group[0].1.plan.name.trim().to_owned(),
+            home: chart.display_name(&AccountName::new(home)),
+            due,
+            ids,
+            items,
+        });
+    }
+    matches
+}
+
+fn keep_satchels(wc: &mut WorkingCopy, group: &Duplicate) -> Result<(), OpError> {
+    let (account, mut bill) = materialize(wc, &group.ids[0])?;
+    bill.kept_with.clone_from(&group.ids);
+    save_reserve(wc, &account, &bill)
 }
 
 pub async fn list(state: &Service, caller: &dyn Caller) -> Result<serde_json::Value, Error> {
@@ -472,6 +555,7 @@ pub(crate) fn create(
             plan,
             source,
             archived: None,
+            kept_with: Vec::new(),
         },
     )?;
     Ok(id)
@@ -554,10 +638,38 @@ fn allocate(
 
 pub(crate) fn apply(wc: &mut WorkingCopy, action: Action) -> Result<Applied, OpError> {
     match action {
-        Action::Create { home, plan, adopt } => {
+        Action::KeepSatchels { ids } => {
+            let group = duplicates(&wc.book, &wc.chart(), today(), &wc.commodity())
+                .into_iter()
+                .find(|group| group.ids == ids)
+                .ok_or_else(|| invalid("Review the matching satchels again"))?;
+            keep_satchels(wc, &group)?;
+            let mut applied = Applied::new(None, "reserve", group.name.clone());
+            applied.details = serde_json::json!({ "duplicate": group });
+            Ok(applied)
+        }
+        Action::Create {
+            home,
+            plan,
+            adopt,
+            keep,
+        } => {
             let mut applied = Applied::new(None, "reserve", plan.name.clone());
+            let dated = plan.due.is_some();
             let id = create(wc, &home, plan, adopt, None)?;
             applied.details = serde_json::json!({ "reserve": id });
+            if !dated {
+                return Ok(applied);
+            }
+            if let Some(group) = duplicates(&wc.book, &wc.chart(), today(), &wc.commodity())
+                .into_iter()
+                .find(|g| g.ids.contains(&id))
+            {
+                if keep {
+                    keep_satchels(wc, &group)?;
+                }
+                applied.details["duplicate"] = serde_json::json!(group);
+            }
             Ok(applied)
         }
         Action::Update { id, plan } => {

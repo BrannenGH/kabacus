@@ -770,6 +770,38 @@ async fn pickers_carry_a_reserves_due_date() {
     assert_eq!(bill.amount.formatted, "$32.00");
 }
 
+#[tokio::test]
+async fn review_matching_satchels_keeps_their_balances() {
+    let (_server, client) = books().await;
+    for adopt in [Some(INSURANCE), None] {
+        save(
+            &client,
+            &Draft::Reserve {
+                operation: serde_json::json!({
+                    "action": "create", "home": CHECKING, "adopt": adopt,
+                    "plan": {"name":"Insurance", "due":"2096-11-28"}
+                }),
+            },
+        )
+        .await;
+    }
+    let before = views::overview(&client).await.unwrap();
+    let group = &before.duplicate_satchels[0];
+    let draft = Draft::Reserve {
+        operation: serde_json::json!({
+            "action":"keep_satchels", "ids": group["ids"]
+        }),
+    };
+    let preview = writes::preview(&client, &draft).await.unwrap();
+    assert_eq!(preview.details["duplicate"], *group);
+    writes::commit(&client, &draft, &preview.head)
+        .await
+        .unwrap();
+    let after = views::overview(&client).await.unwrap();
+    assert!(after.duplicate_satchels.is_empty());
+    assert_eq!(before.cash_on_hand.text, after.cash_on_hand.text);
+}
+
 /// Every row carries its transaction's number, and an edit keeps it.
 #[tokio::test]
 async fn an_edit_keeps_the_transactions_number() {

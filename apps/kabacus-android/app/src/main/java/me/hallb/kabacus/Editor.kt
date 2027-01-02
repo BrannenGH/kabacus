@@ -50,7 +50,14 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
     ) {
         if (preview != null) {
             Heading("Review")
-            Text(preview.str("summary"))
+            val duplicate = preview.optJSONObject("details")?.optJSONObject("duplicate")
+            if (duplicate != null) {
+                Heading("Possible duplicate")
+                Text("${duplicate.str("name")} · ${duplicate.str("home")} · Due ${duplicate.str("due")}")
+                duplicate.rows("items").forEach {
+                    Entry(if (it.optBoolean("recurring")) "Recurring" else "One-time", amount = it.str("amount"))
+                }
+            } else Text(preview.str("summary"))
             preview.rows("changes").forEach {
                 Entry(it.str("name"), it.money("before"), it.money("after"))
             }
@@ -66,8 +73,10 @@ internal fun Editor(model: BooksModel, initial: JSONObject) {
             }
             HorizontalDivider()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                OutlinedButton(onClick = { model.back() }, enabled = !model.busy) { Text("Back to form") }
-                Button(onClick = model::save, enabled = !model.busy && !preview.optBoolean("unchanged")) { Text("Save") }
+                OutlinedButton(onClick = { model.back() }, enabled = !model.busy) { Text(if (draft.optJSONObject("operation")?.str("action") == "keep_satchels") "Cancel" else "Back to form") }
+                Button(onClick = model::save, enabled = !model.busy && !preview.optBoolean("unchanged")) {
+                    Text(if (duplicate == null) "Save" else if (duplicate.rows("items").size == 2) "Keep both" else "Keep all")
+                }
             }
             return@Column
         }

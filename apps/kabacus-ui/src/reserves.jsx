@@ -57,6 +57,20 @@ function ActionMenu({ id, labelId, children }) {
   </>;
 }
 
+export function DuplicateDetails({ group, expanded = true }) {
+  return <div role="status">
+    <strong>{t("Possible duplicate")}</strong>
+    <div>{group.name} · {group.home} · {t("Due %1", formatReserveDate(group.due))}</div>
+    {expanded && group.items.map((item, i) => <div className="duplicate-item" key={group.ids[i]}>
+      <span>{t(item.recurring ? "Recurring" : "One-time")}</span><strong>{item.amount}</strong>
+    </div>)}
+  </div>;
+}
+
+export function keepLabel(group) {
+  return t(group.ids.length === 2 ? "Keep both" : "Keep all");
+}
+
 export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, onAllocate, onCredit, phone, account, onAccount, toolbar }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -103,6 +117,7 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
     if (editingPlan) {
       operation.home = entry?.adopt ? entry.home : fields.home;
       operation.adopt = entry?.adopt || null;
+      if (action === "create") operation.keep = true;
       operation.plan = {
         name: fields.name, category: fields.category || null, target: fields.target || null,
         due: fields.due || null,
@@ -273,11 +288,12 @@ export function Reserves({ api, accounts, cash, revision, onSaved, onPayment, on
         {action === "fund" && <label>{t("Amount")}<input name="amount" required inputMode="decimal" autoFocus /></label>}
         {action === "free" && preview?.details?.released && <p>{t("Return %1 to your pocket.", preview.details.released.formatted)}</p>}
         </fieldset>
+        {preview?.details?.duplicate && <DuplicateDetails group={preview.details.duplicate} />}
         {preview?.cash_on_hand && <p role="status">{t("Cash on Hand")} <strong>{preview.cash_on_hand.before.formatted} → {preview.cash_on_hand.after.formatted}</strong></p>}
         {error && <p role="alert">{error}</p>}
         <div className="dialog-actions">
           <button type="button" className="secondary" disabled={busy} onClick={close}>{t("Cancel")}</button>
-          <button disabled={busy}>{t(preview ? "Save" : "Review")}</button>
+          <button disabled={busy}>{preview?.details?.duplicate ? keepLabel(preview.details.duplicate) : t(preview ? "Save" : "Review")}</button>
         </div>
       </form>
     </dialog>}
